@@ -1,24 +1,32 @@
 import SwiftUI
 
-/// Phase 1 のトレーニング中画面。表形式の入力・休憩タイマー・並べ替えは Phase 2〜3（設計書 3.3 / 5 章）。
+/// トレーニング中画面。種目ごとの表で、予定のセットにチェックを入れて記録する（設計書 3.3）。
+/// 休憩タイマーは Phase 3（設計書 5 章）。
 struct ActiveWorkoutView: View {
     @Bindable var viewModel: ActiveWorkoutViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingExercise = false
     @State private var isConfirmingFinish = false
-    @FocusState private var focusedField: NumberField.Field?
+    @FocusState private var focusedField: SetField?
 
     var body: some View {
         NavigationStack {
             List {
                 if let workout = viewModel.workout {
-                    elapsedSection(workout)
-                    ForEach(workout.exercises) { exercise in
-                        exerciseSection(exercise, isActive: exercise.id == workout.activeExerciseID)
+                    Section {
+                        Text(workout.startedAt, style: .timer)
+                            .font(.liftraNumber(.largeTitle, weight: .bold))
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                            .accessibilityLabel(Text("Elapsed time"))
                     }
+                }
+                ForEach(viewModel.exercises) { exercise in
+                    exerciseSection(exercise)
                 }
                 Section {
                     Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
+                        .frame(minHeight: Layout.minTapTarget)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -26,7 +34,6 @@ struct ActiveWorkoutView: View {
             .navigationTitle(viewModel.workout?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .safeAreaInset(edge: .bottom) { logPanel }
             .sheet(isPresented: $isAddingExercise) {
                 AddExerciseSheet(viewModel: viewModel)
             }
@@ -34,7 +41,7 @@ struct ActiveWorkoutView: View {
                 Button("Finish") { Task { await viewModel.finish() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("\(viewModel.workout?.completedSetCount ?? 0) sets logged.")
+                Text("\(viewModel.workout?.completedSetCount ?? 0) sets logged. Sets you didn't complete won't be saved.")
             }
             .errorAlert($viewModel.errorMessage)
         }
@@ -65,113 +72,168 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func elapsedSection(_ workout: Workout) -> some View {
+    private func exerciseSection(_ exercise: WorkoutExercise) -> some View {
         Section {
-            Text(workout.startedAt, style: .timer)
-                .font(.liftraNumber(.largeTitle, weight: .bold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-        }
-    }
-
-    private func exerciseSection(_ exercise: WorkoutExercise, isActive: Bool) -> some View {
-        Section {
-            ForEach(Array(exercise.completedSets.enumerated()), id: \.element.id) { index, set in
-                SetRow(number: index + 1, set: set)
-            }
-            if exercise.completedSets.isEmpty {
-                Text("No sets yet.")
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
-        } header: {
-            Button {
-                Task { await viewModel.select(exercise) }
-            } label: {
-                ExerciseHeader(
-                    exercise: exercise,
-                    catalogEntry: viewModel.catalogEntry(for: exercise),
-                    previous: viewModel.previousRecords[exercise.exerciseID],
-                    isActive: isActive
+            SetTableHeader()
+            ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
+                SetTableRow(
+                    workoutSet: set,
+                    revision: viewModel.revision,
+                    label: label(for: set, at: index, in: exercise),
+                    previous: viewModel.previousSet(for: exercise, at: index),
+                    focus: $focusedField,
+                    onToggleWarmup: { Task { await viewModel.toggleWarmup(set) } },
+                    onComplete: { weight, reps in Task { await viewModel.complete(set, weightText: weight, repsText: reps) } },
+                    onUncomplete: { Task { await viewModel.uncomplete(set) } },
+                    onCommit: { weight, reps in Task { await viewModel.updateValues(set, weightText: weight, repsText: reps) } }
                 )
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Delete", role: .destructive) { Task { await viewModel.remove(set) } }
+                }
             }
-            .buttonStyle(.plain)
-        }
-    }
-
-    private var logPanel: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            if let active = viewModel.activeExercise {
-                Text(active.exerciseName)
-                    .font(.headline)
-                // 文字を大きくする設定では横に並ばないため、縦に切り替える。
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Spacing.m) { numberFields }
-                    VStack(spacing: Spacing.s) { numberFields }
-                }
-                Button("Complete Set", systemImage: "checkmark") {
-                    Task { await viewModel.completeSet() }
-                }
-                .buttonStyle(.liftraPrimary)
+            Button("Add Set", systemImage: "plus") { Task { await viewModel.addSet(to: exercise) } }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
                 .disabled(viewModel.isBusy)
-            } else {
-                Text("Add an exercise to start logging.")
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
+        } header: {
+            ExerciseHeader(
+                exercise: exercise,
+                catalogEntry: viewModel.catalogEntry(for: exercise),
+                isActive: exercise.id == viewModel.workout?.activeExerciseID,
+                onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
+                onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
+                onRemove: { Task { await viewModel.remove(exercise) } }
+            )
         }
-        .liftraCard()
-        .padding(.horizontal, Spacing.l)
-        .padding(.bottom, Spacing.s)
-        .background(Color.liftraBackground.opacity(0.95))
     }
 
-    @ViewBuilder
-    private var numberFields: some View {
-        NumberField(title: "Weight (kg)", text: $viewModel.weightText, keyboard: .decimalPad, field: .weight, focus: $focusedField)
-        NumberField(title: "Reps", text: $viewModel.repsText, keyboard: .numberPad, field: .reps, focus: $focusedField)
+    /// セット番号はウォームアップを数えない（ウォームアップは「W」）。
+    private func label(for set: WorkoutSet, at index: Int, in exercise: WorkoutExercise) -> String {
+        guard set.setType != .warmup else { return "W" }
+        return String(exercise.sets.prefix(index + 1).filter { $0.setType != .warmup }.count)
     }
 }
 
-private struct ExerciseHeader: View {
-    let exercise: WorkoutExercise
-    let catalogEntry: Exercise?
-    let previous: PreviousRecord?
-    let isActive: Bool
+enum SetField: Hashable {
+    case weight(UUID)
+    case reps(UUID)
+}
+
+private enum SetColumn {
+    static let set: CGFloat = 40
+    static let weight: CGFloat = 72
+    static let reps: CGFloat = 56
+    static let check: CGFloat = Layout.minTapTarget
+}
+
+private struct SetTableHeader: View {
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            Text("Set").lineLimit(1).minimumScaleFactor(0.6).frame(width: SetColumn.set, alignment: .leading)
+            Text("Previous").frame(maxWidth: .infinity, alignment: .leading)
+            Text("kg").frame(width: SetColumn.weight)
+            Text("Reps").frame(width: SetColumn.reps)
+            Image(systemName: "checkmark").frame(width: SetColumn.check)
+        }
+        .font(.caption.weight(.semibold))
+        .textCase(.uppercase)
+        .foregroundStyle(Color.liftraSecondaryText)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct SetTableRow: View {
+    let workoutSet: WorkoutSet
+    let revision: Int
+    let label: String
+    let previous: WorkoutSet?
+    var focus: FocusState<SetField?>.Binding
+    let onToggleWarmup: () -> Void
+    let onComplete: (String, String) -> Void
+    let onUncomplete: () -> Void
+    let onCommit: (String, String) -> Void
+
+    @State private var weightText = ""
+    @State private var repsText = ""
+
+    private var isDone: Bool { workoutSet.completedAt != nil }
+
+    /// この行の重量か回数の欄を編集中か。
+    private var isEditing: Bool {
+        focus.wrappedValue == .weight(workoutSet.id) || focus.wrappedValue == .reps(workoutSet.id)
+    }
+
+    private func commitIfChanged() {
+        let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
+        guard (weightText, repsText) != saved else { return }
+        onCommit(weightText, repsText)
+    }
 
     var body: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: 2) {
-                // List の見出しは文字色を薄くするため、相対指定の .primary では灰色のままになる。
-                Text(exercise.exerciseName)
-                    .font(.title3.bold())
-                    .foregroundStyle(Color.primary)
-                    .textCase(nil)
-                if let catalogEntry {
-                    Text("\(Text(catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
-                        .font(.footnote)
-                        .foregroundStyle(Color.liftraSecondaryText)
-                        .textCase(nil)
-                }
-                if let previous {
-                    Text("Previous: \(previous.sets.compactMap(Self.shortText).joined(separator: ", "))")
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(Color.liftraSecondaryText)
-                        .textCase(nil)
-                }
+        HStack(spacing: Spacing.s) {
+            Button(action: onToggleWarmup) {
+                Text(label)
+                    .font(.liftraNumber(.body))
+                    .foregroundStyle(workoutSet.setType == .warmup ? Color.orange : Color.liftraSecondaryText)
+                    .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
             }
-            Spacer()
-            if isActive {
-                Image(systemName: "circle.fill")
-                    .font(.caption2)
-                    .foregroundStyle(Color.accentColor)
-                    .accessibilityLabel(Text("Current exercise"))
+            .buttonStyle(.plain)
+            .accessibilityLabel(workoutSet.setType == .warmup ? Text("Warm-up set") : Text("Set \(label)"))
+            .accessibilityHint(Text("Switches between warm-up and working set."))
+
+            Text(previous.flatMap(Self.shortText) ?? "—")
+                .font(.liftraNumber(.subheadline, weight: .regular))
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+            numberField($weightText, keyboard: .decimalPad, field: .weight(workoutSet.id), width: SetColumn.weight, label: "Weight (kg)")
+            numberField($repsText, keyboard: .numberPad, field: .reps(workoutSet.id), width: SetColumn.reps, label: "Reps")
+
+            Button {
+                isDone ? onUncomplete() : onComplete(weightText, repsText)
+            } label: {
+                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(isDone ? Color.accentColor : Color.liftraSecondaryText)
+                    .frame(width: SetColumn.check, height: Layout.minTapTarget)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isDone ? Text("Set \(label) completed") : Text("Complete set \(label)"))
         }
-        .contentShape(Rectangle())
-        .padding(.top, Spacing.s)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityHint(Text("Makes this the exercise you're logging."))
+        .listRowBackground(isDone ? Color.accentColor.opacity(0.12) : Color.liftraSurface)
+        .onAppear { if !isEditing { syncFromSet() } }
+        // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
+        .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
+        .onChange(of: workoutSet.reps) { _, _ in syncFromSet() }
+        .onChange(of: revision) { _, _ in syncFromSet() }
+        // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
+        .onChange(of: isEditing) { wasEditing, editing in
+            if wasEditing && !editing { commitIfChanged() }
+        }
+    }
+
+    private func numberField(
+        _ text: Binding<String>,
+        keyboard: UIKeyboardType,
+        field: SetField,
+        width: CGFloat,
+        label: LocalizedStringResource
+    ) -> some View {
+        TextField(String(localized: label), text: text)
+            .keyboardType(keyboard)
+            .focused(focus, equals: field)
+            .multilineTextAlignment(.center)
+            .font(.liftraNumber(.body, weight: .bold))
+            .frame(width: width, height: Layout.minTapTarget)
+            .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityLabel(Text(label))
+    }
+
+    private func syncFromSet() {
+        weightText = workoutSet.weightKg.map(SetMessages.weightText) ?? ""
+        repsText = workoutSet.reps.map(String.init) ?? ""
     }
 
     private static func shortText(_ set: WorkoutSet) -> String? {
@@ -180,57 +242,50 @@ private struct ExerciseHeader: View {
     }
 }
 
-private struct SetRow: View {
-    let number: Int
-    let set: WorkoutSet
+private struct ExerciseHeader: View {
+    let exercise: WorkoutExercise
+    let catalogEntry: Exercise?
+    let isActive: Bool
+    let onMoveUp: () -> Void
+    let onMoveDown: () -> Void
+    let onRemove: () -> Void
 
     var body: some View {
-        HStack(spacing: Spacing.m) {
-            Text("\(number)")
-                .font(.liftraNumber(.body))
-                .foregroundStyle(Color.liftraSecondaryText)
-                .frame(minWidth: 24, alignment: .leading)
-            Text(SetMessages.summary(set))
-                .font(.liftraNumber(.body))
-            Spacer()
-            if set.source == .siri {
-                Image(systemName: "waveform")
-                    .foregroundStyle(Color.liftraSecondaryText)
-                    .accessibilityLabel(Text("Logged with Siri"))
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                // List の見出しは文字色を薄くするため、相対指定の .primary では灰色のままになる。
+                Text(exercise.exerciseName)
+                    .font(.title3.bold())
+                    .foregroundStyle(Color.primary)
+                if let catalogEntry {
+                    Text("\(Text(catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
+                        .font(.footnote)
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
             }
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(Color.accentColor)
-                .accessibilityHidden(true)
+            .textCase(nil)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if isActive {
+                Image(systemName: "circle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(Color.accentColor)
+                    .padding(.top, Spacing.s)
+                    .accessibilityLabel(Text("Current exercise"))
+            }
+            Menu {
+                Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
+                Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
+                Button("Remove Exercise", systemImage: "trash", role: .destructive, action: onRemove)
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.title3)
+                    .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+            }
+            .accessibilityLabel(Text("Exercise options"))
         }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct NumberField: View {
-    enum Field: Hashable {
-        case weight
-        case reps
-    }
-
-    let title: LocalizedStringResource
-    @Binding var text: String
-    let keyboard: UIKeyboardType
-    let field: Field
-    var focus: FocusState<Field?>.Binding
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.liftraSecondaryText)
-            TextField(String(localized: title), text: $text)
-                .keyboardType(keyboard)
-                .focused(focus, equals: field)
-                .font(.liftraNumber(.title2, weight: .bold))
-                .padding(.horizontal, Spacing.m)
-                .frame(minHeight: Layout.minTapTarget)
-                .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-        }
+        .padding(.top, Spacing.s)
     }
 }
 
@@ -241,6 +296,9 @@ private struct AddExerciseSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if !viewModel.targetMuscles.isEmpty && viewModel.searchText.isEmpty {
+                    Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
+                }
                 if viewModel.canCreateFromSearch {
                     Button {
                         Task {
@@ -260,7 +318,7 @@ private struct AddExerciseSheet: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(viewModel.displayName(of: exercise))
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(Color.primary)
                             Text("\(Text(exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
                                 .font(.footnote)
                                 .foregroundStyle(Color.liftraSecondaryText)

@@ -30,32 +30,54 @@ enum DemoData {
             context.insert(ExerciseModel(exercise: exercise, now: now))
         }
         let exercise = { (key: String) in catalog.first { $0.masterKey == key }! }
-        let upper = String(localized: "Upper Body")
-        let lower = String(localized: "Lower Body")
+
+        // 分割法は Push / Pull / Legs。直近が Push なので、ホームには「次は Pull」が出る。
+        let routines = SplitTemplate.pushPullLegs.routines(using: catalog)
+        for routine in routines {
+            RoutineMapper.insert(routine, into: context)
+        }
+        let (push, pull, legs) = (routines[0], routines[1], routines[2])
 
         var workouts = [
-            try finishedWorkout(upper, daysAgo: 1, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_bench_press"), [(75, 4), (75, 4), (75, 4)]),
-                (exercise("incline_dumbbell_press"), [(26, 8), (26, 8), (26, 7)]),
-                (exercise("lat_pulldown"), [(60, 10), (60, 10), (60, 9)]),
-            ]),
-            try finishedWorkout(lower, daysAgo: 3, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_squat"), [(100, 5), (100, 5), (100, 5)]),
-                (exercise("barbell_deadlift"), [(120, 5), (120, 5)]),
-                (exercise("leg_press"), [(160, 10), (160, 10)]),
-            ]),
-            try finishedWorkout(upper, daysAgo: 6, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_bench_press"), [(72.5, 5), (72.5, 5), (72.5, 4)]),
+            try finishedWorkout(push, daysAgo: 1, now: now, languageCode: languageCode, plan: [
+                (exercise("barbell_bench_press"), [(75, 8), (75, 8), (75, 7)]),
+                (exercise("incline_dumbbell_press"), [(26, 10), (26, 9), (26, 8)]),
                 (exercise("overhead_press"), [(40, 8), (40, 8), (40, 7)]),
+            ]),
+            try finishedWorkout(legs, daysAgo: 3, now: now, languageCode: languageCode, plan: [
+                (exercise("barbell_squat"), [(100, 5), (100, 5), (100, 5)]),
+                (exercise("leg_press"), [(160, 10), (160, 10), (160, 9)]),
+            ]),
+            try finishedWorkout(pull, daysAgo: 5, now: now, languageCode: languageCode, plan: [
+                (exercise("barbell_deadlift"), [(120, 5), (120, 5), (120, 5)]),
+                (exercise("lat_pulldown"), [(60, 10), (60, 10), (60, 9)]),
+                (exercise("bent_over_row"), [(60, 8), (60, 8), (60, 8)]),
+                (exercise("dumbbell_curl"), [(12, 10), (12, 10), (12, 9)]),
             ]),
         ]
 
         if scenario == .activeWorkout {
+            // Pull の日をルーティンから始め、最初の種目を2セットまで終えたところ。
             let started = now.addingTimeInterval(-24 * 60)
-            workouts.append(try workout(upper, startedAt: started, languageCode: languageCode, plan: [
-                (exercise("barbell_bench_press"), [(77.5, 4), (77.5, 4), (77.5, 3)]),
-                (exercise("incline_dumbbell_press"), [(26, 8)]),
-            ]))
+            let previous = Dictionary(uniqueKeysWithValues: workouts.flatMap { workout in
+                workout.exercises.map(\.exerciseID).compactMap { id in
+                    PreviousRecord(workout: workout, exerciseID: id).map { (id, $0) }
+                }
+            })
+            var active = Workout.start(
+                routine: pull,
+                exercises: catalog,
+                previousRecords: previous,
+                languageCode: languageCode,
+                at: started
+            )
+            for (minutes, set) in zip([6.0, 10.0], active.exercises[0].sets.prefix(2)) {
+                active = try active.applying(
+                    .completeSet(setID: set.id, weightKg: (set.weightKg ?? 0) + 2.5, reps: set.reps ?? 5, source: .manual),
+                    at: started.addingTimeInterval(minutes * 60)
+                )
+            }
+            workouts.append(active)
         }
 
         for workout in workouts {
@@ -69,20 +91,15 @@ enum DemoData {
     private typealias Plan = [(Exercise, [(Double, Int)])]
 
     private static func finishedWorkout(
-        _ name: String,
+        _ routine: Routine,
         daysAgo: Int,
         now: Date,
         languageCode: String,
         plan: Plan
     ) throws -> Workout {
         let started = now.addingTimeInterval(-Double(daysAgo) * 86_400)
-        let inProgress = try workout(name, startedAt: started, languageCode: languageCode, plan: plan)
-        return try inProgress.finished(at: started.addingTimeInterval(52 * 60))
-    }
-
-    private static func workout(_ name: String, startedAt: Date, languageCode: String, plan: Plan) throws -> Workout {
-        var workout = Workout.start(name: name, at: startedAt)
-        var clock = startedAt
+        var workout = Workout.start(name: routine.name, at: started, routineID: routine.id)
+        var clock = started
         for (exercise, sets) in plan {
             for (weight, reps) in sets {
                 clock = clock.addingTimeInterval(3 * 60)
@@ -94,7 +111,7 @@ enum DemoData {
                 )
             }
         }
-        return workout
+        return try workout.finished(at: started.addingTimeInterval(52 * 60))
     }
 }
 #endif

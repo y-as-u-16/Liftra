@@ -8,11 +8,13 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var workout: Workout?
     private(set) var catalog: [Exercise] = []
     private(set) var previousRecords: [UUID: PreviousRecord] = [:]
+    private(set) var targetMuscles: [MuscleGroup] = []
     private(set) var isBusy = false
     private(set) var isFinished = false
-    var weightText = ""
-    var repsText = ""
+    /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
+    private(set) var revision = 0
     var searchText = ""
+    var showsAllExercises = false
     var errorMessage: LocalizedStringResource?
 
     private let dependencies: AppDependencies
@@ -29,16 +31,23 @@ final class ActiveWorkoutViewModel: Identifiable {
         self.onExercisesChanged = onExercisesChanged
     }
 
-    var activeExercise: WorkoutExercise? {
-        workout?.activeExercise
+    // MARK: 表示用
+
+    var exercises: [WorkoutExercise] {
+        (workout?.exercises ?? []).sorted { $0.sortOrder < $1.sortOrder }
     }
 
+    /// 種目の追加候補。ルーティンから始めたときは、その日の対象部位で絞る（Issue #10）。
     var searchResults: [Exercise] {
         let query = trimmedSearchText
-        guard !query.isEmpty else {
-            return catalog.sorted { ($0.muscleGroup.sortKey, displayName(of: $0)) < ($1.muscleGroup.sortKey, displayName(of: $1)) }
+        if !query.isEmpty {
+            return ExerciseMatcher.search(catalog, query: query)
         }
-        return ExerciseMatcher.search(catalog, query: query)
+        let sorted = catalog.sorted { ($0.muscleGroup.sortKey, displayName(of: $0)) < ($1.muscleGroup.sortKey, displayName(of: $1)) }
+        guard !showsAllExercises, !targetMuscles.isEmpty else { return sorted }
+        return sorted.filter { exercise in
+            targetMuscles.contains(exercise.muscleGroup) || !Set(exercise.secondaryMuscles).isDisjoint(with: targetMuscles)
+        }
     }
 
     /// 検索語と同名の種目が無いときだけ「作成」を出す。同名を作ると Siri が聞き返す原因になる。
@@ -55,28 +64,102 @@ final class ActiveWorkoutViewModel: Identifiable {
         catalog.first { $0.id == workoutExercise.exerciseID }
     }
 
+    /// 表の「前回」列。前回の同じ順番のセット（設計書 3.3）。
+    func previousSet(for workoutExercise: WorkoutExercise, at index: Int) -> WorkoutSet? {
+        guard let record = previousRecords[workoutExercise.exerciseID], index < record.sets.count else { return nil }
+        return record.sets[index]
+    }
+
+    // MARK: 読み込み
+
     /// Siri など画面の外で記録が変わることがあるため、前面に戻るたびに呼ばれる。
     /// 読み直しは何度呼んでも安全なので、記録中の再入防止（isBusy）とは分けて扱う。
     func load() async {
-        let previousActiveID = activeExercise?.id
         do {
             workout = try await dependencies.getActiveWorkout.execute()
             catalog = try await dependencies.getExercises.all()
+            if let routineID = workout?.routineID {
+                targetMuscles = try await dependencies.getRoutines.execute().first { $0.id == routineID }?.targetMuscles ?? []
+            }
             for exercise in workout?.exercises ?? [] {
                 try await loadPreviousRecord(for: exercise.exerciseID)
             }
-            prefill(onlyIfExerciseChangedFrom: previousActiveID)
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
     }
 
-    func select(_ workoutExercise: WorkoutExercise) async {
-        await addExercise(id: workoutExercise.exerciseID)
+    // MARK: 表の操作
+
+    func complete(_ set: WorkoutSet, weightText: String, repsText: String) async {
+        guard let weight = Self.parseWeight(weightText), let reps = Int(repsText) else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
     }
 
+    /// 表で直した値を保存する。空欄は「未入力」として保存する（完了済みのセットは空にできない）。
+    func updateValues(_ set: WorkoutSet, weightText: String, repsText: String) async {
+        let weightInput = weightText.trimmingCharacters(in: .whitespaces)
+        let repsInput = repsText.trimmingCharacters(in: .whitespaces)
+        let weight = weightInput.isEmpty ? nil : Self.parseWeight(weightInput)
+        let reps = repsInput.isEmpty ? nil : Int(repsInput)
+        guard weightInput.isEmpty || weight != nil, repsInput.isEmpty || reps != nil else {
+            errorMessage = "Enter the weight and reps as numbers."
+            revision += 1
+            return
+        }
+        await edit(.updateSet(setID: set.id, weightKg: weight, reps: reps))
+        if errorMessage != nil {
+            // 保存できなかった値が表に残ると、記録されたと誤解されるため保存値に戻す。
+            revision += 1
+        }
+    }
+
+    func uncomplete(_ set: WorkoutSet) async {
+        await edit(.uncompleteSet(setID: set.id))
+    }
+
+    func addSet(to exercise: WorkoutExercise) async {
+        await edit(.addSet(workoutExerciseID: exercise.id))
+    }
+
+    func toggleWarmup(_ set: WorkoutSet) async {
+        await edit(.toggleWarmup(setID: set.id))
+    }
+
+    func remove(_ set: WorkoutSet) async {
+        await edit(.removeSet(setID: set.id))
+    }
+
+    func remove(_ exercise: WorkoutExercise) async {
+        await edit(.removeExercise(workoutExerciseID: exercise.id))
+    }
+
+    func move(_ exercise: WorkoutExercise, by offset: Int) async {
+        await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
+    }
+
+    func undoLastSet() async {
+        await perform {
+            _ = try await dependencies.undoLastSet.execute()
+            workout = try await dependencies.getActiveWorkout.execute()
+        }
+    }
+
+    // MARK: 種目の追加
+
+    /// 種目を加え、まだセットが無ければ予定のセットを1つ置く（前回の1セット目の値が入る）。
     func addExercise(_ exercise: Exercise) async {
-        await addExercise(id: exercise.id)
+        await perform {
+            let updated = try await dependencies.addExerciseToWorkout.execute(exerciseID: exercise.id)
+            workout = updated
+            try await loadPreviousRecord(for: exercise.id)
+            if let added = updated.exercises.first(where: { $0.exerciseID == exercise.id }), added.sets.isEmpty {
+                workout = try await dependencies.editWorkout.execute(.addSet(workoutExerciseID: added.id))
+            }
+        }
         searchText = ""
     }
 
@@ -92,33 +175,6 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
-    func completeSet() async {
-        guard let active = activeExercise else {
-            errorMessage = "Add an exercise to start logging."
-            return
-        }
-        guard let weight = Double(weightText.replacingOccurrences(of: ",", with: ".")), let reps = Int(repsText) else {
-            errorMessage = "Enter the weight and reps as numbers."
-            return
-        }
-        await perform {
-            _ = try await dependencies.logSet.execute(
-                exerciseID: active.exerciseID,
-                input: SetInput(weightKg: weight, reps: reps, source: .manual)
-            )
-            workout = try await dependencies.getActiveWorkout.execute()
-            prefill()
-        }
-    }
-
-    func undoLastSet() async {
-        await perform {
-            _ = try await dependencies.undoLastSet.execute()
-            workout = try await dependencies.getActiveWorkout.execute()
-            prefill()
-        }
-    }
-
     func finish() async {
         await perform {
             workout = try await dependencies.finishWorkout.execute()
@@ -126,16 +182,15 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    // MARK: 内部
+
     private var trimmedSearchText: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func addExercise(id: UUID) async {
-        let previousActiveID = activeExercise?.id
+    private func edit(_ edit: WorkoutEdit) async {
         await perform {
-            workout = try await dependencies.addExerciseToWorkout.execute(exerciseID: id)
-            try await loadPreviousRecord(for: id)
-            prefill(onlyIfExerciseChangedFrom: previousActiveID)
+            workout = try await dependencies.editWorkout.execute(edit)
         }
     }
 
@@ -144,25 +199,8 @@ final class ActiveWorkoutViewModel: Identifiable {
         previousRecords[exerciseID] = try await dependencies.getPreviousRecord.execute(exerciseID: exerciseID)
     }
 
-    private func prefill(onlyIfExerciseChangedFrom previousActiveID: UUID?) {
-        // 同じ種目のままなら、利用者が入力途中の値を上書きしない。
-        guard activeExercise?.id != previousActiveID else { return }
-        prefill()
-    }
-
-    /// 設計書 8.2「前回の重量・回数を自動入力」。今回すでに組んだセットがあれば直前に挙げた値を、
-    /// まだなら前回の1セット目を入れる。どちらも無ければ空にする（前の種目の値で誤って記録しないため）。
-    private func prefill() {
-        guard let active = activeExercise else { return }
-        let suggestion = active.completedSets.last
-            ?? previousRecords[active.exerciseID]?.suggestedSet(at: 0)
-        guard let suggestion, let weight = suggestion.weightKg, let reps = suggestion.reps else {
-            weightText = ""
-            repsText = ""
-            return
-        }
-        weightText = SetMessages.weightText(weight)
-        repsText = String(reps)
+    static func parseWeight(_ text: String) -> Double? {
+        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
     }
 
     // 処理中の再入を断る。ボタンの連打で同じセットが二重に記録されるのを防ぐ。

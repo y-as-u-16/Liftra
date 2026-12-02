@@ -95,3 +95,21 @@ xcrun simctl status_bar booted override --time 9:41 --batteryState charged --bat
 xcrun simctl launch booted com.egi-engineer.Liftra -LiftraDemoScenario home
 xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 ```
+
+## Phase 2：分割法と記録画面（Issue #10・#11）
+
+### 設計判断
+
+- **分割法 = ルーティンの並び。** 分割法という入れ物は作らず、ルーティン（「胸の日」など）を並び順つきで持つ。並び順そのものが分割法になる。複数の分割法を切り替える使い方は少ないため（YAGNI）
+- **ルーティンは対象部位を持つ。** トレーニングをルーティンから始めると、種目の追加画面はその部位で絞り込む
+- **次の日** = 直近に完了したトレーニングのルーティンの次（最後なら先頭に戻る）。ルーティン無しで記録した日は飛ばして、その前を見る
+- **ひな形**（上半身/下半身、Push/Pull/Legs、4分割）の名前は利用者向けの文言なので Presentation に置き、Domain には値として渡す（ARCHITECTURE.md #3）
+- **予定のセット** = 完了日時の無い WorkoutSet。ルーティンから始めると予定のセットが並ぶ。Siri で記録すると、その種目の最初の予定のセットを埋める
+- **取り消しは「完了を外す」。** 予定のセットとして残すので、間違えて取り消しても値は失われない
+- **終了時**、予定のまま残ったセットと、完了セットの無い種目は保存しない
+- **スキーマ V1 は最初の配布（TestFlight）までは変えてよい。** 配布後は V2 を足して移行する（ARCHITECTURE.md）
+
+### Phase 2 の既知の課題
+
+- **表は文字を最大級に大きくすると窮屈になる**（列幅が固定）。入力欄の高さは 44pt にしたが、アクセシビリティ用の大きな文字では縦並びに切り替える対応が要る（Phase 5 の UI 調整で対応）
+- **休憩タイマーは未実装**（Phase 3、設計書 5 章）

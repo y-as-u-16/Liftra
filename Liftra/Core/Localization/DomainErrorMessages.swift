@@ -12,6 +12,8 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "Reps must be between 1 and 999."
         case .exerciseNotFound:
             "Couldn't find that exercise."
+        case .setNotFound:
+            "Couldn't find that set. It may have been changed elsewhere."
         case .workoutAlreadyInProgress:
             "A workout is already in progress."
         case .noActiveWorkout:
@@ -39,6 +41,21 @@ extension ExerciseError: CustomLocalizedStringResourceConvertible {
     }
 }
 
+extension RoutineError: CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .emptyName:
+            "Enter a name for this day."
+        case .nameTooLong:
+            "Day names can be up to 30 characters."
+        case .invalidSetCount:
+            "Sets must be between 1 and 20."
+        case .routineNotFound:
+            "Couldn't find that day in your split."
+        }
+    }
+}
+
 extension StoreUnavailableError: CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         ErrorMessages.storeUnavailable
@@ -54,6 +71,7 @@ enum ErrorMessages {
         switch error {
         case let error as WorkoutError: error.localizedStringResource
         case let error as ExerciseError: error.localizedStringResource
+        case let error as RoutineError: error.localizedStringResource
         case let error as StoreUnavailableError: error.localizedStringResource
         default: unexpected
         }

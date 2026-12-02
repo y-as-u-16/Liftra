@@ -80,7 +80,7 @@ struct WorkoutTests {
         #expect(workout.lastCompletedSet?.exerciseID == Exercise.benchPress.id)
     }
 
-    @Test func 取り消すと最後のセットだけを消して番号を振り直す() throws {
+    @Test func 取り消すと最後のセットの完了を外し値を残して予定に戻す() throws {
         var workout = Workout.start(name: "W", at: start)
         (workout, _) = try workout.loggingSet(.fixture(reps: 1), for: .benchPress, languageCode: "ja", at: at(1))
         (workout, _) = try workout.loggingSet(.fixture(reps: 2), for: .benchPress, languageCode: "ja", at: at(2))
@@ -91,7 +91,9 @@ struct WorkoutTests {
         #expect(removed.set.reps == 3)
         #expect(updated.completedSetCount == 2)
         let squat = try #require(updated.exercises.first { $0.exerciseID == Exercise.squat.id })
-        #expect(squat.sets.isEmpty)
+        #expect(squat.completedSets.isEmpty)
+        #expect(squat.sets.first?.reps == 3)
+        #expect(squat.sets.first?.completedAt == nil)
     }
 
     @Test func セットが無いと取り消せない() {

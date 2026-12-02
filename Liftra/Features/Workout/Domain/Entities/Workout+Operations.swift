@@ -86,50 +86,82 @@ extension Workout {
         return try withExercise.appendingSet(input, to: target.id, at: date)
     }
 
+    /// 直前に完了したセットの完了を外し、予定のセットに戻す。値は残すので、誤って取り消しても失われない。
     func removingLastSet() throws -> (Workout, LoggedSet) {
         guard isInProgress else { throw WorkoutError.noActiveWorkout }
         guard let last = lastCompletedSet,
-              let exerciseIndex = exercises.firstIndex(where: { $0.id == last.workoutExerciseID }) else {
+              let exerciseIndex = exercises.firstIndex(where: { $0.id == last.workoutExerciseID }),
+              let setIndex = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == last.set.id }) else {
             throw WorkoutError.noSetToUndo
         }
 
         var updated = self
-        let remaining = exercises[exerciseIndex].sets.filter { $0.id != last.set.id }
-        updated.exercises[exerciseIndex].sets = remaining.enumerated().map { index, set in
-            var renumbered = set
-            renumbered.sortOrder = index
-            return renumbered
-        }
+        updated.exercises[exerciseIndex].sets[setIndex].completedAt = nil
         return (updated, last)
     }
 
+    /// 予定のまま残ったセットと、完了したセットの無い種目は残さない。
     /// セットが1つも無いまま終えたトレーニングは「中止」にし、履歴や週の回数に数えない。
     func finished(at date: Date) throws -> Workout {
         guard isInProgress else { throw WorkoutError.noActiveWorkout }
         var updated = self
+        updated.exercises = exercises
+            .map { exercise in
+                var kept = exercise
+                kept.sets = Self.renumbered(exercise.completedSets)
+                return kept
+            }
+            .filter { !$0.sets.isEmpty }
+        updated.activeExerciseID = nil
         updated.finishedAt = date
-        updated.status = completedSetCount > 0 ? .completed : .cancelled
+        updated.status = updated.completedSetCount > 0 ? .completed : .cancelled
         return updated
     }
 
+    /// 種目の最初の予定のセットを埋める。予定が無ければ末尾に追加する（Siri からの記録もここを通る）。
     private func appendingSet(_ input: SetInput, to workoutExerciseID: UUID, at date: Date) throws -> (Workout, LoggedSet) {
         guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else {
             throw WorkoutError.exerciseNotFound
         }
 
         var updated = self
-        let set = WorkoutSet(
-            id: UUID(),
-            sortOrder: exercises[index].sets.count,
-            weightKg: input.weightKg,
-            reps: input.reps,
-            durationSeconds: nil,
-            setType: input.setType,
-            completedAt: date,
-            source: input.source
-        )
-        updated.exercises[index].sets.append(set)
+        let set: WorkoutSet
+        let sets = exercises[index].sets
+        // 同じ種類（ウォームアップ／通常）の予定を優先して埋める。Siri の記録で
+        // ウォームアップの予定が通常セットとして埋まり、集計を狂わせないように（設計書 8.3）。
+        let plannedIndex = sets.firstIndex { $0.completedAt == nil && $0.setType == input.setType }
+            ?? sets.firstIndex { $0.completedAt == nil }
+        if let plannedIndex {
+            var filled = sets[plannedIndex]
+            filled.weightKg = input.weightKg
+            filled.reps = input.reps
+            filled.setType = input.setType
+            filled.completedAt = date
+            filled.source = input.source
+            updated.exercises[index].sets[plannedIndex] = filled
+            set = filled
+        } else {
+            set = WorkoutSet(
+                id: UUID(),
+                sortOrder: exercises[index].sets.count,
+                weightKg: input.weightKg,
+                reps: input.reps,
+                durationSeconds: nil,
+                setType: input.setType,
+                completedAt: date,
+                source: input.source
+            )
+            updated.exercises[index].sets.append(set)
+        }
         updated.activeExerciseID = workoutExerciseID
         return (updated, LoggedSet(workout: updated, exercise: updated.exercises[index], set: set))
+    }
+
+    static func renumbered(_ sets: [WorkoutSet]) -> [WorkoutSet] {
+        sets.enumerated().map { index, set in
+            var renumbered = set
+            renumbered.sortOrder = index
+            return renumbered
+        }
     }
 }

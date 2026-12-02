@@ -36,7 +36,7 @@ struct TranslationCoverageTests {
     ]
 
     static let workoutErrors: [WorkoutError] = [
-        .invalidWeight, .invalidReps, .exerciseNotFound, .workoutAlreadyInProgress,
+        .invalidWeight, .invalidReps, .exerciseNotFound, .setNotFound, .workoutAlreadyInProgress,
         .noActiveWorkout, .noCurrentExercise, .noSetToUndo, .noPreviousSet,
     ]
 
@@ -87,5 +87,22 @@ struct MessagesTests {
         struct InternalError: Error {}
 
         #expect(ErrorMessages.message(for: InternalError()).key == ErrorMessages.unexpected.key)
+    }
+}
+
+struct RoutineTranslationTests {
+    @Test(arguments: [RoutineError.emptyName, .nameTooLong, .invalidSetCount, .routineNotFound])
+    func ルーティンのエラーすべてに日本語の文言がある(error: RoutineError) {
+        let resource = error.localizedStringResource
+        #expect(render(resource, language: "ja") != render(resource, language: "en"), "\(error) に日本語訳がありません")
+    }
+
+    @Test(arguments: SplitTemplate.all.map(\.id))
+    func ひな形の名前と日の名前に日本語訳がある(templateID: String) throws {
+        let template = try #require(SplitTemplate.all.first { $0.id == templateID })
+        #expect(render(template.name, language: "ja") != render(template.name, language: "en"))
+        for day in template.days {
+            #expect(render(day.name, language: "ja") != render(day.name, language: "en"))
+        }
     }
 }

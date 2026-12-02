@@ -40,6 +40,25 @@ struct HomeViewModelTests {
         #expect(viewModel.activeWorkout?.id == first.id)
     }
 
+    @Test func 分割法の次の日を出しその日から始めると予定のセットが並ぶ() async throws {
+        let dependencies = try makeDependencies()
+        let chest = try await dependencies.saveRoutine.execute(.fixture(name: "胸", exercises: [(.benchPress, 3)]))
+        let legs = try await dependencies.saveRoutine.execute(.fixture(name: "脚", muscles: [.quadriceps], exercises: [(.squat, 2)]))
+        let viewModel = HomeViewModel(dependencies: dependencies)
+        await viewModel.load()
+        #expect(viewModel.nextRoutine?.id == chest.id)
+
+        let started = try #require(await viewModel.start(chest))
+        #expect(started.routineID == chest.id)
+        #expect(started.exercises.first?.sets.count == 3)
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        _ = try await dependencies.finishWorkout.execute()
+        await viewModel.load()
+
+        #expect(viewModel.routines.map(\.name) == ["胸", "脚"])
+        #expect(viewModel.nextRoutine?.id == legs.id)
+    }
+
     @Test func Siriで終了された後に押すと手元の古い値ではなく新しく開始する() async throws {
         let dependencies = try makeDependencies()
         let viewModel = HomeViewModel(dependencies: dependencies)
