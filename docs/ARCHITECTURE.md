@@ -14,8 +14,12 @@ Liftra/
 │       ├── Data/          SwiftData の Model と Repository 実装
 │       └── Presentation/  View と ViewModel
 ├── Integrations/   アプリの外との出入口（入口: App Intents。出口: 通知・Live Activities）
-Shared/            アプリと LiftraWidgets（Widget Extension）の両方に入る型。Domain を持ち込まず、表示用の値だけを渡す
 └── Resources/      種目マスタ・文字列カタログ・アセット
+
+Shared/             アプリと LiftraWidgets（Widget Extension）の両方に入るもの:
+                    ActivityAttributes・LiveActivityIntent・Live Activity の表示ビュー。
+                    Domain を持ち込まず表示用の値だけを受け取る。ビューは ActivityViewContext に
+                    依存させない（アプリ側で画像に書き出すため）
 ```
 
 依存の向きは **外側 → Domain**。Domain は誰も知らない。
@@ -55,6 +59,7 @@ Integrations ─┘
 - UseCase は `LiftraTests/Fakes/` のインメモリ実装で検証する。Fake 自体のテストも `Fakes/Tests/` に置く
 - SwiftData の Repository はインメモリの `ModelContainer` で結合テストする
 - Siri・AirPods・ロック画面の挙動は自動テストできない。`docs/DEVELOPMENT.md` のチェックリストで実機確認する
+- Live Activity の見た目は `LiftraTests/Snapshots/` で PNG に書き出す（PR のスクショ用。比較はしない。環境変数 `LIFTRA_SNAPSHOT_DIR` を渡したときだけ動き、CI では無効）
 
 ## 集約と書き込み口（Phase 1）
 
