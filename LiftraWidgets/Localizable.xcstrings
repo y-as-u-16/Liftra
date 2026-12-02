@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ · %@" : { "shouldTranslate" : false },
+    "+30s" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "+30秒" } } } },
+    "Add 30 seconds" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "30秒延長" } } } },
+    "Rest" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩" } } } },
+    "Skip" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップ" } } } },
+    "Skip rest" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩をスキップ" } } } }
+  },
+  "version" : "1.0"
+}

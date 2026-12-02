@@ -47,7 +47,11 @@ struct RootView: View {
         .task {
             guard !hasCheckedActiveWorkout else { return }
             hasCheckedActiveWorkout = true
-            if (try? await dependencies.getActiveWorkout.execute()) != nil {
+            let active = try? await dependencies.getActiveWorkout.execute()
+            // 起動し直したときも、保存されている休憩に合わせて通知と Live Activity を出し直す。
+            await RestTimerNotifications().sync(active)
+            await RestLiveActivityController().sync(active)
+            if active != nil {
                 openWorkout()
             }
         }

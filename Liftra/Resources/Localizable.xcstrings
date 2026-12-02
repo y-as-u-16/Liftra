@@ -1756,6 +1756,26 @@
           }
         }
       }
+    },
+    "Set %lld / %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld sets done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セット完了"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

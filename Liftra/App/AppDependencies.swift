@@ -101,7 +101,10 @@ final class DependencyProvider: Sendable {
         do {
             return DependencyProvider(result: .success(AppDependencies(
                 container: try LiftraModelContainer.make(),
-                onActiveWorkoutChanged: { await RestTimerNotifications().sync($0) }
+                onActiveWorkoutChanged: { workout in
+                    await RestTimerNotifications().sync(workout)
+                    await RestLiveActivityController().sync(workout)
+                }
             )))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))

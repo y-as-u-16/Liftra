@@ -206,3 +206,23 @@ struct RestTranslationTests {
         }
     }
 }
+
+struct RestLiveActivityStateTests {
+    @Test func ロック画面には次のセットと何セット目かを渡す() throws {
+        let routine = Routine.fixture(exercises: [(.benchPress, 3)])
+        var workout = Workout.start(routine: routine, exercises: [.benchPress], previousRecords: [:], languageCode: "ja", at: FixedClock.date)
+        workout = try workout.applying(
+            .completeSet(setID: workout.exercises[0].sets[0].id, weightKg: 60, reps: 8, source: .manual),
+            at: FixedClock.date
+        )
+        let rest = try #require(workout.rest)
+
+        let state = RestLiveActivityController.state(for: workout, rest: rest)
+
+        #expect(state.endsAt == rest.endsAt)
+        #expect(state.startedAt == rest.startedAt)
+        #expect(state.progressText.contains("2"))
+        #expect(state.progressText.contains("3"))
+        #expect(state.nextSetText.contains("ベンチプレス"))
+    }
+}
