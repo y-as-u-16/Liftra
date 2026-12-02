@@ -17,6 +17,14 @@ final class AppDependencies: Sendable {
     let getExercises: GetExercisesUseCase
     let searchExercises: SearchExercisesUseCase
     let addCustomExercise: AddCustomExerciseUseCase
+    let editWorkout: EditWorkoutUseCase
+    let startWorkoutFromRoutine: StartWorkoutFromRoutineUseCase
+    let getRoutines: GetRoutinesUseCase
+    let saveRoutine: SaveRoutineUseCase
+    let deleteRoutine: DeleteRoutineUseCase
+    let reorderRoutines: ReorderRoutinesUseCase
+    let applySplitTemplate: ApplySplitTemplateUseCase
+    let getNextRoutine: GetNextRoutineUseCase
 
     init(
         container: ModelContainer,
@@ -29,6 +37,7 @@ final class AppDependencies: Sendable {
         // リポジトリは1つずつだけ作って共有する。actor を複数作ると直列化が効かなくなる。
         let workouts = SwiftDataWorkoutRepository(modelContainer: container)
         let exercises = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+        let routines = SwiftDataRoutineRepository(modelContainer: container)
 
         startWorkout = StartWorkoutUseCase(workouts: workouts, defaultName: defaultWorkoutName, now: now)
         finishWorkout = FinishWorkoutUseCase(workouts: workouts, now: now)
@@ -56,6 +65,20 @@ final class AppDependencies: Sendable {
         getExercises = GetExercisesUseCase(repository: exercises)
         searchExercises = SearchExercisesUseCase(repository: exercises)
         addCustomExercise = AddCustomExerciseUseCase(repository: exercises, languageCode: languageCode)
+        editWorkout = EditWorkoutUseCase(workouts: workouts, now: now)
+        startWorkoutFromRoutine = StartWorkoutFromRoutineUseCase(
+            workouts: workouts,
+            routines: routines,
+            exercises: exercises,
+            languageCode: languageCode,
+            now: now
+        )
+        getRoutines = GetRoutinesUseCase(routines: routines)
+        saveRoutine = SaveRoutineUseCase(routines: routines)
+        deleteRoutine = DeleteRoutineUseCase(routines: routines)
+        reorderRoutines = ReorderRoutinesUseCase(routines: routines)
+        applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
+        getNextRoutine = GetNextRoutineUseCase(routines: routines, workouts: workouts)
     }
 }
 

@@ -1,13 +1,13 @@
 import Foundation
 import SwiftData
 
-// 設計書 7.6。画面と UseCase は Phase 2 で作るが、後からのスキーマ移行を避けるため
-// 保存の形だけ先に V1 に含めておく。
+// 設計書 7.6。ルーティンの並び順が利用者の分割法になる（docs/DEVELOPMENT.md Phase 2）。
 
 @Model
 final class RoutineModel {
     var id: UUID = UUID()
     var name: String = ""
+    var targetMusclesRaw: [String] = []
     var sortOrder: Int = 0
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
