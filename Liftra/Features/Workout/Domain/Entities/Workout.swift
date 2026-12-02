@@ -13,6 +13,7 @@ struct Workout: Identifiable, Equatable, Sendable {
     var routineID: UUID?
     var note: String?
     var exercises: [WorkoutExercise]
+    var rest: RestTimer? = nil
 
     static func start(name: String, at date: Date, id: UUID = UUID(), routineID: UUID? = nil) -> Workout {
         Workout(

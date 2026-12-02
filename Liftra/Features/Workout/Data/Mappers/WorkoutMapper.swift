@@ -13,7 +13,8 @@ enum WorkoutMapper {
             activeExerciseID: model.activeExerciseID,
             routineID: model.routineID,
             note: model.note,
-            exercises: (model.exercises ?? []).sorted { $0.sortOrder < $1.sortOrder }.map(domain(from:))
+            exercises: (model.exercises ?? []).sorted { $0.sortOrder < $1.sortOrder }.map(domain(from:)),
+            rest: restTimer(from: model)
         )
     }
 
@@ -27,6 +28,9 @@ enum WorkoutMapper {
         changed.set(model, \.activeExerciseID, workout.activeExerciseID)
         changed.set(model, \.routineID, workout.routineID)
         changed.set(model, \.note, workout.note)
+        changed.set(model, \.restExerciseID, workout.rest?.workoutExerciseID)
+        changed.set(model, \.restStartedAt, workout.rest?.startedAt)
+        changed.set(model, \.restEndsAt, workout.rest?.endsAt)
         if changed.any { model.updatedAt = now }
 
         let existing = byID(model.exercises ?? [])
@@ -125,5 +129,14 @@ enum WorkoutMapper {
         for model in current where !keptIDs.contains(model.id) {
             context.delete(model)
         }
+    }
+}
+
+extension WorkoutMapper {
+    fileprivate static func restTimer(from model: WorkoutModel) -> RestTimer? {
+        guard let exerciseID = model.restExerciseID, let startedAt = model.restStartedAt, let endsAt = model.restEndsAt else {
+            return nil
+        }
+        return RestTimer(workoutExerciseID: exerciseID, startedAt: startedAt, endsAt: endsAt)
     }
 }

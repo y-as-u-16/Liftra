@@ -8,4 +8,5 @@ enum WorkoutError: Error, Equatable, Sendable {
     case noCurrentExercise
     case noSetToUndo
     case noPreviousSet
+    case noRestTimer
 }

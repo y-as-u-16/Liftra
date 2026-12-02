@@ -15,6 +15,11 @@ struct LiftraApp: App {
         self.provider = provider
         // Siri はアプリを画面なしで起動して Intent を実行する。そのときも init は通るので、ここで登録する。
         AppDependencyManager.shared.add(dependency: provider)
+        // ロック画面の +30 秒・スキップはアプリのプロセスで実行される（LiveActivityIntent）。
+        AppDependencyManager.shared.add(dependency: RestTimerControl(
+            extend: { _ = try await provider.dependencies().restTimer.extend() },
+            skip: { _ = try await provider.dependencies().restTimer.skip() }
+        ))
     }
 
     var body: some Scene {
