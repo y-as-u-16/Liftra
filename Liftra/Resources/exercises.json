@@ -1,0 +1,82 @@
+[
+  {
+    "id": "barbell_bench_press",
+    "names": { "ja": "ベンチプレス", "en": "Barbell Bench Press" },
+    "aliases": { "ja": ["ベンチ", "バーベルベンチプレス"], "en": ["Bench", "Bench Press"] },
+    "muscleGroup": "chest",
+    "equipment": "barbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "incline_dumbbell_press",
+    "names": { "ja": "インクラインダンベルプレス", "en": "Incline Dumbbell Press" },
+    "aliases": { "ja": ["インクラインプレス", "インクライン"], "en": ["Incline Press", "Incline"] },
+    "muscleGroup": "chest",
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "barbell_squat",
+    "names": { "ja": "スクワット", "en": "Barbell Squat" },
+    "aliases": { "ja": ["バーベルスクワット", "バックスクワット"], "en": ["Squat", "Back Squat"] },
+    "muscleGroup": "quadriceps",
+    "equipment": "barbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "barbell_deadlift",
+    "names": { "ja": "デッドリフト", "en": "Deadlift" },
+    "aliases": { "ja": ["デッド"], "en": ["Barbell Deadlift"] },
+    "muscleGroup": "back",
+    "equipment": "barbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "overhead_press",
+    "names": { "ja": "ショルダープレス", "en": "Overhead Press" },
+    "aliases": { "ja": ["オーバーヘッドプレス"], "en": ["Shoulder Press", "OHP"] },
+    "muscleGroup": "shoulders",
+    "equipment": "barbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "lat_pulldown",
+    "names": { "ja": "ラットプルダウン", "en": "Lat Pulldown" },
+    "aliases": { "ja": ["ラットプル"], "en": ["Pulldown"] },
+    "muscleGroup": "back",
+    "equipment": "cable",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "bent_over_row",
+    "names": { "ja": "ベントオーバーロー", "en": "Bent-Over Row" },
+    "aliases": { "ja": ["ベントロー", "バーベルロー"], "en": ["Barbell Row"] },
+    "muscleGroup": "back",
+    "equipment": "barbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "side_raise",
+    "names": { "ja": "サイドレイズ", "en": "Lateral Raise" },
+    "aliases": { "ja": ["ラテラルレイズ"], "en": ["Side Raise"] },
+    "muscleGroup": "shoulders",
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "dumbbell_curl",
+    "names": { "ja": "アームカール", "en": "Dumbbell Curl" },
+    "aliases": { "ja": ["ダンベルカール", "カール"], "en": ["Biceps Curl", "Curl"] },
+    "muscleGroup": "biceps",
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps"
+  },
+  {
+    "id": "leg_press",
+    "names": { "ja": "レッグプレス", "en": "Leg Press" },
+    "aliases": { "ja": [], "en": [] },
+    "muscleGroup": "quadriceps",
+    "equipment": "machine",
+    "trackingType": "weightAndReps"
+  }
+]

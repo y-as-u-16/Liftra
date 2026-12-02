@@ -1,0 +1,56 @@
+# Architecture
+
+Liftra のレイヤー構成と依存ルール。**番号付きのルールは `scripts/check-architecture.sh` が CI（Guards）で検査する。** コード中のコメントからは「ARCHITECTURE.md #5」のように参照する。
+
+## レイヤー
+
+```
+Liftra/
+├── App/            起動と Composition Root（AppDependencies）
+├── Core/           横断的な部品（Persistence: ModelContainer、Localization: 文言）
+├── Features/
+│   └── <Feature>/
+│       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
+│       ├── Data/          SwiftData の Model と Repository 実装
+│       └── Presentation/  View と ViewModel
+├── Integrations/   アプリの外からの入口（App Intents。今後 Widget・Live Activities）
+└── Resources/      種目マスタ・文字列カタログ・アセット
+```
+
+依存の向きは **外側 → Domain**。Domain は誰も知らない。
+
+```
+Presentation ─┐
+              ├─→ UseCase（Domain）─→ Repository protocol（Domain）←── Data（実装）
+Integrations ─┘
+```
+
+**画面から操作しても Siri から操作しても、同じ UseCase を通る**（設計書 6.2）。記録のルール（重量の範囲・種目の解決・保存の直列化）を1か所に保つため。
+
+## ルール
+
+| # | ルール | 理由 |
+| --- | --- | --- |
+| 1 | Domain は SwiftUI / SwiftData / UIKit / AppIntents などを import しない | フレームワークを差し替えても Domain が巻き込まれない。単体テストが速い |
+| 2 | Domain の型に `@Model` を付けない | 永続化の都合（Optional・既定値）が業務ルールに漏れる |
+| 3 | Domain は利用者向けの文言を持たない。文言は `Core/Localization` に置く | 多言語化と Siri の読み上げを1か所で管理する |
+| 4 | Presentation から SwiftData（`@Query` / `ModelContext` など）を直接使わない | 画面が DB の形に縛られる。Siri と別ルールの記録経路ができてしまう |
+| 5 | Integrations（App Intents など）は UseCase だけを呼ぶ。Repository や SwiftData を直接触らない | Siri 経由の記録が画面と別のルールで保存されるのを防ぐ |
+| 6 | Domain は Data・Presentation・Integrations・App の型を参照しない | 単一ターゲットでは import 不要なため、コンパイラが逆流を検出しない |
+| 7 | Repository は集約単位（`WorkoutSetRepository`）。画面単位（`HistoryRepository`）にしない | 画面ごとに保存経路が増え、ルールが分散する |
+| 8 | SwiftData の Model に unique 制約を付けず、全項目に既定値を置く | 将来の CloudKit 同期（設計書 13.2）が unique 制約と既定値なしの属性を受け付けない |
+
+## 並行性
+
+- **Swift 6 言語モード**（厳格な並行性チェック）。ビルドが通れば、データ競合の多くはコンパイラが検出済み
+- Repository の実装は **actor**。Siri と画面から同時に保存されても直列化される（設計書 8.4）
+- **Repository のインスタンスは `AppDependencies` で1つずつだけ作る。** actor を複数作ると、それぞれが別の順番待ち列を持つため直列化が効かない
+- 「取得してから削除」のように2手に分かれる操作は、Repository の1メソッドにまとめる（`deleteLatest()`）。actor のメソッド同士の間には他の処理が割り込めるため
+- 既定のアクター隔離は `MainActor` にしていない。Domain・Data・Intents は main 以外で動くため、既定を MainActor にすると全体に `nonisolated` が必要になる。ViewModel には明示的に `@MainActor` を付ける
+
+## テスト
+
+- **Swift Testing**（`@Test` / `#expect`）。テスト名は日本語で、何を保証するかを書く
+- UseCase は `LiftraTests/Fakes/` のインメモリ実装で検証する。Fake 自体のテストも `Fakes/Tests/` に置く
+- SwiftData の Repository はインメモリの `ModelContainer` で結合テストする
+- Siri・AirPods・ロック画面の挙動は自動テストできない。`docs/DEVELOPMENT.md` のチェックリストで実機確認する

@@ -1,0 +1,77 @@
+# Development
+
+## 必要なもの
+
+- Xcode 26 以降（iOS 18 SDK 以上）
+- 実機確認には iPhone（Siri を有効にしたもの）
+
+## ビルドとテスト
+
+```bash
+# 依存方向と機密情報の検査（CI の Guards と同じ）
+./scripts/check-architecture.sh && ./scripts/check-no-secrets.sh
+
+# ユニットテスト（CI の Build & Test と同じ）
+xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:LiftraTests
+```
+
+## 開発の流れ
+
+`~/dev/personal/product-lab/_reference/ios-bootstrap/07-workflow.md` と同じ。
+
+1. Issue を立てる（背景・やること・完了条件）
+2. `<type>/<Issue番号>-<slug>` のブランチを切る
+3. 実装 → 検査 → テストを緑にする
+4. PR 本文に `Closes #N` を書く（複数なら `Closes #1, closes #2`）
+5. `gh pr checks <番号> --watch` で緑を確認してから `gh pr merge <番号> --squash --delete-branch --admin`
+
+**CD を入れた後は、PR 1本 = TestFlight アップロード1回になる。** 関連する Issue は1本の PR にまとめる。
+
+## 公開リポジトリの注意
+
+- `DEVELOPMENT_TEAM` は `project.pbxproj` で空に保つ。Xcode で開くと書き戻されるので、Guards が落ちたら `git checkout -- Liftra.xcodeproj/project.pbxproj`
+- Xcode で新規 Swift ファイルを作ると、先頭に実名入りの `// Created by ...` が入る。消してからコミットする（Guards が検出する）
+
+## Phase 0：Siri 連携の検証（Issue #2）
+
+### 実装したもの
+
+| Intent | フレーズ（英語） | フレーズ（日本語） |
+| --- | --- | --- |
+| `LogSetIntent` | Log ‹種目› in Liftra | Liftraで‹種目›を記録 |
+| `LogCurrentExerciseSetIntent` | Log a set in Liftra | Liftraでセットを記録 |
+| `RepeatLastSetIntent` | Repeat last set in Liftra / Same again in Liftra | Liftraで前回と同じセットを記録 / Liftraでもう1セット |
+| `UndoLastSetIntent` | Undo last set in Liftra | Liftraで直前のセットを取り消して |
+
+- フレーズに埋め込めるのは種目（`AppEntity`）だけ。**重量と回数は Siri が続けて聞き返す**（App Shortcuts の仕様）
+- 種目は正式名に加えてエイリアス（「ベンチ」「Bench」など）でも解決する。ひらがな・半角・空白の揺れも吸収する
+- Phase 0 では Workout（セッション）を持たず、セットを直接保存している。Workout / WorkoutExercise は Phase 1 で導入する（設計書 7 章）
+- Siri が日本語で「Liftra」を聞き取れない場合に備え、`Info.plist` の `INAlternativeAppNames` に「リフトラ」を登録してある
+
+### 実機で確かめること（設計書 4.6）
+
+実機にインストールし、**一度アプリを開いてから**試す（標準種目はアプリ初回起動時ではなく、最初の問い合わせ時に投入される）。結果は Issue #2 にコメントで残す。
+
+- [ ] **1発話で取れるか**：「Liftraでベンチプレスを記録」→ 重量・回数を聞き返されて記録できる
+  - [ ] 「Liftraでベンチプレス75キロ4回を記録」のように一気に言った場合、重量・回数まで取れるか（取れない想定。取れなければ聞き返しで運用）
+- [ ] **AirPods から**：iPhone をポケットに入れたまま、AirPods 経由の Siri で記録できる
+- [ ] **ロック中**：画面ロック中に記録できるか。ロック解除を求められるか（端末設定「ロック中に Siri を許可」に依存）
+- [ ] **画面を開かずに**：記録時にアプリが前面に出てこない
+- [ ] **日本語・英語**：端末の言語を切り替えて両方で記録できる。Siri の応答文がその言語になる
+- [ ] **カスタム種目**：アプリで追加した種目名を Siri が認識する（追加直後に反映されるか、時間がかかるか）
+- [ ] **アプリ名の聞き取り**：日本語 Siri が「Liftra」「リフトラ」を正しく聞き取るか
+- [ ] **取り消し**：「Liftraで直前のセットを取り消して」で直前の1件だけが消える
+- [ ] **画面への反映**：Siri で記録した後にアプリを開くと一覧に出ている（Siri 経由は波形アイコン付き）
+
+### 既知の課題（Phase 1 で対応）
+
+- **保存先を開けないと起動時に落ちる**（`AppDependencies.live()` の `fatalError`）。Siri から起動された場合も落ちるため、失敗を画面と Siri の応答で伝える形にする
+- **「前回と同じ」「今の種目で記録」は読み取りと保存が別の操作**。同時に取り消しが走ると、取り消したセットを再記録しうる。Repository に1操作としてまとめる
+- **カスタム種目の重複チェックと追加が別の操作**。同時に同名を追加すると重複しうる（今は画面からしか呼ばれないため実害は小さい）
+- **ロック中の実行を許可している**（`authenticationPolicy` は既定の `.alwaysAllowed`）。ジムで端末を出さずに記録するための意図的な選択だが、記録の取り消しもロック中にできる。実機検証の結果で見直す
+
+### 検証結果で決めること
+
+- 1発話で取れない場合：`LogCurrentExerciseSetIntent`（種目を保持して重量・回数だけ）を主経路にするか
+- ロック中に使えない場合：ウィジェット・アクションボタン（設計書 4.7）の優先度を上げるか

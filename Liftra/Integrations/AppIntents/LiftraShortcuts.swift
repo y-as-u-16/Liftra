@@ -1,0 +1,43 @@
+import AppIntents
+
+// フレーズには必ずアプリ名を含める決まりがある。また、フレーズに埋め込めるのは
+// AppEntity / AppEnum の引数だけで、重量・回数（Double / Int）は Siri が後から聞き返す。
+// 日本語のフレーズは AppShortcuts.xcstrings で与える。
+struct LiftraShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: LogSetIntent(),
+            phrases: [
+                "Log \(\.$exercise) in \(.applicationName)",
+                "Record \(\.$exercise) in \(.applicationName)",
+            ],
+            shortTitle: "Log Set",
+            systemImageName: "dumbbell"
+        )
+        AppShortcut(
+            intent: LogCurrentExerciseSetIntent(),
+            phrases: [
+                "Log a set in \(.applicationName)",
+            ],
+            shortTitle: "Log Set for Current Exercise",
+            systemImageName: "plus.circle"
+        )
+        AppShortcut(
+            intent: RepeatLastSetIntent(),
+            phrases: [
+                "Repeat last set in \(.applicationName)",
+                "Same again in \(.applicationName)",
+            ],
+            shortTitle: "Repeat Last Set",
+            systemImageName: "arrow.clockwise"
+        )
+        AppShortcut(
+            intent: UndoLastSetIntent(),
+            phrases: [
+                "Undo last set in \(.applicationName)",
+            ],
+            shortTitle: "Undo Last Set",
+            systemImageName: "arrow.uturn.backward"
+        )
+    }
+}
