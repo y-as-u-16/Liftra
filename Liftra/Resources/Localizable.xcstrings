@@ -1,98 +1,942 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@ kg × %lld reps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@kg × %2$lld回" } } } },
-    "%lld / %lld" : { "shouldTranslate" : false },
-    "%lld sets · %@" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld セット · %2$@" } } } },
-    "%lld sets logged." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld セットを記録しました。" } } } },
-    "A workout is already in progress." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "すでにトレーニング中です。" } } } },
-    "Add Exercise" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目を追加" } } } },
-    "Add an exercise to start logging." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目を追加して記録を始めましょう。" } } } },
-    "Analytics" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "分析" } } } },
-    "Back" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "背中" } } } },
-    "Barbell" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "バーベル" } } } },
-    "Biceps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "上腕二頭筋" } } } },
-    "Bodyweight" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "自重" } } } },
-    "Cable" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ケーブル" } } } },
-    "Calves" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ふくらはぎ" } } } },
-    "Can't Open Your Data" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "データを開けません" } } } },
-    "Cancel" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "キャンセル" } } } },
-    "Chest" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "胸" } } } },
-    "Close" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "閉じる" } } } },
-    "Coming in a later phase." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "今後のアップデートで追加します。" } } } },
-    "Complete Set" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "セットを完了" } } } },
-    "Core" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "体幹" } } } },
-    "Couldn't find that exercise." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "その種目が見つかりませんでした。" } } } },
-    "Couldn't open your workout data. Please restart Liftra." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "記録データを開けませんでした。Liftraを再起動してください。" } } } },
-    "Create “%@”" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "「%@」を作成" } } } },
-    "Dumbbell" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ダンベル" } } } },
-    "Ended the workout. It had no sets, so it won't be saved to your history." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "セットが無かったため、記録せずに終了しました。" } } } },
-    "Enter an exercise name." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目名を入力してください。" } } } },
-    "Enter the weight and reps as numbers." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量と回数を数字で入力してください。" } } } },
-    "Exercise" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目" } } } },
-    "Exercise names can be up to 40 characters." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目名は40文字までです。" } } } },
-    "Finish" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "終了" } } } },
-    "Finish Workout" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを終了" } } } },
-    "Finish this workout?" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを終了しますか？" } } } },
-    "Finished your workout: %lld sets." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを終了しました。合計 %lld セットです。" } } } },
-    "Finishes the workout in progress." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "実施中のトレーニングを終了します。" } } } },
-    "Full Body" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "全身" } } } },
-    "Glutes" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "臀部" } } } },
-    "Hamstrings" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ハムストリングス" } } } },
-    "History" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "履歴" } } } },
-    "Home" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ホーム" } } } },
-    "How many kilograms?" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "何キロですか？" } } } },
-    "How many reps?" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "何回ですか？" } } } },
-    "Kettlebell" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ケトルベル" } } } },
-    "Log ${exercise}: ${weight} kg × ${reps} reps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "${exercise}を${weight}kg × ${reps}回で記録" } } } },
-    "Log ${weight} kg × ${reps} reps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "${weight}kg × ${reps}回を記録" } } } },
-    "Log Set" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "セットを記録" } } } },
-    "Log Set for Current Exercise" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "今の種目でセットを記録" } } } },
-    "Logged %@: %@ kg × %lld reps." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@kg × %3$lld回を記録しました。" } } } },
-    "Logged with Siri" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "Siri で記録" } } } },
-    "Logs a completed set with an exercise, weight and reps." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目・重量・回数を指定して、完了したセットを記録します。" } } } },
-    "Logs the same exercise, weight and reps as your last set." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前のセットと同じ種目・重量・回数で記録します。" } } } },
-    "Logs weight and reps for the exercise you logged last." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前に記録した種目で、重量と回数を記録します。" } } } },
-    "Lower Body" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "下半身" } } } },
-    "Machine" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "マシン" } } } },
-    "My Routines" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "マイルーティン" } } } },
-    "No exercise selected yet. Log a set with an exercise name first." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだ種目が決まっていません。先に種目名を付けて記録してください。" } } } },
-    "No routines yet." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "ルーティンはまだありません。" } } } },
-    "No workout is in progress." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "実施中のトレーニングがありません。" } } } },
-    "No Workouts Yet" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだトレーニングがありません" } } } },
-    "OK" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "OK" } } } },
-    "Other" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "その他" } } } },
-    "Previous: %@" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "前回: %@" } } } },
-    "Quads" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "大腿四頭筋" } } } },
-    "Recent Workouts" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "最近のトレーニング" } } } },
-    "Removed %@: %@ kg × %lld reps." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@kg × %3$lld回を取り消しました。" } } } },
-    "Removes the set you logged last." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前に記録したセットを取り消します。" } } } },
-    "Repeat Last Set" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "前回と同じセットを記録" } } } },
-    "Reps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "回数" } } } },
-    "Reps must be between 1 and 999." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "回数は1〜999回で指定してください。" } } } },
-    "Resume Workout · %@" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを再開 · %@" } } } },
-    "Search exercises" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目を検索" } } } },
-    "Settings" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定" } } } },
-    "Shoulders" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "肩" } } } },
-    "Something went wrong" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした" } } } },
-    "Something went wrong. Please try again." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした。もう一度お試しください。" } } } },
-    "Start Workout" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを開始" } } } },
-    "Started your workout." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニングを開始しました。" } } } },
-    "Starts a new workout." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいトレーニングを開始します。" } } } },
-    "There are no sets to repeat yet." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだ繰り返せるセットがありません。" } } } },
-    "There's no set to undo in this workout." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "このトレーニングに取り消せるセットがありません。" } } } },
-    "This Week" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "今週" } } } },
-    "This week: %lld of %lld workouts" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "今週 %1$lld / %2$lld 回" } } } },
-    "Triceps" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "上腕三頭筋" } } } },
-    "Undo Last Set" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前のセットを取り消す" } } } },
-    "Upper Body" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "上半身" } } } },
-    "Weight (kg)" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量（kg）" } } } },
-    "Weight must be between 0 and 1,000 kg." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量は0〜1,000kgで指定してください。" } } } },
-    "Which exercise?" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "どの種目ですか？" } } } },
-    "Workout" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "トレーニング" } } } },
-    "Workouts" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "回" } } } },
-    "Your finished workouts will appear here." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "終えたトレーニングがここに表示されます。" } } } },
-    "“%@” is already in your exercises." : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "「%@」はすでに登録されています。" } } } }
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ kg × %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@kg × %2$lld回"
+          }
+        }
+      }
+    },
+    "%lld / %lld": {
+      "shouldTranslate": false
+    },
+    "%lld sets · %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld セット · %2$@"
+          }
+        }
+      }
+    },
+    "%lld sets logged.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セットを記録しました。"
+          }
+        }
+      }
+    },
+    "A workout is already in progress.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでにトレーニング中です。"
+          }
+        }
+      }
+    },
+    "Add Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を追加"
+          }
+        }
+      }
+    },
+    "Add an exercise to start logging.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を追加して記録を始めましょう。"
+          }
+        }
+      }
+    },
+    "Analytics": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分析"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背中"
+          }
+        }
+      }
+    },
+    "Barbell": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バーベル"
+          }
+        }
+      }
+    },
+    "Biceps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上腕二頭筋"
+          }
+        }
+      }
+    },
+    "Bodyweight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自重"
+          }
+        }
+      }
+    },
+    "Cable": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ケーブル"
+          }
+        }
+      }
+    },
+    "Calves": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふくらはぎ"
+          }
+        }
+      }
+    },
+    "Can't Open Your Data": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データを開けません"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        }
+      }
+    },
+    "Chest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        }
+      }
+    },
+    "Coming in a later phase.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今後のアップデートで追加します。"
+          }
+        }
+      }
+    },
+    "Complete Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットを完了"
+          }
+        }
+      }
+    },
+    "Core": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体幹"
+          }
+        }
+      }
+    },
+    "Couldn't find that exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その種目が見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn't open your workout data. Please restart Liftra.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録データを開けませんでした。Liftraを再起動してください。"
+          }
+        }
+      }
+    },
+    "Create “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を作成"
+          }
+        }
+      }
+    },
+    "Dumbbell": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダンベル"
+          }
+        }
+      }
+    },
+    "Ended the workout. It had no sets, so it won't be saved to your history.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットが無かったため、記録せずに終了しました。"
+          }
+        }
+      }
+    },
+    "Enter an exercise name.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目名を入力してください。"
+          }
+        }
+      }
+    },
+    "Enter the weight and reps as numbers.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量と回数を数字で入力してください。"
+          }
+        }
+      }
+    },
+    "Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目"
+          }
+        }
+      }
+    },
+    "Exercise names can be up to 40 characters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目名は40文字までです。"
+          }
+        }
+      }
+    },
+    "Finish": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終了"
+          }
+        }
+      }
+    },
+    "Finish Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを終了"
+          }
+        }
+      }
+    },
+    "Finish this workout?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを終了しますか？"
+          }
+        }
+      }
+    },
+    "Finished your workout: %lld sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを終了しました。合計 %lld セットです。"
+          }
+        }
+      }
+    },
+    "Finishes the workout in progress.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実施中のトレーニングを終了します。"
+          }
+        }
+      }
+    },
+    "Full Body": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身"
+          }
+        }
+      }
+    },
+    "Glutes": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "臀部"
+          }
+        }
+      }
+    },
+    "Hamstrings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハムストリングス"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "履歴"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム"
+          }
+        }
+      }
+    },
+    "How many kilograms?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何キロですか？"
+          }
+        }
+      }
+    },
+    "How many reps?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何回ですか？"
+          }
+        }
+      }
+    },
+    "Kettlebell": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ケトルベル"
+          }
+        }
+      }
+    },
+    "Log ${exercise}: ${weight} kg × ${reps} reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${exercise}を${weight}kg × ${reps}回で記録"
+          }
+        }
+      }
+    },
+    "Log ${weight} kg × ${reps} reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${weight}kg × ${reps}回を記録"
+          }
+        }
+      }
+    },
+    "Log Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットを記録"
+          }
+        }
+      }
+    },
+    "Log Set for Current Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の種目でセットを記録"
+          }
+        }
+      }
+    },
+    "Logged %@: %@ kg × %lld reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@kg × %3$lld回を記録しました。"
+          }
+        }
+      }
+    },
+    "Logged with Siri": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri で記録"
+          }
+        }
+      }
+    },
+    "Logs a completed set with an exercise, weight and reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目・重量・回数を指定して、完了したセットを記録します。"
+          }
+        }
+      }
+    },
+    "Logs the same exercise, weight and reps as your last set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前のセットと同じ種目・重量・回数で記録します。"
+          }
+        }
+      }
+    },
+    "Logs weight and reps for the exercise you logged last.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前に記録した種目で、重量と回数を記録します。"
+          }
+        }
+      }
+    },
+    "Lower Body": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下半身"
+          }
+        }
+      }
+    },
+    "Machine": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マシン"
+          }
+        }
+      }
+    },
+    "My Routines": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイルーティン"
+          }
+        }
+      }
+    },
+    "No exercise selected yet. Log a set with an exercise name first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ種目が決まっていません。先に種目名を付けて記録してください。"
+          }
+        }
+      }
+    },
+    "No routines yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーティンはまだありません。"
+          }
+        }
+      }
+    },
+    "No workout is in progress.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実施中のトレーニングがありません。"
+          }
+        }
+      }
+    },
+    "No Workouts Yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだトレーニングがありません"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        }
+      }
+    },
+    "Previous: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回: %@"
+          }
+        }
+      }
+    },
+    "Quads": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大腿四頭筋"
+          }
+        }
+      }
+    },
+    "Recent Workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のトレーニング"
+          }
+        }
+      }
+    },
+    "Removed %@: %@ kg × %lld reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@kg × %3$lld回を取り消しました。"
+          }
+        }
+      }
+    },
+    "Removes the set you logged last.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前に記録したセットを取り消します。"
+          }
+        }
+      }
+    },
+    "Repeat Last Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回と同じセットを記録"
+          }
+        }
+      }
+    },
+    "Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数"
+          }
+        }
+      }
+    },
+    "Reps must be between 1 and 999.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数は1〜999回で指定してください。"
+          }
+        }
+      }
+    },
+    "Resume Workout · %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを再開 · %@"
+          }
+        }
+      }
+    },
+    "Search exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を検索"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定"
+          }
+        }
+      }
+    },
+    "Shoulders": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肩"
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいきませんでした"
+          }
+        }
+      }
+    },
+    "Something went wrong. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいきませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Start Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを開始"
+          }
+        }
+      }
+    },
+    "Started your workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを開始しました。"
+          }
+        }
+      }
+    },
+    "Starts a new workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいトレーニングを開始します。"
+          }
+        }
+      }
+    },
+    "There are no sets to repeat yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ繰り返せるセットがありません。"
+          }
+        }
+      }
+    },
+    "There's no set to undo in this workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングに取り消せるセットがありません。"
+          }
+        }
+      }
+    },
+    "This Week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週"
+          }
+        }
+      }
+    },
+    "This week: %lld of %lld workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週 %1$lld / %2$lld 回"
+          }
+        }
+      }
+    },
+    "Triceps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上腕三頭筋"
+          }
+        }
+      }
+    },
+    "Undo Last Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前のセットを取り消す"
+          }
+        }
+      }
+    },
+    "Upper Body": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上半身"
+          }
+        }
+      }
+    },
+    "Weight (kg)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量（kg）"
+          }
+        }
+      }
+    },
+    "Weight must be between 0 and 1,000 kg.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量は0〜1,000kgで指定してください。"
+          }
+        }
+      }
+    },
+    "Which exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの種目ですか？"
+          }
+        }
+      }
+    },
+    "Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニング"
+          }
+        }
+      }
+    },
+    "Workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回"
+          }
+        }
+      }
+    },
+    "Your finished workouts will appear here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終えたトレーニングがここに表示されます。"
+          }
+        }
+      }
+    },
+    "“%@” is already in your exercises.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はすでに登録されています。"
+          }
+        }
+      }
+    },
+    "No sets yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだセットがありません。"
+          }
+        }
+      }
+    },
+    "Current exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の種目"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "shouldTranslate": false
+    }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

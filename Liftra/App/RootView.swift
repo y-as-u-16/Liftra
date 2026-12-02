@@ -6,7 +6,8 @@ struct RootView: View {
 
     @State private var homeViewModel: HomeViewModel
     @State private var historyViewModel: HistoryViewModel
-    @State private var isShowingWorkout = false
+    // 画面を開いている間は同じ ViewModel を使う。描画のたびに作り直すと入力途中の値が消える。
+    @State private var workoutViewModel: ActiveWorkoutViewModel?
     @State private var hasCheckedActiveWorkout = false
 
     init(dependencies: AppDependencies, onExercisesChanged: @escaping @MainActor () -> Void) {
@@ -19,7 +20,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             Tab("Home", systemImage: "house") {
-                HomeView(viewModel: homeViewModel) { isShowingWorkout = true }
+                HomeView(viewModel: homeViewModel) { openWorkout() }
             }
             Tab("History", systemImage: "calendar") {
                 HistoryView(viewModel: historyViewModel)
@@ -31,19 +32,29 @@ struct RootView: View {
                 ComingSoonView(title: "Settings", systemImage: "gearshape")
             }
         }
-        .fullScreenCover(isPresented: $isShowingWorkout, onDismiss: refresh) {
-            ActiveWorkoutView(
-                viewModel: ActiveWorkoutViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged)
-            )
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { workoutViewModel != nil },
+                set: { if !$0 { workoutViewModel = nil } }
+            ),
+            onDismiss: refresh
+        ) {
+            if let workoutViewModel {
+                ActiveWorkoutView(viewModel: workoutViewModel)
+            }
         }
         // 設計書 3.3「アプリ強制終了後もトレーニングを復元可能」。起動時に実施中があれば開き直す。
         .task {
             guard !hasCheckedActiveWorkout else { return }
             hasCheckedActiveWorkout = true
             if (try? await dependencies.getActiveWorkout.execute()) != nil {
-                isShowingWorkout = true
+                openWorkout()
             }
         }
+    }
+
+    private func openWorkout() {
+        workoutViewModel = ActiveWorkoutViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged)
     }
 
     private func refresh() {
