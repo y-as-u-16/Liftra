@@ -33,12 +33,16 @@ extension Workout {
             }
         case .completeSet(let setID, let weightKg, let reps, let source):
             let input = try SetInput(weightKg: weightKg, reps: reps, source: source).validated()
-            return try updatingSet(setID, activates: true) { set in
+            var completed = try updatingSet(setID, activates: true) { set in
                 set.weightKg = input.weightKg
                 set.reps = input.reps
                 set.source = input.source
                 set.completedAt = date
             }
+            if let exercise = completed.activeExercise {
+                completed.rest = Self.rest(after: exercise, at: date)
+            }
+            return completed
         case .uncompleteSet(let setID):
             return try updatingSet(setID) { $0.completedAt = nil }
         case .toggleWarmup(let setID):

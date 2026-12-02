@@ -97,6 +97,7 @@ extension Workout {
 
         var updated = self
         updated.exercises[exerciseIndex].sets[setIndex].completedAt = nil
+        updated.rest = nil
         return (updated, last)
     }
 
@@ -113,6 +114,7 @@ extension Workout {
             }
             .filter { !$0.sets.isEmpty }
         updated.activeExerciseID = nil
+        updated.rest = nil
         updated.finishedAt = date
         updated.status = updated.completedSetCount > 0 ? .completed : .cancelled
         return updated
@@ -154,6 +156,8 @@ extension Workout {
             updated.exercises[index].sets.append(set)
         }
         updated.activeExerciseID = workoutExerciseID
+        // 設計書 5 章「セット完了時に休憩を自動開始」。画面と Siri のどちらで記録してもここを通る。
+        updated.rest = Self.rest(after: updated.exercises[index], at: date)
         return (updated, LoggedSet(workout: updated, exercise: updated.exercises[index], set: set))
     }
 
@@ -163,5 +167,12 @@ extension Workout {
             renumbered.sortOrder = index
             return renumbered
         }
+    }
+}
+
+extension Workout {
+    static func rest(after exercise: WorkoutExercise, at date: Date) -> RestTimer {
+        let seconds = min(max(exercise.restSeconds, 1), RestTimer.maxSeconds)
+        return RestTimer(workoutExerciseID: exercise.id, startedAt: date, endsAt: date.addingTimeInterval(TimeInterval(seconds)))
     }
 }

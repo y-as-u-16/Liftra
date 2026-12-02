@@ -25,6 +25,7 @@ final class AppDependencies: Sendable {
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
     let getNextRoutine: GetNextRoutineUseCase
+    let restTimer: RestTimerUseCase
 
     init(
         container: ModelContainer,
@@ -32,10 +33,14 @@ final class AppDependencies: Sendable {
         languageCode: String = AppLanguage.currentCode,
         defaultWorkoutName: String = String(localized: "Workout"),
         calendar: Calendar = .autoupdatingCurrent,
-        now: @escaping @Sendable () -> Date = Date.init
+        now: @escaping @Sendable () -> Date = Date.init,
+        onActiveWorkoutChanged: @escaping @Sendable (Workout?) async -> Void = { _ in }
     ) {
         // リポジトリは1つずつだけ作って共有する。actor を複数作ると直列化が効かなくなる。
-        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
+        let workouts = NotifyingWorkoutRepository(
+            inner: SwiftDataWorkoutRepository(modelContainer: container),
+            onActiveWorkoutChanged: onActiveWorkoutChanged
+        )
         let exercises = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
         let routines = SwiftDataRoutineRepository(modelContainer: container)
 
@@ -79,6 +84,7 @@ final class AppDependencies: Sendable {
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
         getNextRoutine = GetNextRoutineUseCase(routines: routines, workouts: workouts)
+        restTimer = RestTimerUseCase(workouts: workouts, now: now)
     }
 }
 
@@ -93,7 +99,10 @@ final class DependencyProvider: Sendable {
 
     static func live() -> DependencyProvider {
         do {
-            return DependencyProvider(result: .success(AppDependencies(container: try LiftraModelContainer.make())))
+            return DependencyProvider(result: .success(AppDependencies(
+                container: try LiftraModelContainer.make(),
+                onActiveWorkoutChanged: { await RestTimerNotifications().sync($0) }
+            )))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))
         }

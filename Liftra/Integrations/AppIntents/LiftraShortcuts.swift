@@ -55,5 +55,29 @@ struct LiftraShortcuts: AppShortcutsProvider {
             shortTitle: "Undo Last Set",
             systemImageName: "arrow.uturn.backward"
         )
+        AppShortcut(
+            intent: ExtendRestTimerIntent(),
+            phrases: ["Extend my rest in \(.applicationName)"],
+            shortTitle: "Extend Rest",
+            systemImageName: "plus.circle"
+        )
+        AppShortcut(
+            intent: SkipRestTimerIntent(),
+            phrases: ["Skip my rest in \(.applicationName)"],
+            shortTitle: "Skip Rest",
+            systemImageName: "forward.end"
+        )
+        AppShortcut(
+            intent: GetWorkoutStatusIntent(),
+            phrases: ["How is my workout going in \(.applicationName)"],
+            shortTitle: "Workout Status",
+            systemImageName: "list.bullet.clipboard"
+        )
+        AppShortcut(
+            intent: GetPreviousRecordIntent(),
+            phrases: ["What did I do last time on \(\.$exercise) in \(.applicationName)"],
+            shortTitle: "Previous Record",
+            systemImageName: "clock.arrow.circlepath"
+        )
     }
 }

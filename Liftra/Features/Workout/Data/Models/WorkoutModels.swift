@@ -13,6 +13,9 @@ final class WorkoutModel {
     var statusRaw: String = WorkoutStatus.inProgress.rawValue
     var activeExerciseID: UUID?
     var routineID: UUID?
+    var restExerciseID: UUID?
+    var restStartedAt: Date?
+    var restEndsAt: Date?
     var note: String?
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
