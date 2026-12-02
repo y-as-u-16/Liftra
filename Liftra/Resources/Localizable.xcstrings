@@ -936,6 +936,26 @@
     },
     "%@ · %@": {
       "shouldTranslate": false
+    },
+    "Done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        }
+      }
+    },
+    "Makes this the exercise you're logging.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を記録の対象にします。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

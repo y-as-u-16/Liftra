@@ -48,18 +48,59 @@ struct ActiveWorkoutViewModelTests {
         #expect(viewModel.previousRecords[Exercise.benchPress.id]?.sets.count == 2)
     }
 
-    @Test func セットを完了すると記録して前回の次のセットを入れる() async throws {
+    @Test func セットを完了すると記録し直前に挙げた値を次の入力に残す() async throws {
         let (viewModel, dependencies) = try makeSUT()
         try await recordPreviousWorkout(dependencies)
         await viewModel.load()
         await viewModel.addExercise(.benchPress)
+        viewModel.weightText = "80"
 
         await viewModel.completeSet()
 
         #expect(viewModel.workout?.completedSetCount == 1)
         #expect(viewModel.workout?.activeExercise?.completedSets.first?.source == .manual)
-        #expect(viewModel.weightText == "77.5")
-        #expect(viewModel.repsText == "3")
+        #expect(viewModel.weightText == "80")
+        #expect(viewModel.repsText == "4")
+    }
+
+    @Test func 前回記録もセットも無い種目に切り替えると入力欄を空にする() async throws {
+        let (viewModel, _) = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+        viewModel.weightText = "80"
+        viewModel.repsText = "5"
+        await viewModel.completeSet()
+
+        await viewModel.addExercise(.squat)
+
+        #expect(viewModel.activeExercise?.exerciseID == Exercise.squat.id)
+        #expect(viewModel.weightText.isEmpty)
+        #expect(viewModel.repsText.isEmpty)
+    }
+
+    @Test func 同じ種目のまま読み直しても入力途中の値を上書きしない() async throws {
+        let (viewModel, dependencies) = try makeSUT()
+        try await recordPreviousWorkout(dependencies)
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+        viewModel.weightText = "82.5"
+
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+
+        #expect(viewModel.weightText == "82.5")
+    }
+
+    @Test func Siriで記録されたセットは読み直すと画面に反映される() async throws {
+        let (viewModel, dependencies) = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture(source: .siri))
+        await viewModel.load()
+
+        #expect(viewModel.workout?.completedSetCount == 1)
+        #expect(viewModel.workout?.activeExercise?.completedSets.last?.source == .siri)
     }
 
     @Test func 前回記録が無い種目は直前のセットの値を残す() async throws {

@@ -3,7 +3,8 @@ import Observation
 
 @MainActor
 @Observable
-final class ActiveWorkoutViewModel {
+final class ActiveWorkoutViewModel: Identifiable {
+    let id = UUID()
     private(set) var workout: Workout?
     private(set) var catalog: [Exercise] = []
     private(set) var previousRecords: [UUID: PreviousRecord] = [:]
@@ -54,14 +55,19 @@ final class ActiveWorkoutViewModel {
         catalog.first { $0.id == workoutExercise.exerciseID }
     }
 
+    /// Siri など画面の外で記録が変わることがあるため、前面に戻るたびに呼ばれる。
+    /// 読み直しは何度呼んでも安全なので、記録中の再入防止（isBusy）とは分けて扱う。
     func load() async {
-        await perform {
+        let previousActiveID = activeExercise?.id
+        do {
             workout = try await dependencies.getActiveWorkout.execute()
             catalog = try await dependencies.getExercises.all()
             for exercise in workout?.exercises ?? [] {
                 try await loadPreviousRecord(for: exercise.exerciseID)
             }
-            prefill()
+            prefill(onlyIfExerciseChangedFrom: previousActiveID)
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
         }
     }
 
@@ -125,10 +131,11 @@ final class ActiveWorkoutViewModel {
     }
 
     private func addExercise(id: UUID) async {
+        let previousActiveID = activeExercise?.id
         await perform {
             workout = try await dependencies.addExerciseToWorkout.execute(exerciseID: id)
             try await loadPreviousRecord(for: id)
-            prefill()
+            prefill(onlyIfExerciseChangedFrom: previousActiveID)
         }
     }
 
@@ -137,13 +144,23 @@ final class ActiveWorkoutViewModel {
         previousRecords[exerciseID] = try await dependencies.getPreviousRecord.execute(exerciseID: exerciseID)
     }
 
-    /// 設計書 8.2「前回の重量・回数を自動入力」。次に組むセットと同じ順番の前回のセットを入れる。
-    /// 前回記録が無い種目は、今回の直前のセットを入れる。
+    private func prefill(onlyIfExerciseChangedFrom previousActiveID: UUID?) {
+        // 同じ種目のままなら、利用者が入力途中の値を上書きしない。
+        guard activeExercise?.id != previousActiveID else { return }
+        prefill()
+    }
+
+    /// 設計書 8.2「前回の重量・回数を自動入力」。今回すでに組んだセットがあれば直前に挙げた値を、
+    /// まだなら前回の1セット目を入れる。どちらも無ければ空にする（前の種目の値で誤って記録しないため）。
     private func prefill() {
         guard let active = activeExercise else { return }
-        let suggestion = previousRecords[active.exerciseID]?.suggestedSet(at: active.completedSets.count)
-            ?? active.completedSets.last
-        guard let suggestion, let weight = suggestion.weightKg, let reps = suggestion.reps else { return }
+        let suggestion = active.completedSets.last
+            ?? previousRecords[active.exerciseID]?.suggestedSet(at: 0)
+        guard let suggestion, let weight = suggestion.weightKg, let reps = suggestion.reps else {
+            weightText = ""
+            repsText = ""
+            return
+        }
         weightText = SetMessages.weightText(weight)
         repsText = String(reps)
     }

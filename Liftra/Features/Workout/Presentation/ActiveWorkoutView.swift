@@ -6,6 +6,7 @@ struct ActiveWorkoutView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingExercise = false
     @State private var isConfirmingFinish = false
+    @FocusState private var focusedField: NumberField.Field?
 
     var body: some View {
         NavigationStack {
@@ -47,6 +48,11 @@ struct ActiveWorkoutView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Close", systemImage: "chevron.down") { dismiss() }
+        }
+        // 数字キーボードには閉じるキーが無いため、キーボードの上に「完了」を出す。
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button("Done") { focusedField = nil }
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button("Undo Last Set", systemImage: "arrow.uturn.backward") {
@@ -98,9 +104,10 @@ struct ActiveWorkoutView: View {
             if let active = viewModel.activeExercise {
                 Text(active.exerciseName)
                     .font(.headline)
-                HStack(spacing: Spacing.m) {
-                    NumberField(title: "Weight (kg)", text: $viewModel.weightText, keyboard: .decimalPad)
-                    NumberField(title: "Reps", text: $viewModel.repsText, keyboard: .numberPad)
+                // 文字を大きくする設定では横に並ばないため、縦に切り替える。
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.m) { numberFields }
+                    VStack(spacing: Spacing.s) { numberFields }
                 }
                 Button("Complete Set", systemImage: "checkmark") {
                     Task { await viewModel.completeSet() }
@@ -116,6 +123,12 @@ struct ActiveWorkoutView: View {
         .padding(.horizontal, Spacing.l)
         .padding(.bottom, Spacing.s)
         .background(Color.liftraBackground.opacity(0.95))
+    }
+
+    @ViewBuilder
+    private var numberFields: some View {
+        NumberField(title: "Weight (kg)", text: $viewModel.weightText, keyboard: .decimalPad, field: .weight, focus: $focusedField)
+        NumberField(title: "Reps", text: $viewModel.repsText, keyboard: .numberPad, field: .reps, focus: $focusedField)
     }
 }
 
@@ -156,6 +169,9 @@ private struct ExerciseHeader: View {
         }
         .contentShape(Rectangle())
         .padding(.top, Spacing.s)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(Text("Makes this the exercise you're logging."))
     }
 
     private static func shortText(_ set: WorkoutSet) -> String? {
@@ -191,9 +207,16 @@ private struct SetRow: View {
 }
 
 private struct NumberField: View {
+    enum Field: Hashable {
+        case weight
+        case reps
+    }
+
     let title: LocalizedStringResource
     @Binding var text: String
     let keyboard: UIKeyboardType
+    let field: Field
+    var focus: FocusState<Field?>.Binding
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -202,6 +225,7 @@ private struct NumberField: View {
                 .foregroundStyle(Color.liftraSecondaryText)
             TextField(String(localized: title), text: $text)
                 .keyboardType(keyboard)
+                .focused(focus, equals: field)
                 .font(.liftraNumber(.title2, weight: .bold))
                 .padding(.horizontal, Spacing.m)
                 .frame(minHeight: Layout.minTapTarget)

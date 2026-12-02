@@ -36,6 +36,7 @@ actor InMemoryWorkoutRepository: WorkoutRepository {
             guard current.id == updated.id else { throw WorkoutRepositoryError.activeWorkoutReplaced }
             workouts = workouts.map { $0.id == updated.id ? updated : $0 }
         } else {
+            guard updated.isInProgress else { throw WorkoutRepositoryError.newWorkoutNotInProgress }
             workouts.append(updated)
         }
         return result

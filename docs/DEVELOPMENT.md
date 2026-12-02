@@ -64,11 +64,11 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 - [ ] **取り消し**：「Liftraで直前のセットを取り消して」で直前の1件だけが消える
 - [ ] **画面への反映**：Siri で記録した後にアプリを開くと一覧に出ている（Siri 経由は波形アイコン付き）
 
-### 既知の課題（Phase 1 で対応）
+### 既知の課題
 
-- **保存先を開けないと起動時に落ちる**（`AppDependencies.live()` の `fatalError`）。Siri から起動された場合も落ちるため、失敗を画面と Siri の応答で伝える形にする
-- **「前回と同じ」「今の種目で記録」は読み取りと保存が別の操作**。同時に取り消しが走ると、取り消したセットを再記録しうる。Repository に1操作としてまとめる
-- **カスタム種目の重複チェックと追加が別の操作**。同時に同名を追加すると重複しうる（今は画面からしか呼ばれないため実害は小さい）
+- ~~保存先を開けないと起動時に落ちる~~ → Phase 1（#7）で `DependencyProvider` に置き換えた
+- ~~「前回と同じ」「今の種目で記録」は読み取りと保存が別の操作~~ → Phase 1（#7）で `updateActive` の1操作にした
+- ~~カスタム種目の重複チェックと追加が別の操作~~ → Phase 1（#7）で `insertUnlessDuplicate` の1操作にした
 - **ロック中の実行を許可している**（`authenticationPolicy` は既定の `.alwaysAllowed`）。ジムで端末を出さずに記録するための意図的な選択だが、記録の取り消しもロック中にできる。実機検証の結果で見直す
 
 ### 検証結果で決めること
@@ -76,7 +76,9 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 - 1発話で取れない場合：`LogCurrentExerciseSetIntent`（種目を保持して重量・回数だけ）を主経路にするか
 - ロック中に使えない場合：ウィジェット・アクションボタン（設計書 4.7）の優先度を上げるか
 
-## Phase 1：基盤・データ設計（Issue #5〜#8、作業中）
+## Phase 1：基盤・データ設計（Issue #5〜#8）
+
+画面のスクショは `docs/screenshots/phase1-*.png`。
 
 ### 設計判断
 

@@ -6,8 +6,8 @@ Liftra のレイヤー構成と依存ルール。**番号付きのルールは `
 
 ```
 Liftra/
-├── App/            起動と Composition Root（AppDependencies）
-├── Core/           横断的な部品（Persistence: ModelContainer、Localization: 文言）
+├── App/            起動・Composition Root（AppDependencies / DependencyProvider）・タブ構成・デモデータ
+├── Core/           横断的な部品（Persistence: スキーマと ModelContainer、Localization: 文言、DesignSystem: 色・余白・部品）
 ├── Features/
 │   └── <Feature>/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
@@ -54,3 +54,14 @@ Integrations ─┘
 - UseCase は `LiftraTests/Fakes/` のインメモリ実装で検証する。Fake 自体のテストも `Fakes/Tests/` に置く
 - SwiftData の Repository はインメモリの `ModelContainer` で結合テストする
 - Siri・AirPods・ロック画面の挙動は自動テストできない。`docs/DEVELOPMENT.md` のチェックリストで実機確認する
+
+## 集約と書き込み口（Phase 1）
+
+- **Workout は集約。** WorkoutExercise と WorkoutSet は Workout を通してだけ変える。変更は `Workout+Operations.swift` の純粋な関数（`loggingSet` / `removingLastSet` / `finished` など）が新しい値を返す形で書く。業務ルールはここに集まり、保存と切り離してテストできる
+- **実施中トレーニングへの書き込みは `WorkoutRepository.updateActive` だけ。** 読み取り → transform → 保存を actor の1呼び出しで行う。transform は同期関数なので、途中に他の処理が割り込まない。UseCase に「読んでから別の呼び出しで書く」コードを書かない
+- **Domain の値から SwiftData のモデルへの反映は `WorkoutMapper.apply` に閉じる。** 子は ID で突き合わせ、Domain から消えたものは削除する
+- **スキーマを変えるときは VersionedSchema を足す。** `LiftraSchemaV1` は書き換えず、V2 と移行段を追加する（適用済みのスキーマを変えると既存のストアが開けなくなる）
+
+## 起動失敗の扱い
+
+ストアを開けなかったときは `fatalError` で落とさず、`DependencyProvider` が失敗を値として持つ。画面はその旨を表示し、Siri は読み上げる。Siri から呼ぶたびに理由の分からないクラッシュが続くのを避けるため。

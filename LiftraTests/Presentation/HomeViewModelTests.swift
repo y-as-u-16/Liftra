@@ -40,6 +40,19 @@ struct HomeViewModelTests {
         #expect(viewModel.activeWorkout?.id == first.id)
     }
 
+    @Test func Siriで終了された後に押すと手元の古い値ではなく新しく開始する() async throws {
+        let dependencies = try makeDependencies()
+        let viewModel = HomeViewModel(dependencies: dependencies)
+        let first = try #require(await viewModel.startOrResume())
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        _ = try await dependencies.finishWorkout.execute()
+
+        let second = try #require(await viewModel.startOrResume())
+
+        #expect(second.id != first.id)
+        #expect(second.isInProgress)
+    }
+
     @Test func Siriなど別の経路で開始済みならそれを再開する() async throws {
         let dependencies = try makeDependencies()
         let viewModel = HomeViewModel(dependencies: dependencies)

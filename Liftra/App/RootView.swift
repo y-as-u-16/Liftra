@@ -9,6 +9,7 @@ struct RootView: View {
     // 画面を開いている間は同じ ViewModel を使う。描画のたびに作り直すと入力途中の値が消える。
     @State private var workoutViewModel: ActiveWorkoutViewModel?
     @State private var hasCheckedActiveWorkout = false
+    @Environment(\.scenePhase) private var scenePhase
 
     init(dependencies: AppDependencies, onExercisesChanged: @escaping @MainActor () -> Void) {
         self.dependencies = dependencies
@@ -32,16 +33,9 @@ struct RootView: View {
                 ComingSoonView(title: "Settings", systemImage: "gearshape")
             }
         }
-        .fullScreenCover(
-            isPresented: Binding(
-                get: { workoutViewModel != nil },
-                set: { if !$0 { workoutViewModel = nil } }
-            ),
-            onDismiss: refresh
-        ) {
-            if let workoutViewModel {
-                ActiveWorkoutView(viewModel: workoutViewModel)
-            }
+        // item で渡すと、閉じるアニメーションの間も中身が保たれ、一瞬空白が見えることがない。
+        .fullScreenCover(item: $workoutViewModel, onDismiss: refresh) { viewModel in
+            ActiveWorkoutView(viewModel: viewModel)
         }
         // 設計書 3.3「アプリ強制終了後もトレーニングを復元可能」。起動時に実施中があれば開き直す。
         .task {
@@ -51,9 +45,18 @@ struct RootView: View {
                 openWorkout()
             }
         }
+        // Siri はアプリの外で記録・開始・終了するため、前面に戻るたびに読み直して反映する。
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            refresh()
+            if let workoutViewModel {
+                Task { await workoutViewModel.load() }
+            }
+        }
     }
 
     private func openWorkout() {
+        guard workoutViewModel == nil else { return }
         workoutViewModel = ActiveWorkoutViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged)
     }
 

@@ -4,6 +4,8 @@ import SwiftData
 enum WorkoutRepositoryError: Error {
     /// transform が実施中とは別のトレーニングを返した。実施中を2件にしないための防御。
     case activeWorkoutReplaced
+    /// 実施中が無いのに、実施中ではないトレーニングを新しく保存しようとした。
+    case newWorkoutNotInProgress
 }
 
 // actor なので、Siri と画面からの書き込みは到着順に1件ずつ処理される（設計書 8.4）。
@@ -36,17 +38,29 @@ actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.fetch(descriptor).map(WorkoutMapper.domain(from:))
     }
 
+    // 新しい順に少しずつ読み、見つかった時点で止める。履歴が増えても読む量は直近の分で済む。
     func latestCompleted(containing exerciseID: UUID) throws -> Workout? {
-        let descriptor = FetchDescriptor<WorkoutExerciseModel>(predicate: #Predicate { $0.exerciseID == exerciseID })
-        return try modelContext.fetch(descriptor)
-            .filter { model in
-                model.workout?.statusRaw == Self.completedRaw
-                    && (model.sets ?? []).contains { $0.completedAt != nil }
+        let completed = Self.completedRaw
+        var descriptor = FetchDescriptor<WorkoutModel>(
+            predicate: #Predicate { $0.statusRaw == completed },
+            sortBy: [SortDescriptor(\.startedAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = Self.pageSize
+
+        while true {
+            let page = try modelContext.fetch(descriptor)
+            let found = page.first { workout in
+                (workout.exercises ?? []).contains { exercise in
+                    exercise.exerciseID == exerciseID && (exercise.sets ?? []).contains { $0.completedAt != nil }
+                }
             }
-            .compactMap(\.workout)
-            .max { $0.startedAt < $1.startedAt }
-            .map(WorkoutMapper.domain(from:))
+            if let found { return WorkoutMapper.domain(from: found) }
+            guard page.count == Self.pageSize else { return nil }
+            descriptor.fetchOffset = (descriptor.fetchOffset ?? 0) + Self.pageSize
+        }
     }
+
+    private static let pageSize = 20
 
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)
@@ -59,6 +73,7 @@ actor SwiftDataWorkoutRepository: WorkoutRepository {
             guard model.id == updated.id else { throw WorkoutRepositoryError.activeWorkoutReplaced }
             target = model
         } else {
+            guard updated.isInProgress else { throw WorkoutRepositoryError.newWorkoutNotInProgress }
             target = WorkoutModel(id: updated.id)
             modelContext.insert(target)
         }

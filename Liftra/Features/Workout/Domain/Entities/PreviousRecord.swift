@@ -17,7 +17,7 @@ struct PreviousRecord: Equatable, Sendable {
 
     /// n 番目（0 始まり）のセットの値。前回より多くセットを組んだら、前回の最後のセットを使う。
     func suggestedSet(at index: Int) -> WorkoutSet? {
-        guard let last = sets.last else { return nil }
+        guard index >= 0, let last = sets.last else { return nil }
         return index < sets.count ? sets[index] : last
     }
 }

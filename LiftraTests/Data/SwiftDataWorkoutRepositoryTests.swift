@@ -62,6 +62,48 @@ struct SwiftDataWorkoutRepositoryTests {
         #expect(try await repository.active()?.id == active.id)
     }
 
+    @Test func 実施中が無いときに実施中でないトレーニングは新しく保存しない() async throws {
+        let (repository, container) = try makeRepository()
+        let finished = Workout.fixture(finished: true)
+
+        await #expect(throws: WorkoutRepositoryError.self) {
+            try await repository.updateActive { _ in (finished, ()) }
+        }
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutModel>()) == 0)
+    }
+
+    @Test func 値が変わらなければ更新日時を進めない() async throws {
+        let (repository, container) = try makeRepository()
+        let workout = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])])
+        try await save(workout, to: repository)
+        let before = try ModelContext(container).fetch(FetchDescriptor<WorkoutSetModel>()).map(\.updatedAt)
+
+        try await Task.sleep(for: .milliseconds(20))
+        _ = try await repository.updateActive { active in (active!, ()) }
+
+        let after = try ModelContext(container).fetch(FetchDescriptor<WorkoutSetModel>()).map(\.updatedAt)
+        #expect(Set(after) == Set(before))
+    }
+
+    @Test func 前回記録は21件目より古い履歴からも探せて中止は無視する() async throws {
+        let (repository, _) = try makeRepository()
+        let oldest = Workout.fixture(startedAt: FixedClock.date, plan: [(.squat, [(100, 5)])], finished: true)
+        try await save(oldest, to: repository)
+        for day in 1...25 {
+            let workout = Workout.fixture(
+                startedAt: FixedClock.date.addingTimeInterval(Double(day) * 86_400),
+                plan: [(.benchPress, [(75, 4)])],
+                finished: true
+            )
+            try await save(workout, to: repository)
+        }
+        let cancelled = try Workout.start(name: "C", at: FixedClock.date.addingTimeInterval(30 * 86_400))
+            .finished(at: FixedClock.date.addingTimeInterval(30 * 86_400))
+        try await save(cancelled, to: repository)
+
+        #expect(try await repository.latestCompleted(containing: Exercise.squat.id)?.id == oldest.id)
+    }
+
     @Test func 完了したトレーニングだけを新しい順に返す() async throws {
         let (repository, _) = try makeRepository()
         let older = Workout.fixture(startedAt: FixedClock.date, finished: true)
@@ -101,8 +143,9 @@ struct SwiftDataWorkoutRepositoryTests {
 // 設計書 8.1 / 8.4。Siri と画面から同時に操作されても記録が壊れないことを、本物の保存層で確かめる。
 struct WorkoutConcurrencyTests {
     @Test func 実施中が無い状態で同時に記録しても実施中は1件だけになる() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
         let dependencies = AppDependencies(
-            container: try LiftraModelContainer.make(inMemory: true),
+            container: container,
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
@@ -122,6 +165,8 @@ struct WorkoutConcurrencyTests {
             try await group.waitForAll()
         }
 
+        // getActiveWorkout は最新の1件しか返さないため、保存先の行数そのものを数えて重複が無いことを確かめる。
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutModel>()) == 1)
         let active = try #require(try await dependencies.getActiveWorkout.execute())
         #expect(active.completedSetCount == count)
         #expect(active.exercises.count == 1)
