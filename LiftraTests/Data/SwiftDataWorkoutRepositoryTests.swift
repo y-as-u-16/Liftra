@@ -30,16 +30,39 @@ struct SwiftDataWorkoutRepositoryTests {
         #expect(try await repository.active() == workout)
     }
 
-    @Test func 取り消したセットは保存先からも消える() async throws {
+    @Test func 削除したセットは保存先からも消える() async throws {
         let (repository, container) = try makeRepository()
         let workout = Workout.fixture(plan: [(.benchPress, [(75, 4), (77.5, 3)])])
         try await save(workout, to: repository)
+        let lastSetID = try #require(workout.lastCompletedSet?.set.id)
 
-        _ = try await repository.updateActive { active in try active!.removingLastSet() }
+        _ = try await repository.updateActive { active in
+            let updated = try active!.applying(.removeSet(setID: lastSetID), at: FixedClock.date)
+            return (updated, ())
+        }
 
         #expect(try await repository.active()?.completedSetCount == 1)
         let remaining = try ModelContext(container).fetchCount(FetchDescriptor<WorkoutSetModel>())
         #expect(remaining == 1)
+    }
+
+    @Test func 終了すると予定のまま残ったセットと空の種目は保存先からも消える() async throws {
+        let (repository, container) = try makeRepository()
+        var workout = Workout.fixture(plan: [(.benchPress, [(75, 4)])])
+        let bench = try #require(workout.exercises.first)
+        workout = try workout.applying(.addSet(workoutExerciseID: bench.id), at: FixedClock.date)
+        (workout, _) = try workout.addingExercise(.squat, languageCode: "ja")
+        try await save(workout, to: repository)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutSetModel>()) == 2)
+
+        let finished = try await repository.updateActive { active in
+            let finished = try active!.finished(at: FixedClock.date.addingTimeInterval(3600))
+            return (finished, finished)
+        }
+
+        #expect(finished.exercises.map(\.exerciseID) == [Exercise.benchPress.id])
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutSetModel>()) == 1)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutExerciseModel>()) == 1)
     }
 
     @Test func transformが投げたら何も保存しない() async throws {

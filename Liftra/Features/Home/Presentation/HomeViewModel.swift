@@ -9,6 +9,8 @@ final class HomeViewModel {
     private(set) var summary: WeeklySummary?
     private(set) var activeWorkout: Workout?
     private(set) var recentWorkouts: [Workout] = []
+    private(set) var routines: [Routine] = []
+    private(set) var nextRoutine: Routine?
     private(set) var isBusy = false
     var errorMessage: LocalizedStringResource?
 
@@ -24,9 +26,29 @@ final class HomeViewModel {
             activeWorkout = try await dependencies.getActiveWorkout.execute()
             summary = try await dependencies.getWeeklySummary.execute()
             recentWorkouts = try await dependencies.getRecentWorkouts.execute(limit: Self.recentLimit)
+            routines = try await dependencies.getRoutines.execute()
+            nextRoutine = try await dependencies.getNextRoutine.execute()
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
+    }
+
+    /// 分割法の1日分から始める。実施中があれば新しく始めず、それを再開する（設計書 8.1）。
+    func start(_ routine: Routine) async -> Workout? {
+        var result: Workout?
+        await perform {
+            if let active = try await dependencies.getActiveWorkout.execute() {
+                result = active
+            } else {
+                result = try await dependencies.startWorkoutFromRoutine.execute(routineID: routine.id)
+            }
+            activeWorkout = result
+        }
+        return result
+    }
+
+    func makeSplitViewModel() -> SplitViewModel {
+        SplitViewModel(dependencies: dependencies)
     }
 
     /// 実施中が無ければ開始する。実施中があれば新しく始めず、それを返して再開してもらう（設計書 8.1）。

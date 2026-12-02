@@ -534,32 +534,12 @@
         }
       }
     },
-    "My Routines": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マイルーティン"
-          }
-        }
-      }
-    },
     "No exercise selected yet. Log a set with an exercise name first.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "まだ種目が決まっていません。先に種目名を付けて記録してください。"
-          }
-        }
-      }
-    },
-    "No routines yet.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーティンはまだありません。"
           }
         }
       }
@@ -953,6 +933,406 @@
           "stringUnit": {
             "state": "translated",
             "value": "この種目を記録の対象にします。"
+          }
+        }
+      }
+    },
+    "Start from a template": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレートから作る"
+          }
+        }
+      }
+    },
+    "Replace with a template": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレートで置き換える"
+          }
+        }
+      }
+    },
+    "Days repeat in this order. Liftra suggests the day after the one you did last.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この順番でくり返します。前回行った日の次の日をおすすめします。"
+          }
+        }
+      }
+    },
+    "Add Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日を追加"
+          }
+        }
+      }
+    },
+    "My Split": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイ分割法"
+          }
+        }
+      }
+    },
+    "Replace your split?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法を置き換えますか？"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換える"
+          }
+        }
+      }
+    },
+    "Your current days will be replaced. Past workouts are kept.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の日はすべて置き換わります。これまでの記録は残ります。"
+          }
+        }
+      }
+    },
+    "%lld exercises · %lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld 種目 · %2$lld セット"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        }
+      }
+    },
+    "e.g. Chest Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：胸の日"
+          }
+        }
+      }
+    },
+    "Target Muscles": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対象部位"
+          }
+        }
+      }
+    },
+    "When you add exercises, Liftra shows ones for these muscles first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を追加するとき、これらの部位の種目を先に表示します。"
+          }
+        }
+      }
+    },
+    "Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目"
+          }
+        }
+      }
+    },
+    "New Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい日"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        }
+      }
+    },
+    "%lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セット"
+          }
+        }
+      }
+    },
+    "Show all exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての種目を表示"
+          }
+        }
+      }
+    },
+    "Start %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を開始"
+          }
+        }
+      }
+    },
+    "Start without a routine": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルーティンなしで開始"
+          }
+        }
+      }
+    },
+    "Set Up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定する"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
+        }
+      }
+    },
+    "Register your own split, like Chest Day → Back Day → Leg Day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸の日 → 背中の日 → 脚の日 のように、自分の分割法を登録できます。"
+          }
+        }
+      }
+    },
+    "Starts a workout for this day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日のトレーニングを開始します。"
+          }
+        }
+      }
+    },
+    "Upper / Lower": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上半身／下半身"
+          }
+        }
+      }
+    },
+    "Push / Pull / Legs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プッシュ／プル／脚"
+          }
+        }
+      }
+    },
+    "4-Day Split": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4分割"
+          }
+        }
+      }
+    },
+    "Push": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プッシュ"
+          }
+        }
+      }
+    },
+    "Pull": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プル"
+          }
+        }
+      }
+    },
+    "Legs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚"
+          }
+        }
+      }
+    },
+    "Chest Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸の日"
+          }
+        }
+      }
+    },
+    "Back Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背中の日"
+          }
+        }
+      }
+    },
+    "Shoulders & Arms Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肩・腕の日"
+          }
+        }
+      }
+    },
+    "Leg Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚の日"
+          }
+        }
+      }
+    },
+    "Couldn't find that set. It may have been changed elsewhere.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのセットが見つかりませんでした。別の画面で変更された可能性があります。"
+          }
+        }
+      }
+    },
+    "Enter a name for this day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日の名前を入力してください。"
+          }
+        }
+      }
+    },
+    "Day names can be up to 30 characters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日の名前は30文字までです。"
+          }
+        }
+      }
+    },
+    "Sets must be between 1 and 20.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット数は1〜20で指定してください。"
+          }
+        }
+      }
+    },
+    "Couldn't find that day in your split.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法にその日が見つかりませんでした。"
           }
         }
       }

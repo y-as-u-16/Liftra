@@ -1,0 +1,137 @@
+import SwiftUI
+
+/// 分割法の1日分（名前・対象部位・種目と予定のセット数）を編集する。
+struct RoutineEditorView: View {
+    @Bindable var viewModel: RoutineEditorViewModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var isAddingExercise = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Name") {
+                    TextField("e.g. Chest Day", text: $viewModel.draft.name)
+                }
+                Section {
+                    MuscleChips(selected: viewModel.draft.targetMuscles) { viewModel.toggle($0) }
+                        .listRowInsets(EdgeInsets(top: Spacing.m, leading: Spacing.l, bottom: Spacing.m, trailing: Spacing.l))
+                } header: {
+                    Text("Target Muscles")
+                } footer: {
+                    Text("When you add exercises, Liftra shows ones for these muscles first.")
+                }
+                Section("Exercises") {
+                    ForEach($viewModel.draft.exercises) { $planned in
+                        PlannedExerciseRow(planned: $planned, exercise: viewModel.exercise(for: planned), viewModel: viewModel)
+                    }
+                    .onDelete { viewModel.removeExercises(at: $0) }
+                    .onMove { viewModel.moveExercises(from: $0, to: $1) }
+                    Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
+                }
+            }
+            .navigationTitle(viewModel.draft.name.isEmpty ? Text("New Day") : Text(viewModel.draft.name))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { Task { await viewModel.save() } }
+                        .fontWeight(.semibold)
+                }
+            }
+            .sheet(isPresented: $isAddingExercise) {
+                RoutineExercisePicker(viewModel: viewModel)
+            }
+            .onChange(of: viewModel.isSaved) { _, saved in
+                if saved { dismiss() }
+            }
+            .errorAlert($viewModel.errorMessage)
+        }
+    }
+}
+
+private struct PlannedExerciseRow: View {
+    @Binding var planned: RoutineExercise
+    let exercise: Exercise?
+    let viewModel: RoutineEditorViewModel
+
+    var body: some View {
+        Stepper(value: $planned.setCount, in: Routine.setCountRange) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(exercise.map(viewModel.displayName(of:)) ?? "")
+                Text("\(planned.setCount) sets")
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
+        }
+    }
+}
+
+/// 部位を複数選べるチップ。押すたびに選択が切り替わる。
+struct MuscleChips: View {
+    let selected: [MuscleGroup]
+    let onToggle: (MuscleGroup) -> Void
+
+    private let columns = [GridItem(.adaptive(minimum: 96), spacing: Spacing.s)]
+
+    var body: some View {
+        LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.s) {
+            ForEach(MuscleGroup.allCases.filter { $0 != .other }, id: \.self) { muscle in
+                let isOn = selected.contains(muscle)
+                Button { onToggle(muscle) } label: {
+                    Text(muscle.displayName)
+                        .font(.subheadline.weight(.medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget - 8)
+                        .foregroundStyle(isOn ? Color.liftraOnPrimary : Color.primary)
+                        .background(
+                            isOn ? Color.accentColor : Color.liftraBackground,
+                            in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+    }
+}
+
+private struct RoutineExercisePicker: View {
+    @Bindable var viewModel: RoutineEditorViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                if !viewModel.draft.targetMuscles.isEmpty {
+                    Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
+                }
+                ForEach(viewModel.candidates) { exercise in
+                    Button {
+                        viewModel.add(exercise)
+                        dismiss()
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(viewModel.displayName(of: exercise)).foregroundStyle(Color.primary)
+                            Text("\(Text(exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
+                                .font(.footnote)
+                                .foregroundStyle(Color.liftraSecondaryText)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                }
+            }
+            .searchable(text: $viewModel.searchText, prompt: Text("Search exercises"))
+            .navigationTitle("Add Exercise")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+            }
+        }
+    }
+}

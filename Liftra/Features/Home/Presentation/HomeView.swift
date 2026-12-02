@@ -3,6 +3,7 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
     let onOpenWorkout: () -> Void
+    @State private var splitViewModel: SplitViewModel?
 
     var body: some View {
         NavigationStack {
@@ -22,8 +23,20 @@ struct HomeView: View {
             .background(Color.liftraBackground)
             .toolbar(.hidden, for: .navigationBar)
             .errorAlert($viewModel.errorMessage)
+            .sheet(
+                isPresented: Binding(get: { splitViewModel != nil }, set: { if !$0 { splitViewModel = nil } }),
+                onDismiss: { Task { await viewModel.load() } }
+            ) {
+                if let splitViewModel {
+                    SplitView(viewModel: splitViewModel)
+                }
+            }
         }
         .task { await viewModel.load() }
+    }
+
+    private func open(_ workout: Workout?) {
+        if workout != nil { onOpenWorkout() }
     }
 
     private var header: some View {
@@ -39,34 +52,80 @@ struct HomeView: View {
         .padding(.top, Spacing.l)
     }
 
+    @ViewBuilder
     private var startButton: some View {
-        Button {
-            Task {
-                if await viewModel.startOrResume() != nil {
-                    onOpenWorkout()
-                }
-            }
-        } label: {
-            if let active = viewModel.activeWorkout {
+        if let active = viewModel.activeWorkout {
+            Button {
+                Task { open(await viewModel.startOrResume()) }
+            } label: {
                 Label {
                     Text("Resume Workout · \(Text(active.startedAt, style: .timer))")
                 } icon: {
                     Image(systemName: "play.fill")
                 }
-            } else {
+            }
+            .buttonStyle(.liftraPrimary)
+            .disabled(viewModel.isBusy)
+        } else if let next = viewModel.nextRoutine {
+            VStack(spacing: Spacing.s) {
+                Button {
+                    Task { open(await viewModel.start(next)) }
+                } label: {
+                    Label("Start \(next.name)", systemImage: "play.fill")
+                }
+                .buttonStyle(.liftraPrimary)
+                Button("Start without a routine") {
+                    Task { open(await viewModel.startOrResume()) }
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
+            }
+            .disabled(viewModel.isBusy)
+        } else {
+            Button {
+                Task { open(await viewModel.startOrResume()) }
+            } label: {
                 Label("Start Workout", systemImage: "plus")
             }
+            .buttonStyle(.liftraPrimary)
+            .disabled(viewModel.isBusy)
         }
-        .buttonStyle(.liftraPrimary)
-        .disabled(viewModel.isBusy)
     }
 
     private var routinesSection: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            SectionLabel(title: "My Routines")
-            Text("No routines yet.")
-                .foregroundStyle(Color.liftraSecondaryText)
+            HStack {
+                SectionLabel(title: "My Split")
+                Spacer()
+                Button(viewModel.routines.isEmpty ? "Set Up" : "Edit") {
+                    splitViewModel = viewModel.makeSplitViewModel()
+                }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
+            }
+            if viewModel.routines.isEmpty {
+                Text("Register your own split, like Chest Day → Back Day → Leg Day.")
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .liftraCard()
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(viewModel.routines) { routine in
+                        Button {
+                            Task { open(await viewModel.start(routine)) }
+                        } label: {
+                            RoutineRow(routine: routine, isNext: routine.id == viewModel.nextRoutine?.id)
+                                .padding(.vertical, Spacing.s)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(viewModel.isBusy || viewModel.activeWorkout != nil)
+                        .accessibilityHint(Text("Starts a workout for this day."))
+                        if routine.id != viewModel.routines.last?.id {
+                            Divider()
+                        }
+                    }
+                }
                 .liftraCard()
+            }
         }
     }
 
