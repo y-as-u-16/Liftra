@@ -69,31 +69,35 @@ gh secret set APP_STORE_CONNECT_API_KEY -R y-as-u-16/Liftra < <AuthKey_キーID.
 
 ### ローカルで fastlane を実行する
 
-Ruby は `.ruby-version` の版（3.3.11）を rbenv などで入れておく。リポジトリ直下に `.env.fastlane` を作る（gitignore 済み）。`fastlane/` の中に他の `.env*` を置くと、こちらが読まれなくなるので置かない。
+Ruby は `.ruby-version` の版（3.3.11）を rbenv などで入れておく。
+
+値は 1Password に置き、1Password CLI（`op`）で実行時だけ取り出す。手入力が要らず、値がファイルや画面に残らない。
+
+1. 1Password に項目を作る。フィールド名は環境変数名と同じにする（`DEVELOPMENT_TEAM` / `MATCH_PASSWORD` / `APP_STORE_CONNECT_KEY_ID` / `APP_STORE_CONNECT_ISSUER_ID`）。.p8 は `op document create` でファイルごと預ける
+2. リポジトリ直下に `.env.fastlane` を作り、値の代わりに参照（`op://保管庫/項目/フィールド`）を書く。gitignore 済み
 
 ```bash
-DEVELOPMENT_TEAM=<10文字のチーム ID>
+DEVELOPMENT_TEAM=op://<保管庫>/<項目>/DEVELOPMENT_TEAM
 MATCH_GIT_URL=<証明書リポジトリの SSH URL>
-MATCH_PASSWORD=<証明書リポジトリのパスフレーズ>
-APP_STORE_CONNECT_KEY_ID=<10文字のキー ID>
-APP_STORE_CONNECT_ISSUER_ID=<UUID>
+MATCH_PASSWORD=op://<保管庫>/<項目>/MATCH_PASSWORD
+APP_STORE_CONNECT_KEY_ID=op://<保管庫>/<項目>/APP_STORE_CONNECT_KEY_ID
+APP_STORE_CONNECT_ISSUER_ID=op://<保管庫>/<項目>/APP_STORE_CONNECT_ISSUER_ID
+APP_STORE_CONNECT_API_KEY=op://<保管庫>/<.p8 の項目>/<.p8 のファイル名>
 ```
 
-.p8 は複数行なので、`.env.fastlane` には書かずに実行時に渡す。ファイルに書くと、前置きした値より優先されて取り違えに気づけない。
+3. `op run` で包んで実行する。**fastlane の `--env fastlane` は付けない。** 付けると fastlane がファイルを読み直し、差し込まれた値を `op://` の文字列で上書きする
 
-まず、何も作らない `next_build_number` で鍵が正しいか確かめる。TestFlight の最新ビルド番号 + 1 が表示されれば OK。
+まず、何も作らない `next_build_number` で鍵とアプリ登録が正しいか確かめる。TestFlight の最新ビルド番号 + 1 が表示されれば OK。
 
 ```bash
 bundle install
-APP_STORE_CONNECT_API_KEY="$(cat <AuthKey_キーID.p8>)" \
-  bundle exec fastlane next_build_number --env fastlane
+op run --env-file=.env.fastlane -- bundle exec fastlane next_build_number
 ```
 
 次に、プロファイルを作る。
 
 ```bash
-APP_STORE_CONNECT_API_KEY="$(cat <AuthKey_キーID.p8>)" \
-  bundle exec fastlane setup_certificates --env fastlane
+op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 ```
 
 **`setup_certificates` はローカルで1回だけ実行する。** CI からは実行できないようにしてある。CI から作り直させると、証明書を共有する他アプリの署名まで壊れる。
