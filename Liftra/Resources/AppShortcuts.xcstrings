@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Log ${exercise} in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で${exercise}を記録" } }
+      }
+    },
+    "Record ${exercise} in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で${exercise}を記録して" } }
+      }
+    },
+    "Log a set in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でセットを記録" } }
+      }
+    },
+    "Repeat last set in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で前回と同じセットを記録" } }
+      }
+    },
+    "Same again in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でもう1セット" } }
+      }
+    },
+    "Undo last set in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で直前のセットを取り消して" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

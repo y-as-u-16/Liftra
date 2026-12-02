@@ -1,0 +1,209 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ kg × %lld reps" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@kg × %2$lld回" } }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "追加" } }
+      }
+    },
+    "Choose an exercise." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目を選んでください。" } }
+      }
+    },
+    "Couldn't find that exercise." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "その種目が見つかりませんでした。" } }
+      }
+    },
+    "Custom Exercise" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カスタム種目" } }
+      }
+    },
+    "Enter an exercise name." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目名を入力してください。" } }
+      }
+    },
+    "Enter the weight and reps as numbers." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量と回数を数字で入力してください。" } }
+      }
+    },
+    "Exercise" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目" } }
+      }
+    },
+    "Exercise name" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目名" } }
+      }
+    },
+    "Exercise names can be up to 40 characters." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目名は40文字までです。" } }
+      }
+    },
+    "How many kilograms?" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "何キロですか？" } }
+      }
+    },
+    "How many reps?" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "何回ですか？" } }
+      }
+    },
+    "Liftra" : {
+      "shouldTranslate" : false
+    },
+    "Log ${exercise}: ${weight} kg × ${reps} reps" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${exercise}を${weight}kg × ${reps}回で記録" } }
+      }
+    },
+    "Log ${weight} kg × ${reps} reps" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${weight}kg × ${reps}回を記録" } }
+      }
+    },
+    "Log a Set" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "セットを記録" } }
+      }
+    },
+    "Log Set" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "セットを記録" } }
+      }
+    },
+    "Log Set for Current Exercise" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "今の種目でセットを記録" } }
+      }
+    },
+    "Logged %@: %@ kg × %lld reps." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@kg × %3$lld回を記録しました。" } }
+      }
+    },
+    "Logged with Siri" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Siri で記録" } }
+      }
+    },
+    "Logs a completed set with an exercise, weight and reps." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "種目・重量・回数を指定して、完了したセットを記録します。" } }
+      }
+    },
+    "Logs the same exercise, weight and reps as your last set." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前のセットと同じ種目・重量・回数で記録します。" } }
+      }
+    },
+    "Logs weight and reps for the exercise you logged last." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前に記録した種目で、重量と回数を記録します。" } }
+      }
+    },
+    "No sets yet." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだ記録がありません。" } }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }
+      }
+    },
+    "Recent Sets" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "最近の記録" } }
+      }
+    },
+    "Removed %@: %@ kg × %lld reps." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ %2$@kg × %3$lld回を取り消しました。" } }
+      }
+    },
+    "Removes the set you logged last." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前に記録したセットを取り消します。" } }
+      }
+    },
+    "Repeat Last Set" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "前回と同じセットを記録" } }
+      }
+    },
+    "Reps" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "回数" } }
+      }
+    },
+    "Reps must be between 1 and 999." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "回数は1〜999回で指定してください。" } }
+      }
+    },
+    "Say “Log Bench Press in Liftra”, then answer the weight and reps." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "「Liftraでベンチプレスを記録」と話しかけ、続けて重量と回数に答えてください。" } }
+      }
+    },
+    "Something went wrong" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした" } }
+      }
+    },
+    "Something went wrong. Please try again." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "うまくいきませんでした。もう一度お試しください。" } }
+      }
+    },
+    "There are no sets yet. Log a set with an exercise name first." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "まだ記録がありません。先に種目名を付けて記録してください。" } }
+      }
+    },
+    "Try with Siri" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Siri で試す" } }
+      }
+    },
+    "Undo Last Set" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "直前のセットを取り消す" } }
+      }
+    },
+    "Weight (kg)" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量（kg）" } }
+      }
+    },
+    "Weight must be between 0 and 1,000 kg." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量は0〜1,000kgで指定してください。" } }
+      }
+    },
+    "Which exercise?" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "どの種目ですか？" } }
+      }
+    },
+    "“%@” is already in your exercises." : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "「%@」はすでに登録されています。" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
