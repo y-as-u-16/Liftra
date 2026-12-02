@@ -24,6 +24,8 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "There's no set to undo in this workout."
         case .noPreviousSet:
             "There are no sets to repeat yet."
+        case .noRestTimer:
+            "You're not resting right now."
         }
     }
 }

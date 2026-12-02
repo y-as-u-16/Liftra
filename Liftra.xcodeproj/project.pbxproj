@@ -6,7 +6,18 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		5A1F706E3042C614009BD07E /* LiftraWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1F70603042C614009BD07E /* LiftraWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
+		5A1F706C3042C614009BD07E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A1F70173042C614009BD07E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A1F70643042C614009BD07E;
+			remoteInfo = LiftraWidgets;
+		};
 		5A1F702D3042C614009BD07E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 5A1F70173042C614009BD07E /* Project object */;
@@ -16,9 +27,24 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		5A1F706D3042C614009BD07E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A1F706E3042C614009BD07E /* LiftraWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		5A1F701F3042C614009BD07E /* Liftra.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Liftra.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1F702C3042C614009BD07E /* LiftraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiftraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1F70603042C614009BD07E /* LiftraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiftraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -28,6 +54,13 @@
 				Info.plist,
 			);
 			target = 5A1F701E3042C614009BD07E /* Liftra */;
+		};
+		5A1F70623042C614009BD07E /* Exceptions for "LiftraWidgets" folder in "LiftraWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 5A1F70643042C614009BD07E /* LiftraWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -43,6 +76,19 @@
 		5A1F702F3042C614009BD07E /* LiftraTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LiftraTests;
+			sourceTree = "<group>";
+		};
+		5A1F70613042C614009BD07E /* LiftraWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				5A1F70623042C614009BD07E /* Exceptions for "LiftraWidgets" folder in "LiftraWidgets" target */,
+			);
+			path = LiftraWidgets;
+			sourceTree = "<group>";
+		};
+		5A1F70633042C614009BD07E /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -62,6 +108,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1F70663042C614009BD07E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -69,6 +122,8 @@
 			isa = PBXGroup;
 			children = (
 				5A1F70213042C614009BD07E /* Liftra */,
+				5A1F70633042C614009BD07E /* Shared */,
+				5A1F70613042C614009BD07E /* LiftraWidgets */,
 				5A1F702F3042C614009BD07E /* LiftraTests */,
 				5A1F70203042C614009BD07E /* Products */,
 			);
@@ -79,6 +134,7 @@
 			children = (
 				5A1F701F3042C614009BD07E /* Liftra.app */,
 				5A1F702C3042C614009BD07E /* LiftraTests.xctest */,
+				5A1F70603042C614009BD07E /* LiftraWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -93,13 +149,16 @@
 				5A1F701B3042C614009BD07E /* Sources */,
 				5A1F701C3042C614009BD07E /* Frameworks */,
 				5A1F701D3042C614009BD07E /* Resources */,
+				5A1F706D3042C614009BD07E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				5A1F706B3042C614009BD07E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5A1F70213042C614009BD07E /* Liftra */,
+				5A1F70633042C614009BD07E /* Shared */,
 			);
 			name = Liftra;
 			packageProductDependencies = (
@@ -131,6 +190,29 @@
 			productReference = 5A1F702C3042C614009BD07E /* LiftraTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		5A1F70643042C614009BD07E /* LiftraWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A1F70683042C614009BD07E /* Build configuration list for PBXNativeTarget "LiftraWidgets" */;
+			buildPhases = (
+				5A1F70653042C614009BD07E /* Sources */,
+				5A1F70663042C614009BD07E /* Frameworks */,
+				5A1F70673042C614009BD07E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A1F70613042C614009BD07E /* LiftraWidgets */,
+				5A1F70633042C614009BD07E /* Shared */,
+			);
+			name = LiftraWidgets;
+			packageProductDependencies = (
+			);
+			productName = LiftraWidgets;
+			productReference = 5A1F70603042C614009BD07E /* LiftraWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -147,6 +229,9 @@
 					5A1F702B3042C614009BD07E = {
 						CreatedOnToolsVersion = 27.2;
 						TestTargetID = 5A1F701E3042C614009BD07E;
+					};
+					5A1F70643042C614009BD07E = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -167,6 +252,7 @@
 			targets = (
 				5A1F701E3042C614009BD07E /* Liftra */,
 				5A1F702B3042C614009BD07E /* LiftraTests */,
+				5A1F70643042C614009BD07E /* LiftraWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -180,6 +266,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5A1F702A3042C614009BD07E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A1F70673042C614009BD07E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -203,6 +296,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A1F70653042C614009BD07E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -210,6 +310,11 @@
 			isa = PBXTargetDependency;
 			target = 5A1F701E3042C614009BD07E /* Liftra */;
 			targetProxy = 5A1F702D3042C614009BD07E /* PBXContainerItemProxy */;
+		};
+		5A1F706B3042C614009BD07E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A1F70643042C614009BD07E /* LiftraWidgets */;
+			targetProxy = 5A1F706C3042C614009BD07E /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -447,6 +552,62 @@
 			};
 			name = Release;
 		};
+		5A1F70693042C614009BD07E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiftraWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Liftra;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.egi-engineer.Liftra.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A1F706A3042C614009BD07E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LiftraWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Liftra;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.egi-engineer.Liftra.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -473,6 +634,15 @@
 			buildConfigurations = (
 				5A1F70443042C614009BD07E /* Debug */,
 				5A1F70453042C614009BD07E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A1F70683042C614009BD07E /* Build configuration list for PBXNativeTarget "LiftraWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A1F70693042C614009BD07E /* Debug */,
+				5A1F706A3042C614009BD07E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

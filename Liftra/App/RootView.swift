@@ -11,7 +11,10 @@ struct RootView: View {
     @State private var hasCheckedActiveWorkout = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(dependencies: AppDependencies, onExercisesChanged: @escaping @MainActor () -> Void) {
+    init(
+        dependencies: AppDependencies,
+        onExercisesChanged: @escaping @MainActor () -> Void
+    ) {
         self.dependencies = dependencies
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
@@ -41,9 +44,12 @@ struct RootView: View {
         .task {
             guard !hasCheckedActiveWorkout else { return }
             hasCheckedActiveWorkout = true
-            if (try? await dependencies.getActiveWorkout.execute()) != nil {
+            let active = try? await dependencies.getActiveWorkout.execute()
+            if active != nil {
                 openWorkout()
             }
+            // 起動し直したときも、保存されている休憩に合わせて通知と Live Activity を出し直す。
+            await dependencies.syncActiveWorkoutEffects(active)
         }
         // Siri はアプリの外で記録・開始・終了するため、前面に戻るたびに読み直して反映する。
         .onChange(of: scenePhase) { _, phase in
@@ -57,7 +63,10 @@ struct RootView: View {
 
     private func openWorkout() {
         guard workoutViewModel == nil else { return }
-        workoutViewModel = ActiveWorkoutViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged)
+        workoutViewModel = ActiveWorkoutViewModel(
+            dependencies: dependencies,
+            onExercisesChanged: onExercisesChanged
+        )
     }
 
     private func refresh() {

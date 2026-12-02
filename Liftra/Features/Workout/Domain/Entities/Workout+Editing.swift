@@ -33,20 +33,26 @@ extension Workout {
             }
         case .completeSet(let setID, let weightKg, let reps, let source):
             let input = try SetInput(weightKg: weightKg, reps: reps, source: source).validated()
-            return try updatingSet(setID, activates: true) { set in
+            let wasCompleted = locate(setID).map { exercises[$0.exercise].sets[$0.set].completedAt != nil } ?? false
+            var completed = try updatingSet(setID, activates: true) { set in
                 set.weightKg = input.weightKg
                 set.reps = input.reps
                 set.source = input.source
                 set.completedAt = date
             }
+            // 完了済みのセットを直しただけなら、進行中の休憩をやり直さない。
+            if !wasCompleted, let exercise = completed.activeExercise {
+                completed.rest = Self.rest(after: exercise, at: date)
+            }
+            return completed
         case .uncompleteSet(let setID):
-            return try updatingSet(setID) { $0.completedAt = nil }
+            return try updatingSet(setID) { $0.completedAt = nil }.clearingRest(ifItBelongsTo: setID, in: self)
         case .toggleWarmup(let setID):
             return try updatingSet(setID) { set in
                 set.setType = set.setType == .warmup ? .normal : .warmup
             }
         case .removeSet(let setID):
-            return try removingSet(setID)
+            return try removingSet(setID).clearingRest(ifItBelongsTo: setID, in: self)
         case .removeExercise(let workoutExerciseID):
             return try removingExercise(workoutExerciseID)
         case .moveExercise(let workoutExerciseID, let offset):
@@ -152,6 +158,10 @@ extension Workout {
         let ordered = exercises.sorted { $0.sortOrder < $1.sortOrder }
         let removedIndex = ordered.firstIndex { $0.id == workoutExerciseID } ?? 0
         updated.exercises = Self.reordered(ordered.filter { $0.id != workoutExerciseID })
+        // 消した種目の休憩が残ると、通知やロック画面が存在しない種目を指し続ける。
+        if rest?.workoutExerciseID == workoutExerciseID {
+            updated.rest = nil
+        }
         if activeExerciseID == workoutExerciseID {
             // 消した位置に繰り上がった隣の種目を今の種目にする（最後を消したら一つ前）。
             let next = min(removedIndex, updated.exercises.count - 1)
@@ -193,5 +203,17 @@ extension Workout {
             reordered.sortOrder = index
             return reordered
         }
+    }
+}
+
+private extension Workout {
+    /// 休憩のもとになった種目のセットを取り消した・消したら、その休憩を止める。
+    func clearingRest(ifItBelongsTo setID: UUID, in original: Workout) -> Workout {
+        guard let rest,
+              let exercise = original.exercises.first(where: { $0.sets.contains { $0.id == setID } }),
+              exercise.id == rest.workoutExerciseID else { return self }
+        var updated = self
+        updated.rest = nil
+        return updated
     }
 }

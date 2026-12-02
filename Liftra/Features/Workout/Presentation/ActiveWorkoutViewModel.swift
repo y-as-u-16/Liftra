@@ -141,6 +141,28 @@ final class ActiveWorkoutViewModel: Identifiable {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
     }
 
+    /// Siri の記録中は許可を求められないため、記録画面を開いたこの時点で求める。
+    func requestNotificationPermission() async {
+        await dependencies.requestNotificationPermission()
+    }
+
+    /// Siri やロック画面で変わったトレーニングだけを読み直す（種目マスタや前回記録は読み直さない）。
+    func reloadWorkout() async {
+        do {
+            workout = try await dependencies.getActiveWorkout.execute()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    func extendRest() async {
+        await perform { workout = try await dependencies.restTimer.extend() }
+    }
+
+    func skipRest() async {
+        await perform { workout = try await dependencies.restTimer.skip() }
+    }
+
     func undoLastSet() async {
         await perform {
             _ = try await dependencies.undoLastSet.execute()
