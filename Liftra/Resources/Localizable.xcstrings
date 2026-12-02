@@ -24,16 +24,6 @@
         }
       }
     },
-    "%lld sets logged.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セットを記録しました。"
-          }
-        }
-      }
-    },
     "A workout is already in progress.": {
       "localizations": {
         "ja": {
@@ -50,16 +40,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "種目を追加"
-          }
-        }
-      }
-    },
-    "Add an exercise to start logging.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を追加して記録を始めましょう。"
           }
         }
       }
@@ -584,16 +564,6 @@
         }
       }
     },
-    "Previous: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回: %@"
-          }
-        }
-      }
-    },
     "Quads": {
       "localizations": {
         "ja": {
@@ -923,16 +893,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "完了"
-          }
-        }
-      }
-    },
-    "Makes this the exercise you're logging.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この種目を記録の対象にします。"
           }
         }
       }
@@ -1333,6 +1293,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "分割法にその日が見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "Elapsed time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "経過時間"
+          }
+        }
+      }
+    },
+    "%lld sets logged. Sets you didn't complete won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セットを記録しました。完了していないセットは保存されません。"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Add Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットを追加"
+          }
+        }
+      }
+    },
+    "Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回"
+          }
+        }
+      }
+    },
+    "kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "Warm-up set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップ"
+          }
+        }
+      }
+    },
+    "Set %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@"
+          }
+        }
+      }
+    },
+    "Switches between warm-up and working set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップと通常のセットを切り替えます。"
+          }
+        }
+      }
+    },
+    "Completed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了済み"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上へ移動"
+          }
+        }
+      }
+    },
+    "Move Down": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下へ移動"
+          }
+        }
+      }
+    },
+    "Remove Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を削除"
+          }
+        }
+      }
+    },
+    "Exercise options": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目のメニュー"
           }
         }
       }
