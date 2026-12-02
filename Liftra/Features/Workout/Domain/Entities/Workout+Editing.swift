@@ -21,6 +21,12 @@ extension Workout {
         case .addSet(let workoutExerciseID):
             return try addingPlannedSet(to: workoutExerciseID, previous: previous)
         case .updateSet(let setID, let weightKg, let reps):
+            try Self.validateDraft(weightKg: weightKg, reps: reps)
+            // 完了済みのセットを空にすると記録が壊れるため、値の修正だけを受け付ける。
+            if let location = locate(setID), exercises[location.exercise].sets[location.set].completedAt != nil {
+                guard weightKg != nil else { throw WorkoutError.invalidWeight }
+                guard reps != nil else { throw WorkoutError.invalidReps }
+            }
             return try updatingSet(setID) { set in
                 set.weightKg = weightKg
                 set.reps = reps
@@ -143,9 +149,13 @@ extension Workout {
     private func removingExercise(_ workoutExerciseID: UUID) throws -> Workout {
         guard exercises.contains(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
         var updated = self
-        updated.exercises = Self.reordered(exercises.filter { $0.id != workoutExerciseID })
+        let ordered = exercises.sorted { $0.sortOrder < $1.sortOrder }
+        let removedIndex = ordered.firstIndex { $0.id == workoutExerciseID } ?? 0
+        updated.exercises = Self.reordered(ordered.filter { $0.id != workoutExerciseID })
         if activeExerciseID == workoutExerciseID {
-            updated.activeExerciseID = updated.exercises.last?.id
+            // 消した位置に繰り上がった隣の種目を今の種目にする（最後を消したら一つ前）。
+            let next = min(removedIndex, updated.exercises.count - 1)
+            updated.activeExerciseID = next >= 0 ? updated.exercises[next].id : nil
         }
         return updated
     }
@@ -169,6 +179,12 @@ extension Workout {
             }
         }
         return nil
+    }
+
+    /// 入力途中の値の検証。空は許すが、入っている値は記録できる範囲に収める。
+    private static func validateDraft(weightKg: Double?, reps: Int?) throws {
+        if let weightKg, !SetInput.weightRange.contains(weightKg) { throw WorkoutError.invalidWeight }
+        if let reps, !SetInput.repsRange.contains(reps) { throw WorkoutError.invalidReps }
     }
 
     private static func reordered(_ exercises: [WorkoutExercise]) -> [WorkoutExercise] {

@@ -27,7 +27,8 @@ final class RoutineExerciseModel {
     var setCount: Int = 3
     var targetWeightKg: Double?
     var targetReps: Int?
-    var restSeconds: Int = Workout.defaultRestSeconds
+    // nil は「種目マスタの既定の休憩時間を使う」。
+    var restSeconds: Int?
     var sortOrder: Int = 0
     var routine: RoutineModel?
 

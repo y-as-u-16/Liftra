@@ -310,3 +310,112 @@ struct SwiftDataRoutineRepositoryTests {
         #expect(try await repository.all().map(\.name) == ["X", "Y"])
     }
 }
+
+struct Phase2ReviewFixTests {
+    private let date = FixedClock.date
+
+    private func started(_ plan: [(Exercise, Int)] = [(.benchPress, 2), (.squat, 1)]) -> Workout {
+        Workout.start(
+            routine: .fixture(exercises: plan),
+            exercises: [.benchPress, .squat, .fixture(id: UUID(), ja: "ダミー")],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+    }
+
+    @Test func 完了済みのセットの値を直せるが空や範囲外にはできない() throws {
+        var workout = started()
+        let setID = workout.exercises[0].sets[0].id
+        workout = try workout.applying(.completeSet(setID: setID, weightKg: 80, reps: 5, source: .manual), at: date)
+
+        let fixed = try workout.applying(.updateSet(setID: setID, weightKg: 82.5, reps: 5), at: date)
+        #expect(fixed.exercises[0].sets[0].weightKg == 82.5)
+        #expect(fixed.exercises[0].sets[0].completedAt != nil)
+
+        #expect(throws: WorkoutError.invalidWeight) {
+            try workout.applying(.updateSet(setID: setID, weightKg: nil, reps: 5), at: date)
+        }
+        #expect(throws: WorkoutError.invalidReps) {
+            try workout.applying(.updateSet(setID: setID, weightKg: 80, reps: 0), at: date)
+        }
+    }
+
+    @Test func 予定のセットは値を空にもできる() throws {
+        let workout = started()
+        let setID = workout.exercises[0].sets[0].id
+
+        let cleared = try workout.applying(.updateSet(setID: setID, weightKg: nil, reps: nil), at: date)
+
+        #expect(cleared.exercises[0].sets[0].weightKg == nil)
+    }
+
+    @Test func Siriの記録は同じ種類の予定のセットを埋める() throws {
+        var workout = started([(.benchPress, 2)])
+        workout = try workout.applying(.toggleWarmup(setID: workout.exercises[0].sets[0].id), at: date)
+
+        let (updated, logged) = try workout.loggingSet(.fixture(source: .siri), for: .benchPress, languageCode: "ja", at: date)
+
+        #expect(logged.set.id == workout.exercises[0].sets[1].id)
+        #expect(updated.exercises[0].sets[0].completedAt == nil)
+        #expect(updated.exercises[0].sets[0].setType == .warmup)
+    }
+
+    @Test func 真ん中の種目を消すと隣の種目が今の種目になる() throws {
+        var workout = Workout.start(name: "W", at: date)
+        let third = Exercise.fixture(ja: "サイドレイズ")
+        for exercise in [Exercise.benchPress, .squat, third] {
+            (workout, _) = try workout.addingExercise(exercise, languageCode: "ja")
+        }
+        let middle = workout.exercises[1]
+        workout = try workout.applying(.selectExercise(workoutExerciseID: middle.id), at: date)
+
+        let updated = try workout.applying(.removeExercise(workoutExerciseID: middle.id), at: date)
+
+        #expect(updated.activeExercise?.exerciseID == third.id)
+        #expect(updated.exercises.map(\.sortOrder) == [0, 1])
+    }
+
+    @Test func 取り消したあとのSiriの記録は同じセットに入る() throws {
+        var workout = started([(.benchPress, 2)])
+        let first = workout.exercises[0].sets[0]
+        (workout, _) = try workout.loggingSet(.fixture(reps: 5, source: .siri), for: .benchPress, languageCode: "ja", at: date)
+        (workout, _) = try workout.removingLastSet()
+        #expect(workout.lastCompletedSet == nil)
+
+        let (updated, logged) = try workout.loggingSet(.fixture(reps: 6, source: .siri), for: .benchPress, languageCode: "ja", at: date)
+
+        #expect(logged.set.id == first.id)
+        #expect(updated.exercises[0].sets.count == 2)
+        #expect(updated.lastCompletedSet?.set.reps == 6)
+    }
+
+    @Test func ルーティンの種目は保存や削除で取り残されない() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let repository = SwiftDataRoutineRepository(modelContainer: container)
+        var routine = Routine.fixture(exercises: [(.benchPress, 3), (.squat, 2)])
+        try await repository.save(routine)
+
+        routine.exercises = Routine.fixture(exercises: [(.squat, 4)]).exercises
+        try await repository.save(routine)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<RoutineExerciseModel>()) == 1)
+
+        try await repository.replaceAll(with: [.fixture(exercises: [(.benchPress, 3)])])
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<RoutineExerciseModel>()) == 1)
+
+        try await repository.delete(id: try await repository.all()[0].id)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<RoutineExerciseModel>()) == 0)
+    }
+
+    @Test func 休憩時間の未指定は保存しても未指定のまま残り種目の既定値が使われる() async throws {
+        let repository = SwiftDataRoutineRepository(modelContainer: try LiftraModelContainer.make(inMemory: true))
+        let routine = Routine.fixture(exercises: [(.squat, 2)])
+        try await repository.save(routine)
+
+        let loaded = try #require(try await repository.find(id: routine.id))
+        let workout = Workout.start(routine: loaded, exercises: [.squat], previousRecords: [:], languageCode: "ja", at: date)
+
+        #expect(loaded.exercises[0].restSeconds == nil)
+        #expect(workout.exercises[0].restSeconds == 240)
+    }
+}

@@ -78,12 +78,14 @@ struct ActiveWorkoutView: View {
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
                 SetTableRow(
                     workoutSet: set,
+                    revision: viewModel.revision,
                     label: label(for: set, at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
                     focus: $focusedField,
                     onToggleWarmup: { Task { await viewModel.toggleWarmup(set) } },
                     onComplete: { weight, reps in Task { await viewModel.complete(set, weightText: weight, repsText: reps) } },
-                    onUncomplete: { Task { await viewModel.uncomplete(set) } }
+                    onUncomplete: { Task { await viewModel.uncomplete(set) } },
+                    onCommit: { weight, reps in Task { await viewModel.updateValues(set, weightText: weight, repsText: reps) } }
                 )
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button("Delete", role: .destructive) { Task { await viewModel.remove(set) } }
@@ -142,17 +144,30 @@ private struct SetTableHeader: View {
 
 private struct SetTableRow: View {
     let workoutSet: WorkoutSet
+    let revision: Int
     let label: String
     let previous: WorkoutSet?
     var focus: FocusState<SetField?>.Binding
     let onToggleWarmup: () -> Void
     let onComplete: (String, String) -> Void
     let onUncomplete: () -> Void
+    let onCommit: (String, String) -> Void
 
     @State private var weightText = ""
     @State private var repsText = ""
 
     private var isDone: Bool { workoutSet.completedAt != nil }
+
+    /// この行の重量か回数の欄を編集中か。
+    private var isEditing: Bool {
+        focus.wrappedValue == .weight(workoutSet.id) || focus.wrappedValue == .reps(workoutSet.id)
+    }
+
+    private func commitIfChanged() {
+        let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
+        guard (weightText, repsText) != saved else { return }
+        onCommit(weightText, repsText)
+    }
 
     var body: some View {
         HStack(spacing: Spacing.s) {
@@ -185,11 +200,18 @@ private struct SetTableRow: View {
                     .frame(width: SetColumn.check, height: Layout.minTapTarget)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(isDone ? Text("Completed") : Text("Complete Set"))
+            .accessibilityLabel(isDone ? Text("Set \(label) completed") : Text("Complete set \(label)"))
         }
         .listRowBackground(isDone ? Color.accentColor.opacity(0.12) : Color.liftraSurface)
-        .onAppear(perform: syncFromSet)
-        .onChange(of: workoutSet) { _, _ in syncFromSet() }
+        .onAppear { if !isEditing { syncFromSet() } }
+        // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
+        .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
+        .onChange(of: workoutSet.reps) { _, _ in syncFromSet() }
+        .onChange(of: revision) { _, _ in syncFromSet() }
+        // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
+        .onChange(of: isEditing) { wasEditing, editing in
+            if wasEditing && !editing { commitIfChanged() }
+        }
     }
 
     private func numberField(
@@ -204,7 +226,7 @@ private struct SetTableRow: View {
             .focused(focus, equals: field)
             .multilineTextAlignment(.center)
             .font(.liftraNumber(.body, weight: .bold))
-            .frame(width: width, height: 36)
+            .frame(width: width, height: Layout.minTapTarget)
             .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .accessibilityLabel(Text(label))
     }

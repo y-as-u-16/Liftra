@@ -20,13 +20,23 @@ struct RoutineEditorView: View {
                 } footer: {
                     Text("When you add exercises, Liftra shows ones for these muscles first.")
                 }
-                Section("Exercises") {
+                Section {
                     ForEach($viewModel.draft.exercises) { $planned in
                         PlannedExerciseRow(planned: $planned, exercise: viewModel.exercise(for: planned), viewModel: viewModel)
                     }
                     .onDelete { viewModel.removeExercises(at: $0) }
                     .onMove { viewModel.moveExercises(from: $0, to: $1) }
                     Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
+                } header: {
+                    // onMove は編集モードの間だけ効くため、並べ替えの入口を見出しに置く。
+                    HStack {
+                        Text("Exercises")
+                        Spacer()
+                        if viewModel.draft.exercises.count > 1 {
+                            EditButton()
+                                .textCase(nil)
+                        }
+                    }
                 }
             }
             .navigationTitle(viewModel.draft.name.isEmpty ? Text("New Day") : Text(viewModel.draft.name))

@@ -185,3 +185,57 @@ struct ActiveWorkoutViewModelTests {
         #expect(try await dependencies.getActiveWorkout.execute() == nil)
     }
 }
+
+@MainActor
+struct ActiveWorkoutEditingTests {
+    private func makeSUT() throws -> ActiveWorkoutViewModel {
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
+            languageCode: "ja",
+            now: SteppingClock().now
+        )
+        return ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+    }
+
+    @Test func 完了済みの行で直した値が保存される() async throws {
+        let viewModel = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.squat)
+        let set = try #require(viewModel.exercises.first?.sets.first)
+        await viewModel.complete(set, weightText: "80", repsText: "5")
+
+        await viewModel.updateValues(try #require(viewModel.exercises.first?.sets.first), weightText: "82.5", repsText: "5")
+        await viewModel.load()
+
+        #expect(viewModel.exercises.first?.sets.first?.weightKg == 82.5)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func 予定の行に入力した値は完了前でも保存される() async throws {
+        let viewModel = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.squat)
+
+        await viewModel.updateValues(try #require(viewModel.exercises.first?.sets.first), weightText: "100", repsText: "5")
+
+        #expect(viewModel.exercises.first?.sets.first?.weightKg == 100)
+        #expect(viewModel.exercises.first?.sets.first?.completedAt == nil)
+    }
+
+    @Test func 数字でない値や完了済みを空にする修正は保存せず表示を戻す合図を出す() async throws {
+        let viewModel = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.squat)
+        let set = try #require(viewModel.exercises.first?.sets.first)
+        await viewModel.complete(set, weightText: "80", repsText: "5")
+        let before = viewModel.revision
+
+        await viewModel.updateValues(try #require(viewModel.exercises.first?.sets.first), weightText: "abc", repsText: "5")
+        viewModel.errorMessage = nil
+        await viewModel.updateValues(try #require(viewModel.exercises.first?.sets.first), weightText: "", repsText: "5")
+
+        #expect(viewModel.revision == before + 2)
+        #expect(viewModel.exercises.first?.sets.first?.weightKg == 80)
+    }
+}

@@ -126,10 +126,16 @@ extension Workout {
 
         var updated = self
         let set: WorkoutSet
-        if let plannedIndex = exercises[index].sets.firstIndex(where: { $0.completedAt == nil }) {
-            var filled = exercises[index].sets[plannedIndex]
+        let sets = exercises[index].sets
+        // 同じ種類（ウォームアップ／通常）の予定を優先して埋める。Siri の記録で
+        // ウォームアップの予定が通常セットとして埋まり、集計を狂わせないように（設計書 8.3）。
+        let plannedIndex = sets.firstIndex { $0.completedAt == nil && $0.setType == input.setType }
+            ?? sets.firstIndex { $0.completedAt == nil }
+        if let plannedIndex {
+            var filled = sets[plannedIndex]
             filled.weightKg = input.weightKg
             filled.reps = input.reps
+            filled.setType = input.setType
             filled.completedAt = date
             filled.source = input.source
             updated.exercises[index].sets[plannedIndex] = filled

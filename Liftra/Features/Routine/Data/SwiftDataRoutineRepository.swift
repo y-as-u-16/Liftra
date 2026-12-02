@@ -83,7 +83,7 @@ enum RoutineMapper {
             child.setCount = exercise.setCount
             child.targetWeightKg = exercise.targetWeightKg
             child.targetReps = exercise.targetReps
-            child.restSeconds = exercise.restSeconds ?? Workout.defaultRestSeconds
+            child.restSeconds = exercise.restSeconds
             child.sortOrder = exercise.sortOrder
             return child
         }

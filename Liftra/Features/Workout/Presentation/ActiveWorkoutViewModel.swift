@@ -11,6 +11,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var targetMuscles: [MuscleGroup] = []
     private(set) var isBusy = false
     private(set) var isFinished = false
+    /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
+    private(set) var revision = 0
     var searchText = ""
     var showsAllExercises = false
     var errorMessage: LocalizedStringResource?
@@ -95,6 +97,24 @@ final class ActiveWorkoutViewModel: Identifiable {
             return
         }
         await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
+    }
+
+    /// 表で直した値を保存する。空欄は「未入力」として保存する（完了済みのセットは空にできない）。
+    func updateValues(_ set: WorkoutSet, weightText: String, repsText: String) async {
+        let weightInput = weightText.trimmingCharacters(in: .whitespaces)
+        let repsInput = repsText.trimmingCharacters(in: .whitespaces)
+        let weight = weightInput.isEmpty ? nil : Self.parseWeight(weightInput)
+        let reps = repsInput.isEmpty ? nil : Int(repsInput)
+        guard weightInput.isEmpty || weight != nil, repsInput.isEmpty || reps != nil else {
+            errorMessage = "Enter the weight and reps as numbers."
+            revision += 1
+            return
+        }
+        await edit(.updateSet(setID: set.id, weightKg: weight, reps: reps))
+        if errorMessage != nil {
+            // 保存できなかった値が表に残ると、記録されたと誤解されるため保存値に戻す。
+            revision += 1
+        }
     }
 
     func uncomplete(_ set: WorkoutSet) async {

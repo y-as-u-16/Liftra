@@ -164,16 +164,6 @@
         }
       }
     },
-    "Complete Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットを完了"
-          }
-        }
-      }
-    },
     "Core": {
       "localizations": {
         "ja": {
@@ -1397,16 +1387,6 @@
         }
       }
     },
-    "Completed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完了済み"
-          }
-        }
-      }
-    },
     "Move Up": {
       "localizations": {
         "ja": {
@@ -1443,6 +1423,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "種目のメニュー"
+          }
+        }
+      }
+    },
+    "Set %@ completed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@ 完了済み"
+          }
+        }
+      }
+    },
+    "Complete set %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@ を完了"
           }
         }
       }
