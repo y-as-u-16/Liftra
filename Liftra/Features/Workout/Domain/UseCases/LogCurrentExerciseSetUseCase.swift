@@ -1,21 +1,21 @@
-/// 直前に記録した種目を「今の種目」とみなし、重量と回数だけで記録する。
+import Foundation
+
+/// 実施中トレーニングの「今の種目」に、重量と回数だけで記録する。
 /// Siri が1回の発話で種目・重量・回数を取りきれない場合の代替手段（設計書 4.6）。
 struct LogCurrentExerciseSetUseCase: Sendable {
-    private let sets: any WorkoutSetRepository
-    private let logSet: LogSetUseCase
+    private let workouts: any WorkoutRepository
+    private let now: @Sendable () -> Date
 
-    init(sets: any WorkoutSetRepository, logSet: LogSetUseCase) {
-        self.sets = sets
-        self.logSet = logSet
+    init(workouts: any WorkoutRepository, now: @escaping @Sendable () -> Date = Date.init) {
+        self.workouts = workouts
+        self.now = now
     }
 
-    func execute(weightKg: Double, reps: Int, source: RecordSource) async throws -> WorkoutSet {
-        guard let current = try await sets.latest() else { throw WorkoutError.noPreviousSet }
-        return try await logSet.execute(
-            exerciseID: current.exerciseID,
-            weightKg: weightKg,
-            reps: reps,
-            source: source
-        )
+    func execute(input: SetInput) async throws -> LoggedSet {
+        let date = now()
+        return try await workouts.updateActive { active in
+            guard let active else { throw WorkoutError.noCurrentExercise }
+            return try active.loggingSetForActiveExercise(input, at: date)
+        }
     }
 }

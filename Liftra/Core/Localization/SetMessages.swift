@@ -1,16 +1,28 @@
 import Foundation
 
 enum SetMessages {
-    static func logged(_ set: WorkoutSet) -> LocalizedStringResource {
-        "Logged \(set.exerciseName): \(weightText(set.weightKg)) kg × \(set.reps) reps."
+    // 文言を入れ子にすると、内側だけ端末の言語で組み立てられて言語が混ざるため、1つのキーにまとめる。
+    static func logged(_ logged: LoggedSet) -> LocalizedStringResource {
+        "Logged \(logged.exerciseName): \(weightText(logged.set.weightKg ?? 0)) kg × \(logged.set.reps ?? 0) reps."
     }
 
-    static func undone(_ set: WorkoutSet) -> LocalizedStringResource {
-        "Removed \(set.exerciseName): \(weightText(set.weightKg)) kg × \(set.reps) reps."
+    static func undone(_ logged: LoggedSet) -> LocalizedStringResource {
+        "Removed \(logged.exerciseName): \(weightText(logged.set.weightKg ?? 0)) kg × \(logged.set.reps ?? 0) reps."
     }
 
     static func summary(_ set: WorkoutSet) -> LocalizedStringResource {
-        "\(weightText(set.weightKg)) kg × \(set.reps) reps"
+        "\(weightText(set.weightKg ?? 0)) kg × \(set.reps ?? 0) reps"
+    }
+
+    static func workoutStarted() -> LocalizedStringResource {
+        "Started your workout."
+    }
+
+    static func workoutFinished(_ workout: Workout) -> LocalizedStringResource {
+        if workout.status == .cancelled {
+            return "Ended the workout. It had no sets, so it won't be saved to your history."
+        }
+        return "Finished your workout: \(workout.completedSetCount) sets."
     }
 
     static func weightText(_ weightKg: Double) -> String {

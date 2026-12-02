@@ -1,0 +1,104 @@
+import Foundation
+import SwiftData
+import Testing
+@testable import Liftra
+
+struct SwiftDataExerciseRepositoryTests {
+    private func makeRepository(builtIns: [Exercise] = []) throws -> SwiftDataExerciseRepository {
+        SwiftDataExerciseRepository(
+            modelContainer: try LiftraModelContainer.make(inMemory: true),
+            builtIns: StubBuiltInExerciseSource(exercises: builtIns)
+        )
+    }
+
+    @Test func 初回アクセスで標準種目を投入し属性も保存する() async throws {
+        let repository = try makeRepository(builtIns: [.benchPress, .squat])
+
+        let all = try await repository.all()
+
+        #expect(all.compactMap(\.masterKey).sorted() == ["barbell_bench_press", "barbell_squat"])
+        let squat = try #require(all.first { $0.masterKey == "barbell_squat" })
+        #expect(squat.muscleGroup == .quadriceps)
+        #expect(squat.defaultRestSeconds == 240)
+    }
+
+    @Test func 標準種目は二重に投入しない() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let builtIns = StubBuiltInExerciseSource(exercises: [.benchPress])
+        _ = try await SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns).all()
+
+        let secondLaunch = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+
+        #expect(try await secondLaunch.all().count == 1)
+    }
+
+    @Test func 標準種目の投入が同時に呼ばれても二重にならない() async throws {
+        let repository = try makeRepository(builtIns: [.benchPress, .squat])
+
+        let counts = try await withThrowingTaskGroup(of: Int.self) { group in
+            for _ in 0..<10 {
+                group.addTask { try await repository.all().count }
+            }
+            return try await group.reduce(into: [Int]()) { $0.append($1) }
+        }
+
+        #expect(counts.allSatisfy { $0 == 2 })
+    }
+
+    @Test func 追加した種目をIDで引ける() async throws {
+        let repository = try makeRepository()
+        let custom = Exercise.fixture(ja: "ケーブルフライ", isCustom: true)
+
+        #expect(try await repository.insertUnlessDuplicate(custom) == nil)
+
+        #expect(try await repository.find(ids: [custom.id]) == [custom])
+        #expect(try await repository.find(ids: [UUID()]).isEmpty)
+    }
+
+    @Test func 同名の種目は追加せず既存の種目を返す() async throws {
+        let repository = try makeRepository(builtIns: [.benchPress])
+
+        let duplicate = try await repository.insertUnlessDuplicate(.fixture(ja: "べんち", isCustom: true))
+
+        #expect(duplicate?.masterKey == "barbell_bench_press")
+        #expect(try await repository.all().count == 1)
+    }
+
+    @Test func 同じ名前を同時に追加しても1件だけになる() async throws {
+        let repository = try makeRepository()
+
+        let results = try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0..<10 {
+                group.addTask {
+                    try await repository.insertUnlessDuplicate(.fixture(ja: "ケーブルフライ", isCustom: true)) == nil
+                }
+            }
+            return try await group.reduce(into: [Bool]()) { $0.append($1) }
+        }
+
+        #expect(results.filter { $0 }.count == 1)
+        #expect(try await repository.all().count == 1)
+    }
+}
+
+struct BundledExerciseCatalogTests {
+    @Test func 同梱の種目マスタを部位や器具まで読み込める() throws {
+        let exercises = try BundledExerciseCatalog().load()
+
+        #expect(exercises.count >= 10)
+        #expect(exercises.allSatisfy { $0.masterKey != nil && !$0.isCustom })
+        #expect(exercises.allSatisfy { $0.names["ja"] != nil && $0.names["en"] != nil })
+        #expect(exercises.allSatisfy { $0.muscleGroup != .other })
+        let keys = exercises.compactMap(\.masterKey)
+        #expect(Set(keys).count == keys.count)
+    }
+}
+
+struct LiftraSchemaTests {
+    @Test func スキーマはV1で全モデルを含む() throws {
+        #expect(LiftraSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
+        #expect(LiftraSchemaV1.models.count == 6)
+        #expect(LiftraMigrationPlan.schemas.count == 1)
+        _ = try LiftraModelContainer.make(inMemory: true)
+    }
+}

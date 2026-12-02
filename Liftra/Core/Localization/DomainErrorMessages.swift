@@ -1,6 +1,6 @@
 import Foundation
 
-// Domain のエラーは文言を持たない（ARCHITECTURE.md #5）。利用者向けの文言はここで一元的に与える。
+// Domain のエラーは文言を持たない（ARCHITECTURE.md #3）。利用者向けの文言はここで一元的に与える。
 // CustomLocalizedStringResourceConvertible に準拠させると、Siri がこの文言を読み上げる。
 
 extension WorkoutError: CustomLocalizedStringResourceConvertible {
@@ -12,8 +12,16 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "Reps must be between 1 and 999."
         case .exerciseNotFound:
             "Couldn't find that exercise."
+        case .workoutAlreadyInProgress:
+            "A workout is already in progress."
+        case .noActiveWorkout:
+            "No workout is in progress."
+        case .noCurrentExercise:
+            "No exercise selected yet. Log a set with an exercise name first."
+        case .noSetToUndo:
+            "There's no set to undo in this workout."
         case .noPreviousSet:
-            "There are no sets yet. Log a set with an exercise name first."
+            "There are no sets to repeat yet."
         }
     }
 }
@@ -31,14 +39,22 @@ extension ExerciseError: CustomLocalizedStringResourceConvertible {
     }
 }
 
+extension StoreUnavailableError: CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource {
+        ErrorMessages.storeUnavailable
+    }
+}
+
 enum ErrorMessages {
     static let unexpected: LocalizedStringResource = "Something went wrong. Please try again."
+    static let storeUnavailable: LocalizedStringResource = "Couldn't open your workout data. Please restart Liftra."
 
-    // SwiftData などのエラーは内部表現をそのまま含むため、Domain のエラー以外は固定文言にする。
+    // SwiftData などのエラーは内部表現をそのまま含むため、アプリが定義したエラー以外は固定文言にする。
     static func message(for error: any Error) -> LocalizedStringResource {
         switch error {
         case let error as WorkoutError: error.localizedStringResource
         case let error as ExerciseError: error.localizedStringResource
+        case let error as StoreUnavailableError: error.localizedStringResource
         default: unexpected
         }
     }

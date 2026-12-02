@@ -6,6 +6,22 @@ import AppIntents
 struct LiftraShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
+            intent: StartWorkoutIntent(),
+            phrases: [
+                "Start a workout in \(.applicationName)",
+            ],
+            shortTitle: "Start Workout",
+            systemImageName: "play.circle"
+        )
+        AppShortcut(
+            intent: FinishWorkoutIntent(),
+            phrases: [
+                "Finish my workout in \(.applicationName)",
+            ],
+            shortTitle: "Finish Workout",
+            systemImageName: "flag.checkered"
+        )
+        AppShortcut(
             intent: LogSetIntent(),
             phrases: [
                 "Log \(\.$exercise) in \(.applicationName)",

@@ -64,14 +64,34 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 - [ ] **取り消し**：「Liftraで直前のセットを取り消して」で直前の1件だけが消える
 - [ ] **画面への反映**：Siri で記録した後にアプリを開くと一覧に出ている（Siri 経由は波形アイコン付き）
 
-### 既知の課題（Phase 1 で対応）
+### 既知の課題
 
-- **保存先を開けないと起動時に落ちる**（`AppDependencies.live()` の `fatalError`）。Siri から起動された場合も落ちるため、失敗を画面と Siri の応答で伝える形にする
-- **「前回と同じ」「今の種目で記録」は読み取りと保存が別の操作**。同時に取り消しが走ると、取り消したセットを再記録しうる。Repository に1操作としてまとめる
-- **カスタム種目の重複チェックと追加が別の操作**。同時に同名を追加すると重複しうる（今は画面からしか呼ばれないため実害は小さい）
+- ~~保存先を開けないと起動時に落ちる~~ → Phase 1（#7）で `DependencyProvider` に置き換えた
+- ~~「前回と同じ」「今の種目で記録」は読み取りと保存が別の操作~~ → Phase 1（#7）で `updateActive` の1操作にした
+- ~~カスタム種目の重複チェックと追加が別の操作~~ → Phase 1（#7）で `insertUnlessDuplicate` の1操作にした
 - **ロック中の実行を許可している**（`authenticationPolicy` は既定の `.alwaysAllowed`）。ジムで端末を出さずに記録するための意図的な選択だが、記録の取り消しもロック中にできる。実機検証の結果で見直す
 
 ### 検証結果で決めること
 
 - 1発話で取れない場合：`LogCurrentExerciseSetIntent`（種目を保持して重量・回数だけ）を主経路にするか
 - ロック中に使えない場合：ウィジェット・アクションボタン（設計書 4.7）の優先度を上げるか
+
+## Phase 1：基盤・データ設計（Issue #5〜#8）
+
+画面のスクショは `docs/screenshots/phase1-*.png`。
+
+### 設計判断
+
+- **保存の単位は Workout 集約。** 実施中トレーニングの読み取り〜変更〜保存は `WorkoutRepository.updateActive` の1操作で行う。変更内容は Domain の純粋な関数（`Workout.loggingSet` など）が決め、Repository（actor）は読み書きと直列化だけを担う。これで「同時に記録しても実施中が2件にならない」「前回と同じセットの読み取りと保存の間に取り消しが割り込まない」を保証する
+- **Phase 0 の保存データは引き継がない。** 未配布のため、保存ファイル名を `Liftra.store` に変え、VersionedSchema は V1 から始める。PoC の `default.store` は読まれないだけで、起動は失敗しない
+- **トレーニング未開始で記録したら、自動で開始する。** 設計書 4.5 は「開始するか確認」だが、ハンズフリーで使う場面で確認を挟むと手が止まる。Siri の確認ダイアログは Phase 3 で再検討する
+- **セット0件で終了したトレーニングは「中止」（cancelled）にし、履歴と週の回数に数えない**
+- **画面確認用のデモデータ**：DEBUG ビルドで `-LiftraDemoScenario home` または `activeWorkout` を付けて起動すると、メモリ上のストアにデモデータを入れて起動する。実データには触れない
+
+### スクショの撮り方
+
+```bash
+xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
+xcrun simctl launch booted com.egi-engineer.Liftra -LiftraDemoScenario home
+xcrun simctl io booted screenshot docs/screenshots/<名前>.png
+```

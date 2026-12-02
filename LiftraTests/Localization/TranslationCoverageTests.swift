@@ -2,40 +2,90 @@ import Foundation
 import Testing
 @testable import Liftra
 
+private func render(_ resource: LocalizedStringResource, language: String) -> String {
+    var resource = resource
+    resource.locale = Locale(identifier: language)
+    return String(localized: resource)
+}
+
 // 文字列カタログのキーがコードとずれると、例外も出ずに英語のまま表示される。
 // 日本語の結果が英語と異なることを確かめ、キーのずれを検出する。
 struct TranslationCoverageTests {
-    private func render(_ resource: LocalizedStringResource, language: String) -> String {
-        var resource = resource
-        resource.locale = Locale(identifier: language)
-        return String(localized: resource)
-    }
-
-    private static let set = WorkoutSet.fixture()
+    private static let workout = Workout.fixture(finished: true)
+    private static let logged = Workout.fixture().lastCompletedSet!
 
     static let resources: [(String, LocalizedStringResource)] = [
         ("LogSetIntent.title", LogSetIntent.title),
         ("LogCurrentExerciseSetIntent.title", LogCurrentExerciseSetIntent.title),
         ("RepeatLastSetIntent.title", RepeatLastSetIntent.title),
         ("UndoLastSetIntent.title", UndoLastSetIntent.title),
-        ("SetMessages.logged", SetMessages.logged(set)),
-        ("SetMessages.undone", SetMessages.undone(set)),
-        ("SetMessages.summary", SetMessages.summary(set)),
-        ("WorkoutError.invalidWeight", WorkoutError.invalidWeight.localizedStringResource),
-        ("WorkoutError.invalidReps", WorkoutError.invalidReps.localizedStringResource),
-        ("WorkoutError.exerciseNotFound", WorkoutError.exerciseNotFound.localizedStringResource),
-        ("WorkoutError.noPreviousSet", WorkoutError.noPreviousSet.localizedStringResource),
+        ("StartWorkoutIntent.title", StartWorkoutIntent.title),
+        ("FinishWorkoutIntent.title", FinishWorkoutIntent.title),
+        ("SetMessages.logged", SetMessages.logged(logged)),
+        ("SetMessages.undone", SetMessages.undone(logged)),
+        ("SetMessages.summary", SetMessages.summary(logged.set)),
+        ("SetMessages.workoutStarted", SetMessages.workoutStarted()),
+        ("SetMessages.workoutFinished", SetMessages.workoutFinished(workout)),
+        ("SetMessages.workoutCancelled", SetMessages.workoutFinished(try! Workout.start(name: "W", at: .now).finished(at: .now))),
+        ("WorkoutFormat.summary", WorkoutFormat.summary(workout)),
+        ("ErrorMessages.unexpected", ErrorMessages.unexpected),
+        ("ErrorMessages.storeUnavailable", ErrorMessages.storeUnavailable),
         ("ExerciseError.emptyName", ExerciseError.emptyName.localizedStringResource),
         ("ExerciseError.nameTooLong", ExerciseError.nameTooLong.localizedStringResource),
         ("ExerciseError.duplicate", ExerciseError.duplicate(existingName: "ベンチプレス").localizedStringResource),
-        ("ErrorMessages.unexpected", ErrorMessages.unexpected),
+    ]
+
+    static let workoutErrors: [WorkoutError] = [
+        .invalidWeight, .invalidReps, .exerciseNotFound, .workoutAlreadyInProgress,
+        .noActiveWorkout, .noCurrentExercise, .noSetToUndo, .noPreviousSet,
     ]
 
     @Test(arguments: resources)
     func 日本語の翻訳が存在する(name: String, resource: LocalizedStringResource) {
-        let japanese = render(resource, language: "ja")
-        let english = render(resource, language: "en")
+        #expect(render(resource, language: "ja") != render(resource, language: "en"), "\(name) に日本語訳がありません")
+    }
 
-        #expect(japanese != english, "\(name) に日本語訳がありません: \(english)")
+    @Test(arguments: workoutErrors)
+    func Domainのエラーすべてに日本語の文言がある(error: WorkoutError) {
+        let resource = error.localizedStringResource
+        #expect(render(resource, language: "ja") != render(resource, language: "en"), "\(error) に日本語訳がありません")
+    }
+
+    @Test(arguments: MuscleGroup.allCases)
+    func 部位名すべてに日本語訳がある(group: MuscleGroup) {
+        #expect(render(group.displayName, language: "ja") != render(group.displayName, language: "en"))
+    }
+
+    @Test(arguments: Equipment.allCases)
+    func 器具名すべてに日本語訳がある(equipment: Equipment) {
+        #expect(render(equipment.displayName, language: "ja") != render(equipment.displayName, language: "en"))
+    }
+}
+
+struct MessagesTests {
+    @Test func 記録の応答が日本語と英語で組み立てられる() throws {
+        let logged = try #require(Workout.fixture(plan: [(.benchPress, [(72.5, 4)])]).lastCompletedSet)
+
+        #expect(render(SetMessages.logged(logged), language: "ja") == "ベンチプレス 72.5kg × 4回を記録しました。")
+        #expect(render(SetMessages.logged(logged), language: "en") == "Logged ベンチプレス: 72.5 kg × 4 reps.")
+    }
+
+    @Test func 終了の応答はセット数を伝え中止なら履歴に残らないことを伝える() throws {
+        let finished = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])], finished: true)
+        let cancelled = try Workout.start(name: "W", at: .now).finished(at: .now)
+
+        #expect(render(SetMessages.workoutFinished(finished), language: "ja") == "トレーニングを終了しました。合計 2 セットです。")
+        #expect(render(SetMessages.workoutFinished(cancelled), language: "ja") == "セットが無かったため、記録せずに終了しました。")
+    }
+
+    @Test func 整数の重量は小数点を付けない() {
+        #expect(SetMessages.weightText(75) == "75")
+        #expect(SetMessages.weightText(1000) == "1000")
+    }
+
+    @Test func 想定外のエラーは内部の文言を出さない() {
+        struct InternalError: Error {}
+
+        #expect(ErrorMessages.message(for: InternalError()).key == ErrorMessages.unexpected.key)
     }
 }

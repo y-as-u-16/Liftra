@@ -3,23 +3,31 @@ import SwiftUI
 
 @main
 struct LiftraApp: App {
-    @State private var viewModel: WorkoutLogViewModel
+    private let provider: DependencyProvider
 
     init() {
-        let dependencies = AppDependencies.live()
+        #if DEBUG
+        let provider = DemoData.provider(forLaunchScenario: UserDefaults.standard.string(forKey: DemoData.launchKey))
+            ?? DependencyProvider.live()
+        #else
+        let provider = DependencyProvider.live()
+        #endif
+        self.provider = provider
         // Siri はアプリを画面なしで起動して Intent を実行する。そのときも init は通るので、ここで登録する。
-        AppDependencyManager.shared.add(dependency: dependencies)
-        _viewModel = State(
-            initialValue: WorkoutLogViewModel(
-                dependencies: dependencies,
-                onExercisesChanged: { LiftraShortcuts.updateAppShortcutParameters() }
-            )
-        )
+        AppDependencyManager.shared.add(dependency: provider)
     }
 
     var body: some Scene {
         WindowGroup {
-            WorkoutLogView(viewModel: viewModel)
+            switch provider.result {
+            case .success(let dependencies):
+                RootView(dependencies: dependencies) {
+                    LiftraShortcuts.updateAppShortcutParameters()
+                }
+                .tint(.accentColor)
+            case .failure:
+                StoreUnavailableView()
+            }
         }
     }
 }

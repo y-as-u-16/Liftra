@@ -11,16 +11,18 @@ struct LogCurrentExerciseSetIntent: AppIntent {
     @Parameter(title: "Reps", requestValueDialog: "How many reps?")
     var reps: Int
 
-    @Dependency private var dependencies: AppDependencies
+    @Dependency private var provider: DependencyProvider
 
     static var parameterSummary: some ParameterSummary {
         Summary("Log \(\.$weight) kg × \(\.$reps) reps")
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let set = try await runIntent {
-            try await dependencies.logCurrentExerciseSet.execute(weightKg: weight, reps: reps, source: .siri)
+        let logged = try await runIntent(provider) { dependencies in
+            try await dependencies.logCurrentExerciseSet.execute(
+                input: SetInput(weightKg: weight, reps: reps, source: .siri)
+            )
         }
-        return .result(dialog: IntentDialog(SetMessages.logged(set)))
+        return .result(dialog: IntentDialog(SetMessages.logged(logged)))
     }
 }

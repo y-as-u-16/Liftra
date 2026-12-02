@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Start a workout in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でトレーニングを開始" } }
+      }
+    },
+    "Finish my workout in ${applicationName}" : {
+      "localizations" : {
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でトレーニングを終了" } }
+      }
+    },
     "Log ${exercise} in ${applicationName}" : {
       "localizations" : {
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で${exercise}を記録" } }

@@ -9,9 +9,13 @@ struct IntentFailure: Error, CustomLocalizedStringResourceConvertible {
     }
 }
 
-func runIntent<T>(_ operation: () async throws -> T) async throws -> T {
+/// 依存を取り出して処理を実行し、失敗を Siri が読み上げられる形に変える。
+func runIntent<T>(
+    _ provider: DependencyProvider,
+    _ operation: (AppDependencies) async throws -> T
+) async throws -> T {
     do {
-        return try await operation()
+        return try await operation(try provider.dependencies())
     } catch {
         throw IntentFailure(error)
     }
