@@ -16,8 +16,14 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         ids.compactMap { id in exercises.first { $0.id == id } }
     }
 
-    func insert(_ exercise: Exercise) {
+    func insertUnlessDuplicate(_ exercise: Exercise) -> Exercise? {
+        for term in exercise.searchTerms {
+            if let duplicate = ExerciseMatcher.exactMatch(in: exercises, name: term) {
+                return duplicate
+            }
+        }
         exercises.append(exercise)
+        return nil
     }
 }
 
