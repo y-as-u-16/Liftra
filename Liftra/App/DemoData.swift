@@ -71,7 +71,7 @@ enum DemoData {
                 languageCode: languageCode,
                 at: started
             )
-            for (minutes, set) in zip([6.0, 10.0], active.exercises[0].sets.prefix(2)) {
+            for (minutes, set) in zip([6.0, 23.3], active.exercises[0].sets.prefix(2)) {
                 active = try active.applying(
                     .completeSet(setID: set.id, weightKg: (set.weightKg ?? 0) + 2.5, reps: set.reps ?? 5, source: .manual),
                     at: started.addingTimeInterval(minutes * 60)

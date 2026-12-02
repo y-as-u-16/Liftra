@@ -1,46 +1,126 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Start a workout in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でトレーニングを開始" } }
+  "sourceLanguage": "en",
+  "strings": {
+    "Start a workout in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}でトレーニングを開始"
+          }
+        }
       }
     },
-    "Finish my workout in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でトレーニングを終了" } }
+    "Finish my workout in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}でトレーニングを終了"
+          }
+        }
       }
     },
-    "Log ${exercise} in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で${exercise}を記録" } }
+    "Log ${exercise} in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で${exercise}を記録"
+          }
+        }
       }
     },
-    "Record ${exercise} in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で${exercise}を記録して" } }
+    "Record ${exercise} in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で${exercise}を記録して"
+          }
+        }
       }
     },
-    "Log a set in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でセットを記録" } }
+    "Log a set in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}でセットを記録"
+          }
+        }
       }
     },
-    "Repeat last set in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で前回と同じセットを記録" } }
+    "Repeat last set in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で前回と同じセットを記録"
+          }
+        }
       }
     },
-    "Same again in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}でもう1セット" } }
+    "Same again in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}でもう1セット"
+          }
+        }
       }
     },
-    "Undo last set in ${applicationName}" : {
-      "localizations" : {
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "${applicationName}で直前のセットを取り消して" } }
+    "Undo last set in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で直前のセットを取り消して"
+          }
+        }
+      }
+    },
+    "Extend my rest in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で休憩を延長"
+          }
+        }
+      }
+    },
+    "Skip my rest in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で休憩を終わりにして"
+          }
+        }
+      }
+    },
+    "How is my workout going in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で今の状況"
+          }
+        }
+      }
+    },
+    "What did I do last time on ${exercise} in ${applicationName}": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName}で${exercise}の前回の記録"
+          }
+        }
       }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

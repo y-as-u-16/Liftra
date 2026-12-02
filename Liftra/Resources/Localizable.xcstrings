@@ -1446,6 +1446,316 @@
           }
         }
       }
+    },
+    "Extend Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を延長"
+          }
+        }
+      }
+    },
+    "Adds time to the rest timer.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩時間を延ばします。"
+          }
+        }
+      }
+    },
+    "Seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秒数"
+          }
+        }
+      }
+    },
+    "Skip Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をスキップ"
+          }
+        }
+      }
+    },
+    "Ends the rest timer now.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を今すぐ終わらせます。"
+          }
+        }
+      }
+    },
+    "Start Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を開始"
+          }
+        }
+      }
+    },
+    "Starts the rest timer for the current exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の種目の休憩を開始します。"
+          }
+        }
+      }
+    },
+    "Workout Status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングの状況"
+          }
+        }
+      }
+    },
+    "Tells you how your workout is going: sets done, rest left and your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了したセット数、休憩の残り時間、次のセットを伝えます。"
+          }
+        }
+      }
+    },
+    "Previous Record": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の記録"
+          }
+        }
+      }
+    },
+    "Tells you what you lifted last time for an exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目の前回の記録を伝えます。"
+          }
+        }
+      }
+    },
+    "Switch Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を切り替え"
+          }
+        }
+      }
+    },
+    "Makes an exercise the one you're logging.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録の対象にする種目を切り替えます。"
+          }
+        }
+      }
+    },
+    "Switched to %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に切り替えました。"
+          }
+        }
+      }
+    },
+    "Rest's over": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩終了"
+          }
+        }
+      }
+    },
+    "Time for your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のセットの時間です。"
+          }
+        }
+      }
+    },
+    "Next: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次は%@"
+          }
+        }
+      }
+    },
+    "Next: %@, %@ kg × %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次は%1$@ %2$@kg × %3$lld回"
+          }
+        }
+      }
+    },
+    "Rest extended. %@ left.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を延長しました。残り%@です。"
+          }
+        }
+      }
+    },
+    "Rest skipped. Go for your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を終えました。次のセットへどうぞ。"
+          }
+        }
+      }
+    },
+    "Rest started: %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を開始しました：%@。"
+          }
+        }
+      }
+    },
+    "%@: %lld sets in %@. Rest: %@ left. %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%3$@で%2$lld セット完了。休憩は残り%4$@です。%5$@"
+          }
+        }
+      }
+    },
+    "%@: %lld sets in %@. %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%3$@で%2$lld セット完了。%4$@"
+          }
+        }
+      }
+    },
+    "No record yet for %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@の記録はまだありません。"
+          }
+        }
+      }
+    },
+    "Last time on %@ (%@): %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の前回（%2$@）：%3$@。"
+          }
+        }
+      }
+    },
+    "You're not resting right now.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は休憩中ではありません。"
+          }
+        }
+      }
+    },
+    "Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩"
+          }
+        }
+      }
+    },
+    "+30s": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        }
+      }
+    },
+    "Add 30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30秒延長"
+          }
+        }
+      }
+    },
+    "Skip rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をスキップ"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

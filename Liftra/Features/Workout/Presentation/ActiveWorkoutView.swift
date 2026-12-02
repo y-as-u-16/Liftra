@@ -34,6 +34,16 @@ struct ActiveWorkoutView: View {
             .navigationTitle(viewModel.workout?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            .safeAreaInset(edge: .bottom) {
+                if let workout = viewModel.workout, let rest = workout.rest {
+                    RestBar(
+                        rest: rest,
+                        next: workout.nextSet,
+                        onExtend: { Task { await viewModel.extendRest() } },
+                        onSkip: { Task { await viewModel.skipRest() } }
+                    )
+                }
+            }
             .sheet(isPresented: $isAddingExercise) {
                 AddExerciseSheet(viewModel: viewModel)
             }
@@ -45,7 +55,13 @@ struct ActiveWorkoutView: View {
             }
             .errorAlert($viewModel.errorMessage)
         }
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            // Siri からの記録中は許可を求められないため、画面を開いたこの時点で求める。
+            if viewModel.requestsNotificationPermission {
+                await UserNotificationScheduler.requestAuthorization()
+            }
+        }
         .onChange(of: viewModel.isFinished) { _, finished in
             if finished { dismiss() }
         }

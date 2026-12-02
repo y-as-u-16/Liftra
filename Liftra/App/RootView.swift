@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     let dependencies: AppDependencies
     let onExercisesChanged: @MainActor () -> Void
+    let requestsNotificationPermission: Bool
 
     @State private var homeViewModel: HomeViewModel
     @State private var historyViewModel: HistoryViewModel
@@ -11,8 +12,13 @@ struct RootView: View {
     @State private var hasCheckedActiveWorkout = false
     @Environment(\.scenePhase) private var scenePhase
 
-    init(dependencies: AppDependencies, onExercisesChanged: @escaping @MainActor () -> Void) {
+    init(
+        dependencies: AppDependencies,
+        requestsNotificationPermission: Bool = true,
+        onExercisesChanged: @escaping @MainActor () -> Void
+    ) {
         self.dependencies = dependencies
+        self.requestsNotificationPermission = requestsNotificationPermission
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
@@ -57,7 +63,11 @@ struct RootView: View {
 
     private func openWorkout() {
         guard workoutViewModel == nil else { return }
-        workoutViewModel = ActiveWorkoutViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged)
+        workoutViewModel = ActiveWorkoutViewModel(
+            dependencies: dependencies,
+            requestsNotificationPermission: requestsNotificationPermission,
+            onExercisesChanged: onExercisesChanged
+        )
     }
 
     private func refresh() {

@@ -20,14 +20,18 @@ final class ActiveWorkoutViewModel: Identifiable {
     private let dependencies: AppDependencies
     private let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
+    /// 画面確認用のデモ起動では許可ダイアログを出さない（スクショに写り込むため）。
+    let requestsNotificationPermission: Bool
 
     init(
         dependencies: AppDependencies,
         languageCode: String = AppLanguage.currentCode,
+        requestsNotificationPermission: Bool = true,
         onExercisesChanged: @escaping @MainActor () -> Void = {}
     ) {
         self.dependencies = dependencies
         self.languageCode = languageCode
+        self.requestsNotificationPermission = requestsNotificationPermission
         self.onExercisesChanged = onExercisesChanged
     }
 
@@ -139,6 +143,14 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     func move(_ exercise: WorkoutExercise, by offset: Int) async {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
+    }
+
+    func extendRest() async {
+        await perform { workout = try await dependencies.restTimer.extend() }
+    }
+
+    func skipRest() async {
+        await perform { workout = try await dependencies.restTimer.skip() }
     }
 
     func undoLastSet() async {
