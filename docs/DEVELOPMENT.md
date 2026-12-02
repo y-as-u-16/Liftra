@@ -2,7 +2,7 @@
 
 ## 必要なもの
 
-- Xcode 26 以降（iOS 18 SDK 以上）
+- Xcode 26 以降（iOS 26 SDK。TestFlight 配信の要件）
 - 実機確認には iPhone（Siri を有効にしたもの）
 
 ## ビルドとテスト
@@ -27,6 +27,76 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 5. `gh pr checks <番号> --watch` で緑を確認してから `gh pr merge <番号> --squash --delete-branch --admin`
 
 **CD を入れた後は、PR 1本 = TestFlight アップロード1回になる。** 関連する Issue は1本の PR にまとめる。
+
+## CD（TestFlight 配信）
+
+`main` への push で `.github/workflows/cd.yml` が `fastlane beta` を実行し、TestFlight へ上げる。結果は GitHub の Actions タブで見る。アップロード後、TestFlight に出るまで数分かかる。
+
+- **走らない変更**: `*.md`・`docs/`・`scripts/`・`LICENSE`・`.gitignore`・`.claude/`・CI と Guards の yml だけを変えた push
+- **走る変更**: Swift コード・プロジェクト設定・`fastlane/`・`Gemfile`・`.ruby-version`・`cd.yml` 自身
+- 手動で走らせるときは Actions タブ → CD → Run workflow（`main` だけが対象）
+
+用語:
+
+- **lane**: fastlane の作業単位。`beta`（配信）・`next_build_number`（番号の確認）・`setup_certificates`（証明書の作成）がある
+- **match**: 署名用の証明書とプロファイルを private リポジトリで共有する仕組み。`y-as-u-16/ios-certificates` を他アプリと共有している
+- **プロファイル**: 「このアプリをこのチームが配信してよい」という Apple の許可証。本体（`com.egi-engineer.Liftra`）とウィジェット拡張（`com.egi-engineer.Liftra.Widgets`）で2本要る
+
+**バージョン（`MARKETING_VERSION`）は本体とウィジェットの両方にある。** 上げるときは必ず両方を同時に変える。ずれると App Store Connect が弾く。ビルド番号は CD が全ターゲットまとめて書き換える。
+
+### Secrets の登録
+
+リポジトリに次の7つを登録する。どれも全アプリ共通の値。
+
+| Secret | 中身 |
+|---|---|
+| `DEVELOPMENT_TEAM` | Apple Developer の「メンバーシップの詳細」にあるチーム ID |
+| `MATCH_GIT_URL` | 証明書リポジトリの SSH URL |
+| `MATCH_DEPLOY_KEY` | 証明書リポジトリの読み取り用 SSH 秘密鍵 |
+| `MATCH_PASSWORD` | 証明書リポジトリの暗号化パスフレーズ |
+| `APP_STORE_CONNECT_KEY_ID` | App Store Connect API のキー ID |
+| `APP_STORE_CONNECT_ISSUER_ID` | 同じ画面の Issuer ID |
+| `APP_STORE_CONNECT_API_KEY` | キーの .p8 ファイルの中身 |
+
+1行の値は `gh secret set <名前> -R y-as-u-16/Liftra` を実行し、聞かれたら貼り付ける（コマンドに値を書くとシェル履歴に残る）。**複数行の鍵はコピペせず、ファイルから流し込む。** 改行が壊れると CI で分かりにくいエラーになる。
+
+```bash
+gh secret set MATCH_DEPLOY_KEY -R y-as-u-16/Liftra < <.pub の付かない秘密鍵>
+gh secret set APP_STORE_CONNECT_API_KEY -R y-as-u-16/Liftra < <AuthKey_キーID.p8>
+```
+
+.p8 は App Store Connect から1回しかダウンロードできない。
+
+### ローカルで fastlane を実行する
+
+Ruby は `.ruby-version` の版（3.3.11）を rbenv などで入れておく。リポジトリ直下に `.env.fastlane` を作る（gitignore 済み）。`fastlane/` の中に他の `.env*` を置くと、こちらが読まれなくなるので置かない。
+
+```bash
+DEVELOPMENT_TEAM=<10文字のチーム ID>
+MATCH_GIT_URL=<証明書リポジトリの SSH URL>
+MATCH_PASSWORD=<証明書リポジトリのパスフレーズ>
+APP_STORE_CONNECT_KEY_ID=<10文字のキー ID>
+APP_STORE_CONNECT_ISSUER_ID=<UUID>
+```
+
+.p8 は複数行なので、`.env.fastlane` には書かずに実行時に渡す。ファイルに書くと、前置きした値より優先されて取り違えに気づけない。
+
+まず、何も作らない `next_build_number` で鍵が正しいか確かめる。TestFlight の最新ビルド番号 + 1 が表示されれば OK。
+
+```bash
+bundle install
+APP_STORE_CONNECT_API_KEY="$(cat <AuthKey_キーID.p8>)" \
+  bundle exec fastlane next_build_number --env fastlane
+```
+
+次に、プロファイルを作る。
+
+```bash
+APP_STORE_CONNECT_API_KEY="$(cat <AuthKey_キーID.p8>)" \
+  bundle exec fastlane setup_certificates --env fastlane
+```
+
+**`setup_certificates` はローカルで1回だけ実行する。** CI からは実行できないようにしてある。CI から作り直させると、証明書を共有する他アプリの署名まで壊れる。
 
 ## 公開リポジトリの注意
 
