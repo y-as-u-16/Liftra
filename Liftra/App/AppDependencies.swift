@@ -3,11 +3,17 @@ import SwiftData
 
 /// Composition Root。画面と App Intent は、ここで組み立てた同じ UseCase を使う（設計書 6.2）。
 final class AppDependencies: Sendable {
+    let startWorkout: StartWorkoutUseCase
+    let finishWorkout: FinishWorkoutUseCase
+    let addExerciseToWorkout: AddExerciseToWorkoutUseCase
     let logSet: LogSetUseCase
     let logCurrentExerciseSet: LogCurrentExerciseSetUseCase
     let repeatLastSet: RepeatLastSetUseCase
     let undoLastSet: UndoLastSetUseCase
-    let getRecentSets: GetRecentSetsUseCase
+    let getActiveWorkout: GetActiveWorkoutUseCase
+    let getRecentWorkouts: GetRecentWorkoutsUseCase
+    let getWeeklySummary: GetWeeklySummaryUseCase
+    let getPreviousRecord: GetPreviousRecordUseCase
     let getExercises: GetExercisesUseCase
     let searchExercises: SearchExercisesUseCase
     let addCustomExercise: AddCustomExerciseUseCase
@@ -15,29 +21,62 @@ final class AppDependencies: Sendable {
     init(
         container: ModelContainer,
         builtIns: any BuiltInExerciseSource = BundledExerciseCatalog(),
-        languageCode: String = AppLanguage.currentCode
+        languageCode: String = AppLanguage.currentCode,
+        defaultWorkoutName: String = String(localized: "Workout"),
+        calendar: Calendar = .autoupdatingCurrent,
+        now: @escaping @Sendable () -> Date = Date.init
     ) {
         // リポジトリは1つずつだけ作って共有する。actor を複数作ると直列化が効かなくなる。
-        let sets = SwiftDataWorkoutSetRepository(modelContainer: container)
+        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
         let exercises = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
-        let logSet = LogSetUseCase(sets: sets, exercises: exercises, languageCode: languageCode)
 
-        self.logSet = logSet
-        logCurrentExerciseSet = LogCurrentExerciseSetUseCase(sets: sets, logSet: logSet)
-        repeatLastSet = RepeatLastSetUseCase(sets: sets)
-        undoLastSet = UndoLastSetUseCase(sets: sets)
-        getRecentSets = GetRecentSetsUseCase(sets: sets)
+        startWorkout = StartWorkoutUseCase(workouts: workouts, defaultName: defaultWorkoutName, now: now)
+        finishWorkout = FinishWorkoutUseCase(workouts: workouts, now: now)
+        addExerciseToWorkout = AddExerciseToWorkoutUseCase(
+            workouts: workouts,
+            exercises: exercises,
+            defaultWorkoutName: defaultWorkoutName,
+            languageCode: languageCode,
+            now: now
+        )
+        logSet = LogSetUseCase(
+            workouts: workouts,
+            exercises: exercises,
+            defaultWorkoutName: defaultWorkoutName,
+            languageCode: languageCode,
+            now: now
+        )
+        logCurrentExerciseSet = LogCurrentExerciseSetUseCase(workouts: workouts, now: now)
+        repeatLastSet = RepeatLastSetUseCase(workouts: workouts, defaultWorkoutName: defaultWorkoutName, now: now)
+        undoLastSet = UndoLastSetUseCase(workouts: workouts)
+        getActiveWorkout = GetActiveWorkoutUseCase(workouts: workouts)
+        getRecentWorkouts = GetRecentWorkoutsUseCase(workouts: workouts)
+        getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, calendar: calendar, now: now)
+        getPreviousRecord = GetPreviousRecordUseCase(workouts: workouts)
         getExercises = GetExercisesUseCase(repository: exercises)
         searchExercises = SearchExercisesUseCase(repository: exercises)
         addCustomExercise = AddCustomExerciseUseCase(repository: exercises, languageCode: languageCode)
     }
+}
 
-    static func live() -> AppDependencies {
+/// ストアを開けたかどうかを保持し、画面と Siri に同じ結果を渡す。
+/// 開けないまま落とすと、Siri から呼ぶたびに理由の分からない失敗が続くため、失敗も値として持つ。
+final class DependencyProvider: Sendable {
+    let result: Result<AppDependencies, StoreUnavailableError>
+
+    init(result: Result<AppDependencies, StoreUnavailableError>) {
+        self.result = result
+    }
+
+    static func live() -> DependencyProvider {
         do {
-            return AppDependencies(container: try LiftraModelContainer.make())
+            return DependencyProvider(result: .success(AppDependencies(container: try LiftraModelContainer.make())))
         } catch {
-            // ストアを開けないまま起動すると記録が保存されずに消えるため、黙って続行しない。
-            fatalError("Failed to open the data store: \(error)")
+            return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))
         }
+    }
+
+    func dependencies() throws -> AppDependencies {
+        try result.get()
     }
 }

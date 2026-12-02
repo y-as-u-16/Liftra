@@ -31,9 +31,16 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return ids.compactMap { id in found.first { $0.id == id } }
     }
 
-    func insert(_ exercise: Exercise) throws {
+    func insertUnlessDuplicate(_ exercise: Exercise) throws -> Exercise? {
+        let existing = try all()
+        for term in exercise.searchTerms {
+            if let duplicate = ExerciseMatcher.exactMatch(in: existing, name: term) {
+                return duplicate
+            }
+        }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
+        return nil
     }
 
     // Siri が初回起動の直後に種目を問い合わせることがあるため、起動時の非同期処理ではなく

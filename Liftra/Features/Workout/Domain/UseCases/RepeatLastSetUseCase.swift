@@ -1,27 +1,34 @@
 import Foundation
 
 struct RepeatLastSetUseCase: Sendable {
-    private let sets: any WorkoutSetRepository
+    private let workouts: any WorkoutRepository
+    private let defaultWorkoutName: String
     private let now: @Sendable () -> Date
 
-    init(sets: any WorkoutSetRepository, now: @escaping @Sendable () -> Date = Date.init) {
-        self.sets = sets
+    init(
+        workouts: any WorkoutRepository,
+        defaultWorkoutName: String,
+        now: @escaping @Sendable () -> Date = Date.init
+    ) {
+        self.workouts = workouts
+        self.defaultWorkoutName = defaultWorkoutName
         self.now = now
     }
 
-    func execute(source: RecordSource) async throws -> WorkoutSet {
-        guard let last = try await sets.latest() else { throw WorkoutError.noPreviousSet }
+    /// 実施中トレーニングの直前のセットを繰り返す。実施中にまだセットが無ければ、
+    /// 前回のトレーニングの最後のセットから始める。
+    func execute(source: RecordSource) async throws -> LoggedSet {
+        // 完了済みのトレーニングは書き換わらないため、1操作の外で読んでも食い違わない。
+        let previous = try await workouts.recentCompleted(limit: 1).first?.lastCompletedSet
+        let (name, date) = (defaultWorkoutName, now())
 
-        let set = WorkoutSet(
-            id: UUID(),
-            exerciseID: last.exerciseID,
-            exerciseName: last.exerciseName,
-            weightKg: last.weightKg,
-            reps: last.reps,
-            source: source,
-            completedAt: now()
-        )
-        try await sets.save(set)
-        return set
+        return try await workouts.updateActive { active in
+            if let active, let last = active.lastCompletedSet {
+                return try active.repeating(last, source: source, at: date)
+            }
+            guard let previous else { throw WorkoutError.noPreviousSet }
+            let workout = active ?? Workout.start(name: name, at: date)
+            return try workout.repeating(previous, source: source, at: date)
+        }
     }
 }

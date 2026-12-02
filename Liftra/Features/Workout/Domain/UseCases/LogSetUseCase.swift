@@ -1,43 +1,37 @@
 import Foundation
 
 struct LogSetUseCase: Sendable {
-    static let weightRange: ClosedRange<Double> = 0...1000
-    static let repsRange: ClosedRange<Int> = 1...999
-
-    private let sets: any WorkoutSetRepository
+    private let workouts: any WorkoutRepository
     private let exercises: any ExerciseRepository
+    private let defaultWorkoutName: String
     private let languageCode: String
     private let now: @Sendable () -> Date
 
     init(
-        sets: any WorkoutSetRepository,
+        workouts: any WorkoutRepository,
         exercises: any ExerciseRepository,
+        defaultWorkoutName: String,
         languageCode: String,
         now: @escaping @Sendable () -> Date = Date.init
     ) {
-        self.sets = sets
+        self.workouts = workouts
         self.exercises = exercises
+        self.defaultWorkoutName = defaultWorkoutName
         self.languageCode = languageCode
         self.now = now
     }
 
-    func execute(exerciseID: UUID, weightKg: Double, reps: Int, source: RecordSource) async throws -> WorkoutSet {
-        guard Self.weightRange.contains(weightKg) else { throw WorkoutError.invalidWeight }
-        guard Self.repsRange.contains(reps) else { throw WorkoutError.invalidReps }
+    /// 実施中のトレーニングが無ければ自動で開始してから記録する。
+    /// ハンズフリーで使う場面で「開始しますか？」を挟むと手が止まるため（docs/DEVELOPMENT.md）。
+    func execute(exerciseID: UUID, input: SetInput) async throws -> LoggedSet {
+        let input = try input.validated()
         guard let exercise = try await exercises.find(id: exerciseID) else {
             throw WorkoutError.exerciseNotFound
         }
-
-        let set = WorkoutSet(
-            id: UUID(),
-            exerciseID: exercise.id,
-            exerciseName: exercise.displayName(languageCode: languageCode),
-            weightKg: weightKg,
-            reps: reps,
-            source: source,
-            completedAt: now()
-        )
-        try await sets.save(set)
-        return set
+        let (name, languageCode, date) = (defaultWorkoutName, self.languageCode, now())
+        return try await workouts.updateActive { active in
+            let workout = active ?? Workout.start(name: name, at: date)
+            return try workout.loggingSet(input, for: exercise, languageCode: languageCode, at: date)
+        }
     }
 }

@@ -1,12 +1,15 @@
 struct UndoLastSetUseCase: Sendable {
-    private let sets: any WorkoutSetRepository
+    private let workouts: any WorkoutRepository
 
-    init(sets: any WorkoutSetRepository) {
-        self.sets = sets
+    init(workouts: any WorkoutRepository) {
+        self.workouts = workouts
     }
 
-    func execute() async throws -> WorkoutSet {
-        guard let removed = try await sets.deleteLatest() else { throw WorkoutError.noPreviousSet }
-        return removed
+    /// 実施中トレーニングの直前のセットだけを取り消す。終了したトレーニングは変えない。
+    func execute() async throws -> LoggedSet {
+        try await workouts.updateActive { active in
+            guard let active else { throw WorkoutError.noSetToUndo }
+            return try active.removingLastSet()
+        }
     }
 }

@@ -17,10 +17,16 @@ struct BundledExerciseCatalog: BuiltInExerciseSource {
         return entries.map(\.exercise)
     }
 
+    // 部位などの列挙値は厳密に読む。綴りの誤りがあれば読み込み自体を失敗させ、テストで気づけるようにする。
     private struct Entry: Decodable {
         let id: String
         let names: [String: String]
         let aliases: [String: [String]]
+        let muscleGroup: MuscleGroup
+        let secondaryMuscles: [MuscleGroup]?
+        let equipment: Equipment
+        let trackingType: TrackingType
+        let defaultRestSeconds: Int?
 
         var exercise: Exercise {
             Exercise(
@@ -28,6 +34,11 @@ struct BundledExerciseCatalog: BuiltInExerciseSource {
                 masterKey: id,
                 names: names,
                 aliases: aliases.keys.sorted().flatMap { aliases[$0] ?? [] },
+                muscleGroup: muscleGroup,
+                secondaryMuscles: secondaryMuscles ?? [],
+                equipment: equipment,
+                trackingType: trackingType,
+                defaultRestSeconds: defaultRestSeconds,
                 isCustom: false
             )
         }

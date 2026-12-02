@@ -14,21 +14,19 @@ struct LogSetIntent: AppIntent {
     @Parameter(title: "Reps", requestValueDialog: "How many reps?")
     var reps: Int
 
-    @Dependency private var dependencies: AppDependencies
+    @Dependency private var provider: DependencyProvider
 
     static var parameterSummary: some ParameterSummary {
         Summary("Log \(\.$exercise): \(\.$weight) kg × \(\.$reps) reps")
     }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let set = try await runIntent {
+        let logged = try await runIntent(provider) { dependencies in
             try await dependencies.logSet.execute(
                 exerciseID: exercise.id,
-                weightKg: weight,
-                reps: reps,
-                source: .siri
+                input: SetInput(weightKg: weight, reps: reps, source: .siri)
             )
         }
-        return .result(dialog: IntentDialog(SetMessages.logged(set)))
+        return .result(dialog: IntentDialog(SetMessages.logged(logged)))
     }
 }

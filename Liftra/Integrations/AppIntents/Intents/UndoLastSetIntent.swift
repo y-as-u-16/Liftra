@@ -5,12 +5,12 @@ struct UndoLastSetIntent: AppIntent {
     static let description = IntentDescription("Removes the set you logged last.")
     static let openAppWhenRun = false
 
-    @Dependency private var dependencies: AppDependencies
+    @Dependency private var provider: DependencyProvider
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let set = try await runIntent {
+        let removed = try await runIntent(provider) { dependencies in
             try await dependencies.undoLastSet.execute()
         }
-        return .result(dialog: IntentDialog(SetMessages.undone(set)))
+        return .result(dialog: IntentDialog(SetMessages.undone(removed)))
     }
 }
