@@ -6,6 +6,7 @@ struct RestBar: View {
     let next: NextSet?
     let onExtend: () -> Void
     let onSkip: () -> Void
+    @State private var finishedAt: Date?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -13,6 +14,16 @@ struct RestBar: View {
                 content(now: context.date)
             }
         }
+        // 設計書 11 章「タイマー終了で触覚」。通知はアプリを開いている間は鳴らないため、画面側で知らせる。
+        .task(id: rest.endsAt) {
+            let wait = rest.endsAt.timeIntervalSinceNow
+            guard wait > 0 else { return }
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            finishedAt = rest.endsAt
+            AccessibilityNotification.Announcement(String(localized: RestMessages.notificationTitle)).post()
+        }
+        .sensoryFeedback(.success, trigger: finishedAt)
     }
 
     private func content(now: Date) -> some View {
@@ -24,7 +35,6 @@ struct RestBar: View {
                     .foregroundStyle(Color.liftraSecondaryText)
                 Text(timerInterval: now...rest.endsAt, countsDown: true)
                     .font(.liftraNumber(.largeTitle, weight: .bold))
-                    .contentTransition(.numericText(countsDown: true))
                 if next != nil {
                     Text(RestMessages.next(next))
                         .font(.footnote)
@@ -38,7 +48,7 @@ struct RestBar: View {
                 .padding(.horizontal, Spacing.m)
                 .frame(minWidth: 64, minHeight: Layout.minTapTarget)
                 .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                .accessibilityLabel(Text("Add 30 seconds"))
+                .accessibilityLabel(Text("+30 seconds"))
             Button("Skip", action: onSkip)
                 .font(.headline)
                 .foregroundStyle(Color.liftraOnPrimary)

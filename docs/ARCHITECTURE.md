@@ -13,7 +13,8 @@ Liftra/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
 │       ├── Data/          SwiftData の Model と Repository 実装
 │       └── Presentation/  View と ViewModel
-├── Integrations/   アプリの外からの入口（App Intents。今後 Widget・Live Activities）
+├── Integrations/   アプリの外との出入口（入口: App Intents。出口: 通知・Live Activities）
+Shared/            アプリと LiftraWidgets（Widget Extension）の両方に入る型。Domain を持ち込まず、表示用の値だけを渡す
 └── Resources/      種目マスタ・文字列カタログ・アセット
 ```
 

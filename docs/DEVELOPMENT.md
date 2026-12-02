@@ -120,5 +120,5 @@ xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 
 - **休憩は Workout 集約の一部**（`Workout.rest`：開始時刻・終了予定時刻・対象種目）。終了予定時刻だけを保存し、残り時間は表示のたびに計算する（設計書 5 章）。アプリが止まっていても、開き直せば残り時間が正しく出る
 - **セットの完了で自動的に休憩が始まる。** 画面と Siri のどちらで完了しても Domain の同じ関数を通るので、開始の決まりは1か所にある
-- **通知と Live Activity は、保存の後に「実施中トレーニングの最新の値」から合わせる。** 保存口（`updateActive`）を包むデコレーター `NotifyingWorkoutRepository` が変更のたびに `RestTimerSync` を呼ぶ。Siri・画面・Live Activity のボタンのどこから変えても、通知と表示が食い違わない
+- **通知と Live Activity は、保存の後に「実施中トレーニングの最新の値」から合わせる。** 保存口（`updateActive`）を包むデコレーター `NotifyingWorkoutRepository` が、保存した値を `ActiveWorkoutEffects`（actor）に渡し、通知・Live Activity・画面への知らせを1件ずつ処理する。Siri・画面・Live Activity のボタンのどこから変えても、通知と表示が食い違わない
 - **通知の許可は、記録画面を開いたときに求める。** Siri からバックグラウンドで動いているときは許可ダイアログを出せないため

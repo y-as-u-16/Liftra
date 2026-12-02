@@ -1737,16 +1737,6 @@
         }
       }
     },
-    "Add 30 seconds": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30秒延長"
-          }
-        }
-      }
-    },
     "Skip rest": {
       "localizations": {
         "ja": {
@@ -1773,6 +1763,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld セット完了"
+          }
+        }
+      }
+    },
+    "+30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒延長"
+          }
+        }
+      }
+    },
+    "Add 30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30秒延長"
           }
         }
       }

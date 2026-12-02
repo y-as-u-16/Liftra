@@ -50,6 +50,8 @@ struct StartRestTimerIntent: AppIntent {
 
 struct GetWorkoutStatusIntent: AppIntent {
     static let title: LocalizedStringResource = "Workout Status"
+    // 記録の中身を読み上げるため、ロック中は解除を求める。
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let description = IntentDescription("Tells you how your workout is going: sets done, rest left and your next set.")
     static let openAppWhenRun = false
 
@@ -68,6 +70,7 @@ struct GetWorkoutStatusIntent: AppIntent {
 
 struct GetPreviousRecordIntent: AppIntent {
     static let title: LocalizedStringResource = "Previous Record"
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let description = IntentDescription("Tells you what you lifted last time for an exercise.")
     static let openAppWhenRun = false
 
@@ -85,6 +88,7 @@ struct GetPreviousRecordIntent: AppIntent {
 /// 記録の対象にする種目を切り替える。以後「Liftraでセットを記録」はこの種目に入る（設計書 4.2）。
 struct SelectExerciseIntent: AppIntent {
     static let title: LocalizedStringResource = "Switch Exercise"
+    static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
     static let description = IntentDescription("Makes an exercise the one you're logging.")
     static let openAppWhenRun = false
 

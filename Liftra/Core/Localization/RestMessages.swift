@@ -41,6 +41,6 @@ enum RestMessages {
     }
 
     static func remainingText(_ seconds: TimeInterval) -> String {
-        Duration.seconds(seconds.rounded(.up)).formatted(.units(allowed: [.minutes, .seconds], width: .narrow))
+        Duration.seconds(seconds.rounded(.up)).formatted(.units(allowed: [.minutes, .seconds], width: .wide))
     }
 }

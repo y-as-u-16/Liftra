@@ -19,8 +19,17 @@ struct RestLiveActivityController: Sendable {
         let state = Self.state(for: workout, rest: rest)
         let content = ActivityContent(state: state, staleDate: rest.endsAt)
 
-        if let current = Activity<RestActivityAttributes>.activities.first {
-            await current.update(content)
+        // 同じトレーニングの表示は1つだけ残して更新する。前のトレーニングの残りや重複は終わらせる。
+        var kept: Activity<RestActivityAttributes>?
+        for activity in Activity<RestActivityAttributes>.activities {
+            if kept == nil, activity.attributes.workoutName == workout.name {
+                kept = activity
+            } else {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+        if let kept {
+            await kept.update(content)
             return
         }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }

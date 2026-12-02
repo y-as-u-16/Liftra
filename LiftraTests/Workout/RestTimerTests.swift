@@ -226,3 +226,89 @@ struct RestLiveActivityStateTests {
         #expect(state.nextSetText.contains("ベンチプレス"))
     }
 }
+
+struct RestTimerReviewFixTests {
+    private let date = FixedClock.date
+
+    private func routineWorkout() throws -> Workout {
+        let routine = Routine.fixture(exercises: [(.benchPress, 2), (.squat, 1)])
+        let workout = Workout.start(routine: routine, exercises: [.benchPress, .squat], previousRecords: [:], languageCode: "ja", at: date)
+        return try workout.applying(
+            .completeSet(setID: workout.exercises[0].sets[0].id, weightKg: 60, reps: 8, source: .manual),
+            at: date
+        )
+    }
+
+    @Test func 休憩のもとの種目を消すと休憩も止まる() throws {
+        let workout = try routineWorkout()
+        #expect(workout.rest != nil)
+
+        let removed = try workout.applying(.removeExercise(workoutExerciseID: workout.exercises[0].id), at: date)
+
+        #expect(removed.rest == nil)
+    }
+
+    @Test func 休憩のもとのセットの完了を外すと休憩も止まる() throws {
+        let workout = try routineWorkout()
+
+        let undone = try workout.applying(.uncompleteSet(setID: workout.exercises[0].sets[0].id), at: date)
+
+        #expect(undone.rest == nil)
+    }
+
+    @Test func 完了済みのセットを直しても休憩はやり直さない() throws {
+        let workout = try routineWorkout()
+        let original = try #require(workout.rest)
+
+        let fixed = try workout.applying(
+            .completeSet(setID: workout.exercises[0].sets[0].id, weightKg: 62.5, reps: 8, source: .manual),
+            at: date.addingTimeInterval(60)
+        )
+
+        #expect(fixed.rest == original)
+    }
+
+    @Test func 保存口は保存した値を通知し終了したら実施中なしを通知する() async throws {
+        let received = Mutex<[Workout?]>([])
+        let repository = NotifyingWorkoutRepository(inner: InMemoryWorkoutRepository()) { workout in
+            received.withLock { $0.append(workout) }
+        }
+        let started = Workout.start(name: "W", at: date)
+
+        try await repository.updateActive { _ in (started, ()) }
+        try await repository.updateActive { active in (try active!.finished(at: date), ()) }
+
+        let values = received.withLock { $0 }
+        #expect(values.count == 2)
+        #expect(values.first??.id == started.id)
+        #expect(values.last! == nil)
+    }
+
+    @Test func 保存に失敗したら通知しない() async {
+        let received = Mutex(0)
+        let repository = NotifyingWorkoutRepository(inner: InMemoryWorkoutRepository()) { _ in
+            received.withLock { $0 += 1 }
+        }
+
+        await #expect(throws: WorkoutError.noActiveWorkout) {
+            try await repository.updateActive { _ -> (Workout, Void) in throw WorkoutError.noActiveWorkout }
+        }
+        #expect(received.withLock { $0 } == 0)
+    }
+
+    @Test func 休憩が終わった後の延長は保存されず失敗する() async throws {
+        let clock = Mutex(FixedClock.date)
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
+            languageCode: "ja",
+            now: { clock.withLock { $0 } }
+        )
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture())
+        clock.withLock { $0 = FixedClock.date.addingTimeInterval(600) }
+
+        await #expect(throws: WorkoutError.noRestTimer) {
+            try await dependencies.restTimer.extend()
+        }
+    }
+}

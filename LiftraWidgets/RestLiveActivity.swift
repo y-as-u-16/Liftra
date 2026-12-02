@@ -10,6 +10,8 @@ struct RestLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestActivityAttributes.self) { context in
             LockScreenView(context: context)
+                // 背景は常に黒なので、ライトモードの端末でも文字色をダーク用にそろえる。
+                .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(Color.black.opacity(0.85))
                 .activitySystemActionForegroundColor(Self.lime)
         } dynamicIsland: { context in
@@ -39,14 +41,16 @@ struct RestLiveActivity: Widget {
             } compactLeading: {
                 Image(systemName: "timer")
                     .foregroundStyle(Self.lime)
+                    .accessibilityLabel(Text("Rest"))
             } compactTrailing: {
                 countdown(context.state)
                     .font(.caption.monospacedDigit().weight(.semibold))
-                    .frame(maxWidth: 44)
+                    .frame(maxWidth: 56)
                     .foregroundStyle(Self.lime)
             } minimal: {
                 Image(systemName: "timer")
                     .foregroundStyle(Self.lime)
+                    .accessibilityLabel(Text("Rest"))
             }
         }
     }
@@ -68,14 +72,18 @@ struct RestLiveActivity: Widget {
                     Text(timerInterval: context.state.startedAt...context.state.endsAt, countsDown: true)
                         .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
                         .foregroundStyle(RestLiveActivity.lime)
-                    Text(context.state.nextSetText)
+                    Text(context.isStale ? String(localized: "Rest's over") : context.state.nextSetText)
                         .font(.footnote)
                         .foregroundStyle(.white)
                         .lineLimit(2)
+                        .privacySensitive()
                 }
                 Spacer()
-                ControlButtons(tint: RestLiveActivity.lime)
-                    .frame(width: 96)
+                // 休憩が終わった後のボタンは押しても効かないため出さない。
+                if !context.isStale {
+                    ControlButtons(tint: RestLiveActivity.lime)
+                        .frame(width: 104)
+                }
             }
             .padding(16)
         }
@@ -88,8 +96,9 @@ struct RestLiveActivity: Widget {
             VStack(spacing: 8) {
                 Button(intent: ExtendRestLiveActivityIntent()) {
                     Text("+30s").frame(maxWidth: .infinity)
+                    .accessibilityLabel(Text("+30 seconds"))
                 }
-                .tint(.gray)
+                .tint(Color(white: 0.28))
                 Button(intent: SkipRestLiveActivityIntent()) {
                     Text("Skip").frame(maxWidth: .infinity)
                 }
@@ -97,6 +106,7 @@ struct RestLiveActivity: Widget {
                 .foregroundStyle(.black)
             }
             .buttonStyle(.borderedProminent)
+            .controlSize(.large)
             .font(.subheadline.weight(.semibold))
         }
     }

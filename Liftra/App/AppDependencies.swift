@@ -26,6 +26,9 @@ final class AppDependencies: Sendable {
     let applySplitTemplate: ApplySplitTemplateUseCase
     let getNextRoutine: GetNextRoutineUseCase
     let restTimer: RestTimerUseCase
+    /// 保存の後と起動時に呼ぶ副作用。デモやテストでは何もしない。
+    let syncActiveWorkoutEffects: @Sendable (Workout?) async -> Void
+    let requestNotificationPermission: @Sendable () async -> Void
 
     init(
         container: ModelContainer,
@@ -34,8 +37,11 @@ final class AppDependencies: Sendable {
         defaultWorkoutName: String = String(localized: "Workout"),
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = Date.init,
-        onActiveWorkoutChanged: @escaping @Sendable (Workout?) async -> Void = { _ in }
+        onActiveWorkoutChanged: @escaping @Sendable (Workout?) async -> Void = { _ in },
+        requestNotificationPermission: @escaping @Sendable () async -> Void = {}
     ) {
+        syncActiveWorkoutEffects = onActiveWorkoutChanged
+        self.requestNotificationPermission = requestNotificationPermission
         // リポジトリは1つずつだけ作って共有する。actor を複数作ると直列化が効かなくなる。
         let workouts = NotifyingWorkoutRepository(
             inner: SwiftDataWorkoutRepository(modelContainer: container),
@@ -98,13 +104,12 @@ final class DependencyProvider: Sendable {
     }
 
     static func live() -> DependencyProvider {
+        let effects = ActiveWorkoutEffects()
         do {
             return DependencyProvider(result: .success(AppDependencies(
                 container: try LiftraModelContainer.make(),
-                onActiveWorkoutChanged: { workout in
-                    await RestTimerNotifications().sync(workout)
-                    await RestLiveActivityController().sync(workout)
-                }
+                onActiveWorkoutChanged: { await effects.sync($0) },
+                requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
             )))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))

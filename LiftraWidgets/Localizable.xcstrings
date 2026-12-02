@@ -1,12 +1,79 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@ · %@" : { "shouldTranslate" : false },
-    "+30s" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "+30秒" } } } },
-    "Add 30 seconds" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "30秒延長" } } } },
-    "Rest" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩" } } } },
-    "Skip" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップ" } } } },
-    "Skip rest" : { "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩をスキップ" } } } }
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ · %@": {
+      "shouldTranslate": false
+    },
+    "+30s": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒"
+          }
+        }
+      }
+    },
+    "Add 30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30秒延長"
+          }
+        }
+      }
+    },
+    "Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        }
+      }
+    },
+    "Skip rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をスキップ"
+          }
+        }
+      }
+    },
+    "Rest's over": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩終了"
+          }
+        }
+      }
+    },
+    "+30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒延長"
+          }
+        }
+      }
+    }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

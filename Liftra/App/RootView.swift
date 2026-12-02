@@ -3,7 +3,6 @@ import SwiftUI
 struct RootView: View {
     let dependencies: AppDependencies
     let onExercisesChanged: @MainActor () -> Void
-    let requestsNotificationPermission: Bool
 
     @State private var homeViewModel: HomeViewModel
     @State private var historyViewModel: HistoryViewModel
@@ -14,11 +13,9 @@ struct RootView: View {
 
     init(
         dependencies: AppDependencies,
-        requestsNotificationPermission: Bool = true,
         onExercisesChanged: @escaping @MainActor () -> Void
     ) {
         self.dependencies = dependencies
-        self.requestsNotificationPermission = requestsNotificationPermission
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
@@ -48,12 +45,11 @@ struct RootView: View {
             guard !hasCheckedActiveWorkout else { return }
             hasCheckedActiveWorkout = true
             let active = try? await dependencies.getActiveWorkout.execute()
-            // 起動し直したときも、保存されている休憩に合わせて通知と Live Activity を出し直す。
-            await RestTimerNotifications().sync(active)
-            await RestLiveActivityController().sync(active)
             if active != nil {
                 openWorkout()
             }
+            // 起動し直したときも、保存されている休憩に合わせて通知と Live Activity を出し直す。
+            await dependencies.syncActiveWorkoutEffects(active)
         }
         // Siri はアプリの外で記録・開始・終了するため、前面に戻るたびに読み直して反映する。
         .onChange(of: scenePhase) { _, phase in
@@ -69,7 +65,6 @@ struct RootView: View {
         guard workoutViewModel == nil else { return }
         workoutViewModel = ActiveWorkoutViewModel(
             dependencies: dependencies,
-            requestsNotificationPermission: requestsNotificationPermission,
             onExercisesChanged: onExercisesChanged
         )
     }

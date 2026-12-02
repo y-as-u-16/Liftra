@@ -57,10 +57,10 @@ struct ActiveWorkoutView: View {
         }
         .task {
             await viewModel.load()
-            // Siri からの記録中は許可を求められないため、画面を開いたこの時点で求める。
-            if viewModel.requestsNotificationPermission {
-                await UserNotificationScheduler.requestAuthorization()
-            }
+            await viewModel.requestNotificationPermission()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .liftraActiveWorkoutChanged)) { _ in
+            Task { await viewModel.reloadWorkout() }
         }
         .onChange(of: viewModel.isFinished) { _, finished in
             if finished { dismiss() }

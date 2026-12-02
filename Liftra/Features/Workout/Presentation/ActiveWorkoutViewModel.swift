@@ -20,18 +20,14 @@ final class ActiveWorkoutViewModel: Identifiable {
     private let dependencies: AppDependencies
     private let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
-    /// 画面確認用のデモ起動では許可ダイアログを出さない（スクショに写り込むため）。
-    let requestsNotificationPermission: Bool
 
     init(
         dependencies: AppDependencies,
         languageCode: String = AppLanguage.currentCode,
-        requestsNotificationPermission: Bool = true,
         onExercisesChanged: @escaping @MainActor () -> Void = {}
     ) {
         self.dependencies = dependencies
         self.languageCode = languageCode
-        self.requestsNotificationPermission = requestsNotificationPermission
         self.onExercisesChanged = onExercisesChanged
     }
 
@@ -143,6 +139,20 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     func move(_ exercise: WorkoutExercise, by offset: Int) async {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
+    }
+
+    /// Siri の記録中は許可を求められないため、記録画面を開いたこの時点で求める。
+    func requestNotificationPermission() async {
+        await dependencies.requestNotificationPermission()
+    }
+
+    /// Siri やロック画面で変わったトレーニングだけを読み直す（種目マスタや前回記録は読み直さない）。
+    func reloadWorkout() async {
+        do {
+            workout = try await dependencies.getActiveWorkout.execute()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
     }
 
     func extendRest() async {

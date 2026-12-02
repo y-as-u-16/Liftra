@@ -4,16 +4,13 @@ import SwiftUI
 @main
 struct LiftraApp: App {
     private let provider: DependencyProvider
-    private let isDemo: Bool
 
     init() {
         #if DEBUG
-        let demo = DemoData.provider(forLaunchScenario: UserDefaults.standard.string(forKey: DemoData.launchKey))
-        let provider = demo ?? DependencyProvider.live()
-        isDemo = demo != nil
+        let provider = DemoData.provider(forLaunchScenario: UserDefaults.standard.string(forKey: DemoData.launchKey))
+            ?? DependencyProvider.live()
         #else
         let provider = DependencyProvider.live()
-        isDemo = false
         #endif
         self.provider = provider
         // Siri はアプリを画面なしで起動して Intent を実行する。そのときも init は通るので、ここで登録する。
@@ -29,7 +26,7 @@ struct LiftraApp: App {
         WindowGroup {
             switch provider.result {
             case .success(let dependencies):
-                RootView(dependencies: dependencies, requestsNotificationPermission: !isDemo) {
+                RootView(dependencies: dependencies) {
                     LiftraShortcuts.updateAppShortcutParameters()
                 }
                 .tint(.accentColor)
