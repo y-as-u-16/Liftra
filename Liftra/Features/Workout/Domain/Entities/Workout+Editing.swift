@@ -22,15 +22,20 @@ extension Workout {
             return try addingPlannedSet(to: workoutExerciseID, previous: previous)
         case .updateSet(let setID, let weightKg, let reps):
             try Self.validateDraft(weightKg: weightKg, reps: reps)
+            let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
             // 完了済みのセットを空にすると記録が壊れるため、値の修正だけを受け付ける。
-            if let location = locate(setID), exercises[location.exercise].sets[location.set].completedAt != nil {
+            if original?.completedAt != nil {
                 guard weightKg != nil else { throw WorkoutError.invalidWeight }
                 guard reps != nil else { throw WorkoutError.invalidReps }
             }
-            return try updatingSet(setID) { set in
+            let updated = try updatingSet(setID) { set in
                 set.weightKg = weightKg
                 set.reps = reps
             }
+            // 記録する前に −／＋ や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
+            // 差が見えなくなるため、変えた時点で後ろのセットにも引き継ぐ。
+            guard let original, original.completedAt == nil, let weightKg else { return updated }
+            return updated.carryingForward(weightKg: weightKg, from: original)
         case .completeSet(let setID, let weightKg, let reps, let source):
             let input = try SetInput(weightKg: weightKg, reps: reps, source: source).validated()
             let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }

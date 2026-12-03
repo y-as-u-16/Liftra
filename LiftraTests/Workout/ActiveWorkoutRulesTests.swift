@@ -77,6 +77,25 @@ struct ActiveWorkoutRulesTests {
         #expect(corrected.exercises[0].sets.map(\.weightKg) == [65, 60, 60])
     }
 
+    @Test func 記録する前に予定の重量を変えても残りのセットに引き継ぐ() throws {
+        let workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
+        let first = workout.exercises[0].sets[0]
+
+        let adjusted = try workout.applying(.updateSet(setID: first.id, weightKg: 62.5, reps: 8), at: date)
+        let completed = try completing(adjusted, setIndex: 0, weightKg: 62.5)
+
+        #expect(completed.exercises[0].sets.map(\.weightKg) == [62.5, 62.5, 62.5])
+    }
+
+    @Test func 完了済みのセットの重量を直しても予定は変えない() throws {
+        let workout = try completing(started(previous: previous([(60, 8), (60, 8), (60, 8)])), setIndex: 0, weightKg: 60)
+        let first = workout.exercises[0].sets[0]
+
+        let corrected = try workout.applying(.updateSet(setID: first.id, weightKg: 65, reps: 8), at: date)
+
+        #expect(corrected.exercises[0].sets.map(\.weightKg) == [65, 60, 60])
+    }
+
     @Test func Siriで記録した重量も残りのセットに引き継ぐ() throws {
         let workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
 
