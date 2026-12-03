@@ -4,8 +4,8 @@ import SwiftUI
 /// 小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
 struct MuscleBodyFigure: View {
     let side: BodySide
-    let setsPerWeek: [MuscleGroup: Double]
-    @Binding var selected: MuscleGroup?
+    let setsPerWeek: [Muscle: Double]
+    @Binding var selected: Muscle?
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.muscleMapWeeklyTarget) private var target
 
@@ -20,7 +20,7 @@ struct MuscleBodyFigure: View {
             ForEach(figure.layers) { layer in
                 let shape = BodyMapShape(figure: figure, path: layer.path)
                 Button {
-                    selected = selected == layer.group ? nil : layer.group
+                    selected = selected == layer.muscle ? nil : layer.muscle
                 } label: {
                     Color.clear
                 }
@@ -39,10 +39,10 @@ struct MuscleBodyFigure: View {
         for part in figure.parts {
             let path = part.path.applying(transform)
             var layer = context
-            if let group = part.group, let selected, group != selected {
+            if let muscle = part.muscle, let selected, muscle != selected {
                 layer.opacity = Self.dimmedOpacity
             }
-            let style = BodyPartStyle(part.group.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) } ?? .outline)
+            let style = BodyPartStyle(part.muscle.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) } ?? .outline)
             layer.fill(path, with: .color(style.fill))
             if style.isShaded {
                 // 左上を明るく右下を暗くして膨らみに見せる。段階の濃淡より目立たない強さに抑える。
@@ -54,7 +54,7 @@ struct MuscleBodyFigure: View {
                 ))
             }
             layer.stroke(path, with: .color(style.stroke), lineWidth: style.lineWidth * lineScale)
-            if part.group != nil, part.group == selected {
+            if part.muscle != nil, part.muscle == selected {
                 selectedOutline.addPath(path)
             }
         }
@@ -147,15 +147,16 @@ struct MuscleMapSection: View {
     let summary: MuscleMapSummary
     let onPeriodChange: (MuscleMapPeriod) -> Void
     let onTargetChange: (Int) -> Void
-    @State private var selected: MuscleGroup?
+    @State private var selected: Muscle?
     @State private var isShowingLicense = false
+    @State private var isShowingAllMuscles = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric private var legendBarWidth: CGFloat = 72
     @ScaledMetric private var legendBarHeight: CGFloat = 10
 
     private static let figureMaxHeight: CGFloat = 340
 
-    private var setsPerWeek: [MuscleGroup: Double] { summary.setsPerWeek }
+    private var setsPerWeek: [Muscle: Double] { summary.setsPerWeek }
     private var target: Int { summary.weeklySetTarget }
 
     var body: some View {
@@ -173,16 +174,16 @@ struct MuscleMapSection: View {
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
                 periodPicker
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    progressHeadline
-                    Text("Weekly average over the selected period. Primary muscle only.")
-                        .font(.caption)
-                        .foregroundStyle(Color.liftraSecondaryText)
-                }
+                progressHeadline
                 figures
                 detail
                 legend
-                muscleButtons
+                DisclosureGroup("Sets by Muscle", isExpanded: $isShowingAllMuscles) {
+                    muscleButtons
+                        .padding(.top, Spacing.s)
+                }
+                .font(.subheadline.weight(.semibold))
+                .tint(Color.liftraInk)
             }
             .liftraCard()
             Button("Illustration license") { isShowingLicense = true }
@@ -208,7 +209,7 @@ struct MuscleMapSection: View {
         } label: {
             // 隣の「今週の目標」（回数）と別物だと分かるよう、アイコンを変える。開閉の印で押せることを示す。
             HStack(spacing: Spacing.xs) {
-                Label("Target: \(target) sets a week", systemImage: "slider.horizontal.3")
+                Label("\(target) sets/wk", systemImage: "slider.horizontal.3")
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
@@ -216,6 +217,7 @@ struct MuscleMapSection: View {
             .font(.subheadline.weight(.semibold))
             .frame(minHeight: Layout.minTapTarget)
         }
+        .accessibilityLabel(Text("Target: \(target) sets a week"))
         .accessibilityHint(Text("Changes how many sets per muscle each week count as on target."))
     }
 
@@ -232,13 +234,13 @@ struct MuscleMapSection: View {
 
     private var progressHeadline: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text("\(summary.onTargetCount) / \(MuscleGroup.trainable.count)")
+            Text("\(summary.onTargetCount) / \(Muscle.allCases.count)")
                 .font(.liftraNumber(.largeTitle, weight: .bold))
             Text("muscles on target")
                 .foregroundStyle(Color.liftraSecondaryText)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(summary.onTargetCount) of \(MuscleGroup.trainable.count) muscles on target"))
+        .accessibilityLabel(Text("\(summary.onTargetCount) of \(Muscle.allCases.count) muscles on target"))
     }
 
     private var figures: some View {
@@ -257,31 +259,20 @@ struct MuscleMapSection: View {
         }
     }
 
-    private var summaryText: Text {
-        let lacking = MuscleVolumeLevel.lacking(in: setsPerWeek, target: target)
-        guard !lacking.isEmpty else { return Text("Every muscle is on target.") }
-        let names = lacking.map { String(localized: $0.displayName) }.formatted(.list(type: .and))
-        return Text("Below \(target) sets a week: \(names)")
-    }
-
-    @ViewBuilder
+    /// 説明文は置かず、選んだ部位の数字だけを出す。未選択でも高さを取っておき、タップで図が上下に動かないようにする。
     private var detail: some View {
-        if let selected {
-            let sets = setsPerWeek[selected] ?? 0
-            Text("\(Text(selected.displayName).bold()): \(sets.formatted(.number.precision(.fractionLength(1)))) sets a week (target \(target))")
-                .font(.subheadline.monospacedDigit())
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                summaryText
-                    .font(.subheadline)
+        Group {
+            if let selected {
+                let sets = setsPerWeek[selected] ?? 0
+                Text("\(Text(selected.displayName).bold())  \(sets.formatted(.number.precision(.fractionLength(1)))) / \(target) sets a week")
+            } else {
                 Text("Tap a muscle to see its sets.")
-                    .font(.caption)
                     .foregroundStyle(Color.liftraSecondaryText)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .font(.subheadline.monospacedDigit())
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var legend: some View {
@@ -325,10 +316,10 @@ struct MuscleMapSection: View {
             repeating: GridItem(.flexible(), spacing: Spacing.s),
             count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
         )
-        return LazyVGrid(columns: columns, spacing: Spacing.s) {
-            ForEach(MuscleGroup.trainable, id: \.self) { group in
-                MuscleButton(group: group, setsPerWeek: setsPerWeek[group] ?? 0, isSelected: selected == group) {
-                    selected = selected == group ? nil : group
+        return LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.s) {
+            ForEach(Muscle.allCases, id: \.self) { muscle in
+                MuscleButton(muscle: muscle, setsPerWeek: setsPerWeek[muscle] ?? 0, isSelected: selected == muscle) {
+                    selected = selected == muscle ? nil : muscle
                 }
             }
         }
@@ -351,7 +342,7 @@ private struct LevelSwatch: View {
 
 /// 図の部位と同じ選択を、44pt 以上の大きさで行えるボタン。
 private struct MuscleButton: View {
-    let group: MuscleGroup
+    let muscle: Muscle
     let setsPerWeek: Double
     let isSelected: Bool
     let action: () -> Void
@@ -364,7 +355,7 @@ private struct MuscleButton: View {
         Button(action: action) {
             HStack(spacing: Spacing.s) {
                 LevelSwatch(setsPerWeek: setsPerWeek)
-                Text(group.displayName)
+                Text(muscle.displayName)
                     .font(.subheadline)
                     .foregroundStyle(Color.liftraInk)
                 Spacer(minLength: Spacing.xs)
@@ -386,7 +377,7 @@ private struct MuscleButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(group.displayName))
+        .accessibilityLabel(Text(muscle.displayName))
         .accessibilityValue(valueText)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

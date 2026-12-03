@@ -43,6 +43,6 @@ final class WorkoutDetailViewModel: Identifiable {
     }
 
     static func bodyweightExerciseIDs(dependencies: AppDependencies) async throws -> Set<UUID> {
-        Set(try await dependencies.getExercises.all().filter { $0.equipment == .bodyweight }.map(\.id))
+        Set(try await dependencies.getExercises.allIncludingArchived().filter { $0.equipment == .bodyweight }.map(\.id))
     }
 }

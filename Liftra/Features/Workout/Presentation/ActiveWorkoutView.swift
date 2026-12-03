@@ -67,15 +67,9 @@ struct ActiveWorkoutView: View {
         }
         ToolbarItem(placement: .principal) {
             if let workout = viewModel.workout {
-                VStack(spacing: 0) {
-                    Text(workout.name)
-                        .font(.headline)
-                        .lineLimit(1)
-                    Text(workout.startedAt, style: .timer)
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(Color.liftraSecondaryText)
-                }
-                .accessibilityElement(children: .combine)
+                Text(workout.name)
+                    .font(.headline)
+                    .lineLimit(1)
             }
         }
         // 数字キーボードには閉じるキーが無いため、キーボードの上に「完了」を出す。
@@ -122,7 +116,8 @@ struct ActiveWorkoutView: View {
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
                 onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
                 onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
-                onRemove: { Task { await viewModel.remove(exercise) } }
+                onRemove: { Task { await viewModel.remove(exercise) } },
+                onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } }
             )
         }
     }
@@ -282,23 +277,27 @@ private struct ExerciseHeader: View {
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onRemove: () -> Void
+    let onRestChange: (Int) -> Void
 
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                // List の見出しは文字色を薄くするため、相対指定の .primary では灰色のままになる。
-                Text(exercise.exerciseName)
-                    .font(.title3.bold())
-                    .foregroundStyle(Color.primary)
-                if let catalogEntry {
-                    Text("\(Text(catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
-                        .font(.footnote)
-                        .foregroundStyle(Color.liftraSecondaryText)
+                VStack(alignment: .leading, spacing: 2) {
+                    // List の見出しは文字色を薄くするため、相対指定の .primary では灰色のままになる。
+                    Text(exercise.exerciseName)
+                        .font(.title3.bold())
+                        .foregroundStyle(Color.primary)
+                    if let catalogEntry {
+                        Text("\(Text(catalogEntry.primaryMuscle?.displayName ?? catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                    }
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isHeader)
+                restMenu
             }
             .textCase(nil)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
             Spacer()
             if isActive {
                 Image(systemName: "circle.fill")
@@ -319,6 +318,30 @@ private struct ExerciseHeader: View {
             .accessibilityLabel(Text("Exercise options"))
         }
         .padding(.top, Spacing.s)
+    }
+
+    private var restMenu: some View {
+        Menu {
+            Picker("Rest", selection: Binding(get: { exercise.restSeconds }, set: onRestChange)) {
+                ForEach(Self.choices(including: exercise.restSeconds), id: \.self) { seconds in
+                    Text(Self.format(seconds)).tag(seconds)
+                }
+            }
+        } label: {
+            Label("Rest \(Self.format(exercise.restSeconds))", systemImage: "timer")
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .frame(minHeight: Layout.minTapTarget)
+        }
+        .accessibilityHint(Text("Also used next time for this exercise."))
+    }
+
+    /// 選択肢に無い時間（同梱データや以前の値）も、今の値として選べる形で残す。
+    private static func choices(including current: Int) -> [Int] {
+        Array(Set(RestTimer.presetSeconds + [current])).sorted()
+    }
+
+    private static func format(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
     }
 }
 

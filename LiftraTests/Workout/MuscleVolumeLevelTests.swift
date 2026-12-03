@@ -38,7 +38,7 @@ struct MuscleVolumeLevelTests {
     }
 
     @Test func 目安に届いた部位の数を数える() {
-        let loads: [MuscleGroup: Double] = [.chest: 8, .back: 6, .quadriceps: 5.9, .other: 30]
+        let loads: [Muscle: Double] = [.midChest: 8, .lats: 6, .quadriceps: 5.9]
 
         #expect(MuscleVolume.onTargetCount(in: loads, target: 6) == 2)
         #expect(MuscleVolume.onTargetCount(in: loads, target: 10) == 0)
@@ -50,11 +50,11 @@ struct MuscleVolumeLevelTests {
         let start = calendar.date(byAdding: .day, value: -27, to: now)!
         let oneDayAgo = calendar.date(byAdding: .day, value: -1, to: now)!
 
-        let fourWeeks = MuscleVolume.setsPerWeek(setsByMuscleGroup: [.chest: 20], from: start, to: now, calendar: calendar)
-        let shorterThanAWeek = MuscleVolume.setsPerWeek(setsByMuscleGroup: [.chest: 3], from: oneDayAgo, to: now, calendar: calendar)
+        let fourWeeks = MuscleVolume.setsPerWeek(sets: [Muscle.midChest: 20], from: start, to: now, calendar: calendar)
+        let shorterThanAWeek = MuscleVolume.setsPerWeek(sets: [Muscle.midChest: 3], from: oneDayAgo, to: now, calendar: calendar)
 
-        #expect(fourWeeks[.chest] == 5)
-        #expect(shorterThanAWeek[.chest] == 3)
+        #expect(fourWeeks[.midChest] == 5)
+        #expect(shorterThanAWeek[.midChest] == 3)
     }
 
     @Test(arguments: [(MuscleMapPeriod.oneWeek, 7), (.oneMonth, 30), (.threeMonths, 91), (.oneYear, 365)])
@@ -67,22 +67,5 @@ struct MuscleVolumeLevelTests {
         let start = period.startDate(now: now, calendar: calendar)
 
         #expect(calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day == days)
-    }
-
-    @Test func 全身図に出す部位は全身とその他を除いたすべて() {
-        #expect(Set(MuscleGroup.trainable) == Set(MuscleGroup.allCases).subtracting([.fullBody, .other]))
-    }
-
-    @Test func 足りない部位は少ない順に並べ一度もやっていない部位も含む() {
-        let loads: [MuscleGroup: Double] = [.chest: 12, .back: 4, .quadriceps: 7, .other: 1]
-        let untrained = MuscleGroup.trainable.filter { loads[$0] == nil }
-
-        let lacking = MuscleVolumeLevel.lacking(in: loads)
-
-        #expect(Set(lacking.prefix(untrained.count)) == Set(untrained))
-        #expect(Array(lacking.suffix(2)) == [.back, .quadriceps])
-        #expect(lacking.count == untrained.count + 2)
-        #expect(!lacking.contains(.chest))
-        #expect(!lacking.contains(.other))
     }
 }

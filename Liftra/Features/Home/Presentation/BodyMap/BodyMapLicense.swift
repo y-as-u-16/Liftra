@@ -1,15 +1,32 @@
 import Foundation
 
-/// react-native-body-highlighter のライセンス全文。MIT の条件により、図のデータと一緒にアプリへ同梱する。
+/// 図のデータ元のライセンス全文。MIT の条件により、図のデータと一緒にアプリへ同梱する。
+/// MuscleMap の絵は react-native-body-highlighter のパスを引き継いでいるため、両方の表示が要る。
 enum BodyMapLicense {
-    static let source = "react-native-body-highlighter"
-    static let url = URL(string: "https://github.com/HichamELBSI/react-native-body-highlighter")
+    static let source = "MuscleMap"
+    static let url = URL(string: "https://github.com/melihcolpan/MuscleMap")
     // 段落内の改行は行末の \ でつなぎ、画面幅で折り返させる。
     static let text = """
+        MuscleMap
+        https://github.com/melihcolpan/MuscleMap
+
+        MIT License
+
+        Copyright (c) 2026 Melih Colpan
+
+        \(permission)
+
+        react-native-body-highlighter
+        https://github.com/HichamELBSI/react-native-body-highlighter
+
         MIT License
 
         Copyright (c) 2022 ELABBASSI Hicham
 
+        \(permission)
+        """
+
+    private static let permission = """
         Permission is hereby granted, free of charge, to any person obtaining a copy \
         of this software and associated documentation files (the "Software"), to deal \
         in the Software without restriction, including without limitation the rights \

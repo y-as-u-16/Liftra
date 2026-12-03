@@ -38,6 +38,7 @@ struct TranslationCoverageTests {
     static let workoutErrors: [WorkoutError] = [
         .invalidWeight, .invalidReps, .exerciseNotFound, .setNotFound, .workoutAlreadyInProgress,
         .noActiveWorkout, .noCurrentExercise, .noSetToUndo, .noPreviousSet, .noRestTimer, .workoutNotFound,
+        .invalidRestSeconds,
     ]
 
     @Test(arguments: resources)
@@ -54,6 +55,11 @@ struct TranslationCoverageTests {
     @Test(arguments: MuscleGroup.allCases)
     func 部位名すべてに日本語訳がある(group: MuscleGroup) {
         #expect(render(group.displayName, language: "ja") != render(group.displayName, language: "en"))
+    }
+
+    @Test(arguments: Muscle.allCases)
+    func 細かい部位名すべてに日本語訳がある(muscle: Muscle) {
+        #expect(render(muscle.displayName, language: "ja") != render(muscle.displayName, language: "en"))
     }
 
     @Test(arguments: Equipment.allCases)

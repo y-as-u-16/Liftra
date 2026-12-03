@@ -14,6 +14,7 @@ final class SplitViewModel {
     private(set) var split: Split = .empty
     private(set) var slots: [RotationSlot] = []
     private(set) var catalog: [Exercise] = []
+    private var archived: [Exercise] = []
     private(set) var isSavingRotation = false
     var errorMessage: LocalizedStringResource?
 
@@ -43,6 +44,7 @@ final class SplitViewModel {
         await perform {
             show(try await dependencies.getSplit.execute())
             catalog = try await dependencies.getExercises.all()
+            archived = try await dependencies.getExercises.archived()
         }
     }
 
@@ -73,6 +75,11 @@ final class SplitViewModel {
         }
     }
 
+    func setRotationEnabled(_ isEnabled: Bool) async {
+        await dependencies.setRotationEnabled.execute(isEnabled)
+        await perform { show(try await dependencies.getSplit.execute()) }
+    }
+
     func addToRotation(_ routine: Routine) async {
         await saveRotation(slots + [RotationSlot(id: UUID(), routine: routine)])
     }
@@ -99,7 +106,7 @@ final class SplitViewModel {
         defer { isSavingRotation = false }
         slots = newSlots
         // 「次」は記録と照らし直すまで分からないので、保存中は出さない。
-        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), nextIndex: nil)
+        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), isRotationEnabled: split.isRotationEnabled, nextIndex: nil)
         do {
             try await dependencies.saveRotation.execute(newSlots.map(\.routine.id))
         } catch {
@@ -125,6 +132,7 @@ final class SplitViewModel {
         RoutineEditorViewModel(
             routine: routine ?? Routine(id: UUID(), name: "", targetMuscles: [], exercises: [], sortOrder: routines.count),
             catalog: catalog,
+            archived: archived,
             dependencies: dependencies,
             languageCode: languageCode,
             onExercisesChanged: onExercisesChanged
@@ -151,6 +159,8 @@ final class RoutineEditorViewModel: Identifiable {
     var errorMessage: LocalizedStringResource?
 
     private(set) var catalog: [Exercise]
+    /// 選ぶ候補には出さないが、メニューに入ったまま非表示にした種目の名前と部位を引くために持つ。
+    private let archived: [Exercise]
     private let dependencies: AppDependencies
     private let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
@@ -158,12 +168,14 @@ final class RoutineEditorViewModel: Identifiable {
     init(
         routine: Routine,
         catalog: [Exercise],
+        archived: [Exercise] = [],
         dependencies: AppDependencies,
         languageCode: String,
         onExercisesChanged: @escaping @MainActor () -> Void = {}
     ) {
         draft = routine
         self.catalog = catalog
+        self.archived = archived
         self.dependencies = dependencies
         self.languageCode = languageCode
         self.onExercisesChanged = onExercisesChanged
@@ -196,7 +208,7 @@ final class RoutineEditorViewModel: Identifiable {
     }
 
     func exercise(for planned: RoutineExercise) -> Exercise? {
-        catalog.first { $0.id == planned.exerciseID }
+        (catalog + archived).first { $0.id == planned.exerciseID }
     }
 
     func toggle(_ muscle: MuscleGroup) {
@@ -213,8 +225,7 @@ final class RoutineEditorViewModel: Identifiable {
         let pool = query.isEmpty ? catalog : ExerciseMatcher.search(catalog, query: query)
         guard !showsAllExercises, !draft.targetMuscles.isEmpty, query.isEmpty else { return pool }
         return pool.filter { exercise in
-            draft.targetMuscles.contains(exercise.muscleGroup)
-                || !Set(exercise.secondaryMuscles).isDisjoint(with: draft.targetMuscles)
+            !exercise.trainedGroups.isDisjoint(with: draft.targetMuscles)
         }
     }
 

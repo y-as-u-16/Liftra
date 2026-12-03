@@ -71,18 +71,27 @@ struct TrainingSummary: Equatable, Sendable {
     /// muscleGroup は種目 ID から部位を引く。引けない種目は「その他」に数える。
     static func make(workouts: [Workout], muscleGroup: (UUID) -> MuscleGroup?) -> TrainingSummary {
         let completed = workouts.filter { $0.status == .completed }
-        var groups: [MuscleGroup: Int] = [:]
-        for exercise in completed.flatMap(\.exercises) {
-            let count = exercise.workingSetCount
-            guard count > 0 else { continue }
-            groups[muscleGroup(exercise.exerciseID) ?? .other, default: 0] += count
-        }
         return TrainingSummary(
             workoutCount: completed.count,
             workingSetCount: completed.reduce(0) { $0 + $1.workingSetCount },
             volumeKg: completed.reduce(0) { $0 + $1.workingVolumeKg },
             duration: completed.reduce(0) { $0 + $1.duration(until: $1.finishedAt ?? $1.startedAt) },
-            setsByMuscleGroup: groups
+            setsByMuscleGroup: workingSets(in: completed) { muscleGroup($0) ?? .other }
         )
+    }
+
+    /// 主働筋ごとの本番セット数。筋肉が分からない種目（全身・その他）は数えない。
+    static func setsByMuscle(workouts: [Workout], muscle: (UUID) -> Muscle?) -> [Muscle: Int] {
+        workingSets(in: workouts.filter { $0.status == .completed }, keyedBy: muscle)
+    }
+
+    private static func workingSets<Key: Hashable>(in completed: [Workout], keyedBy key: (UUID) -> Key?) -> [Key: Int] {
+        var sets: [Key: Int] = [:]
+        for exercise in completed.flatMap(\.exercises) {
+            let count = exercise.workingSetCount
+            guard count > 0, let key = key(exercise.exerciseID) else { continue }
+            sets[key, default: 0] += count
+        }
+        return sets
     }
 }

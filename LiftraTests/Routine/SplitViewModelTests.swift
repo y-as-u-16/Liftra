@@ -23,6 +23,22 @@ struct SplitViewModelTests {
         return viewModel
     }
 
+    @Test func メニューに入った種目を非表示にしても編集画面で引けるが候補には出ない() async throws {
+        let dependencies = try makeDependencies()
+        _ = try await dependencies.archiveExercise.archive(id: Exercise.benchPress.id)
+        let viewModel = SplitViewModel(dependencies: dependencies, languageCode: "ja")
+        await viewModel.load()
+        let planned = RoutineExercise(
+            id: UUID(), exerciseID: Exercise.benchPress.id, setCount: 3,
+            targetWeightKg: nil, targetReps: nil, restSeconds: nil, sortOrder: 0
+        )
+
+        let editor = viewModel.makeEditor(for: nil)
+
+        #expect(editor.exercise(for: planned)?.id == Exercise.benchPress.id)
+        #expect(!editor.catalog.contains { $0.id == Exercise.benchPress.id })
+    }
+
     @Test func 同じメニューを順番に何度も入れて並べ替えられる() async throws {
         let viewModel = try await makeViewModel()
         let lower = try #require(viewModel.routines.first { $0.name == "下半身" })
@@ -128,7 +144,7 @@ struct SplitViewModelTests {
         var changes = 0
         let viewModel = SplitViewModel(dependencies: try makeDependencies(), languageCode: "ja") { changes += 1 }
 
-        let error = await viewModel.library.create(name: "ケーブルフライ", muscleGroup: .chest)
+        let error = await viewModel.library.create(name: "ケーブルフライ", muscle: .midChest)
 
         #expect(error == nil)
         #expect(changes == 1)

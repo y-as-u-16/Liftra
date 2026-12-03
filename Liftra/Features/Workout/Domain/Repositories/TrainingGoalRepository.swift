@@ -11,4 +11,7 @@ protocol TrainingGoalRepository: Sendable {
     /// 筋肉マップで集計する直近の期間。未設定なら nil。
     func muscleMapPeriod() async -> MuscleMapPeriod?
     func saveMuscleMapPeriod(_ period: MuscleMapPeriod) async
+    /// メニューを順番に回すか（Issue #39）。未設定なら nil。
+    func isRotationEnabled() async -> Bool?
+    func saveRotationEnabled(_ isEnabled: Bool) async
 }

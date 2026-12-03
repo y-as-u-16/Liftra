@@ -22,6 +22,36 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(squat.defaultRestSeconds == 240)
     }
 
+    @Test func 非表示にした標準種目は起動し直しても非表示のままで戻せる() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let builtIns = StubBuiltInExerciseSource(exercises: [.benchPress, .squat])
+        let repository = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+        _ = try await repository.all()
+
+        #expect(try await repository.setArchived(true, id: Exercise.benchPress.id))
+        #expect(try await !repository.setArchived(true, id: Exercise.benchPress.id))
+        let relaunched = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+
+        #expect(try await relaunched.all().map(\.id) == [Exercise.squat.id])
+        #expect(try await relaunched.archived().map(\.id) == [Exercise.benchPress.id])
+        #expect(try await relaunched.setArchived(false, id: Exercise.benchPress.id))
+        #expect(try await relaunched.archived().isEmpty)
+        #expect(try await !relaunched.setArchived(true, id: UUID()))
+    }
+
+    @Test func 選んだ休憩時間は起動し直しても同梱の値に戻らない() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let builtIns = StubBuiltInExerciseSource(exercises: [.squat])
+        let repository = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+        _ = try await repository.all()
+
+        #expect(try await repository.setDefaultRestSeconds(75, id: Exercise.squat.id))
+        #expect(try await !repository.setDefaultRestSeconds(75, id: Exercise.squat.id))
+        let relaunched = SwiftDataExerciseRepository(modelContainer: container, builtIns: builtIns)
+
+        #expect(try await relaunched.all().first?.defaultRestSeconds == 75)
+    }
+
     @Test func 標準種目は二重に投入しない() async throws {
         let container = try LiftraModelContainer.make(inMemory: true)
         let builtIns = StubBuiltInExerciseSource(exercises: [.benchPress])

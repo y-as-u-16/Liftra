@@ -63,28 +63,57 @@ struct BodyMapFigureTests {
         }
     }
 
-    @Test func 元データの部位名をアプリの部位に割り当て対応の無いものだけ輪郭にする() {
+    @Test func 元データの部位名を筋肉に割り当て対応の無いものだけ輪郭にする() {
         let slugs = Set((BodyMapPathData.front + BodyMapPathData.back).map(\.slug))
-        let outlines = slugs.filter { BodyMapFigure.group(forSlug: $0) == nil }
+        let outlines = slugs.filter { BodyMapFigure.muscle(forSlug: $0) == nil }
 
-        #expect(outlines == ["neck", "adductors", "knees", "tibialis", "forearm", "hands", "ankles", "feet", "head", "hair"])
-        #expect(BodyMapFigure.group(forSlug: "deltoids") == .shoulders)
-        #expect(BodyMapFigure.group(forSlug: "upper-back") == .back)
-        #expect(BodyMapFigure.group(forSlug: "obliques") == .core)
+        #expect(outlines == ["neck", "knees", "tibialis", "hands", "ankles", "feet", "head", "hair"])
+        #expect(BodyMapFigure.muscle(forSlug: "rear-deltoid") == .rearDelts)
+        #expect(BodyMapFigure.muscle(forSlug: "rhomboids") == .lats)
+        #expect(BodyMapFigure.muscle(forSlug: "forearm") == .forearms)
     }
 
-    @Test func どの部位も全身図の前面か背面のどこかに載る() {
-        let drawn = BodySide.allCases.flatMap { BodyMapFigure.of($0).layers.map(\.group) }
+    @Test func どの筋肉も全身図の前面か背面のどこかに載る() {
+        let drawn = BodySide.allCases.flatMap { BodyMapFigure.of($0).layers.map(\.muscle) }
 
-        #expect(Set(drawn) == Set(MuscleGroup.trainable))
+        #expect(Set(drawn) == Set(Muscle.allCases))
+    }
+
+    @Test(arguments: BodySide.allCases)
+    func 同じ面に同じ筋肉の図形は1つだけ(side: BodySide) {
+        let ids = BodyMapFigure.of(side).layers.map(\.id)
+
+        #expect(ids.count == Set(ids).count)
+    }
+
+    @Test(arguments: [
+        // 左胸の同じ縦線上で、上から上部・中部・下部に分かれる。
+        (CGPoint(x: 310, y: 340), Muscle.upperChest),
+        (CGPoint(x: 310, y: 385), Muscle.midChest),
+        (CGPoint(x: 310, y: 420), Muscle.lowerChest),
+        // 左肩は体の内側が前部、外側が中部。
+        (CGPoint(x: 245, y: 320), Muscle.frontDelts),
+        (CGPoint(x: 215, y: 350), Muscle.sideDelts),
+    ])
+    func 前面の胸と肩は帯に切り分けた筋肉で受ける(point: CGPoint, muscle: Muscle) {
+        let hits = BodyMapFigure.front.layers.filter { $0.path.contains(point) }.map(\.muscle)
+
+        #expect(hits == [muscle])
+    }
+
+    @Test func 背面の菱形筋は僧帽筋からくり抜いて広背筋で受ける() {
+        let rhomboid = CGPoint(x: 1060, y: 370)
+        let hits = BodyMapFigure.back.layers.filter { $0.path.contains(rhomboid) }.map(\.muscle)
+
+        #expect(hits == [.lats])
     }
 
     @Test func 輪郭のパーツを先に描き筋肉を上に重ねる() {
         for side in BodySide.allCases {
-            let groups = BodyMapFigure.of(side).parts.map(\.group)
-            let firstMuscle = groups.firstIndex { $0 != nil } ?? groups.endIndex
+            let muscles = BodyMapFigure.of(side).parts.map(\.muscle)
+            let firstMuscle = muscles.firstIndex { $0 != nil } ?? muscles.endIndex
 
-            #expect(groups[firstMuscle...].allSatisfy { $0 != nil })
+            #expect(muscles[firstMuscle...].allSatisfy { $0 != nil })
         }
     }
 

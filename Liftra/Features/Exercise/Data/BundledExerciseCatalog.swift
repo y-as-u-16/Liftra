@@ -23,7 +23,8 @@ struct BundledExerciseCatalog: BuiltInExerciseSource {
         let names: [String: String]
         let aliases: [String: [String]]
         let muscleGroup: MuscleGroup
-        let secondaryMuscles: [MuscleGroup]?
+        let primaryMuscle: Muscle
+        let secondaryMuscles: [Muscle]?
         let equipment: Equipment
         let trackingType: TrackingType
         let defaultRestSeconds: Int?
@@ -35,6 +36,7 @@ struct BundledExerciseCatalog: BuiltInExerciseSource {
                 names: names,
                 aliases: aliases.keys.sorted().flatMap { aliases[$0] ?? [] },
                 muscleGroup: muscleGroup,
+                primaryMuscle: primaryMuscle,
                 secondaryMuscles: secondaryMuscles ?? [],
                 equipment: equipment,
                 trackingType: trackingType,

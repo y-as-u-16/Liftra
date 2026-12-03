@@ -95,7 +95,7 @@ final class AnalyticsViewModel {
             let now = dependencies.now()
             let calendar = dependencies.calendar
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
-            let exercises = try await dependencies.getExercises.all()
+            let exercises = try await dependencies.getExercises.allIncludingArchived()
             let goal = await dependencies.getWeeklyGoal.execute()
             guard loadID == latestLoadID else { return }
             let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
@@ -109,7 +109,7 @@ final class AnalyticsViewModel {
             summary = made
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
             // ホームの筋肉マップと同じ均し方にし、同じ期間なら同じ数字が出るようにする。
-            muscleLoads = MuscleVolume.setsPerWeek(setsByMuscleGroup: made.setsByMuscleGroup, from: start, to: now, calendar: calendar)
+            muscleLoads = MuscleVolume.setsPerWeek(sets: made.setsByMuscleGroup, from: start, to: now, calendar: calendar)
                 .map { MuscleGroupLoad(group: $0.key, setsPerWeek: $0.value) }
                 .sorted { $0.setsPerWeek > $1.setsPerWeek }
             allEvents = PersonalRecords.events(in: all) { bodyweight.contains($0) }

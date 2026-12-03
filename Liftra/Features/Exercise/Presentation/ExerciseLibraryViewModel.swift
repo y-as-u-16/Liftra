@@ -12,6 +12,8 @@ struct ExerciseSection: Identifiable, Equatable {
 @Observable
 final class ExerciseLibraryViewModel {
     private(set) var exercises: [Exercise] = []
+    /// 非表示にした標準種目。自作の種目は消したら戻さないので含めない。
+    private(set) var hiddenBuiltIns: [Exercise] = []
     var searchText = ""
     var errorMessage: LocalizedStringResource?
 
@@ -31,10 +33,34 @@ final class ExerciseLibraryViewModel {
 
     func load() async {
         do {
-            exercises = try await dependencies.getExercises.all()
+            try await reload()
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
+    }
+
+    /// 自作は「削除」、標準は「非表示」と呼び分けるが、どちらも記録を残すため一覧から外すだけ。
+    func archive(_ exercise: Exercise) async {
+        await change { try await dependencies.archiveExercise.archive(id: exercise.id) }
+    }
+
+    func restore(_ exercise: Exercise) async {
+        await change { try await dependencies.archiveExercise.restore(id: exercise.id) }
+    }
+
+    private func change(_ operation: () async throws -> Bool) async {
+        do {
+            guard try await operation() else { return }
+            try await reload()
+            onExercisesChanged()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    private func reload() async throws {
+        exercises = try await dependencies.getExercises.all()
+        hiddenBuiltIns = try await dependencies.getExercises.archived().filter { !$0.isCustom }
     }
 
     func displayName(of exercise: Exercise) -> String {
@@ -56,9 +82,9 @@ final class ExerciseLibraryViewModel {
     }
 
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
-    func create(name: String, muscleGroup: MuscleGroup) async -> LocalizedStringResource? {
+    func create(name: String, muscle: Muscle?) async -> LocalizedStringResource? {
         do {
-            let created = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscleGroup)
+            let created = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscle?.group ?? .other, primaryMuscle: muscle)
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             exercises = (try? await dependencies.getExercises.all()) ?? exercises + [created]
             onExercisesChanged()

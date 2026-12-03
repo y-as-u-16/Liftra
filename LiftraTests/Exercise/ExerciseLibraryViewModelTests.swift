@@ -39,7 +39,7 @@ struct ExerciseLibraryViewModelTests {
         var changes = 0
         let viewModel = try await makeViewModel { changes += 1 }
 
-        let error = await viewModel.create(name: "ケーブルフライ", muscleGroup: .chest)
+        let error = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
 
         #expect(error == nil)
         let chest = try #require(viewModel.sections.first { $0.group == .chest })
@@ -47,12 +47,50 @@ struct ExerciseLibraryViewModelTests {
         #expect(changes == 1)
     }
 
+    @Test func 標準の種目は非表示にして戻せる() async throws {
+        var changes = 0
+        let viewModel = try await makeViewModel { changes += 1 }
+        let bench = try #require(viewModel.exercises.first { $0.masterKey == Exercise.benchPress.masterKey })
+
+        await viewModel.archive(bench)
+
+        #expect(!viewModel.exercises.contains { $0.id == bench.id })
+        #expect(viewModel.hiddenBuiltIns.map(\.id) == [bench.id])
+
+        await viewModel.restore(bench)
+
+        #expect(viewModel.exercises.contains { $0.id == bench.id })
+        #expect(viewModel.hiddenBuiltIns.isEmpty)
+        #expect(changes == 2)
+    }
+
+    @Test func 自作の種目を消すと一覧からも非表示の一覧からも消える() async throws {
+        let viewModel = try await makeViewModel()
+        _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+        let custom = try #require(viewModel.exercises.first { $0.isCustom })
+
+        await viewModel.archive(custom)
+
+        #expect(!viewModel.exercises.contains { $0.id == custom.id })
+        #expect(viewModel.hiddenBuiltIns.isEmpty)
+    }
+
+    @Test func 細かい部位を選んで作った種目はその筋肉で数える() async throws {
+        let viewModel = try await makeViewModel()
+
+        _ = await viewModel.create(name: "インクラインフライ", muscle: .upperChest)
+
+        let created = try #require(viewModel.exercises.first { $0.isCustom })
+        #expect(created.primaryMuscle == .upperChest)
+        #expect(created.muscleGroup == .chest)
+    }
+
     @Test(arguments: [Exercise.benchPress.displayName(languageCode: "ja"), "", "  "])
     func 同じ名前や空の名前では作らず理由を返し変更も知らせない(name: String) async throws {
         var changes = 0
         let viewModel = try await makeViewModel { changes += 1 }
 
-        let error = await viewModel.create(name: name, muscleGroup: .chest)
+        let error = await viewModel.create(name: name, muscle: .midChest)
 
         #expect(error != nil)
         #expect(viewModel.exercises.count == 2)

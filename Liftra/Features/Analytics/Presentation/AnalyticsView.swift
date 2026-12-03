@@ -24,6 +24,7 @@ struct AnalyticsView: View {
                         WeeklyCountSection(weeks: viewModel.weeks, goal: viewModel.weeklyGoal)
                         MuscleGroupSection(loads: viewModel.muscleLoads)
                         RecentRecordsSection(records: viewModel.recentRecords)
+                        BodyCompositionSection()
                     } else if viewModel.hasLoaded {
                         ContentUnavailableView(
                             "No Data Yet",

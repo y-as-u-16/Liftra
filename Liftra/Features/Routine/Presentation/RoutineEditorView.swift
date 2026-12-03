@@ -113,6 +113,7 @@ private struct RoutineExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isCreating = false
     @State private var errorMessage: LocalizedStringResource?
+    @State private var detail: Exercise?
 
     var body: some View {
         NavigationStack {
@@ -134,18 +135,29 @@ private struct RoutineExercisePicker: View {
                     .disabled(isCreating)
                 }
                 ForEach(viewModel.candidates) { exercise in
-                    Button {
-                        viewModel.add(exercise)
-                        dismiss()
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(viewModel.displayName(of: exercise)).foregroundStyle(Color.primary)
-                            Text("\(Text(exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
-                                .font(.footnote)
-                                .foregroundStyle(Color.liftraSecondaryText)
+                    HStack {
+                        Button {
+                            viewModel.add(exercise)
+                            dismiss()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(viewModel.displayName(of: exercise)).foregroundStyle(Color.primary)
+                                Text("\(Text(exercise.primaryMuscle?.displayName ?? exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
+                                    .font(.footnote)
+                                    .foregroundStyle(Color.liftraSecondaryText)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                        // 行の中に押せる所が2つあるため、List の行全体のタップにしない。
+                        .buttonStyle(.borderless)
+                        Button { detail = exercise } label: {
+                            Image(systemName: "info.circle")
+                                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text("Muscles worked by \(viewModel.displayName(of: exercise))"))
                     }
                 }
             }
@@ -158,6 +170,9 @@ private struct RoutineExercisePicker: View {
                 }
             }
             .errorAlert($errorMessage)
+            .sheet(item: $detail) { exercise in
+                ExerciseDetailView(exercise: exercise, name: viewModel.displayName(of: exercise))
+            }
         }
     }
 }

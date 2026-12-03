@@ -32,6 +32,25 @@ struct EditWorkoutUseCase: Sendable {
     }
 }
 
+/// 種目の休憩時間を変える。次に同じ種目をやるときもこの時間になるよう、種目の既定値にも保存する。
+struct SetRestDurationUseCase: Sendable {
+    private let edit: EditWorkoutUseCase
+    private let exercises: any ExerciseRepository
+
+    init(edit: EditWorkoutUseCase, exercises: any ExerciseRepository) {
+        self.edit = edit
+        self.exercises = exercises
+    }
+
+    func execute(workoutExerciseID: UUID, seconds: Int) async throws -> Workout {
+        let updated = try await edit.execute(.setRestSeconds(workoutExerciseID: workoutExerciseID, seconds: seconds))
+        if let exerciseID = updated.exercises.first(where: { $0.id == workoutExerciseID })?.exerciseID {
+            _ = try await exercises.setDefaultRestSeconds(seconds, id: exerciseID)
+        }
+        return updated
+    }
+}
+
 /// ルーティン（分割法の1日分）からトレーニングを始める。種目と予定のセットが並んだ状態で始まる。
 struct StartWorkoutFromRoutineUseCase: Sendable {
     private let workouts: any WorkoutRepository

@@ -76,15 +76,19 @@ struct GetSplitUseCase: Sendable {
 
     private let routines: any RoutineRepository
     private let workouts: any WorkoutRepository
+    private let goals: (any TrainingGoalRepository)?
 
-    init(routines: any RoutineRepository, workouts: any WorkoutRepository) {
+    /// goals が無いときは回す設定として扱う。
+    init(routines: any RoutineRepository, workouts: any WorkoutRepository, goals: (any TrainingGoalRepository)? = nil) {
         self.routines = routines
         self.workouts = workouts
+        self.goals = goals
     }
 
     func execute() async throws -> Split {
+        let isRotationEnabled = await goals?.isRotationEnabled() ?? true
         let all = try await routines.all()
-        guard !all.isEmpty else { return .empty }
+        guard !all.isEmpty else { return Split(routines: [], rotation: [], isRotationEnabled: isRotationEnabled, nextIndex: nil) }
         let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let resolved = try await routines.rotation().compactMap { byID[$0] }
         // 消したメニューの枠しか残っていなければ、メニューの並びで回す（「次」が消えないように）。
@@ -94,6 +98,7 @@ struct GetSplitUseCase: Sendable {
         return Split(
             routines: all,
             rotation: rotation,
+            isRotationEnabled: isRotationEnabled,
             nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: history)
         )
     }
@@ -110,5 +115,18 @@ struct SaveRotationUseCase: Sendable {
     func execute(_ routineIDs: [UUID]) async throws {
         let known = Set(try await routines.all().map(\.id))
         try await routines.saveRotation(routineIDs.filter(known.contains))
+    }
+}
+
+/// メニューを順番に回すかを切り替える（Issue #39）。回さない人には「次」も順番の編集も要らない。
+struct SetRotationEnabledUseCase: Sendable {
+    private let goals: any TrainingGoalRepository
+
+    init(goals: any TrainingGoalRepository) {
+        self.goals = goals
+    }
+
+    func execute(_ isEnabled: Bool) async {
+        await goals.saveRotationEnabled(isEnabled)
     }
 }

@@ -35,18 +35,13 @@ private struct ActiveWorkoutAccessoryRow: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)
                 Spacer()
-                Text(workout.startedAt, style: .timer)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(Color.liftraSecondaryText)
             }
             .padding(.horizontal, Spacing.m)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        // combine の後でラベルを差し替えるとタイマーが読まれなくなるため、経過時間は値として残す。
         .accessibilityLabel(Text("Workout in progress: \(workout.name)"))
-        .accessibilityValue(Text(workout.startedAt, style: .timer))
         .accessibilityHint(Text("Opens the workout."))
     }
 }
