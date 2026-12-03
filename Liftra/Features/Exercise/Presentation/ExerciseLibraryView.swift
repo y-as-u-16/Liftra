@@ -7,6 +7,7 @@ struct ExerciseLibraryView: View {
     @State private var isCreating = false
     @State private var detail: Exercise?
     @State private var isShowingHidden = false
+    @State private var pendingDeletion: Exercise?
 
     var body: some View {
         List {
@@ -37,8 +38,14 @@ struct ExerciseLibraryView: View {
                                 Text(viewModel.displayName(of: exercise))
                                     .foregroundStyle(Color.liftraSecondaryText)
                                 Spacer()
-                                Button("Show") { Task { await viewModel.restore(exercise) } }
-                                    .font(.subheadline.weight(.semibold))
+                                Button { Task { await viewModel.restore(exercise) } } label: {
+                                    Text("Show")
+                                        .font(.subheadline.weight(.semibold))
+                                        .frame(minWidth: Layout.minTapTarget, minHeight: Layout.minTapTarget)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(Text("Show \(viewModel.displayName(of: exercise))"))
                             }
                         }
                     }
@@ -61,14 +68,25 @@ struct ExerciseLibraryView: View {
                 Task { await viewModel.archive(exercise) }
             }
         }
+        .confirmationDialog(
+            "Delete this exercise?",
+            isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingDeletion
+        ) { exercise in
+            Button("Delete", role: .destructive) { Task { await viewModel.archive(exercise) } }
+        } message: { _ in
+            Text("Past workouts keep this exercise.")
+        }
         .errorAlert($viewModel.errorMessage)
         .task { await viewModel.load() }
     }
 
+    /// 自作の種目は戻す画面が無いので確認を挟む。標準の種目は「非表示の種目」から戻せるので確認しない。
     @ViewBuilder
     private func archiveButton(for exercise: Exercise) -> some View {
         if exercise.isCustom {
-            Button("Delete", systemImage: "trash", role: .destructive) { Task { await viewModel.archive(exercise) } }
+            Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = exercise }
         } else {
             Button("Hide", systemImage: "eye.slash") { Task { await viewModel.archive(exercise) } }
                 .tint(Color.liftraSecondaryText)
@@ -122,10 +140,13 @@ struct ExerciseDetailView: View {
                     ExerciseMuscleLegend(primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles)
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
                     if let onArchive {
-                        Button(exercise.isCustom ? "Delete Exercise" : "Hide Exercise", role: exercise.isCustom ? .destructive : nil) {
+                        Button(role: exercise.isCustom ? .destructive : nil) {
                             isConfirmingArchive = true
+                        } label: {
+                            Text(exercise.isCustom ? "Delete Exercise" : "Hide Exercise")
+                                .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+                                .contentShape(Rectangle())
                         }
-                        .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
                         .confirmationDialog(
                             exercise.isCustom ? "Delete this exercise?" : "Hide this exercise?",
                             isPresented: $isConfirmingArchive,

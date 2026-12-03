@@ -3367,16 +3367,6 @@
         }
       }
     },
-    "Muscles Worked": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "鍛える部位"
-          }
-        }
-      }
-    },
     "Body": {
       "localizations": {
         "ja": {
@@ -3433,6 +3423,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld セット · %2$@"
+          }
+        }
+      }
+    },
+    "Show %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を表示"
+          }
+        }
+      }
+    },
+    "Muscles worked by %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で鍛える筋肉"
+          }
+        }
+      }
+    },
+    "No muscle set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位が未設定です"
           }
         }
       }

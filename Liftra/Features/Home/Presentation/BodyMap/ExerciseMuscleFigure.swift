@@ -49,6 +49,11 @@ struct ExerciseMuscleLegend: View {
             if !secondary.isEmpty {
                 row(title: "Secondary", names: secondary, opacity: 0.35)
             }
+            if primary == nil, secondary.isEmpty {
+                Text("No muscle set")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

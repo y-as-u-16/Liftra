@@ -151,10 +151,13 @@ private struct RoutineExercisePicker: View {
                         }
                         // 行の中に押せる所が2つあるため、List の行全体のタップにしない。
                         .buttonStyle(.borderless)
-                        Button("Muscles Worked", systemImage: "info.circle") { detail = exercise }
-                            .labelStyle(.iconOnly)
-                            .buttonStyle(.borderless)
-                            .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                        Button { detail = exercise } label: {
+                            Image(systemName: "info.circle")
+                                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text("Muscles worked by \(viewModel.displayName(of: exercise))"))
                     }
                 }
             }
