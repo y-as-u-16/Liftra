@@ -2596,6 +2596,16 @@
           }
         }
       }
+    },
+    "Last time: %@ kg × %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回 %1$@kg × %2$lld回"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
