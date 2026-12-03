@@ -11,6 +11,8 @@ enum WorkoutEdit: Equatable, Sendable {
     case removeExercise(workoutExerciseID: UUID)
     case moveExercise(workoutExerciseID: UUID, offset: Int)
     case selectExercise(workoutExerciseID: UUID)
+    /// 進行中の休憩には効かせず、次のセットの後から使う。
+    case setRestSeconds(workoutExerciseID: UUID, seconds: Int)
 }
 
 extension Workout {
@@ -67,6 +69,12 @@ extension Workout {
             guard exercises.contains(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
             var updated = self
             updated.activeExerciseID = workoutExerciseID
+            return updated
+        case .setRestSeconds(let workoutExerciseID, let seconds):
+            guard RestTimer.allowedSeconds.contains(seconds) else { throw WorkoutError.invalidRestSeconds }
+            guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
+            var updated = self
+            updated.exercises[index].restSeconds = seconds
             return updated
         }
     }

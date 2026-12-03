@@ -47,7 +47,7 @@ final class ActiveWorkoutViewModel: Identifiable {
         let sorted = catalog.sorted { ($0.muscleGroup.sortKey, displayName(of: $0)) < ($1.muscleGroup.sortKey, displayName(of: $1)) }
         guard !showsAllExercises, !targetMuscles.isEmpty else { return sorted }
         return sorted.filter { exercise in
-            targetMuscles.contains(exercise.muscleGroup) || !Set(exercise.secondaryMuscles).isDisjoint(with: targetMuscles)
+            !exercise.trainedGroups.isDisjoint(with: targetMuscles)
         }
     }
 
@@ -159,6 +159,12 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     func move(_ exercise: WorkoutExercise, by offset: Int) async {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
+    }
+
+    func setRest(_ seconds: Int, for exercise: WorkoutExercise) async {
+        await perform {
+            workout = try await dependencies.setRestDuration.execute(workoutExerciseID: exercise.id, seconds: seconds)
+        }
     }
 
     /// Siri の記録中は許可を求められないため、記録画面を開いたこの時点で求める。

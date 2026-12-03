@@ -74,7 +74,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     SectionLabel(title: "In Progress")
                     Text(active.name).font(.title3.bold())
-                    Text("\(active.completedSetCount) sets · \(Text(active.startedAt, style: .timer))")
+                    Text("\(active.completedSetCount) sets")
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(Color.liftraSecondaryText)
                 }

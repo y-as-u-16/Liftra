@@ -5,6 +5,9 @@ import Foundation
 struct RestTimer: Equatable, Sendable {
     static let extensionSeconds = 30
     static let maxSeconds = 60 * 60
+    /// 休憩時間の選択肢。種目ごとに選んだ値は次回の既定にもなる。
+    static let presetSeconds = [30, 45, 60, 90, 120, 150, 180, 240, 300]
+    static let allowedSeconds = 1...maxSeconds
 
     let workoutExerciseID: UUID
     let startedAt: Date

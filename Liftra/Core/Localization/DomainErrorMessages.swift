@@ -28,6 +28,8 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "You're not resting right now."
         case .workoutNotFound:
             "Couldn't find that workout. It may have been deleted."
+        case .invalidRestSeconds:
+            "Rest must be between 1 second and 60 minutes."
         }
     }
 }

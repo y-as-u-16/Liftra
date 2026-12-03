@@ -10,4 +10,5 @@ enum WorkoutError: Error, Equatable, Sendable {
     case noPreviousSet
     case noRestTimer
     case workoutNotFound
+    case invalidRestSeconds
 }
