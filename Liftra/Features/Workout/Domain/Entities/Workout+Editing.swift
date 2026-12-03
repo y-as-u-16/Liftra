@@ -122,8 +122,12 @@ extension Workout {
         }
         let current = exercises[index].sets
         let working = current.filter { $0.setType != .warmup }
-        // 足すのは本番のセットなので、前回の本番の同じ順番、無ければ今回の直前の本番セットの値を入れる。
-        let suggestion = previous?.matchingSet(type: .normal, ordinal: working.count) ?? working.last ?? current.last
+        // 足すのは本番のセット。今日の重さが前回と同じなら前回の同じ順番の値、変えていれば今日の直前の本番セットの値を入れる。
+        let lastWorking = working.last
+        let followsPrevious = lastWorking?.weightKg == nil
+            || lastWorking?.weightKg == previous?.matchingSet(type: .normal, ordinal: working.count - 1)?.weightKg
+        let fromPrevious = followsPrevious ? previous?.matchingSet(type: .normal, ordinal: working.count) : nil
+        let suggestion = fromPrevious ?? lastWorking ?? current.last
         var updated = self
         updated.exercises[index].sets.append(
             WorkoutSet(
@@ -248,7 +252,7 @@ private extension Workout {
     }
 }
 
-private extension SetType {
+extension SetType {
     /// ウォームアップとドロップセットは本番より軽く組むものなので、重さを受け渡ししない。
     var carriesWeightForward: Bool {
         self == .normal || self == .failure

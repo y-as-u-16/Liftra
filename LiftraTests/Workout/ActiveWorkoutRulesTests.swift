@@ -109,6 +109,71 @@ struct ActiveWorkoutRulesTests {
         #expect(updated.exercises[0].sets.map(\.weightKg) == [62.5, 62.5, 62.5])
     }
 
+    @Test func 前のセットには引き継がない() throws {
+        let workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
+
+        let updated = try completing(workout, setIndex: 1, weightKg: 62.5)
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [60, 62.5, 62.5])
+    }
+
+    @Test func 限界までのセットには引き継ぐ() throws {
+        var workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
+        workout = try workout.applying(.setType(setID: workout.exercises[0].sets[2].id, type: .failure), at: date)
+
+        let updated = try completing(workout, setIndex: 0, weightKg: 62.5)
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [62.5, 62.5, 62.5])
+    }
+
+    @Test func ウォームアップの予定を変えても本番の予定は変えない() throws {
+        var workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
+        let first = workout.exercises[0].sets[0]
+        workout = try workout.applying(.setType(setID: first.id, type: .warmup), at: date)
+
+        let updated = try workout.applying(.updateSet(setID: first.id, weightKg: 40, reps: 10), at: date)
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [40, 60, 60])
+    }
+
+    @Test func 別の種目には引き継がない() throws {
+        let workout = Workout.start(
+            routine: .fixture(exercises: [(.benchPress, 2), (.squat, 2)]),
+            exercises: [.benchPress, .squat],
+            previousRecords: try [Exercise.benchPress.id: #require(previous([(60, 8), (60, 8)]))],
+            languageCode: "ja",
+            at: date
+        )
+        let squatBefore = workout.exercises[1].sets.map(\.weightKg)
+
+        let updated = try completing(workout, setIndex: 0, weightKg: 62.5)
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [62.5, 62.5])
+        #expect(updated.exercises[1].sets.map(\.weightKg) == squatBefore)
+    }
+
+    @Test func Siriで記録したドロップセットの重量は引き継がない() throws {
+        let workout = started(previous: previous([(60, 8), (60, 8), (60, 8)]))
+
+        let (updated, _) = try workout.loggingSet(
+            SetInput(weightKg: 40, reps: 12, setType: .dropSet, source: .siri),
+            for: .benchPress,
+            languageCode: "ja",
+            at: date.addingTimeInterval(60)
+        )
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [40, 60, 60])
+    }
+
+    @Test func 今日重さを変えたあとに足すセットは今日の重さになる() throws {
+        let record = previous([(80, 5), (80, 5), (80, 5)])
+        let workout = try completing(started(previous: record), setIndex: 0, weightKg: 100)
+
+        let updated = try workout.applying(.addSet(workoutExerciseID: workout.exercises[0].id), previous: record, at: date)
+
+        #expect(updated.exercises[0].sets.map(\.weightKg) == [100, 100, 100, 100])
+    }
+
     // MARK: 前回との突き合わせ
 
     @Test func ルーティンの予定にはウォームアップを除いた前回の値を入れる() {
