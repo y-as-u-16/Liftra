@@ -10,9 +10,11 @@ enum MuscleVolumeLevel: Int, Comparable, CaseIterable, Sendable {
 
     static let weeklyTargetSets: Double = 10
 
+    /// 画面は小数1桁で出すので、判定も同じ桁に丸める。9.96 が「10.0」と出ながら足りない扱いにならないように。
     init(setsPerWeek: Double) {
-        switch setsPerWeek {
-        case ..<Double.ulpOfOne: self = .none
+        guard setsPerWeek.isFinite else { self = .none; return }
+        switch (setsPerWeek * 10).rounded() / 10 {
+        case ...0: self = .none
         case ..<(Self.weeklyTargetSets / 2): self = .low
         case ..<Self.weeklyTargetSets: self = .moderate
         default: self = .enough
