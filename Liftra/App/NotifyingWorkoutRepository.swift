@@ -28,6 +28,23 @@ struct NotifyingWorkoutRepository: WorkoutRepository {
         try await inner.latestCompleted(containing: exerciseID)
     }
 
+    func completed(in interval: DateInterval) async throws -> [Workout] {
+        try await inner.completed(in: interval)
+    }
+
+    func workout(id: UUID) async throws -> Workout? {
+        try await inner.workout(id: id)
+    }
+
+    // 完了済みの修正・削除は実施中のトレーニングに影響しないので、通知しない。
+    func updateCompleted(id: UUID, _ transform: @Sendable (Workout) throws -> Workout) async throws -> Bool {
+        try await inner.updateCompleted(id: id, transform)
+    }
+
+    func deleteCompleted(id: UUID) async throws -> Bool {
+        try await inner.deleteCompleted(id: id)
+    }
+
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)
     ) async throws -> Result {

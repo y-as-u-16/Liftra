@@ -96,4 +96,9 @@ final class SteppingClock: Sendable {
             }
         }
     }
+
+    /// 日をまたいだトレーニングを作るために、時計を先へ飛ばす。
+    func advance(by seconds: TimeInterval) {
+        current.withLock { $0 = $0.addingTimeInterval(seconds) }
+    }
 }

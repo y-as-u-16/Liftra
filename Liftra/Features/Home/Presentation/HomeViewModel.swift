@@ -4,7 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class HomeViewModel {
-    static let recentLimit = 3
+    static let recentLimit = 1
 
     private(set) var summary: WeeklySummary?
     private(set) var activeWorkout: Workout?
@@ -13,6 +13,14 @@ final class HomeViewModel {
     private(set) var nextRoutine: Routine?
     private(set) var isBusy = false
     var errorMessage: LocalizedStringResource?
+
+    var lastWorkout: Workout? { recentWorkouts.first }
+
+    /// ルーティンを使わない人には「自由に開始」を主ボタンにする（docs/ui-spec-phase4.md 3.1）。
+    /// 直近がルーティンなしなら、次のルーティンを勧めても外れやすい。
+    var prefersFreeStart: Bool {
+        nextRoutine == nil || lastWorkout.map { $0.routineID == nil } == true
+    }
 
     private let dependencies: AppDependencies
 

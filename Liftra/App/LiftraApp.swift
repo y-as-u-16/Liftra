@@ -29,7 +29,7 @@ struct LiftraApp: App {
                 RootView(dependencies: dependencies) {
                     LiftraShortcuts.updateAppShortcutParameters()
                 }
-                .tint(.accentColor)
+                .tint(Color.liftraInk)
             case .failure:
                 StoreUnavailableView()
             }

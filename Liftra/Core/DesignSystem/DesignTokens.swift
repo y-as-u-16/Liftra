@@ -1,23 +1,25 @@
 import SwiftUI
 
-/// 設計書 11 章のデザイントークン。色は Assets.xcassets（ライト・ダークの両方）で定義する。
+/// デザイントークン（docs/ui-spec-phase4.md 2章）。色は Assets.xcassets（ライト・ダークの両方）で定義する。
+/// 黒（AccentColor）＝終わったこと、朱（LiftraVoice）＝いまのこと。朱の面は1画面に1つまで。
 enum Spacing {
     static let xs: CGFloat = 4
     static let s: CGFloat = 8
     static let m: CGFloat = 12
     static let l: CGFloat = 16
     static let xl: CGFloat = 24
+    static let xxl: CGFloat = 32
 }
 
 enum Radius {
-    static let card: CGFloat = 14
-    static let control: CGFloat = 12
+    static let card: CGFloat = 20
+    static let control: CGFloat = 14
 }
 
 enum Layout {
     /// 設計書 11 章「タップ領域は原則 44pt 以上」。ジムで汗をかいた指でも押せる大きさ。
     static let minTapTarget: CGFloat = 44
-    static let primaryButtonHeight: CGFloat = 52
+    static let primaryButtonHeight: CGFloat = 56
 }
 
 extension Font {

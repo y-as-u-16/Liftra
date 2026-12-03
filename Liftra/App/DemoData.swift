@@ -10,6 +10,8 @@ enum DemoData {
     enum Scenario: String {
         case home
         case activeWorkout
+        /// 約3か月ぶんの履歴。カレンダーと分析の確認用。
+        case history
     }
 
     static func provider(forLaunchScenario rawValue: String?) -> DependencyProvider? {
@@ -56,6 +58,10 @@ enum DemoData {
             ]),
         ]
 
+        if scenario == .history {
+            workouts += try olderHistory(push: push, pull: pull, legs: legs, exercise: exercise, now: now, languageCode: languageCode)
+        }
+
         if scenario == .activeWorkout {
             // Pull の日をルーティンから始め、最初の種目を2セットまで終えたところ。
             let started = now.addingTimeInterval(-24 * 60)
@@ -89,6 +95,48 @@ enum DemoData {
     }
 
     private typealias Plan = [(Exercise, [(Double, Int)])]
+
+    /// 8〜90日前の Push / Pull / Legs。重量は2週ごとに少しずつ上げ、途中に2週の空白を入れる。
+    private static func olderHistory(
+        push: Routine,
+        pull: Routine,
+        legs: Routine,
+        exercise: (String) -> Exercise,
+        now: Date,
+        languageCode: String
+    ) throws -> [Workout] {
+        let restWeeks = 4...5
+        var workouts: [Workout] = []
+        for (index, daysAgo) in stride(from: 8, through: 90, by: 2).enumerated() {
+            guard !restWeeks.contains(daysAgo / 7), daysAgo % 10 != 0 else { continue }
+            let step = Double((90 - daysAgo) / 14) * 2.5
+            let routine = [push, pull, legs][index % 3]
+            let plan: Plan
+            switch index % 3 {
+            case 0:
+                plan = [
+                    (exercise("barbell_bench_press"), [(40, 10), (65 + step, 8), (65 + step, 8), (65 + step, 6)]),
+                    (exercise("overhead_press"), [(32.5 + step / 2, 8), (32.5 + step / 2, 8)]),
+                ]
+            case 1:
+                plan = [
+                    (exercise("barbell_deadlift"), [(100 + step * 2, 5), (100 + step * 2, 5)]),
+                    (exercise("lat_pulldown"), [(50 + step, 10), (50 + step, 10), (50 + step, 9)]),
+                ]
+            default:
+                plan = [
+                    (exercise("barbell_squat"), [(85 + step, 5), (85 + step, 5), (85 + step, 5)]),
+                    (exercise("leg_press"), [(140 + step * 2, 10), (140 + step * 2, 10)]),
+                ]
+            }
+            var workout = try finishedWorkout(routine, daysAgo: daysAgo, now: now, languageCode: languageCode, plan: plan)
+            if index % 3 == 0, let bench = workout.exercises.first?.sets.first {
+                workout.exercises[0].sets[0].setType = bench.setType == .normal ? .warmup : bench.setType
+            }
+            workouts.append(workout)
+        }
+        return workouts
+    }
 
     private static func finishedWorkout(
         _ routine: Routine,

@@ -97,7 +97,7 @@ struct MuscleChips: View {
                         .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget - 8)
                         .foregroundStyle(isOn ? Color.liftraOnPrimary : Color.primary)
                         .background(
-                            isOn ? Color.accentColor : Color.liftraBackground,
+                            isOn ? Color.liftraInk : Color.liftraBackground,
                             in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
                         )
                 }

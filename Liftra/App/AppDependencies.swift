@@ -26,6 +26,12 @@ final class AppDependencies: Sendable {
     let applySplitTemplate: ApplySplitTemplateUseCase
     let getNextRoutine: GetNextRoutineUseCase
     let restTimer: RestTimerUseCase
+    let getCompletedWorkouts: GetCompletedWorkoutsUseCase
+    let getWorkout: GetWorkoutUseCase
+    let deleteWorkout: DeleteWorkoutUseCase
+    /// 履歴・分析の週と月の区切り、「今日」に使う。テストでは固定する。
+    let calendar: Calendar
+    let now: @Sendable () -> Date
     /// 保存の後と起動時に呼ぶ副作用。デモやテストでは何もしない。
     let syncActiveWorkoutEffects: @Sendable (Workout?) async -> Void
     let requestNotificationPermission: @Sendable () async -> Void
@@ -91,6 +97,11 @@ final class AppDependencies: Sendable {
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
         getNextRoutine = GetNextRoutineUseCase(routines: routines, workouts: workouts)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
+        getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
+        getWorkout = GetWorkoutUseCase(workouts: workouts)
+        deleteWorkout = DeleteWorkoutUseCase(workouts: workouts)
+        self.calendar = calendar
+        self.now = now
     }
 }
 

@@ -1,0 +1,114 @@
+import SwiftUI
+
+/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の輪、選択中の日は黒の枠。
+struct MonthCalendarView: View {
+    let month: TrainingMonth
+    let today: Date
+    let selectedDay: Date?
+    let calendar: Calendar
+    let onSelect: (Date) -> Void
+
+    @ScaledMetric(relativeTo: .body) private var cellHeight: CGFloat = 40
+    private var dayHeight: CGFloat { min(max(cellHeight, Layout.minTapTarget), 64) }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
+
+    var body: some View {
+        VStack(spacing: Spacing.s) {
+            LazyVGrid(columns: columns, spacing: Spacing.xs) {
+                ForEach(weekdaySymbols.indices, id: \.self) { index in
+                    Text(weekdaySymbols[index])
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .accessibilityHidden(true)
+                }
+                ForEach(0..<month.leadingBlankDays, id: \.self) { _ in
+                    Color.clear.frame(height: dayHeight).accessibilityHidden(true)
+                }
+                ForEach(month.days, id: \.self) { day in
+                    DayCell(
+                        day: day,
+                        workoutCount: month.workouts(on: day).count,
+                        isToday: calendar.isDate(day, inSameDayAs: today),
+                        isFuture: day > today,
+                        isSelected: selectedDay.map { calendar.isDate($0, inSameDayAs: day) } ?? false,
+                        height: dayHeight,
+                        calendar: calendar
+                    ) { onSelect(day) }
+                }
+            }
+            // 7列は画面幅で決まるため、文字だけ大きくしても数字がセルからあふれる。
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private var weekdaySymbols: [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        return (0..<7).map { symbols[(calendar.firstWeekday - 1 + $0) % 7] }
+    }
+}
+
+private struct DayCell: View {
+    let day: Date
+    let workoutCount: Int
+    let isToday: Bool
+    let isFuture: Bool
+    let isSelected: Bool
+    let height: CGFloat
+    let calendar: Calendar
+    let action: () -> Void
+
+    private var isTrained: Bool { workoutCount > 0 }
+
+    var body: some View {
+        Button(action: action) {
+            ZStack(alignment: .topTrailing) {
+                Text("\(calendar.component(.day, from: day))")
+                    .font(.liftraNumber(.callout, weight: isTrained || isToday ? .bold : .regular))
+                    .foregroundStyle(foreground)
+                    .frame(maxWidth: .infinity, minHeight: height)
+                    .background {
+                        Circle()
+                            .fill(isTrained ? Color.liftraInk : Color.clear)
+                            .padding(isToday ? 5 : 2)
+                    }
+                    .overlay {
+                        if isToday {
+                            Circle().strokeBorder(Color.liftraVoiceText, lineWidth: 2).padding(2)
+                        }
+                    }
+                    .overlay {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                                .strokeBorder(Color.liftraInk, lineWidth: 2)
+                        }
+                    }
+                if workoutCount > 1 {
+                    Text("\(workoutCount)")
+                        .font(.caption2.weight(.bold).monospacedDigit())
+                        .padding(.horizontal, 4)
+                        .background(Color.liftraSurface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.liftraInk, lineWidth: 1))
+                        .foregroundStyle(Color.liftraInk)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(accessibilityText))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var foreground: Color {
+        if isTrained { return .liftraOnPrimary }
+        if isToday { return .liftraVoiceText }
+        return isFuture ? .liftraSecondaryText : .primary
+    }
+
+    private var accessibilityText: String {
+        let date = day.formatted(.dateTime.month(.wide).day().weekday(.wide))
+        let status = isTrained
+            ? String(localized: "\(workoutCount) workouts")
+            : String(localized: "No workout")
+        return isToday ? "\(String(localized: "Today")), \(date), \(status)" : "\(date), \(status)"
+    }
+}

@@ -26,6 +26,8 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "There are no sets to repeat yet."
         case .noRestTimer:
             "You're not resting right now."
+        case .workoutNotFound:
+            "Couldn't find that workout. It may have been deleted."
         }
     }
 }

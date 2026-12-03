@@ -4,7 +4,7 @@
 
 **スマホを触らずに筋トレを記録する。** Siri・ウィジェット・アクションボタンから記録できる iOS 向け筋トレ記録アプリです。
 
-> Status: Phase 0 — verifying Siri logging (PoC). / 現在 Phase 0（Siri 記録の技術検証）です。
+> Status: Phase 4 — history calendar and analytics. / 現在 Phase 4（履歴カレンダーと分析）です。
 
 ## Features / 特徴
 

@@ -37,7 +37,7 @@ struct TranslationCoverageTests {
 
     static let workoutErrors: [WorkoutError] = [
         .invalidWeight, .invalidReps, .exerciseNotFound, .setNotFound, .workoutAlreadyInProgress,
-        .noActiveWorkout, .noCurrentExercise, .noSetToUndo, .noPreviousSet,
+        .noActiveWorkout, .noCurrentExercise, .noSetToUndo, .noPreviousSet, .noRestTimer, .workoutNotFound,
     ]
 
     @Test(arguments: resources)

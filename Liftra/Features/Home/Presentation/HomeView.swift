@@ -1,7 +1,10 @@
 import SwiftUI
 
+/// ホームは「これから」。開始口は主ボタン1つとメニュー1つにまとめる（docs/ui-spec-phase4.md 3.1）。
 struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
+    let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
+    let onChanged: () -> Void
     let onOpenWorkout: () -> Void
     @State private var splitViewModel: SplitViewModel?
 
@@ -10,18 +13,21 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     header
+                    startCard
                     if let summary = viewModel.summary {
                         WeeklySummaryCard(summary: summary)
                     }
-                    startButton
                     routinesSection
-                    recentSection
+                    lastWorkoutSection
                 }
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.xl)
             }
             .background(Color.liftraBackground)
             .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: UUID.self) { id in
+                WorkoutDetailView(viewModel: makeDetailViewModel(id)) { onChanged() }
+            }
             .errorAlert($viewModel.errorMessage)
             .sheet(
                 isPresented: Binding(get: { splitViewModel != nil }, set: { if !$0 { splitViewModel = nil } }),
@@ -53,43 +59,102 @@ struct HomeView: View {
     }
 
     @ViewBuilder
-    private var startButton: some View {
+    private var startCard: some View {
         if let active = viewModel.activeWorkout {
-            Button {
-                Task { open(await viewModel.startOrResume()) }
-            } label: {
-                Label {
-                    Text("Resume Workout · \(Text(active.startedAt, style: .timer))")
-                } icon: {
-                    Image(systemName: "play.fill")
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    SectionLabel(title: "In Progress")
+                    Text(active.name).font(.title3.bold())
+                    Text("\(active.completedSetCount) sets · \(Text(active.startedAt, style: .timer))")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(Color.liftraSecondaryText)
                 }
-            }
-            .buttonStyle(.liftraPrimary)
-            .disabled(viewModel.isBusy)
-        } else if let next = viewModel.nextRoutine {
-            VStack(spacing: Spacing.s) {
                 Button {
-                    Task { open(await viewModel.start(next)) }
+                    Task { open(await viewModel.startOrResume()) }
                 } label: {
-                    Label("Start \(next.name)", systemImage: "play.fill")
+                    Label("Resume Workout", systemImage: "play.fill")
                 }
                 .buttonStyle(.liftraPrimary)
-                Button("Start without a routine") {
-                    Task { open(await viewModel.startOrResume()) }
-                }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Layout.minTapTarget)
+                .disabled(viewModel.isBusy)
             }
+            .liftraCard()
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                startCardTitle
+                HStack(spacing: Spacing.s) {
+                    primaryStartButton
+                    otherStartMenu
+                }
+            }
+            .liftraCard()
             .disabled(viewModel.isBusy)
+        }
+    }
+
+    @ViewBuilder
+    private var startCardTitle: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if !viewModel.prefersFreeStart, let next = viewModel.nextRoutine {
+                SectionLabel(title: "Up Next")
+                Text(next.name).font(.title3.bold())
+            } else {
+                SectionLabel(title: "Today")
+                Text("Pick exercises as you go").font(.title3.bold())
+            }
+            if let last = viewModel.lastWorkout {
+                Text("Last workout: \(last.startedAt.formatted(.relative(presentation: .named)))")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.liftraSecondaryText)
+            } else {
+                Text("Tap Start, then add your first exercise.")
+                    .font(.subheadline)
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var primaryStartButton: some View {
+        if !viewModel.prefersFreeStart, let next = viewModel.nextRoutine {
+            Button {
+                Task { open(await viewModel.start(next)) }
+            } label: {
+                Label("Start \(next.name)", systemImage: "play.fill")
+                    .lineLimit(1)
+            }
+            .buttonStyle(.liftraPrimary)
         } else {
             Button {
                 Task { open(await viewModel.startOrResume()) }
             } label: {
-                Label("Start Workout", systemImage: "plus")
+                Label("Start Workout", systemImage: "play.fill")
             }
             .buttonStyle(.liftraPrimary)
-            .disabled(viewModel.isBusy)
         }
+    }
+
+    private var otherStartMenu: some View {
+        Menu {
+            if !viewModel.routines.isEmpty {
+                Section("Start a Routine") {
+                    ForEach(viewModel.routines) { routine in
+                        Button(routine.name) {
+                            Task { open(await viewModel.start(routine)) }
+                        }
+                    }
+                }
+            }
+            Button("Start without a routine", systemImage: "plus") {
+                Task { open(await viewModel.startOrResume()) }
+            }
+        } label: {
+            Image(systemName: "chevron.down")
+                .font(.headline)
+                .foregroundStyle(Color.primary)
+                .frame(width: Layout.primaryButtonHeight, height: Layout.primaryButtonHeight)
+                .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        }
+        .accessibilityLabel(Text("Other ways to start"))
     }
 
     private var routinesSection: some View {
@@ -111,14 +176,13 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     ForEach(viewModel.routines) { routine in
                         Button {
-                            Task { open(await viewModel.start(routine)) }
+                            splitViewModel = viewModel.makeSplitViewModel()
                         } label: {
                             RoutineRow(routine: routine, isNext: routine.id == viewModel.nextRoutine?.id)
                                 .padding(.vertical, Spacing.s)
                         }
                         .buttonStyle(.plain)
-                        .disabled(viewModel.isBusy || viewModel.activeWorkout != nil)
-                        .accessibilityHint(Text("Starts a workout for this day."))
+                        .accessibilityHint(Text("Opens your split to edit it."))
                         if routine.id != viewModel.routines.last?.id {
                             Divider()
                         }
@@ -129,22 +193,21 @@ struct HomeView: View {
         }
     }
 
-    private var recentSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            SectionLabel(title: "Recent Workouts")
-            if viewModel.recentWorkouts.isEmpty {
-                Text("Your finished workouts will appear here.")
-                    .foregroundStyle(Color.liftraSecondaryText)
-                    .liftraCard()
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(viewModel.recentWorkouts) { workout in
-                        WorkoutSummaryRow(workout: workout)
-                        if workout.id != viewModel.recentWorkouts.last?.id {
-                            Divider()
-                        }
+    @ViewBuilder
+    private var lastWorkoutSection: some View {
+        if let last = viewModel.lastWorkout {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                SectionLabel(title: "Last Workout")
+                NavigationLink(value: last.id) {
+                    HStack {
+                        WorkoutSummaryRow(workout: last)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.liftraTertiary)
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .liftraCard()
             }
         }
@@ -165,8 +228,12 @@ private struct WeeklySummaryCard: View {
             }
             HStack {
                 ForEach(summary.weekdays, id: \.self) { weekday in
-                    WeekdayDot(weekday: weekday, isTrained: summary.trainedWeekdays.contains(weekday))
-                        .frame(maxWidth: .infinity)
+                    WeekdayDot(
+                        weekday: weekday,
+                        isTrained: summary.trainedWeekdays.contains(weekday),
+                        isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
+                    )
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
@@ -176,18 +243,26 @@ private struct WeeklySummaryCard: View {
     }
 }
 
+/// 意味はカレンダーとそろえる。黒＝やった日、朱の輪＝今日。
 private struct WeekdayDot: View {
     let weekday: Int
     let isTrained: Bool
+    let isToday: Bool
 
     var body: some View {
         VStack(spacing: Spacing.xs) {
             Text(Calendar.autoupdatingCurrent.veryShortWeekdaySymbols[weekday - 1])
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(Color.liftraSecondaryText)
+                .foregroundStyle(isToday ? Color.liftraVoiceText : Color.liftraSecondaryText)
             Circle()
-                .fill(isTrained ? Color.accentColor : Color.liftraSecondaryText.opacity(0.25))
-                .frame(width: 8, height: 8)
+                .fill(isTrained ? Color.liftraInk : Color.liftraHairline)
+                .frame(width: 12, height: 12)
+                .padding(3)
+                .overlay {
+                    if isToday {
+                        Circle().strokeBorder(Color.liftraVoiceText, lineWidth: 2)
+                    }
+                }
         }
     }
 }

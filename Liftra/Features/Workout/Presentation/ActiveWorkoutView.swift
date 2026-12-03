@@ -190,7 +190,7 @@ private struct SetTableRow: View {
             Button(action: onToggleWarmup) {
                 Text(label)
                     .font(.liftraNumber(.body))
-                    .foregroundStyle(workoutSet.setType == .warmup ? Color.orange : Color.liftraSecondaryText)
+                    .foregroundStyle(workoutSet.setType == .warmup ? Color.liftraWarmup : Color.liftraSecondaryText)
                     .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
             }
             .buttonStyle(.plain)
@@ -212,13 +212,13 @@ private struct SetTableRow: View {
             } label: {
                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
-                    .foregroundStyle(isDone ? Color.accentColor : Color.liftraSecondaryText)
+                    .foregroundStyle(isDone ? Color.liftraInk : Color.liftraSecondaryText)
                     .frame(width: SetColumn.check, height: Layout.minTapTarget)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isDone ? Text("Set \(label) completed") : Text("Complete set \(label)"))
         }
-        .listRowBackground(isDone ? Color.accentColor.opacity(0.12) : Color.liftraSurface)
+        .listRowBackground(isDone ? Color.liftraInk.opacity(0.12) : Color.liftraSurface)
         .onAppear { if !isEditing { syncFromSet() } }
         // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
         .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
@@ -286,7 +286,7 @@ private struct ExerciseHeader: View {
             if isActive {
                 Image(systemName: "circle.fill")
                     .font(.caption2)
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.liftraInk)
                     .padding(.top, Spacing.s)
                     .accessibilityLabel(Text("Current exercise"))
             }

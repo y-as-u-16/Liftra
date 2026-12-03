@@ -1,0 +1,195 @@
+import SwiftUI
+
+struct WorkoutDetailView: View {
+    @State var viewModel: WorkoutDetailViewModel
+    let onDeleted: () -> Void
+
+    @State private var isConfirmingDelete = false
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        ScrollView {
+            if let workout = viewModel.workout {
+                VStack(alignment: .leading, spacing: Spacing.xl) {
+                    header(workout)
+                    ForEach(workout.exercises.filter { !$0.completedSets.isEmpty }) { exercise in
+                        exerciseCard(exercise)
+                    }
+                }
+                .padding(.horizontal, Spacing.l)
+                .padding(.bottom, Spacing.xl)
+            }
+        }
+        .background(Color.liftraBackground)
+        .navigationTitle(Text(viewModel.workout?.startedAt.formatted(.dateTime.month(.abbreviated).day().weekday(.abbreviated)) ?? ""))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Delete Workout", systemImage: "trash", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis")
+                }
+            }
+        }
+        .confirmationDialog("Delete this workout?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("Delete Workout", role: .destructive) {
+                Task {
+                    await viewModel.delete()
+                    if viewModel.isDeleted {
+                        onDeleted()
+                        dismiss()
+                    }
+                }
+            }
+        } message: {
+            Text("Its sets will also be removed from your history and analytics. This can't be undone.")
+        }
+        .errorAlert($viewModel.errorMessage)
+        .task { await viewModel.load() }
+    }
+
+    private func header(_ workout: Workout) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(workout.name)
+                    .font(.title2.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Text(workout.startedAt.formatted(.dateTime.hour().minute()))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
+            let volume = WorkoutFormat.volume(workout.workingVolumeKg)
+            let stats = [
+                (LocalizedStringResource("Time"), WorkoutFormat.durationText(workout.duration(until: workout.finishedAt ?? workout.startedAt)), ""),
+                (LocalizedStringResource("Sets"), "\(workout.workingSetCount)", ""),
+                (LocalizedStringResource("Total Weight"), volume.value, volume.unit),
+            ]
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+                : AnyLayout(HStackLayout(spacing: Spacing.m))
+            layout {
+                ForEach(stats.indices, id: \.self) { index in
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(stats[index].0)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.liftraSecondaryText)
+                        MetricText(value: stats[index].1, unit: stats[index].2, valueFont: .liftraNumber(.title3, weight: .bold))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .liftraCard()
+        }
+        .padding(.top, Spacing.s)
+    }
+
+    private func exerciseCard(_ exercise: WorkoutExercise) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(exercise.exerciseName)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(exercise.completedSets.sorted(by: WorkoutSet.recordedOrder).enumerated()), id: \.element.id) { index, set in
+                    SetDetailRow(
+                        number: index + 1,
+                        set: set,
+                        marks: viewModel.recordMarks[set.id] ?? [],
+                        showsEstimate: !dynamicTypeSize.isAccessibilitySize
+                    )
+                    if index < exercise.completedSets.count - 1 {
+                        Divider()
+                    }
+                }
+            }
+        }
+        .liftraCard()
+    }
+}
+
+private struct SetDetailRow: View {
+    let number: Int
+    let set: WorkoutSet
+    let marks: Set<PersonalRecordKind>
+    let showsEstimate: Bool
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            SetTypeChip(number: number, type: set.setType)
+            Text(valueText)
+                .font(.liftraNumber(.body))
+                .foregroundStyle(set.setType == .warmup ? Color.liftraSecondaryText : Color.primary)
+            if let title = badgeTitle {
+                PersonalRecordBadge(title: title)
+            }
+            Spacer(minLength: 0)
+            if showsEstimate {
+                Text(estimateText)
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .accessibilityLabel(Text("Estimated 1RM \(estimateText)"))
+            }
+        }
+        .padding(.vertical, Spacing.s)
+        .frame(minHeight: Layout.minTapTarget)
+        .background(marks.isEmpty ? Color.clear : Color.liftraSurfaceSunken.opacity(0.6))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var valueText: String {
+        let reps = set.reps.map { "\($0)" } ?? "—"
+        guard let weight = set.weightKg, weight > 0 else { return String(localized: "\(reps) reps") }
+        return "\(WorkoutFormat.weight(weight)) kg × \(reps)"
+    }
+
+    private var estimateText: String {
+        guard set.isWorkingSet, let estimate = set.estimatedOneRepMaxKg else { return "—" }
+        return "1RM \(WorkoutFormat.estimate(estimate))"
+    }
+
+    /// 一番伝わりやすい1つだけを出す。重量 > 推定1RM > 回数の順。
+    private var badgeTitle: LocalizedStringResource? {
+        if marks.contains(.maxWeight) { return "PR Weight" }
+        if marks.contains(.estimatedOneRepMax) { return "PR 1RM" }
+        if marks.contains(.repsAtWeight) { return "PR Reps" }
+        if marks.contains(.setVolume) { return "PR Volume" }
+        return nil
+    }
+}
+
+/// セット番号のチップ。ウォームアップ・ドロップ・限界は文字で区別し、色だけに頼らない。
+struct SetTypeChip: View {
+    let number: Int
+    let type: SetType
+
+    var body: some View {
+        Text(label)
+            .font(.caption.weight(.bold).monospacedDigit())
+            .foregroundStyle(type == .warmup ? Color.liftraWarmup : Color.liftraSecondaryText)
+            .frame(minWidth: 28, minHeight: 24)
+            .background(type == .warmup ? Color.liftraWarmupFill : Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityLabel(Text(accessibility))
+    }
+
+    private var label: String {
+        switch type {
+        case .warmup: "W"
+        case .dropSet: "D"
+        case .failure: "F"
+        case .normal: "\(number)"
+        }
+    }
+
+    private var accessibility: LocalizedStringResource {
+        switch type {
+        case .warmup: "Warm-up set"
+        case .dropSet: "Drop set"
+        case .failure: "Set to failure"
+        case .normal: "Set \(number)"
+        }
+    }
+}
