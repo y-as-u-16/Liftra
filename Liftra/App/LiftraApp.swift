@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct LiftraApp: App {
     private let provider: DependencyProvider
+    @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
 
     init() {
         #if DEBUG
@@ -24,15 +25,19 @@ struct LiftraApp: App {
 
     var body: some Scene {
         WindowGroup {
-            switch provider.result {
-            case .success(let dependencies):
-                RootView(dependencies: dependencies) {
-                    LiftraShortcuts.updateAppShortcutParameters()
+            Group {
+                switch provider.result {
+                case .success(let dependencies):
+                    RootView(dependencies: dependencies) {
+                        LiftraShortcuts.updateAppShortcutParameters()
+                    }
+                    .tint(Color.liftraInk)
+                case .failure:
+                    StoreUnavailableView()
                 }
-                .tint(Color.liftraInk)
-            case .failure:
-                StoreUnavailableView()
             }
+            .onAppear { appearance.apply() }
+            .onChange(of: appearance) { _, newValue in newValue.apply() }
         }
     }
 }

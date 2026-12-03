@@ -1017,16 +1017,6 @@
         }
       }
     },
-    "New Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい日"
-          }
-        }
-      }
-    },
     "Save": {
       "localizations": {
         "ja": {
@@ -2617,16 +2607,6 @@
         }
       }
     },
-    "Menus": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニュー"
-          }
-        }
-      }
-    },
     "Add to Rotation": {
       "localizations": {
         "ja": {
@@ -3043,6 +3023,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "選んだ期間の1週間あたりの平均です。主働筋で集計しています。"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示モード"
+          }
+        }
+      }
+    },
+    "Match System": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムに合わせる"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        }
+      }
+    },
+    "My Menus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のメニュー"
+          }
+        }
+      }
+    },
+    "Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリの「アプリ」→「Liftra」→「言語」で選びます。選ぶと Liftra がその言語で起動し直します。"
+          }
+        }
+      }
+    },
+    "Opens the Settings app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリを開きます"
           }
         }
       }

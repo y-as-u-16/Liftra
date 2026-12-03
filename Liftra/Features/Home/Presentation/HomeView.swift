@@ -7,6 +7,7 @@ struct HomeView: View {
     let onChanged: () -> Void
     let onOpenMenu: () -> Void
     let onOpenWorkout: () -> Void
+    @State private var isShowingSettings = false
 
     var body: some View {
         NavigationStack {
@@ -45,16 +46,25 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                .font(.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(Color.liftraSecondaryText)
-            Text("Workout")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.liftraSecondaryText)
+                Text("Workout")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer()
+            Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .padding(.top, Spacing.l)
+        .sheet(isPresented: $isShowingSettings) { SettingsView() }
     }
 
     @ViewBuilder
@@ -240,9 +250,14 @@ private struct WeeklySummaryCard: View {
                 }
             }
         } label: {
-            Label("Goal: \(summary.goal) a week", systemImage: "target")
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Layout.minTapTarget)
+            HStack(spacing: Spacing.xs) {
+                Label("Goal: \(summary.goal) a week", systemImage: "target")
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: Layout.minTapTarget)
         }
         .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
