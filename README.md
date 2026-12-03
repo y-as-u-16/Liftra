@@ -23,6 +23,7 @@ Swift 6 · SwiftUI · SwiftData · App Intents · Swift Testing
 | [docs/design.md](docs/design.md) | Product & technical design (Japanese) / 設計書 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layering rules enforced by CI / CI で検査する依存ルール |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Build, test, workflow, TestFlight delivery (CD), Siri verification checklist / ビルド・テスト・開発の流れ・TestFlight 配信・Siri 検証項目 |
+| [design/README.md](design/README.md) | App icon: concept, regeneration, constraints / アイコンの意図・再生成・制約 |
 
 ## License
 
