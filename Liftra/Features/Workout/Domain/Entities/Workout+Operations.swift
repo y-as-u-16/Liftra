@@ -142,6 +142,10 @@ extension Workout {
             filled.source = input.source
             updated.exercises[index].sets[plannedIndex] = filled
             set = filled
+            // 埋めた予定が通常でも、記録がドロップセットなら軽い重さなので引き継がない。
+            if input.setType.carriesWeightForward {
+                updated = updated.carryingForward(weightKg: input.weightKg, from: sets[plannedIndex])
+            }
         } else {
             set = WorkoutSet(
                 id: UUID(),

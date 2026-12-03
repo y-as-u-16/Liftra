@@ -61,6 +61,21 @@ jobs:
       - name: Install xcbeautify
         run: brew install xcbeautify
 
+      # Right after boot, the runner sometimes has not listed its simulators yet and
+      # xcodebuild fails with "Unable to find a device" (#23). Wait with a bounded retry.
+      # 起動直後はシミュレーターの一覧が揃わず、xcodebuild が端末を見つけられないことがある（#23）。
+      - name: Wait for simulator
+        run: |
+          for attempt in $(seq 1 12); do
+            if xcrun simctl list devices available | grep -q "iPhone 17 Pro ("; then
+              echo "Simulator is available (attempt $attempt)."
+              exit 0
+            fi
+            sleep 10
+          done
+          xcrun simctl list devices available
+          exit 1
+
       - name: Build for testing
         run: |
           set -o pipefail

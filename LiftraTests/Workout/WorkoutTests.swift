@@ -197,8 +197,8 @@ struct PreviousRecordTests {
         let workout = Workout.fixture(plan: [(.benchPress, [(75, 4), (77.5, 3)])], finished: true)
         let record = try #require(PreviousRecord(workout: workout, exerciseID: Exercise.benchPress.id))
 
-        #expect(record.suggestedSet(at: 0)?.weightKg == 75)
-        #expect(record.suggestedSet(at: 5)?.weightKg == 77.5)
+        #expect(record.matchingSet(type: .normal, ordinal: 0)?.weightKg == 75)
+        #expect(record.matchingSet(type: .normal, ordinal: 5)?.weightKg == 77.5)
     }
 
     @Test func 対象種目のセットが無ければ前回記録は無い() {

@@ -6,7 +6,7 @@ enum WorkoutEdit: Equatable, Sendable {
     case updateSet(setID: UUID, weightKg: Double?, reps: Int?)
     case completeSet(setID: UUID, weightKg: Double, reps: Int, source: RecordSource)
     case uncompleteSet(setID: UUID)
-    case toggleWarmup(setID: UUID)
+    case setType(setID: UUID, type: SetType)
     case removeSet(setID: UUID)
     case removeExercise(workoutExerciseID: UUID)
     case moveExercise(workoutExerciseID: UUID, offset: Int)
@@ -22,35 +22,41 @@ extension Workout {
             return try addingPlannedSet(to: workoutExerciseID, previous: previous)
         case .updateSet(let setID, let weightKg, let reps):
             try Self.validateDraft(weightKg: weightKg, reps: reps)
+            let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
             // 完了済みのセットを空にすると記録が壊れるため、値の修正だけを受け付ける。
-            if let location = locate(setID), exercises[location.exercise].sets[location.set].completedAt != nil {
+            if original?.completedAt != nil {
                 guard weightKg != nil else { throw WorkoutError.invalidWeight }
                 guard reps != nil else { throw WorkoutError.invalidReps }
             }
-            return try updatingSet(setID) { set in
+            let updated = try updatingSet(setID) { set in
                 set.weightKg = weightKg
                 set.reps = reps
             }
+            // 記録する前に −／＋ や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
+            // 差が見えなくなるため、変えた時点で後ろのセットにも引き継ぐ。
+            guard let original, original.completedAt == nil, let weightKg else { return updated }
+            return updated.carryingForward(weightKg: weightKg, from: original)
         case .completeSet(let setID, let weightKg, let reps, let source):
             let input = try SetInput(weightKg: weightKg, reps: reps, source: source).validated()
-            let wasCompleted = locate(setID).map { exercises[$0.exercise].sets[$0.set].completedAt != nil } ?? false
+            let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
+            let wasCompleted = original?.completedAt != nil
             var completed = try updatingSet(setID, activates: true) { set in
                 set.weightKg = input.weightKg
                 set.reps = input.reps
                 set.source = input.source
                 set.completedAt = date
             }
-            // 完了済みのセットを直しただけなら、進行中の休憩をやり直さない。
-            if !wasCompleted, let exercise = completed.activeExercise {
+            // 完了済みのセットを直しただけなら、進行中の休憩をやり直さず、他のセットの予定も変えない。
+            guard !wasCompleted, let original else { return completed }
+            completed = completed.carryingForward(weightKg: input.weightKg, from: original)
+            if let exercise = completed.activeExercise {
                 completed.rest = Self.rest(after: exercise, at: date)
             }
             return completed
         case .uncompleteSet(let setID):
             return try updatingSet(setID) { $0.completedAt = nil }.clearingRest(ifItBelongsTo: setID, in: self)
-        case .toggleWarmup(let setID):
-            return try updatingSet(setID) { set in
-                set.setType = set.setType == .warmup ? .normal : .warmup
-            }
+        case .setType(let setID, let type):
+            return try updatingSet(setID) { $0.setType = type }
         case .removeSet(let setID):
             return try removingSet(setID).clearingRest(ifItBelongsTo: setID, in: self)
         case .removeExercise(let workoutExerciseID):
@@ -92,7 +98,7 @@ extension Workout {
                     restSeconds: planned.restSeconds ?? exercise.defaultRestSeconds ?? defaultRestSeconds,
                     note: nil,
                     sets: (0..<planned.setCount).map { setIndex in
-                        let suggestion = previous?.suggestedSet(at: setIndex)
+                        let suggestion = previous?.matchingSet(type: .normal, ordinal: setIndex)
                         return WorkoutSet(
                             id: UUID(),
                             sortOrder: setIndex,
@@ -115,8 +121,13 @@ extension Workout {
             throw WorkoutError.exerciseNotFound
         }
         let current = exercises[index].sets
-        // 前回の同じ順番のセット、無ければ今回の直前のセットの値を入れておく。
-        let suggestion = previous?.suggestedSet(at: current.count) ?? current.last
+        let working = current.filter { $0.setType != .warmup }
+        // 足すのは本番のセット。今日の重さが前回と同じなら前回の同じ順番の値、変えていれば今日の直前の本番セットの値を入れる。
+        let lastWorking = working.last
+        let followsPrevious = lastWorking?.weightKg == nil
+            || lastWorking?.weightKg == previous?.matchingSet(type: .normal, ordinal: working.count - 1)?.weightKg
+        let fromPrevious = followsPrevious ? previous?.matchingSet(type: .normal, ordinal: working.count) : nil
+        let suggestion = fromPrevious ?? lastWorking ?? current.last
         var updated = self
         updated.exercises[index].sets.append(
             WorkoutSet(
@@ -206,6 +217,29 @@ extension Workout {
     }
 }
 
+extension Workout {
+    /// 今日上げた重量を、同じ種目の後ろに残る本番セットへ引き継ぐ。
+    /// 予定が記録したセットと同じ重さのセットだけを変える。ピラミッドのように重さを変えた予定は崩さない。
+    func carryingForward(weightKg: Double, from original: WorkoutSet) -> Workout {
+        guard original.setType.carriesWeightForward,
+              let planned = original.weightKg, planned != weightKg,
+              let exerciseIndex = exercises.firstIndex(where: { $0.sets.contains { $0.id == original.id } }) else {
+            return self
+        }
+        var updated = self
+        updated.exercises[exerciseIndex].sets = exercises[exerciseIndex].sets.map { set in
+            guard set.sortOrder > original.sortOrder,
+                  set.completedAt == nil,
+                  set.setType.carriesWeightForward,
+                  set.weightKg == planned else { return set }
+            var carried = set
+            carried.weightKg = weightKg
+            return carried
+        }
+        return updated
+    }
+}
+
 private extension Workout {
     /// 休憩のもとになった種目のセットを取り消した・消したら、その休憩を止める。
     func clearingRest(ifItBelongsTo setID: UUID, in original: Workout) -> Workout {
@@ -215,5 +249,12 @@ private extension Workout {
         var updated = self
         updated.rest = nil
         return updated
+    }
+}
+
+extension SetType {
+    /// ウォームアップとドロップセットは本番より軽く組むものなので、重さを受け渡ししない。
+    var carriesWeightForward: Bool {
+        self == .normal || self == .failure
     }
 }

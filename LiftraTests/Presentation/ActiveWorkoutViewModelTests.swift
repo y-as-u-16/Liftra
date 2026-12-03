@@ -47,6 +47,7 @@ struct ActiveWorkoutViewModelTests {
         #expect(set.weightKg == 75)
         #expect(set.reps == 4)
         #expect(set.completedAt == nil)
+        await viewModel.addSet(to: viewModel.exercises[0])
         #expect(viewModel.previousSet(for: viewModel.exercises[0], at: 1)?.weightKg == 77.5)
     }
 
@@ -108,7 +109,7 @@ struct ActiveWorkoutViewModelTests {
         await viewModel.addSet(to: exercise)
         #expect(viewModel.exercises[0].sets.count == 2)
 
-        await viewModel.toggleWarmup(try firstSet(viewModel))
+        await viewModel.setType(.warmup, of: try firstSet(viewModel))
         #expect(try firstSet(viewModel).setType == .warmup)
 
         await viewModel.remove(try firstSet(viewModel))

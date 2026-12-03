@@ -10,6 +10,7 @@ struct RootView: View {
     // 画面を開いている間は同じ ViewModel を使う。描画のたびに作り直すと入力途中の値が消える。
     @State private var workoutViewModel: ActiveWorkoutViewModel?
     @State private var hasCheckedActiveWorkout = false
+    @State private var selectedTab = RootTab.home
     @Environment(\.scenePhase) private var scenePhase
 
     init(
@@ -24,20 +25,25 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView {
-            Tab("Home", systemImage: "house") {
+        TabView(selection: $selectedTab) {
+            Tab("Home", systemImage: "house", value: RootTab.home) {
                 HomeView(viewModel: homeViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh) { openWorkout() }
                     .tint(Color.liftraInk)
             }
-            Tab("History", systemImage: "calendar") {
+            Tab("History", systemImage: "calendar", value: RootTab.history) {
                 HistoryView(viewModel: historyViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh)
                     .tint(Color.liftraInk)
             }
-            Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis") {
+            Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis", value: RootTab.analytics) {
                 AnalyticsView(viewModel: analyticsViewModel)
                     .tint(Color.liftraInk)
             }
         }
+        .modifier(ActiveWorkoutAccessory(
+            workout: homeViewModel.activeWorkout,
+            isEnabled: selectedTab != .home && workoutViewModel == nil,
+            onOpen: openWorkout
+        ))
         // 選択中のタブだけ朱にする。中身は黒（AccentColor）に戻し、朱が画面に広がらないようにする。
         .tint(Color.liftraVoiceText)
         // item で渡すと、閉じるアニメーションの間も中身が保たれ、一瞬空白が見えることがない。
@@ -85,6 +91,12 @@ struct RootView: View {
             await analyticsViewModel.load()
         }
     }
+}
+
+private enum RootTab: Hashable {
+    case home
+    case history
+    case analytics
 }
 
 struct StoreUnavailableView: View {

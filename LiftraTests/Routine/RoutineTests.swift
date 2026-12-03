@@ -196,17 +196,6 @@ struct WorkoutEditingTests {
         #expect(updated.exercises[0].sets[2].completedAt == nil)
     }
 
-    @Test func ウォームアップと通常を切り替えられる() throws {
-        let workout = started()
-        let setID = workout.exercises[0].sets[0].id
-
-        let warmup = try workout.applying(.toggleWarmup(setID: setID), at: date)
-        let normal = try warmup.applying(.toggleWarmup(setID: setID), at: date)
-
-        #expect(warmup.exercises[0].sets[0].setType == .warmup)
-        #expect(normal.exercises[0].sets[0].setType == .normal)
-    }
-
     @Test func セットを消すと番号を振り直す() throws {
         let workout = started()
 
@@ -352,7 +341,7 @@ struct Phase2ReviewFixTests {
 
     @Test func Siriの記録は同じ種類の予定のセットを埋める() throws {
         var workout = started([(.benchPress, 2)])
-        workout = try workout.applying(.toggleWarmup(setID: workout.exercises[0].sets[0].id), at: date)
+        workout = try workout.applying(.setType(setID: workout.exercises[0].sets[0].id, type: .warmup), at: date)
 
         let (updated, logged) = try workout.loggingSet(.fixture(source: .siri), for: .benchPress, languageCode: "ja", at: date)
 
