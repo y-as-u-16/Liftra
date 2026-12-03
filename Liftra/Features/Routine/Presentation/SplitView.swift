@@ -31,6 +31,10 @@ struct SplitView: View {
             .navigationDestination(isPresented: $isShowingLibrary) {
                 ExerciseLibraryView(viewModel: viewModel.library)
             }
+            // 一覧で作った種目を、すぐ後に開くメニュー編集の候補に出すため。
+            .onChange(of: isShowingLibrary) { _, isShowing in
+                if !isShowing { Task { await viewModel.load() } }
+            }
             .sheet(item: $editor, onDismiss: { Task { await viewModel.load() } }) { editor in
                 RoutineEditorView(viewModel: editor)
             }
@@ -97,7 +101,7 @@ struct SplitView: View {
             Button("New Menu", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
         } header: {
             if !viewModel.routines.isEmpty {
-                Text("Menus")
+                Text("My Menus")
             }
         } footer: {
             if !viewModel.routines.isEmpty {

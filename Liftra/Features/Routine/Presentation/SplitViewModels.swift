@@ -181,7 +181,8 @@ final class RoutineEditorViewModel: Identifiable {
         let muscle = draft.targetMuscles.count == 1 ? draft.targetMuscles[0] : .other
         do {
             let created = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle)
-            catalog = try await dependencies.getExercises.all()
+            // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
+            catalog = (try? await dependencies.getExercises.all()) ?? catalog + [created]
             onExercisesChanged()
             add(created)
             return nil

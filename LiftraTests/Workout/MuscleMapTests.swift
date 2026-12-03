@@ -16,7 +16,9 @@ struct MuscleMapTests {
         #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).weeklySetTarget() == 14)
     }
 
-    @Test(arguments: [(nil, MuscleVolumeLevel.defaultWeeklyTargetSets), (14, 14), (1, 4), (99, 20)] as [(Int?, Int)])
+    @Test(arguments: [
+        (nil, MuscleVolumeLevel.defaultWeeklyTargetSets), (14, 14), (4, 4), (20, 20), (3, 4), (21, 20), (1, 4), (99, 20),
+    ] as [(Int?, Int)])
     func 保存した目安は範囲に収めて読む(saved: Int?, expected: Int) async throws {
         let dependencies = try makeDependencies(goals: InMemoryTrainingGoalRepository(weeklySetTarget: saved))
 
@@ -26,13 +28,46 @@ struct MuscleMapTests {
         #expect(summary.period == .default)
     }
 
-    @Test func 目安を範囲外にしても端に寄せて保存する() async {
+    @Test(arguments: [(30, 20), (21, 20), (20, 20), (4, 4), (3, 4), (0, 4), (-5, 4)])
+    func 目安を範囲外にしても端に寄せて保存する(input: Int, expected: Int) async {
         let goals = InMemoryTrainingGoalRepository()
 
-        let saved = await SetMuscleMapPreferencesUseCase(goals: goals).execute(weeklySetTarget: 30)
+        let saved = await SetMuscleMapPreferencesUseCase(goals: goals).execute(weeklySetTarget: input)
 
-        #expect(saved == 20)
-        #expect(await goals.weeklySetTarget() == 20)
+        #expect(saved == expected)
+        #expect(await goals.weeklySetTarget() == expected)
+    }
+
+    @Test func 期間より前の記録は数えず期間を延ばすと数える() async throws {
+        let clock = SteppingClock(start: Date(timeIntervalSince1970: 1_796_266_800))
+        let goals = InMemoryTrainingGoalRepository(muscleMapPeriod: .oneWeek)
+        let dependencies = try makeDependencies(goals: goals, now: clock.now)
+        for _ in 0..<2 {
+            _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        }
+        _ = try await dependencies.finishWorkout.execute()
+        clock.advance(by: 10 * 86_400)
+        for _ in 0..<3 {
+            _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        }
+        _ = try await dependencies.finishWorkout.execute()
+
+        let lastWeek = try await dependencies.getMuscleMap.execute()
+        await goals.saveMuscleMapPeriod(.oneMonth)
+        let lastMonth = try await dependencies.getMuscleMap.execute()
+
+        // 直近1週間は今日を含めて8日、つまり 8/7 週で割る。
+        let weekSets = try #require(lastWeek.setsPerWeek[.chest])
+        #expect(abs(weekSets - 3 / (8.0 / 7)) < 1e-9)
+        let monthSets = try #require(lastMonth.setsPerWeek[.chest])
+        #expect(abs(monthSets * lastMonthWeeks(now: clock.now()) - 5) < 1e-9)
+    }
+
+    private func lastMonthWeeks(now: Date) -> Double {
+        let calendar = Calendar.current
+        let start = MuscleMapPeriod.oneMonth.startDate(now: now, calendar: calendar)
+        let days = calendar.dateComponents([.day], from: start, to: calendar.startOfDay(for: now)).day ?? 0
+        return Double(days + 1) / 7
     }
 
     @Test func 期間に入ったセットだけを週あたりに均して部位ごとに出す() async throws {
@@ -46,7 +81,7 @@ struct MuscleMapTests {
 
         let summary = try await dependencies.getMuscleMap.execute()
 
-        #expect(summary.setsPerWeek[.chest] == 3)
+        #expect(abs((summary.setsPerWeek[.chest] ?? 0) - 3 / (8.0 / 7)) < 1e-9)
         #expect(summary.setsPerWeek[.quadriceps] == nil)
         #expect(summary.onTargetCount == 0)
     }

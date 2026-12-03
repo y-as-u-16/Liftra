@@ -39,7 +39,7 @@ struct RoutineEditorView: View {
                     }
                 }
             }
-            .navigationTitle(viewModel.draft.name.isEmpty ? Text("New Day") : Text(viewModel.draft.name))
+            .navigationTitle(viewModel.draft.name.isEmpty ? Text("New Menu") : Text(viewModel.draft.name))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

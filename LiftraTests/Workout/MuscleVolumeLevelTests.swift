@@ -44,10 +44,10 @@ struct MuscleVolumeLevelTests {
         #expect(MuscleVolume.onTargetCount(in: loads, target: 10) == 0)
     }
 
-    @Test func 週あたりは期間の日数を7で割った端数の週で均す() {
+    @Test func 週あたりは今日を含めた期間の日数を7で割った端数の週で均す() {
         let calendar = Calendar(identifier: .gregorian)
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let start = calendar.date(byAdding: .day, value: -28, to: now)!
+        let start = calendar.date(byAdding: .day, value: -27, to: now)!
         let oneDayAgo = calendar.date(byAdding: .day, value: -1, to: now)!
 
         let fourWeeks = MuscleVolume.setsPerWeek(setsByMuscleGroup: [.chest: 20], from: start, to: now, calendar: calendar)

@@ -58,8 +58,9 @@ final class ExerciseLibraryViewModel {
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
     func create(name: String, muscleGroup: MuscleGroup) async -> LocalizedStringResource? {
         do {
-            _ = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscleGroup)
-            exercises = try await dependencies.getExercises.all()
+            let created = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscleGroup)
+            // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
+            exercises = (try? await dependencies.getExercises.all()) ?? exercises + [created]
             onExercisesChanged()
             return nil
         } catch {

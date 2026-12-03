@@ -160,21 +160,29 @@ struct MuscleMapSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack {
-                SectionLabel(title: "Muscle Map")
-                Spacer()
-                targetMenu
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    SectionLabel(title: "Muscle Map")
+                    Spacer()
+                    targetMenu
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    SectionLabel(title: "Muscle Map")
+                    targetMenu
+                }
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
                 periodPicker
-                progressHeadline
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    progressHeadline
+                    Text("Weekly average over the selected period. Primary muscle only.")
+                        .font(.caption)
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
                 figures
                 detail
                 legend
                 muscleButtons
-                Text("Weekly average over the selected period. Primary muscle only.")
-                    .font(.caption)
-                    .foregroundStyle(Color.liftraSecondaryText)
             }
             .liftraCard()
             Button("Illustration license") { isShowingLicense = true }
@@ -198,9 +206,15 @@ struct MuscleMapSection: View {
                 }
             }
         } label: {
-            Label("Target: \(target) sets a week", systemImage: "target")
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Layout.minTapTarget)
+            // 隣の「今週の目標」（回数）と別物だと分かるよう、アイコンを変える。開閉の印で押せることを示す。
+            HStack(spacing: Spacing.xs) {
+                Label("Target: \(target) sets a week", systemImage: "slider.horizontal.3")
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: Layout.minTapTarget)
         }
         .accessibilityHint(Text("Changes how many sets per muscle each week count as on target."))
     }

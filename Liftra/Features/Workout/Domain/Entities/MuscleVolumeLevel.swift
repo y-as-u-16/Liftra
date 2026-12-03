@@ -72,14 +72,15 @@ enum MuscleMapPeriod: String, CaseIterable, Sendable {
 /// 期間中の部位ごとのセット数を、1週間あたりに均す。
 enum MuscleVolume {
     /// 週の数は端数のまま割る。1か月（約4.3週）を5週として割ると、実際より少なく見えるため。
+    /// 集計には今日の記録も入るので、日数にも今日を含める。含めないと直近1週間で最大8日分を7日で割ってしまう。
     static func setsPerWeek(
         setsByMuscleGroup: [MuscleGroup: Int],
         from start: Date,
         to now: Date,
         calendar: Calendar
     ) -> [MuscleGroup: Double] {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: now)).day ?? 0
-        let weeks = max(1, Double(days) / 7)
+        let elapsed = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: now)).day ?? 0
+        let weeks = max(1, Double(elapsed + 1) / 7)
         return setsByMuscleGroup.mapValues { Double($0) / weeks }
     }
 

@@ -25,6 +25,7 @@ final class HomeViewModel {
     }
 
     private let dependencies: AppDependencies
+    @ObservationIgnored private var muscleMapRequest = 0
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -37,10 +38,10 @@ final class HomeViewModel {
             summary = try await dependencies.getWeeklySummary.execute()
             recentWorkouts = try await dependencies.getRecentWorkouts.execute(limit: Self.recentLimit)
             split = try await dependencies.getSplit.execute()
-            muscleMap = try await dependencies.getMuscleMap.execute()
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
+        await reloadMuscleMap()
     }
 
     func setMuscleMapPeriod(_ period: MuscleMapPeriod) async {
@@ -53,10 +54,16 @@ final class HomeViewModel {
         await reloadMuscleMap()
     }
 
+    /// 期間を続けて押すと集計が並走し、先に頼んだ結果が後から届いて上書きすることがある。最後に頼んだ結果だけを使う。
     private func reloadMuscleMap() async {
+        muscleMapRequest += 1
+        let request = muscleMapRequest
         do {
-            muscleMap = try await dependencies.getMuscleMap.execute()
+            let summary = try await dependencies.getMuscleMap.execute()
+            guard request == muscleMapRequest else { return }
+            muscleMap = summary
         } catch {
+            guard request == muscleMapRequest else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
     }

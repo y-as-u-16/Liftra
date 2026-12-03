@@ -47,12 +47,15 @@ struct ExerciseLibraryViewModelTests {
         #expect(changes == 1)
     }
 
-    @Test func 同じ名前の種目は作らず理由を返す() async throws {
-        let viewModel = try await makeViewModel()
+    @Test(arguments: [Exercise.benchPress.displayName(languageCode: "ja"), "", "  "])
+    func 同じ名前や空の名前では作らず理由を返し変更も知らせない(name: String) async throws {
+        var changes = 0
+        let viewModel = try await makeViewModel { changes += 1 }
 
-        let error = await viewModel.create(name: Exercise.benchPress.displayName(languageCode: "ja"), muscleGroup: .chest)
+        let error = await viewModel.create(name: name, muscleGroup: .chest)
 
         #expect(error != nil)
         #expect(viewModel.exercises.count == 2)
+        #expect(changes == 0)
     }
 }

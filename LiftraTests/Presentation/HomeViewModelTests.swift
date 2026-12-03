@@ -32,21 +32,30 @@ struct HomeViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
-    @Test func ホームの筋肉マップは期間と目安を変えるとその値で出し直す() async throws {
+    @Test func ホームの筋肉マップは期間を延ばすと同じ記録でも週あたりが減る() async throws {
         let dependencies = try makeDependencies()
         _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
         _ = try await dependencies.finishWorkout.execute()
         let viewModel = HomeViewModel(dependencies: dependencies)
         await viewModel.load()
         #expect(viewModel.muscleMap?.period == .default)
-        #expect(viewModel.muscleMap?.setsPerWeek[.chest] != nil)
+        let lastMonth = try #require(viewModel.muscleMap?.setsPerWeek[.chest])
 
         await viewModel.setMuscleMapPeriod(.oneYear)
-        await viewModel.setWeeklySetTarget(6)
 
         #expect(viewModel.muscleMap?.period == .oneYear)
-        #expect(viewModel.muscleMap?.weeklySetTarget == 6)
+        #expect(try #require(viewModel.muscleMap?.setsPerWeek[.chest]) < lastMonth)
         #expect(await goals.muscleMapPeriod() == .oneYear)
+    }
+
+    @Test func ホームの筋肉マップの目安を変えると保存して出し直す() async throws {
+        let viewModel = HomeViewModel(dependencies: try makeDependencies())
+        await viewModel.load()
+
+        await viewModel.setWeeklySetTarget(6)
+
+        #expect(viewModel.muscleMap?.weeklySetTarget == 6)
+        #expect(await goals.weeklySetTarget() == 6)
     }
 
     @Test func ホームの次のメニューは回す順番と記録から決まる() async throws {
