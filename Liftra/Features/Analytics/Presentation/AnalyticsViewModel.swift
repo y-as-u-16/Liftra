@@ -51,6 +51,10 @@ final class AnalyticsViewModel {
 
     var hasWorkouts: Bool { (summary?.workoutCount ?? 0) > 0 }
 
+    var setsPerWeekByGroup: [MuscleGroup: Double] {
+        Dictionary(muscleLoads.map { ($0.group, $0.setsPerWeek) }, uniquingKeysWith: +)
+    }
+
     var selectedExercise: TrainedExercise? {
         trainedExercises.first { $0.exerciseID == selectedExerciseID }
     }

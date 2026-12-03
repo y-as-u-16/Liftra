@@ -2706,6 +2706,156 @@
           }
         }
       }
+    },
+    "Front View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前面"
+          }
+        }
+      }
+    },
+    "Back View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背面"
+          }
+        }
+      }
+    },
+    "Muscle Map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉マップ"
+          }
+        }
+      }
+    },
+    "Every muscle is on target.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての部位が目安に届いています。"
+          }
+        }
+      }
+    },
+    "Below %lld sets a week: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$lldセットに届いていない部位：%2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ sets a week (target %lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：週%2$@セット（目安 週%3$lldセット）"
+          }
+        }
+      }
+    },
+    "Tap a muscle to see its sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位をタップするとセット数を表示します。"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少ない"
+          }
+        }
+      }
+    },
+    "Getting there": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと少し"
+          }
+        }
+      }
+    },
+    "On target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安以上"
+          }
+        }
+      }
+    },
+    "Not trained": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実施"
+          }
+        }
+      }
+    },
+    "Body chart": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身図"
+          }
+        }
+      }
+    },
+    "%@ sets a week, %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$@セット、%2$@"
+          }
+        }
+      }
+    },
+    "Weekly average over the selected period.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ期間の1週間あたりの平均です。"
+          }
+        }
+      }
+    },
+    "Illustration license": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図のライセンス"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

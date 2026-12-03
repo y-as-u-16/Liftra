@@ -22,6 +22,7 @@ struct AnalyticsView: View {
                         SummaryGrid(summary: viewModel.summary)
                         ProgressSection(viewModel: viewModel)
                         WeeklyCountSection(weeks: viewModel.weeks, goal: viewModel.weeklyGoal)
+                        MuscleMapSection(setsPerWeek: viewModel.setsPerWeekByGroup)
                         MuscleGroupSection(loads: viewModel.muscleLoads)
                         RecentRecordsSection(records: viewModel.recentRecords)
                     } else if viewModel.hasLoaded {

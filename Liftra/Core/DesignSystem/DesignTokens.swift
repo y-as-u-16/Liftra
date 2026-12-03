@@ -2,6 +2,7 @@ import SwiftUI
 
 /// デザイントークン（docs/ui-spec-phase4.md 2章）。色は Assets.xcassets（ライト・ダークの両方）で定義する。
 /// 黒（AccentColor）＝終わったこと、朱（LiftraVoice）＝いまのこと。朱の面は1画面に1つまで。
+/// 筋肉マップの量だけは、段階を見分けやすいよう赤（LiftraMuscle）の濃淡で表す。
 enum Spacing {
     static let xs: CGFloat = 4
     static let s: CGFloat = 8
