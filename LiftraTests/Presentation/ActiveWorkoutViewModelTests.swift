@@ -47,6 +47,7 @@ struct ActiveWorkoutViewModelTests {
         #expect(set.weightKg == 75)
         #expect(set.reps == 4)
         #expect(set.completedAt == nil)
+        await viewModel.addSet(to: viewModel.exercises[0])
         #expect(viewModel.previousSet(for: viewModel.exercises[0], at: 1)?.weightKg == 77.5)
     }
 

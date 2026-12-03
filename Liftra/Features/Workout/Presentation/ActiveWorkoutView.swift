@@ -12,15 +12,6 @@ struct ActiveWorkoutView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let workout = viewModel.workout {
-                    Section {
-                        Text(workout.startedAt, style: .timer)
-                            .font(.liftraNumber(.largeTitle, weight: .bold))
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets())
-                            .accessibilityLabel(Text("Elapsed time"))
-                    }
-                }
                 ForEach(viewModel.exercises) { exercise in
                     exerciseSection(exercise)
                 }
@@ -35,12 +26,12 @@ struct ActiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) {
-                if let workout = viewModel.workout, let rest = workout.rest {
-                    RestBar(
-                        rest: rest,
-                        next: workout.nextSet,
-                        onExtend: { Task { await viewModel.extendRest() } },
-                        onSkip: { Task { await viewModel.skipRest() } }
+                // 数字キーボードを開いている間は、バーがキーボードの上に押し上げられて表を隠すため出さない。
+                if viewModel.workout != nil && focusedField == nil {
+                    WorkoutBottomBar(
+                        viewModel: viewModel,
+                        onAddExercise: { isAddingExercise = true },
+                        onFinish: { isConfirmingFinish = true }
                     )
                 }
             }
@@ -70,20 +61,30 @@ struct ActiveWorkoutView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Close", systemImage: "chevron.down") { dismiss() }
+            Button("Minimize", systemImage: "chevron.down") { dismiss() }
+        }
+        ToolbarItem(placement: .principal) {
+            if let workout = viewModel.workout {
+                VStack(spacing: 0) {
+                    Text(workout.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    Text(workout.startedAt, style: .timer)
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .accessibilityLabel(Text("Elapsed time"))
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
         // 数字キーボードには閉じるキーが無いため、キーボードの上に「完了」を出す。
         ToolbarItemGroup(placement: .keyboard) {
             Spacer()
             Button("Done") { focusedField = nil }
         }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            Button("Undo Last Set", systemImage: "arrow.uturn.backward") {
-                Task { await viewModel.undoLastSet() }
-            }
-            .disabled(viewModel.workout?.completedSetCount == 0 || viewModel.isBusy)
+        ToolbarItem(placement: .topBarTrailing) {
             Button("Finish") { isConfirmingFinish = true }
-                .fontWeight(.semibold)
+                .buttonStyle(.liftraInk)
                 .disabled(viewModel.isBusy)
         }
     }
@@ -96,9 +97,11 @@ struct ActiveWorkoutView: View {
                     workoutSet: set,
                     revision: viewModel.revision,
                     label: label(for: set, at: index, in: exercise),
+                    number: workingNumber(at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
                     focus: $focusedField,
-                    onToggleWarmup: { Task { await viewModel.setType(set.setType == .warmup ? .normal : .warmup, of: set) } },
+                    onSetType: { type in Task { await viewModel.setType(type, of: set) } },
+                    onDelete: { Task { await viewModel.remove(set) } },
                     onComplete: { weight, reps in Task { await viewModel.complete(set, weightText: weight, repsText: reps) } },
                     onUncomplete: { Task { await viewModel.uncomplete(set) } },
                     onCommit: { weight, reps in Task { await viewModel.updateValues(set, weightText: weight, repsText: reps) } }
@@ -127,6 +130,10 @@ struct ActiveWorkoutView: View {
     private func label(for set: WorkoutSet, at index: Int, in exercise: WorkoutExercise) -> String {
         guard set.setType != .warmup else { return "W" }
         return String(exercise.sets.prefix(index + 1).filter { $0.setType != .warmup }.count)
+    }
+
+    private func workingNumber(at index: Int, in exercise: WorkoutExercise) -> Int {
+        exercise.sets.prefix(index + 1).filter { $0.setType != .warmup }.count
     }
 }
 
@@ -162,9 +169,11 @@ private struct SetTableRow: View {
     let workoutSet: WorkoutSet
     let revision: Int
     let label: String
+    let number: Int
     let previous: WorkoutSet?
     var focus: FocusState<SetField?>.Binding
-    let onToggleWarmup: () -> Void
+    let onSetType: (SetType) -> Void
+    let onDelete: () -> Void
     let onComplete: (String, String) -> Void
     let onUncomplete: () -> Void
     let onCommit: (String, String) -> Void
@@ -187,15 +196,19 @@ private struct SetTableRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.s) {
-            Button(action: onToggleWarmup) {
-                Text(label)
-                    .font(.liftraNumber(.body))
-                    .foregroundStyle(workoutSet.setType == .warmup ? Color.liftraWarmup : Color.liftraSecondaryText)
+            Menu {
+                Picker("Set Type", selection: Binding(get: { workoutSet.setType }, set: onSetType)) {
+                    ForEach(SetType.menuOrder, id: \.self) { type in
+                        Text(type.menuTitle).tag(type)
+                    }
+                }
+                Button("Delete Set", systemImage: "trash", role: .destructive, action: onDelete)
+            } label: {
+                SetTypeChip(number: number, type: workoutSet.setType)
                     .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(workoutSet.setType == .warmup ? Text("Warm-up set") : Text("Set \(label)"))
-            .accessibilityHint(Text("Switches between warm-up and working set."))
+            .accessibilityHint(Text("Choose the set type or delete the set."))
 
             Text(previous.flatMap(Self.shortText) ?? "—")
                 .font(.liftraNumber(.subheadline, weight: .regular))
@@ -242,6 +255,9 @@ private struct SetTableRow: View {
             .focused(focus, equals: field)
             .multilineTextAlignment(.center)
             .font(.liftraNumber(.body, weight: .bold))
+            // 列幅が固定なので、大きい文字では「1…」と切れて重さが読めなくなる。下部バーが大きく出すので上限を設ける。
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .minimumScaleFactor(0.6)
             .frame(width: width, height: Layout.minTapTarget)
             .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .accessibilityLabel(Text(label))
@@ -352,6 +368,19 @@ private struct AddExerciseSheet: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
             }
+        }
+    }
+}
+
+private extension SetType {
+    static let menuOrder: [SetType] = [.normal, .warmup, .dropSet, .failure]
+
+    var menuTitle: LocalizedStringResource {
+        switch self {
+        case .normal: "Normal"
+        case .warmup: "Warm-up"
+        case .dropSet: "Drop Set"
+        case .failure: "To Failure"
         }
     }
 }

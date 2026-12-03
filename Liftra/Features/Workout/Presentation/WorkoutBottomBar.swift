@@ -1,0 +1,280 @@
+import SwiftUI
+
+/// トレーニング中画面の下部バー。次のセット・休憩・全完了のどれかを常に出す（docs/ui-spec-phase4.md 5章）。
+struct WorkoutBottomBar: View {
+    let viewModel: ActiveWorkoutViewModel
+    let onAddExercise: () -> Void
+    let onFinish: () -> Void
+    @State private var restFinishedAt: Date?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            panel(for: viewModel.barState(at: context.date), now: context.date)
+                .disabled(viewModel.isBusy)
+                .liftraCard()
+                .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
+                .padding(.horizontal, Spacing.l)
+                .padding(.bottom, Spacing.s)
+        }
+        // 設計書 11 章「タイマー終了で触覚」。通知はアプリを開いている間は鳴らないため、画面側で知らせる。
+        // 休憩の表示は終了と同時に消えるので、知らせる処理はバー全体に置く。
+        .task(id: viewModel.workout?.rest?.endsAt) {
+            guard let endsAt = viewModel.workout?.rest?.endsAt else { return }
+            let wait = endsAt.timeIntervalSinceNow
+            guard wait > 0 else { return }
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            restFinishedAt = endsAt
+            AccessibilityNotification.Announcement(String(localized: RestMessages.notificationTitle)).post()
+        }
+        .sensoryFeedback(.success, trigger: restFinishedAt)
+    }
+
+    @ViewBuilder
+    private func panel(for state: WorkoutBarState, now: Date) -> some View {
+        switch state {
+        case .empty:
+            Button("Add Exercise", systemImage: "plus", action: onAddExercise)
+                .buttonStyle(.liftraPrimary)
+        case .next(let next):
+            NextSetPanel(
+                next: next,
+                onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
+                onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
+                onRecord: { Task { await viewModel.recordNext() } }
+            )
+        case .rest(let rest):
+            RestPanel(
+                rest: rest,
+                next: viewModel.workout?.nextSet,
+                now: now,
+                onExtend: { Task { await viewModel.extendRest() } },
+                onSkip: { Task { await viewModel.skipRest() } }
+            )
+        case .allDone:
+            AllDonePanel(
+                onAddSet: { Task { await viewModel.addSetToActiveExercise() } },
+                onFinish: onFinish
+            )
+        }
+    }
+}
+
+private struct NextSetPanel: View {
+    let next: NextSet
+    let onWeight: (Int) -> Void
+    let onReps: (Int) -> Void
+    let onRecord: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            // 文字が大きいと種目名が数文字で切れるため、何セット目かを下の行に回す。
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.s) { chip; name }
+                    progress
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                HStack(spacing: Spacing.s) {
+                    chip
+                    name
+                    Spacer()
+                    progress
+                }
+                .accessibilityElement(children: .combine)
+            }
+            // 文字が大きいと横に並べた −／＋ が押せないほど縮むため、2段に分ける。
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: Spacing.s) { steppers }
+            } else {
+                HStack(spacing: Spacing.s) { steppers }
+            }
+            Button(action: onRecord) {
+                Label("Record Set", systemImage: "checkmark")
+            }
+            .buttonStyle(.liftraPrimary)
+        }
+    }
+
+    private var chip: some View {
+        SetTypeChip(number: next.number ?? 0, type: next.set.setType)
+    }
+
+    private var name: some View {
+        Text(next.exerciseName)
+            .font(.headline)
+            .lineLimit(2)
+    }
+
+    @ViewBuilder
+    private var progress: some View {
+        if let number = next.number {
+            Text("Set \(number) of \(next.plannedCount)")
+                .font(.subheadline.monospacedDigit())
+                .foregroundStyle(Color.liftraSecondaryText)
+                .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder
+    private var steppers: some View {
+        ValueStepper(
+            title: "Weight (kg)",
+            value: next.set.weightKg.map(WorkoutFormat.weight) ?? "—",
+            unit: "kg",
+            onChange: onWeight
+        )
+        ValueStepper(
+            title: "Reps",
+            value: next.set.reps.map { "\($0)" } ?? "—",
+            unit: String(localized: "reps"),
+            onChange: onReps
+        )
+    }
+}
+
+/// −／＋ で値を1段ずつ変える。VoiceOver では上下スワイプで変えられる。
+private struct ValueStepper: View {
+    let title: LocalizedStringResource
+    let value: String
+    let unit: String
+    let onChange: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            stepButton(systemImage: "minus", delta: -1)
+            MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity)
+            stepButton(systemImage: "plus", delta: 1)
+        }
+        .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(verbatim: "\(value) \(unit)"))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onChange(1)
+            case .decrement: onChange(-1)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func stepButton(systemImage: String, delta: Int) -> some View {
+        Button {
+            onChange(delta)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.headline)
+                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 休憩中。朱は残量の線だけにして、スキップは黒、+30秒は沈んだ面にする。
+private struct RestPanel: View {
+    let rest: RestTimer
+    let next: NextSet?
+    let now: Date
+    let onExtend: () -> Void
+    let onSkip: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var remainingFraction: Double {
+        let total = rest.endsAt.timeIntervalSince(rest.startedAt)
+        guard total > 0 else { return 0 }
+        return min(max(rest.remaining(at: now) / total, 0), 1)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.liftraHairline)
+                    Capsule().fill(Color.liftraVoice).frame(width: proxy.size.width * remainingFraction)
+                }
+            }
+            .frame(height: 4)
+            .accessibilityHidden(true)
+            // 文字が大きいと、横に並べたボタンに押されて残り時間が折り返すため、ボタンを下の段に回す。
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    info
+                    HStack(spacing: Spacing.s) { buttons }
+                }
+            } else {
+                HStack(spacing: Spacing.m) {
+                    info
+                    Spacer()
+                    buttons
+                }
+            }
+        }
+    }
+
+    private var info: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Rest")
+                .font(.caption.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color.liftraSecondaryText)
+            Text(timerInterval: now...rest.endsAt, countsDown: true)
+                .font(.liftraNumber(.largeTitle, weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if next != nil {
+                Text(RestMessages.next(next))
+                    .font(.footnote)
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .lineLimit(2)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        Button("+30s", action: onExtend)
+            .font(.headline.monospacedDigit())
+            .lineLimit(1)
+            .foregroundStyle(Color.primary)
+            .padding(.horizontal, Spacing.m)
+            .frame(minWidth: 64, minHeight: Layout.minTapTarget)
+            .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("+30 seconds"))
+        Button("Skip", action: onSkip)
+            .lineLimit(1)
+            .buttonStyle(.liftraInk)
+            .accessibilityLabel(Text("Skip rest"))
+    }
+}
+
+private struct AllDonePanel: View {
+    let onAddSet: () -> Void
+    let onFinish: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Label("All planned sets are done.", systemImage: "checkmark.circle.fill")
+                .font(.headline)
+            HStack(spacing: Spacing.s) {
+                Button("Add Set", systemImage: "plus", action: onAddSet)
+                    .font(.headline)
+                    .foregroundStyle(Color.primary)
+                    .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+                    .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                    .buttonStyle(.plain)
+                Button(action: onFinish) {
+                    Text("Finish").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.liftraInk)
+            }
+        }
+    }
+}

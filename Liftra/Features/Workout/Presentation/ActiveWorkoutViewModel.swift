@@ -64,10 +64,21 @@ final class ActiveWorkoutViewModel: Identifiable {
         catalog.first { $0.id == workoutExercise.exerciseID }
     }
 
-    /// 表の「前回」列。前回の同じ順番のセット（設計書 3.3）。
+    /// 表の「前回」列。ウォームアップはウォームアップ同士、本番は本番同士で同じ順番のセット。
     func previousSet(for workoutExercise: WorkoutExercise, at index: Int) -> WorkoutSet? {
-        guard let record = previousRecords[workoutExercise.exerciseID], index < record.sets.count else { return nil }
-        return record.sets[index]
+        guard let record = previousRecords[workoutExercise.exerciseID], index < workoutExercise.sets.count else { return nil }
+        let set = workoutExercise.sets[index]
+        let isWarmup = set.setType == .warmup
+        let ordinal = workoutExercise.sets.prefix(index).filter { ($0.setType == .warmup) == isWarmup }.count
+        return record.matchingSet(type: set.setType, ordinal: ordinal)
+    }
+
+    /// 下部バーに出すもの。休憩が終わったかは時刻で決まるため、表示する時刻を受け取る。
+    func barState(at now: Date) -> WorkoutBarState {
+        guard let workout else { return .empty }
+        if let rest = workout.rest, rest.isRunning(at: now) { return .rest(rest) }
+        if let next = workout.nextSet { return .next(next) }
+        return workout.completedSetCount > 0 ? .allDone : .empty
     }
 
     // MARK: 読み込み
@@ -155,19 +166,46 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    // MARK: 下部バー
+
+    static let weightStepKg = 2.5
+
+    /// 次のセットの重量を 2.5 kg 刻みで変える。0 kg 未満にはしない。
+    func adjustNextWeight(by steps: Int) async {
+        guard let set = workout?.nextSet?.set else { return }
+        let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
+        let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
+        await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
+    }
+
+    /// 次のセットの回数を変える。1 回未満にはしない。
+    func adjustNextReps(by delta: Int) async {
+        guard let set = workout?.nextSet?.set else { return }
+        let reps = (set.reps ?? 0) + delta
+        let clamped = min(max(reps, SetInput.repsRange.lowerBound), SetInput.repsRange.upperBound)
+        await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: clamped))
+    }
+
+    func recordNext() async {
+        guard let set = workout?.nextSet?.set else { return }
+        guard let weight = set.weightKg, let reps = set.reps else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
+    }
+
+    func addSetToActiveExercise() async {
+        guard let exerciseID = workout?.activeExerciseID ?? exercises.last?.id else { return }
+        await edit(.addSet(workoutExerciseID: exerciseID))
+    }
+
     func extendRest() async {
         await perform { workout = try await dependencies.restTimer.extend() }
     }
 
     func skipRest() async {
         await perform { workout = try await dependencies.restTimer.skip() }
-    }
-
-    func undoLastSet() async {
-        await perform {
-            _ = try await dependencies.undoLastSet.execute()
-            workout = try await dependencies.getActiveWorkout.execute()
-        }
     }
 
     // MARK: 種目の追加
@@ -236,6 +274,15 @@ final class ActiveWorkoutViewModel: Identifiable {
             errorMessage = ErrorMessages.message(for: error)
         }
     }
+}
+
+enum WorkoutBarState: Equatable {
+    /// まだ種目もセットも無い。
+    case empty
+    case next(NextSet)
+    case rest(RestTimer)
+    /// 予定のセットがすべて終わった。
+    case allDone
 }
 
 private extension MuscleGroup {
