@@ -13,6 +13,11 @@ struct StrengthMetricsTests {
         #expect(StrengthMetrics.estimatedOneRepMax(weightKg: 100, reps: 1) == 100)
     }
 
+    @Test func 回数が多すぎるセットは推定1RMを出さない() {
+        #expect(StrengthMetrics.estimatedOneRepMax(weightKg: 60, reps: 12) != nil)
+        #expect(StrengthMetrics.estimatedOneRepMax(weightKg: 60, reps: 13) == nil)
+    }
+
     @Test(arguments: [(0.0, 5), (60.0, 0)])
     func 重量か回数が0なら推定1RMは出さない(weight: Double, reps: Int) {
         #expect(StrengthMetrics.estimatedOneRepMax(weightKg: weight, reps: reps) == nil)

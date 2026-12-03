@@ -1,9 +1,12 @@
 import Foundation
 
 enum StrengthMetrics {
+    /// Epley 式は高回数で過大に出て、軽い重量の高回数セットが自己ベストになってしまうため上限を設ける。
+    static let maxRepsForEstimate = 12
+
     /// Epley 式。1回のときは式を使わず実際の重量を返す（設計書 3.5）。
     static func estimatedOneRepMax(weightKg: Double, reps: Int) -> Double? {
-        guard weightKg > 0, reps > 0 else { return nil }
+        guard weightKg > 0, (1...maxRepsForEstimate).contains(reps) else { return nil }
         if reps == 1 { return weightKg }
         return weightKg * (1 + Double(reps) / 30)
     }
