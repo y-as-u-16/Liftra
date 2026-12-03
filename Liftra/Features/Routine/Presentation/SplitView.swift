@@ -1,39 +1,41 @@
 import SwiftUI
 
-/// メニュータブ（Issue #32）。作る・直すことをここに集め、ホームは始めることに絞る。
-/// メニュー（種目の組み合わせ）と、それを回す順番を別々に編集する。
+/// メニュータブ（Issue #32, #39）。作る・直すことをここに集め、ホームは始めることに絞る。
+/// 上の切り替えで「メニュー」と「種目」を行き来する。種目の追加の入口を、メニューと同じ高さに置くため。
 struct SplitView: View {
+    enum Page: Hashable {
+        case menus
+        case exercises
+    }
+
     @Bindable var viewModel: SplitViewModel
+    @State private var page: Page = .menus
     @State private var editor: RoutineEditorViewModel?
     @State private var pendingTemplate: SplitTemplate?
-    @State private var isShowingLibrary = false
 
     var body: some View {
         NavigationStack {
-            List {
-                if viewModel.routines.isEmpty {
-                    templatesSection(header: "Start from a template")
-                } else {
-                    rotationSection
-                }
-                menusSection
-                exercisesSection
-                if !viewModel.routines.isEmpty {
-                    templatesSection(header: "Replace with a template")
+            Group {
+                switch page {
+                case .menus: menusList
+                case .exercises: ExerciseLibraryView(viewModel: viewModel.library)
                 }
             }
             .navigationTitle("Menu")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if !viewModel.routines.isEmpty {
-                    ToolbarItem(placement: .primaryAction) { EditButton() }
+                ToolbarItem(placement: .principal) {
+                    Picker("Show", selection: $page) {
+                        Text("Menus").tag(Page.menus)
+                        Text("Exercises").tag(Page.exercises)
+                    }
+                    .pickerStyle(.segmented)
+                    .fixedSize()
                 }
             }
-            .navigationDestination(isPresented: $isShowingLibrary) {
-                ExerciseLibraryView(viewModel: viewModel.library)
-            }
-            // 一覧で作った種目を、すぐ後に開くメニュー編集の候補に出すため。
-            .onChange(of: isShowingLibrary) { _, isShowing in
-                if !isShowing { Task { await viewModel.load() } }
+            // 種目で作った・消した種目を、すぐ後に開くメニュー編集の候補に反映するため。
+            .onChange(of: page) { _, page in
+                if page == .menus { Task { await viewModel.load() } }
             }
             .sheet(item: $editor, onDismiss: { Task { await viewModel.load() } }) { editor in
                 RoutineEditorView(viewModel: editor)
@@ -53,16 +55,43 @@ struct SplitView: View {
         .task { await viewModel.load() }
     }
 
+    private var menusList: some View {
+        List {
+            if viewModel.routines.isEmpty {
+                templatesSection
+            } else {
+                rotationToggleSection
+                if viewModel.split.isRotationEnabled {
+                    rotationSection
+                }
+            }
+            menusSection
+        }
+        .toolbar {
+            if !viewModel.routines.isEmpty {
+                ToolbarItem(placement: .topBarLeading) { EditButton() }
+                ToolbarItem(placement: .primaryAction) { templateMenu }
+            }
+        }
+    }
+
+    private var rotationToggleSection: some View {
+        Section {
+            Toggle(
+                "Rotate Menus",
+                isOn: Binding(get: { viewModel.split.isRotationEnabled }, set: { isOn in Task { await viewModel.setRotationEnabled(isOn) } })
+            )
+        } footer: {
+            Text(viewModel.split.isRotationEnabled ? "Home suggests the next menu in this order." : "Pick any menu on Home.")
+        }
+    }
+
     private var rotationSection: some View {
         let slots = Array(viewModel.slots.enumerated())
         return Section {
             ForEach(slots, id: \.element.id) { index, slot in
-                Button { editor = viewModel.makeEditor(for: slot.routine) } label: {
-                    RotationRow(index: index, routine: slot.routine, isNext: index == viewModel.split.nextIndex)
-                }
-                .foregroundStyle(Color.primary)
-                .accessibilityHint(Text("Edits the exercises in this menu."))
-                .deleteDisabled(slots.count <= 1)
+                RotationRow(index: index, routine: slot.routine, isNext: index == viewModel.split.nextIndex)
+                    .deleteDisabled(slots.count <= 1)
             }
             .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
             .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }
@@ -76,8 +105,6 @@ struct SplitView: View {
             .disabled(viewModel.isSavingRotation)
         } header: {
             Text("Rotation")
-        } footer: {
-            Text("Days repeat in this order. The same menu can appear more than once, like Upper A → Lower → Upper B → Lower.")
         }
     }
 
@@ -99,47 +126,32 @@ struct SplitView: View {
             .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
             .onMove { source, destination in Task { await viewModel.move(from: source, to: destination) } }
             Button("New Menu", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
+                .font(.body.weight(.semibold))
         } header: {
             if !viewModel.routines.isEmpty {
                 Text("My Menus")
             }
-        } footer: {
-            if !viewModel.routines.isEmpty {
-                Text("Tap a menu to change its exercises. Deleting a menu also removes it from the rotation.")
-            }
         }
     }
 
-    private var exercisesSection: some View {
-        Section {
-            Button { isShowingLibrary = true } label: {
-                HStack {
-                    Label("All Exercises", systemImage: "list.bullet")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Color.liftraTertiary)
-                        .accessibilityHidden(true)
+    /// めったに使わないので、一覧には並べず右上にしまう。
+    private var templateMenu: some View {
+        Menu {
+            Section("Replace with a template") {
+                ForEach(SplitTemplate.all) { template in
+                    Button(template.name) { pendingTemplate = template }
                 }
-                .contentShape(Rectangle())
             }
-            .foregroundStyle(Color.primary)
-        } header: {
-            Text("Exercises")
-        } footer: {
-            Text("Add your own exercises here. They also appear when you build a menu or log a workout.")
+        } label: {
+            Label("Templates", systemImage: "square.grid.2x2")
         }
     }
 
-    private func templatesSection(header: LocalizedStringResource) -> some View {
+    private var templatesSection: some View {
         Section {
             ForEach(SplitTemplate.all) { template in
                 Button {
-                    if viewModel.routines.isEmpty {
-                        Task { await viewModel.apply(template) }
-                    } else {
-                        pendingTemplate = template
-                    }
+                    Task { await viewModel.apply(template) }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(template.name).foregroundStyle(Color.primary)
@@ -150,7 +162,7 @@ struct SplitView: View {
                 }
             }
         } header: {
-            Text(header)
+            Text("Start from a template")
         }
     }
 }
@@ -158,18 +170,20 @@ struct SplitView: View {
 struct RoutineRow: View {
     let routine: Routine
     var isNext = false
+    /// 回す順番の行では名前だけにする。同じメニューが下の一覧にも出るので、詳しい中身はそちらで足りる。
+    var showsDetail = true
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(routine.name)
                     .font(.body.weight(.semibold))
-                Text(MuscleList(routine.targetMuscles).text)
-                    .font(.footnote)
-                    .foregroundStyle(Color.liftraSecondaryText)
-                Text("\(routine.exercises.count) exercises · \(routine.exercises.reduce(0) { $0 + $1.setCount }) sets")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(Color.liftraSecondaryText)
+                if showsDetail {
+                    Text("\(MuscleList(routine.targetMuscles).text) · \(routine.exercises.count) exercises")
+                        .font(.footnote)
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .lineLimit(1)
+                }
             }
             Spacer()
             if isNext {
@@ -203,11 +217,7 @@ struct RotationRow: View {
                 .foregroundStyle(Color.liftraSecondaryText)
                 .frame(minWidth: numberWidth)
                 .accessibilityLabel(Text("Day \(index + 1)"))
-            RoutineRow(routine: routine, isNext: isNext)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.liftraTertiary)
-                .accessibilityHidden(true)
+            RoutineRow(routine: routine, isNext: isNext, showsDetail: false)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

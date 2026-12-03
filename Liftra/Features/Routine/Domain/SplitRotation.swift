@@ -40,12 +40,15 @@ struct Split: Equatable, Sendable {
     let routines: [Routine]
     /// 回す順番。同じメニューが何度も出てくることがある。
     let rotation: [Routine]
+    /// 回さない設定なら false。そのとき「次」は出さない。
+    let isRotationEnabled: Bool
     /// 次に行う、rotation の位置。
     let nextIndex: Int?
 
     var next: Routine? {
-        nextIndex.flatMap { rotation.indices.contains($0) ? rotation[$0] : nil }
+        guard isRotationEnabled else { return nil }
+        return nextIndex.flatMap { rotation.indices.contains($0) ? rotation[$0] : nil }
     }
 
-    static let empty = Split(routines: [], rotation: [], nextIndex: nil)
+    static let empty = Split(routines: [], rotation: [], isRotationEnabled: true, nextIndex: nil)
 }

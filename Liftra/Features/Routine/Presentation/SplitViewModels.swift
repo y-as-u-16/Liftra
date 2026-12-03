@@ -73,6 +73,11 @@ final class SplitViewModel {
         }
     }
 
+    func setRotationEnabled(_ isEnabled: Bool) async {
+        await dependencies.setRotationEnabled.execute(isEnabled)
+        await perform { show(try await dependencies.getSplit.execute()) }
+    }
+
     func addToRotation(_ routine: Routine) async {
         await saveRotation(slots + [RotationSlot(id: UUID(), routine: routine)])
     }
@@ -99,7 +104,7 @@ final class SplitViewModel {
         defer { isSavingRotation = false }
         slots = newSlots
         // 「次」は記録と照らし直すまで分からないので、保存中は出さない。
-        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), nextIndex: nil)
+        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), isRotationEnabled: split.isRotationEnabled, nextIndex: nil)
         do {
             try await dependencies.saveRotation.execute(newSlots.map(\.routine.id))
         } catch {
@@ -213,8 +218,7 @@ final class RoutineEditorViewModel: Identifiable {
         let pool = query.isEmpty ? catalog : ExerciseMatcher.search(catalog, query: query)
         guard !showsAllExercises, !draft.targetMuscles.isEmpty, query.isEmpty else { return pool }
         return pool.filter { exercise in
-            draft.targetMuscles.contains(exercise.muscleGroup)
-                || !Set(exercise.secondaryMuscles).isDisjoint(with: draft.targetMuscles)
+            !exercise.trainedGroups.isDisjoint(with: draft.targetMuscles)
         }
     }
 

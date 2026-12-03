@@ -83,7 +83,8 @@ struct RoutineTests {
     }
 
     @Test func 範囲外の位置では次のメニューを返さない() {
-        #expect(Split(routines: [chest], rotation: [chest], nextIndex: 3).next == nil)
+        #expect(Split(routines: [chest], rotation: [chest], isRotationEnabled: true, nextIndex: 3).next == nil)
+        #expect(Split(routines: [chest], rotation: [chest], isRotationEnabled: false, nextIndex: 0).next == nil)
     }
 
     @Test func メニューが無ければ分割法は空になる() async throws {
