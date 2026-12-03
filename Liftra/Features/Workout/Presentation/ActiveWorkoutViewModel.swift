@@ -12,6 +12,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var previousRecords: [UUID: PreviousRecord] = [:]
     private(set) var targetMuscles: [MuscleGroup] = []
     private var routineTargetReps: [UUID: Int] = [:]
+    private var appliedSuggestion: AppliedSuggestion?
     private(set) var isBusy = false
     private(set) var isFinished = false
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
@@ -206,10 +207,13 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
-    /// 下部バーの「次は ○ kg」。次が本番セットで、前回の達成状況から上げられるときだけ出す（Issue #45）。
+    /// 下部バーの「残りを ○ kg に」。前回の達成状況から上げられ、今日まだ本番セットを始めていないときだけ出す（Issue #45）。
+    /// アシスト種目は重いほど楽になるため、重量×回数の種目に限る。
     var suggestedWeightForNextSet: Double? {
-        guard let next = workout?.nextSet?.set, next.setType != .warmup,
+        guard let next = workout?.nextSet?.set, next.setType.carriesWeightForward,
               let exercise = exercises.first(where: { $0.sets.contains { $0.id == next.id } }),
+              catalogEntry(for: exercise)?.trackingType == .weightAndReps,
+              !exercise.sets.contains(where: { $0.completedAt != nil && $0.setType.carriesWeightForward }),
               let suggestion = previousRecords[exercise.exerciseID]?.suggestedNextWeight(
                   targetReps: routineTargetReps[exercise.exerciseID],
                   stepKg: Self.weightStepKg
@@ -218,15 +222,28 @@ final class ActiveWorkoutViewModel: Identifiable {
         return suggestion
     }
 
-    /// 提案の重量を、その種目のまだ終えていない本番セットに入れる。重いセットを組んでいたら下げない。
+    /// 提案を入れた直後だけ「元に戻す」を出す。次のセットを記録したり重さを変えたりしたら消える。
+    var canUndoSuggestedWeight: Bool {
+        guard let applied = appliedSuggestion, let next = workout?.nextSet?.set else { return false }
+        return next.id == applied.setID && next.weightKg == applied.weightKg
+    }
+
+    /// 次のセットの重さだけを変える。同じ予定の後ろのセットには Workout 側の引き継ぎで1回の保存で入り、
+    /// 重さの違うセット（ピラミッドなど）は変わらない。
     func applySuggestedWeight() async {
         await enqueueStep { [self] in
-            guard let suggestion = suggestedWeightForNextSet, let nextID = workout?.nextSet?.set.id,
-                  let exercise = exercises.first(where: { $0.sets.contains { $0.id == nextID } }) else { return }
-            let targets = exercise.sets.filter { $0.completedAt == nil && $0.setType != .warmup && ($0.weightKg ?? 0) < suggestion }
-            for set in targets {
-                await edit(.updateSet(setID: set.id, weightKg: suggestion, reps: set.reps))
-            }
+            guard let suggestion = suggestedWeightForNextSet, let next = workout?.nextSet?.set else { return }
+            await edit(.updateSet(setID: next.id, weightKg: suggestion, reps: next.reps))
+            guard workout?.nextSet?.set.weightKg == suggestion else { return }
+            appliedSuggestion = AppliedSuggestion(setID: next.id, weightKg: suggestion, previousWeightKg: next.weightKg)
+        }
+    }
+
+    func undoSuggestedWeight() async {
+        await enqueueStep { [self] in
+            guard canUndoSuggestedWeight, let applied = appliedSuggestion, let next = workout?.nextSet?.set else { return }
+            appliedSuggestion = nil
+            await edit(.updateSet(setID: applied.setID, weightKg: applied.previousWeightKg, reps: next.reps))
         }
     }
 
@@ -342,6 +359,12 @@ final class ActiveWorkoutViewModel: Identifiable {
             errorMessage = ErrorMessages.message(for: error)
         }
     }
+}
+
+private struct AppliedSuggestion {
+    let setID: UUID
+    let weightKg: Double
+    let previousWeightKg: Double?
 }
 
 enum WorkoutBarState: Equatable {
