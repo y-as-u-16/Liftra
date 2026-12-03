@@ -40,6 +40,13 @@ struct TrainingRulesTests {
         #expect(ExerciseProgress.points(for: Exercise.benchPress.id, in: [today]).first?.workingSetCount == 1)
     }
 
+    @Test func ドロップセットだけの種目はよく行う種目に出さない() {
+        let today = workout(daysLater: 0, [(60, 8)])
+            .settingSetType(.dropSet, exercise: Exercise.benchPress.id, setIndex: 0)
+
+        #expect(ExerciseProgress.mostTrained(in: [today]).isEmpty)
+    }
+
     // MARK: 自重種目・回数だけの種目
 
     @Test func 自重種目は加重の重さを自己ベストの重量や推定1RMに使わない() throws {

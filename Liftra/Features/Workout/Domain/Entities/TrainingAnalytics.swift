@@ -44,7 +44,7 @@ enum ExerciseProgress {
         var counts: [UUID: Int] = [:]
         var names: [UUID: String] = [:]
         for workout in workouts.filter({ $0.status == .completed }).sorted(by: { $0.startedAt < $1.startedAt }) {
-            for exercise in workout.exercises where !exercise.workingSets.isEmpty {
+            for exercise in workout.exercises where exercise.workingSetCount > 0 {
                 counts[exercise.exerciseID, default: 0] += exercise.workingSetCount
                 names[exercise.exerciseID] = exercise.exerciseName
             }
