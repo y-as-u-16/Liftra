@@ -11,6 +11,7 @@ final class HomeViewModel {
     private(set) var recentWorkouts: [Workout] = []
     private(set) var split: Split = .empty
     private(set) var isBusy = false
+    private var isOpeningEditor = false
     var errorMessage: LocalizedStringResource?
 
     var lastWorkout: Workout? { recentWorkouts.first }
@@ -68,8 +69,12 @@ final class HomeViewModel {
         SplitViewModel(dependencies: dependencies)
     }
 
+    /// 種目の読み込みを待つ間に重ねてタップされても、編集画面を2つ作らない。
     /// ホームの行から、そのメニューの編集を直接開く（Issue #28）。
     func makeEditor(for routine: Routine) async -> RoutineEditorViewModel? {
+        guard !isOpeningEditor else { return nil }
+        isOpeningEditor = true
+        defer { isOpeningEditor = false }
         do {
             return RoutineEditorViewModel(
                 routine: routine,

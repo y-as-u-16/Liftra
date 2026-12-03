@@ -7,6 +7,7 @@ struct SplitViewModelTests {
     private func makeViewModel() async throws -> SplitViewModel {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja"
         )
@@ -39,6 +40,29 @@ struct SplitViewModelTests {
 
         await viewModel.removeFromRotation(at: [0])
         #expect(viewModel.split.rotation.map(\.name) == ["上半身B"])
+    }
+
+    @Test func 並べ替えても枠のIDは引き継がれ行が作り直されない() async throws {
+        let viewModel = try await makeViewModel()
+        let before = viewModel.slots
+
+        await viewModel.moveRotation(from: [0], to: 3)
+
+        #expect(viewModel.slots.map(\.id) == [before[1].id, before[2].id, before[0].id])
+        #expect(viewModel.slots.map(\.routine.name) == ["下半身", "上半身B", "上半身A"])
+        #expect(viewModel.isSavingRotation == false)
+    }
+
+    @Test func ひな形にすると回す順番もひな形の並びに戻る() async throws {
+        let viewModel = try await makeViewModel()
+        let lower = try #require(viewModel.routines.first { $0.name == "下半身" })
+        await viewModel.addToRotation(lower)
+
+        await viewModel.apply(.pushPullLegs)
+
+        #expect(viewModel.split.rotation.map(\.id) == viewModel.routines.map(\.id))
+        #expect(viewModel.slots.count == viewModel.routines.count)
+        #expect(viewModel.split.next == viewModel.routines.first)
     }
 
     @Test func メニューを消すと順番からも外れる() async throws {

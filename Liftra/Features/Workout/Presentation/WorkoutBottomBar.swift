@@ -317,8 +317,8 @@ private struct PreviousLine: View {
             Text("Last time: \(SetMessages.weightText(weight)) kg × \(reps) reps")
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Color.liftraSecondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

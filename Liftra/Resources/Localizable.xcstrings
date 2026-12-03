@@ -2642,7 +2642,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "順番に追加"
+            "value": "回す順番に追加"
           }
         }
       }
@@ -2693,6 +2693,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "メニューをタップすると種目を変えられます。メニューを消すと、回す順番からも外れます。"
+          }
+        }
+      }
+    },
+    "Up next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次回のメニュー"
           }
         }
       }

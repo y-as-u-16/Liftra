@@ -6,8 +6,7 @@ struct HomeView: View {
     let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
     let onChanged: () -> Void
     let onOpenWorkout: () -> Void
-    @State private var splitViewModel: SplitViewModel?
-    @State private var editor: RoutineEditorViewModel?
+    @State private var sheet: HomeSheet?
 
     var body: some View {
         NavigationStack {
@@ -30,16 +29,12 @@ struct HomeView: View {
                 WorkoutDetailView(viewModel: makeDetailViewModel(id)) { onChanged() }
             }
             .errorAlert($viewModel.errorMessage)
-            .sheet(
-                isPresented: Binding(get: { splitViewModel != nil }, set: { if !$0 { splitViewModel = nil } }),
-                onDismiss: { Task { await viewModel.load() } }
-            ) {
-                if let splitViewModel {
-                    SplitView(viewModel: splitViewModel)
+            // 2つの sheet を別々に持つと、片方を出している間にもう片方が黙って無視される。
+            .sheet(item: $sheet, onDismiss: { Task { await viewModel.load() } }) { sheet in
+                switch sheet {
+                case .split(let split): SplitView(viewModel: split)
+                case .editor(let editor): RoutineEditorView(viewModel: editor)
                 }
-            }
-            .sheet(item: $editor, onDismiss: { Task { await viewModel.load() } }) { editor in
-                RoutineEditorView(viewModel: editor)
             }
         }
         .task { await viewModel.load() }
@@ -167,7 +162,7 @@ struct HomeView: View {
                 SectionLabel(title: "My Split")
                 Spacer()
                 Button(viewModel.routines.isEmpty ? "Set Up" : "Edit") {
-                    splitViewModel = viewModel.makeSplitViewModel()
+                    sheet = .split(viewModel.makeSplitViewModel())
                 }
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: Layout.minTapTarget)
@@ -182,18 +177,14 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     ForEach(rotation, id: \.offset) { index, routine in
                         Button {
-                            Task { editor = await viewModel.makeEditor(for: routine) }
-                        } label: {
-                            HStack(spacing: Spacing.m) {
-                                RotationNumber(index: index)
-                                RoutineRow(routine: routine, isNext: index == viewModel.split.nextIndex)
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Color.liftraTertiary)
-                                    .accessibilityHidden(true)
+                            Task {
+                                if let editor = await viewModel.makeEditor(for: routine), sheet == nil {
+                                    sheet = .editor(editor)
+                                }
                             }
-                            .padding(.vertical, Spacing.s)
-                            .contentShape(Rectangle())
+                        } label: {
+                            RotationRow(index: index, routine: routine, isNext: index == viewModel.split.nextIndex)
+                                .padding(.vertical, Spacing.s)
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint(Text("Edits the exercises in this menu."))
@@ -323,5 +314,17 @@ struct WorkoutSummaryRow: View {
         }
         .padding(.vertical, Spacing.s)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private enum HomeSheet: Identifiable {
+    case split(SplitViewModel)
+    case editor(RoutineEditorViewModel)
+
+    var id: ObjectIdentifier {
+        switch self {
+        case .split(let split): ObjectIdentifier(split)
+        case .editor(let editor): ObjectIdentifier(editor)
+        }
     }
 }

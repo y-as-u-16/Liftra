@@ -71,7 +71,8 @@ struct ApplySplitTemplateUseCase: Sendable {
 
 /// 分割法の全体（メニューと回す順番）と、次に行う位置。
 struct GetSplitUseCase: Sendable {
-    static let lookback = 30
+    /// 自由開始の記録も件数に入るので、メニューから行った日が十分に残るよう多めに読む。
+    static let lookback = 100
 
     private let routines: any RoutineRepository
     private let workouts: any WorkoutRepository
@@ -85,7 +86,9 @@ struct GetSplitUseCase: Sendable {
         let all = try await routines.all()
         guard !all.isEmpty else { return .empty }
         let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let rotation = try await routines.rotation().compactMap { byID[$0] }
+        let resolved = try await routines.rotation().compactMap { byID[$0] }
+        // 消したメニューの枠しか残っていなければ、メニューの並びで回す（「次」が消えないように）。
+        let rotation = resolved.isEmpty ? all : resolved
         // ルーティン無しで記録した日や、削除したルーティンで行った日は SplitRotation の側で飛ばす。
         let history = try await workouts.recentCompleted(limit: Self.lookback).compactMap(\.routineID)
         return Split(

@@ -44,7 +44,7 @@ struct Split: Equatable, Sendable {
     let nextIndex: Int?
 
     var next: Routine? {
-        nextIndex.map { rotation[$0] }
+        nextIndex.flatMap { rotation.indices.contains($0) ? rotation[$0] : nil }
     }
 
     static let empty = Split(routines: [], rotation: [], nextIndex: nil)

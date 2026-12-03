@@ -49,14 +49,15 @@ struct SplitView: View {
     }
 
     private var rotationSection: some View {
-        let rotation = Array(viewModel.split.rotation.enumerated())
+        let slots = Array(viewModel.slots.enumerated())
         return Section {
-            ForEach(rotation, id: \.offset) { index, routine in
-                HStack(spacing: Spacing.m) {
-                    RotationNumber(index: index)
-                    RoutineRow(routine: routine, isNext: index == viewModel.split.nextIndex)
+            ForEach(slots, id: \.element.id) { index, slot in
+                Button { editor = viewModel.makeEditor(for: slot.routine) } label: {
+                    RotationRow(index: index, routine: slot.routine, isNext: index == viewModel.split.nextIndex)
                 }
-                .deleteDisabled(rotation.count <= 1)
+                .foregroundStyle(Color.primary)
+                .accessibilityHint(Text("Edits the exercises in this menu."))
+                .deleteDisabled(slots.count <= 1)
             }
             .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
             .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }
@@ -67,6 +68,7 @@ struct SplitView: View {
             } label: {
                 Label("Add to Rotation", systemImage: "plus")
             }
+            .disabled(viewModel.isSavingRotation)
         } header: {
             Text("Rotation")
         } footer: {
@@ -151,6 +153,8 @@ struct RoutineRow: View {
                     .padding(.horizontal, Spacing.s)
                     .padding(.vertical, Spacing.xs)
                     .background(Color.liftraInk, in: Capsule())
+                    .fixedSize()
+                    .accessibilityLabel(Text("Up next"))
             }
         }
         .contentShape(Rectangle())
@@ -158,16 +162,29 @@ struct RoutineRow: View {
     }
 }
 
-/// 回す順番の何日目か。
-struct RotationNumber: View {
+/// 回す順番の1行。番号・メニュー・「次」を VoiceOver で1つにまとめて読む。
+/// 同じメニューが何度も出るので、番号まで読まないと区別できない。
+struct RotationRow: View {
     let index: Int
+    let routine: Routine
+    let isNext: Bool
+    @ScaledMetric(relativeTo: .subheadline) private var numberWidth: CGFloat = 20
 
     var body: some View {
-        Text("\(index + 1)")
-            .font(.subheadline.weight(.bold).monospacedDigit())
-            .foregroundStyle(Color.liftraSecondaryText)
-            .frame(minWidth: 20)
-            .accessibilityLabel(Text("Day \(index + 1)"))
+        HStack(spacing: Spacing.m) {
+            Text("\(index + 1)")
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(minWidth: numberWidth)
+                .accessibilityLabel(Text("Day \(index + 1)"))
+            RoutineRow(routine: routine, isNext: isNext)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.liftraTertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

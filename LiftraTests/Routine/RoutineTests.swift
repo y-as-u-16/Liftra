@@ -67,6 +67,25 @@ struct RoutineTests {
         #expect(afterDelete.rotation.map(\.id) == [back.id, legs.id])
     }
 
+    @Test func 順番の枠が残らなくなればメニューの並びで回す() async throws {
+        // 消したメニューしか指していない枠と、順番に入れたメニューを消して枠が空になった場合。
+        let orphaned = InMemoryRoutineRepository(routines: [chest, back], rotation: [UUID()])
+        let emptied = InMemoryRoutineRepository(routines: [chest, back, legs], rotation: [legs.id, legs.id])
+        try await DeleteRoutineUseCase(routines: emptied).execute(id: legs.id)
+        let workouts = InMemoryWorkoutRepository(workouts: [])
+
+        let fromOrphaned = try await GetSplitUseCase(routines: orphaned, workouts: workouts).execute()
+        let fromEmptied = try await GetSplitUseCase(routines: emptied, workouts: workouts).execute()
+
+        #expect(fromOrphaned.rotation == [chest, back])
+        #expect(fromOrphaned.next == chest)
+        #expect(fromEmptied.rotation == [chest, back])
+    }
+
+    @Test func 範囲外の位置では次のメニューを返さない() {
+        #expect(Split(routines: [chest], rotation: [chest], nextIndex: 3).next == nil)
+    }
+
     @Test func メニューが無ければ分割法は空になる() async throws {
         let split = try await GetSplitUseCase(
             routines: InMemoryRoutineRepository(),
