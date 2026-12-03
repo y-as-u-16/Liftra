@@ -13,6 +13,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var isFinished = false
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
     private(set) var revision = 0
+    @ObservationIgnored private var pendingStep: Task<Void, Never>?
     var searchText = ""
     var showsAllExercises = false
     var errorMessage: LocalizedStringResource?
@@ -172,21 +173,41 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// 次のセットの重量を 2.5 kg 刻みで変える。0 kg 未満にはしない。
     func adjustNextWeight(by steps: Int) async {
-        guard let set = workout?.nextSet?.set else { return }
-        let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
-        let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
-        await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
+        await enqueueStep { [self] in
+            guard let set = workout?.nextSet?.set else { return }
+            // 空欄で − を押しても 0 kg を入れない。未入力のまま記録できないことを保つため。
+            guard set.weightKg != nil || steps > 0 else { return }
+            let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
+            let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
+            await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
+        }
     }
 
     /// 次のセットの回数を変える。1 回未満にはしない。
     func adjustNextReps(by delta: Int) async {
-        guard let set = workout?.nextSet?.set else { return }
-        let reps = (set.reps ?? 0) + delta
-        let clamped = min(max(reps, SetInput.repsRange.lowerBound), SetInput.repsRange.upperBound)
-        await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: clamped))
+        await enqueueStep { [self] in
+            guard let set = workout?.nextSet?.set else { return }
+            guard set.reps != nil || delta > 0 else { return }
+            let reps = (set.reps ?? 0) + delta
+            let clamped = min(max(reps, SetInput.repsRange.lowerBound), SetInput.repsRange.upperBound)
+            await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: clamped))
+        }
+    }
+
+    /// −／＋ の連打は保存の完了を待たずに届く。isBusy で断ると押した回数より少なく進むため、順番に流す。
+    private func enqueueStep(_ step: @escaping @MainActor () async -> Void) async {
+        let previous = pendingStep
+        let current = Task { @MainActor in
+            await previous?.value
+            await step()
+        }
+        pendingStep = current
+        await current.value
     }
 
     func recordNext() async {
+        // 直前の −／＋ が保存し終わってから記録する。変えた重さが記録に入らないことを防ぐ。
+        await pendingStep?.value
         guard let set = workout?.nextSet?.set else { return }
         guard let weight = set.weightKg, let reps = set.reps else {
             errorMessage = "Enter the weight and reps as numbers."

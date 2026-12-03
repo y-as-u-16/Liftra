@@ -58,8 +58,9 @@ struct WorkoutBarViewModelTests {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
         await viewModel.adjustNextReps(by: 3)
+        await viewModel.adjustNextWeight(by: 1)
 
-        await viewModel.adjustNextWeight(by: -1)
+        await viewModel.adjustNextWeight(by: -3)
         await viewModel.adjustNextReps(by: -5)
 
         let set = try nextSet(viewModel)
@@ -67,8 +68,70 @@ struct WorkoutBarViewModelTests {
         #expect(set.reps == 1)
     }
 
+    @Test func 入っている重量から2_5kgずつ上下する() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+        await viewModel.adjustNextWeight(by: 24)
+
+        await viewModel.adjustNextWeight(by: 1)
+        #expect(try nextSet(viewModel).weightKg == 62.5)
+        await viewModel.adjustNextWeight(by: -2)
+        #expect(try nextSet(viewModel).weightKg == 57.5)
+    }
+
+    @Test func 重量と回数は上限を超えない() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+
+        await viewModel.adjustNextWeight(by: 100_000)
+        await viewModel.adjustNextReps(by: 100_000)
+
+        let set = try nextSet(viewModel)
+        #expect(set.weightKg == SetInput.weightRange.upperBound)
+        #expect(set.reps == SetInput.repsRange.upperBound)
+    }
+
+    @Test func 空欄でマイナスを押しても値を入れない() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+
+        await viewModel.adjustNextWeight(by: -1)
+        await viewModel.adjustNextReps(by: -1)
+
+        let set = try nextSet(viewModel)
+        #expect(set.weightKg == nil)
+        #expect(set.reps == nil)
+    }
+
+    @Test func 続けて押したプラスは保存を待たずにすべて反映される() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+
+        // 画面のボタンと同じく、前の保存を待たずに投げる。
+        let taps = (0..<4).map { _ in Task { await viewModel.adjustNextWeight(by: 1) } }
+        for tap in taps { await tap.value }
+
+        #expect(try nextSet(viewModel).weightKg == 10)
+    }
+
+    @Test func 休憩が終わり残りのセットがあれば次のセットの状態に戻る() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+        await viewModel.addSetToActiveExercise()
+        await viewModel.adjustNextWeight(by: 24)
+        await viewModel.adjustNextReps(by: 8)
+        await viewModel.recordNext()
+        let rest = try #require(viewModel.workout?.rest)
+
+        guard case .next(let next) = viewModel.barState(at: rest.endsAt) else {
+            Issue.record("次のセットの状態ではない")
+            return
+        }
+        #expect(next.set.id == viewModel.exercises[0].sets[1].id)
+    }
+
     @Test func 記録すると次のセットが完了して休憩の状態になる() async throws {
-        let (viewModel, dependencies) = try await makeSUT()
+        let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
         await viewModel.adjustNextWeight(by: 24)
         await viewModel.adjustNextReps(by: 8)
@@ -80,18 +143,22 @@ struct WorkoutBarViewModelTests {
         #expect(completed.reps == 8)
         let rest = try #require(viewModel.workout?.rest)
         #expect(viewModel.barState(at: rest.startedAt) == .rest(rest))
-        _ = dependencies
     }
 
-    @Test func 重量が空のままでは記録せず入力を促す() async throws {
+    @Test(arguments: [true, false])
+    func 重量か回数が空のままでは記録せず入力を促す(weightIsEmpty: Bool) async throws {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.squat)
-        await viewModel.adjustNextReps(by: 5)
+        if weightIsEmpty {
+            await viewModel.adjustNextReps(by: 5)
+        } else {
+            await viewModel.adjustNextWeight(by: 4)
+        }
 
         await viewModel.recordNext()
 
         #expect(viewModel.exercises[0].completedSets.isEmpty)
-        #expect(viewModel.errorMessage != nil)
+        #expect(viewModel.errorMessage == "Enter the weight and reps as numbers.")
     }
 
     @Test func 予定のセットがすべて終わると全完了の状態になる() async throws {

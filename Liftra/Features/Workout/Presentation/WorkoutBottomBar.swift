@@ -5,29 +5,16 @@ struct WorkoutBottomBar: View {
     let viewModel: ActiveWorkoutViewModel
     let onAddExercise: () -> Void
     let onFinish: () -> Void
-    @State private var restFinishedAt: Date?
 
     var body: some View {
+        // 休憩の残りと終了の切り替えに毎秒の時刻が要る。連打を取りこぼさないよう、保存中も押せるままにする。
         TimelineView(.periodic(from: .now, by: 1)) { context in
             panel(for: viewModel.barState(at: context.date), now: context.date)
-                .disabled(viewModel.isBusy)
                 .liftraCard()
                 .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.s)
         }
-        // 設計書 11 章「タイマー終了で触覚」。通知はアプリを開いている間は鳴らないため、画面側で知らせる。
-        // 休憩の表示は終了と同時に消えるので、知らせる処理はバー全体に置く。
-        .task(id: viewModel.workout?.rest?.endsAt) {
-            guard let endsAt = viewModel.workout?.rest?.endsAt else { return }
-            let wait = endsAt.timeIntervalSinceNow
-            guard wait > 0 else { return }
-            try? await Task.sleep(for: .seconds(wait))
-            guard !Task.isCancelled else { return }
-            restFinishedAt = endsAt
-            AccessibilityNotification.Announcement(String(localized: RestMessages.notificationTitle)).post()
-        }
-        .sensoryFeedback(.success, trigger: restFinishedAt)
     }
 
     @ViewBuilder
@@ -57,6 +44,26 @@ struct WorkoutBottomBar: View {
                 onFinish: onFinish
             )
         }
+    }
+}
+
+/// 設計書 11 章「タイマー終了で触覚」。通知はアプリを開いている間は鳴らないため、画面側で知らせる。
+struct RestEndFeedback: ViewModifier {
+    let endsAt: Date?
+    @State private var finishedAt: Date?
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: endsAt) {
+                guard let endsAt else { return }
+                let wait = endsAt.timeIntervalSinceNow
+                guard wait > 0 else { return }
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled else { return }
+                finishedAt = endsAt
+                AccessibilityNotification.Announcement(String(localized: RestMessages.notificationTitle)).post()
+            }
+            .sensoryFeedback(.success, trigger: finishedAt)
     }
 }
 
@@ -239,15 +246,16 @@ private struct RestPanel: View {
 
     @ViewBuilder
     private var buttons: some View {
-        Button("+30s", action: onExtend)
-            .font(.headline.monospacedDigit())
-            .lineLimit(1)
-            .foregroundStyle(Color.primary)
-            .padding(.horizontal, Spacing.m)
-            .frame(minWidth: 64, minHeight: Layout.minTapTarget)
-            .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("+30 seconds"))
+        Button(action: onExtend) {
+            Text("+30s")
+                .font(.headline.monospacedDigit())
+                .lineLimit(1)
+                .padding(.horizontal, Spacing.m)
+                .frame(minWidth: 64, minHeight: Layout.minTapTarget)
+                .sunkenControl()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("+30 seconds"))
         Button("Skip", action: onSkip)
             .lineLimit(1)
             .buttonStyle(.liftraInk)
@@ -264,17 +272,27 @@ private struct AllDonePanel: View {
             Label("All planned sets are done.", systemImage: "checkmark.circle.fill")
                 .font(.headline)
             HStack(spacing: Spacing.s) {
-                Button("Add Set", systemImage: "plus", action: onAddSet)
-                    .font(.headline)
-                    .foregroundStyle(Color.primary)
-                    .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
-                    .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-                    .buttonStyle(.plain)
+                Button(action: onAddSet) {
+                    Label("Add Set", systemImage: "plus")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+                        .sunkenControl()
+                }
+                .buttonStyle(.plain)
                 Button(action: onFinish) {
                     Text("Finish").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.liftraInk)
             }
         }
+    }
+}
+
+private extension View {
+    /// 沈んだ面のボタン。面ごと押せるように、背景と当たり判定をラベルの内側に付ける。
+    func sunkenControl() -> some View {
+        foregroundStyle(Color.primary)
+            .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
     }
 }

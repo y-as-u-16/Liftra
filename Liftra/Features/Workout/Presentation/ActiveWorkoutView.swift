@@ -46,6 +46,8 @@ struct ActiveWorkoutView: View {
             }
             .errorAlert($viewModel.errorMessage)
         }
+        // 下部バーは入力中に外すため、休憩終了の知らせはいつも残るこちらに付ける。
+        .modifier(RestEndFeedback(endsAt: viewModel.workout?.rest?.endsAt))
         .task {
             await viewModel.load()
             await viewModel.requestNotificationPermission()
@@ -72,7 +74,6 @@ struct ActiveWorkoutView: View {
                     Text(workout.startedAt, style: .timer)
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(Color.liftraSecondaryText)
-                        .accessibilityLabel(Text("Elapsed time"))
                 }
                 .accessibilityElement(children: .combine)
             }
