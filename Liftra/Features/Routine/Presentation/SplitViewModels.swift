@@ -5,9 +5,11 @@ import SwiftUI
 @MainActor
 @Observable
 final class SplitViewModel {
-    private(set) var routines: [Routine] = []
+    private(set) var split: Split = .empty
     private(set) var catalog: [Exercise] = []
     var errorMessage: LocalizedStringResource?
+
+    var routines: [Routine] { split.routines }
 
     private let dependencies: AppDependencies
     let languageCode: String
@@ -19,7 +21,7 @@ final class SplitViewModel {
 
     func load() async {
         await perform {
-            routines = try await dependencies.getRoutines.execute()
+            split = try await dependencies.getSplit.execute()
             catalog = try await dependencies.getExercises.all()
         }
     }
@@ -27,7 +29,8 @@ final class SplitViewModel {
     func apply(_ template: SplitTemplate) async {
         await perform {
             if catalog.isEmpty { catalog = try await dependencies.getExercises.all() }
-            routines = try await dependencies.applySplitTemplate.execute(template.routines(using: catalog))
+            _ = try await dependencies.applySplitTemplate.execute(template.routines(using: catalog))
+            split = try await dependencies.getSplit.execute()
         }
     }
 
@@ -37,17 +40,43 @@ final class SplitViewModel {
             for id in ids {
                 try await dependencies.deleteRoutine.execute(id: id)
             }
-            routines = try await dependencies.getRoutines.execute()
+            split = try await dependencies.getSplit.execute()
         }
     }
 
     func move(from source: IndexSet, to destination: Int) async {
         var reordered = routines
         reordered.move(fromOffsets: source, toOffset: destination)
-        routines = reordered
         await perform {
             try await dependencies.reorderRoutines.execute(ids: reordered.map(\.id))
-            routines = try await dependencies.getRoutines.execute()
+            split = try await dependencies.getSplit.execute()
+        }
+    }
+
+    func addToRotation(_ routine: Routine) async {
+        await saveRotation(split.rotation + [routine])
+    }
+
+    func removeFromRotation(at offsets: IndexSet) async {
+        var remaining = split.rotation
+        remaining.remove(atOffsets: offsets)
+        // 空にすると「メニューの並び順」に戻ってしまい、消したはずの日が全部戻って見える。
+        guard !remaining.isEmpty else { return }
+        await saveRotation(remaining)
+    }
+
+    func moveRotation(from source: IndexSet, to destination: Int) async {
+        var reordered = split.rotation
+        reordered.move(fromOffsets: source, toOffset: destination)
+        // List の並べ替えは手を離した直後に反映しないと、一瞬元の位置に戻って見える。
+        split = Split(routines: split.routines, rotation: reordered, nextIndex: split.nextIndex)
+        await saveRotation(reordered)
+    }
+
+    private func saveRotation(_ rotation: [Routine]) async {
+        await perform {
+            try await dependencies.saveRotation.execute(rotation.map(\.id))
+            split = try await dependencies.getSplit.execute()
         }
     }
 

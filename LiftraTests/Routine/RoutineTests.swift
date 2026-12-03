@@ -106,7 +106,7 @@ struct RoutineTests {
         let free = Workout.fixture(startedAt: FixedClock.date.addingTimeInterval(2 * 86_400), finished: true)
         let workouts = InMemoryWorkoutRepository(workouts: [withChest, withDeleted, free])
 
-        let next = try await GetNextRoutineUseCase(routines: routines, workouts: workouts).execute()
+        let next = try await GetSplitUseCase(routines: routines, workouts: workouts).execute().next
 
         #expect(next == back)
     }

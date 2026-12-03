@@ -7,6 +7,7 @@ struct HomeView: View {
     let onChanged: () -> Void
     let onOpenWorkout: () -> Void
     @State private var splitViewModel: SplitViewModel?
+    @State private var editor: RoutineEditorViewModel?
 
     var body: some View {
         NavigationStack {
@@ -36,6 +37,9 @@ struct HomeView: View {
                 if let splitViewModel {
                     SplitView(viewModel: splitViewModel)
                 }
+            }
+            .sheet(item: $editor, onDismiss: { Task { await viewModel.load() } }) { editor in
+                RoutineEditorView(viewModel: editor)
             }
         }
         .task { await viewModel.load() }
@@ -173,17 +177,27 @@ struct HomeView: View {
                     .foregroundStyle(Color.liftraSecondaryText)
                     .liftraCard()
             } else {
+                // 同じメニューが順番に何度も出るので、ID ではなく位置で区別する。
+                let rotation = Array(viewModel.split.rotation.enumerated())
                 VStack(spacing: 0) {
-                    ForEach(viewModel.routines) { routine in
+                    ForEach(rotation, id: \.offset) { index, routine in
                         Button {
-                            splitViewModel = viewModel.makeSplitViewModel()
+                            Task { editor = await viewModel.makeEditor(for: routine) }
                         } label: {
-                            RoutineRow(routine: routine, isNext: routine.id == viewModel.nextRoutine?.id)
-                                .padding(.vertical, Spacing.s)
+                            HStack(spacing: Spacing.m) {
+                                RotationNumber(index: index)
+                                RoutineRow(routine: routine, isNext: index == viewModel.split.nextIndex)
+                                Image(systemName: "chevron.right")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Color.liftraTertiary)
+                                    .accessibilityHidden(true)
+                            }
+                            .padding(.vertical, Spacing.s)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityHint(Text("Opens your split to edit it."))
-                        if routine.id != viewModel.routines.last?.id {
+                        .accessibilityHint(Text("Edits the exercises in this menu."))
+                        if index != rotation.count - 1 {
                             Divider()
                         }
                     }

@@ -907,26 +907,6 @@
         }
       }
     },
-    "Days repeat in this order. Liftra suggests the day after the one you did last.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この順番でくり返します。前回行った日の次の日をおすすめします。"
-          }
-        }
-      }
-    },
-    "Add Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日を追加"
-          }
-        }
-      }
-    },
     "My Split": {
       "localizations": {
         "ja": {
@@ -2427,16 +2407,6 @@
         }
       }
     },
-    "Opens your split to edit it.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分割法の編集を開きます。"
-          }
-        }
-      }
-    },
     "Workouts in %@": {
       "localizations": {
         "ja": {
@@ -2643,6 +2613,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "1週間に何回トレーニングするかの目標を変えます。"
+          }
+        }
+      }
+    },
+    "Rotation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回す順番"
+          }
+        }
+      }
+    },
+    "Menus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー"
+          }
+        }
+      }
+    },
+    "Add to Rotation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "順番に追加"
+          }
+        }
+      }
+    },
+    "New Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいメニュー"
+          }
+        }
+      }
+    },
+    "Day %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld日目"
+          }
+        }
+      }
+    },
+    "Edits the exercises in this menu.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューの種目を編集します。"
+          }
+        }
+      }
+    },
+    "Days repeat in this order. The same menu can appear more than once, like Upper A → Lower → Upper B → Lower.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この順番でくり返します。上半身A → 下半身 → 上半身B → 下半身のように、同じメニューを何度でも入れられます。"
+          }
+        }
+      }
+    },
+    "Tap a menu to change its exercises. Deleting a menu also removes it from the rotation.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューをタップすると種目を変えられます。メニューを消すと、回す順番からも外れます。"
           }
         }
       }
