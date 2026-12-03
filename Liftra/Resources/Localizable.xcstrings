@@ -2737,16 +2737,6 @@
         }
       }
     },
-    "Muscle map": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "筋肉マップ"
-          }
-        }
-      }
-    },
     "Every muscle is on target.": {
       "localizations": {
         "ja": {
@@ -2772,7 +2762,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：週%2$@セット（目安 週%3$lld）"
+            "value": "%1$@：週%2$@セット（目安 週%3$lldセット）"
           }
         }
       }
@@ -2783,16 +2773,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "部位をタップするとセット数を表示します。"
-          }
-        }
-      }
-    },
-    "None": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "なし"
           }
         }
       }
@@ -2823,6 +2803,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "目安以上"
+          }
+        }
+      }
+    },
+    "Not trained": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実施"
+          }
+        }
+      }
+    },
+    "Body chart": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身図"
+          }
+        }
+      }
+    },
+    "%@ sets a week, %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$@セット、%2$@"
+          }
+        }
+      }
+    },
+    "Weekly average over the selected period.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ期間の1週間あたりの平均です。"
+          }
+        }
+      }
+    },
+    "Illustration license": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図のライセンス"
           }
         }
       }
