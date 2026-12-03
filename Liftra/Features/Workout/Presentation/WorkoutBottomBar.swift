@@ -27,6 +27,18 @@ struct WorkoutBottomBar: View {
             NextSetPanel(
                 next: next,
                 previous: viewModel.previousOfNextSet,
+                suggestedWeight: viewModel.suggestedWeightForNextSet,
+                canUndoSuggestion: viewModel.canUndoSuggestedWeight,
+                onApplySuggestion: {
+                    Task {
+                        await viewModel.applySuggestedWeight()
+                        guard let weight = viewModel.workout?.nextSet?.set.weightKg else { return }
+                        AccessibilityNotification.Announcement(
+                            String(localized: "Changed the remaining sets to \(SetMessages.weightText(weight)) kg")
+                        ).post()
+                    }
+                },
+                onUndoSuggestion: { Task { await viewModel.undoSuggestedWeight() } },
                 onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
                 onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
                 onRecord: { Task { await viewModel.recordNext() } }
@@ -72,6 +84,10 @@ struct RestEndFeedback: ViewModifier {
 private struct NextSetPanel: View {
     let next: NextSet
     let previous: WorkoutSet?
+    let suggestedWeight: Double?
+    let canUndoSuggestion: Bool
+    let onApplySuggestion: () -> Void
+    let onUndoSuggestion: () -> Void
     let onWeight: (Int) -> Void
     let onReps: (Int) -> Void
     let onRecord: () -> Void
@@ -80,7 +96,17 @@ private struct NextSetPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             header
-            PreviousLine(set: previous)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) {
+                    PreviousLine(set: previous)
+                    Spacer(minLength: 0)
+                    suggestionButton
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    PreviousLine(set: previous)
+                    suggestionButton
+                }
+            }
             // 文字が大きいと横に並べた −／＋ が押せないほど縮むため、2段に分ける。
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.s) { steppers }
@@ -92,6 +118,38 @@ private struct NextSetPanel: View {
             }
             .buttonStyle(.liftraPrimary)
         }
+        .sensoryFeedback(.impact, trigger: canUndoSuggestion) { _, isUndoable in isUndoable }
+    }
+
+    @ViewBuilder
+    private var suggestionButton: some View {
+        if let suggestedWeight {
+            let weight = SetMessages.weightText(suggestedWeight)
+            capsuleButton(action: onApplySuggestion) {
+                Label("Set remaining to \(weight) kg", systemImage: "arrow.up.right")
+            }
+            .accessibilityLabel(Text("Set the remaining sets to \(weight) kg"))
+            .accessibilityHint(Text("You hit every target last time."))
+        } else if canUndoSuggestion {
+            capsuleButton(action: onUndoSuggestion) {
+                Label("Undo", systemImage: "arrow.uturn.backward")
+            }
+            .accessibilityLabel(Text("Undo the weight change"))
+        }
+    }
+
+    private func capsuleButton(action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
+        Button(action: action) {
+            label()
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.xs)
+                .frame(minHeight: Layout.minTapTarget)
+                .background(Color.liftraSurfaceSunken, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder

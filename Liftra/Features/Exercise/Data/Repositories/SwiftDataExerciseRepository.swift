@@ -21,13 +21,13 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             predicate: #Predicate { !$0.isArchived },
             sortBy: [SortDescriptor(\.createdAt)]
         )
-        return try modelContext.fetch(descriptor).map(\.domain)
+        return try withNotes(modelContext.fetch(descriptor).map(\.domain))
     }
 
     func find(ids: [UUID]) throws -> [Exercise] {
         try ensureBuiltIns()
         let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { ids.contains($0.id) })
-        let found = try modelContext.fetch(descriptor).map(\.domain)
+        let found = try withNotes(modelContext.fetch(descriptor).map(\.domain))
         return ids.compactMap { id in found.first { $0.id == id } }
     }
 
@@ -37,7 +37,7 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             predicate: #Predicate { $0.isArchived },
             sortBy: [SortDescriptor(\.createdAt)]
         )
-        return try modelContext.fetch(descriptor).map(\.domain)
+        return try withNotes(modelContext.fetch(descriptor).map(\.domain))
     }
 
     func setArchived(_ isArchived: Bool, id: UUID) throws -> Bool {
@@ -58,6 +58,43 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         model.updatedAt = Date()
         try modelContext.saveOrRollback()
         return true
+    }
+
+    func setNote(_ note: String?, id: UUID) throws -> Bool {
+        try ensureBuiltIns()
+        let exercises = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard try modelContext.fetchCount(exercises) > 0 else { return false }
+        let notes = FetchDescriptor<ExerciseNoteModel>(
+            predicate: #Predicate { $0.exerciseID == id },
+            sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]
+        )
+        let rows = try modelContext.fetch(notes)
+        let existing = rows.first
+        let duplicates = rows.dropFirst()
+        guard existing?.text != note || !duplicates.isEmpty else { return false }
+        duplicates.forEach(modelContext.delete)
+        switch (existing, note) {
+        case (let model?, let text?):
+            model.text = text
+            model.updatedAt = Date()
+        case (let model?, nil):
+            modelContext.delete(model)
+        case (nil, let text?):
+            modelContext.insert(ExerciseNoteModel(exerciseID: id, text: text, updatedAt: Date()))
+        case (nil, nil):
+            return false
+        }
+        try modelContext.saveOrRollback()
+        return true
+    }
+
+    private func withNotes(_ exercises: [Exercise]) throws -> [Exercise] {
+        let notes = try modelContext.fetch(
+            FetchDescriptor<ExerciseNoteModel>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
+        )
+        guard !notes.isEmpty else { return exercises }
+        let textByID = Dictionary(notes.map { ($0.exerciseID, $0.text) }, uniquingKeysWith: { first, _ in first })
+        return exercises.map { $0.with(note: textByID[$0.id]) }
     }
 
     func insertUnlessDuplicate(_ exercise: Exercise) throws -> Exercise? {

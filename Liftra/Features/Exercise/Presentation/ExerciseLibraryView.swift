@@ -64,9 +64,12 @@ struct ExerciseLibraryView: View {
             }
         }
         .sheet(item: $detail) { exercise in
-            ExerciseDetailView(exercise: exercise, name: viewModel.displayName(of: exercise)) {
-                Task { await viewModel.archive(exercise) }
-            }
+            ExerciseDetailView(
+                exercise: exercise,
+                name: viewModel.displayName(of: exercise),
+                onArchive: { Task { await viewModel.archive(exercise) } },
+                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } }
+            )
         }
         .confirmationDialog(
             "Delete this exercise?",
@@ -128,8 +131,12 @@ struct ExerciseDetailView: View {
     let name: String
     /// nil なら一覧から外すボタンを出さない（メニュー編集から開いたとき）。
     var onArchive: (() -> Void)?
+    /// 閉じるときに、変えたメモを渡す。
+    var onSaveNote: ((String) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
+    @State private var noteText = ""
+    @FocusState private var isEditingNote: Bool
 
     var body: some View {
         NavigationStack {
@@ -139,6 +146,11 @@ struct ExerciseDetailView: View {
                         .frame(maxHeight: 280)
                     ExerciseMuscleLegend(primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles)
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
+                    if onSaveNote != nil {
+                        noteField
+                    } else if let note = exercise.note {
+                        LabeledContent("Note") { Text(note) }
+                    }
                     if let onArchive {
                         Button(role: exercise.isCustom ? .destructive : nil) {
                             isConfirmingArchive = true
@@ -163,15 +175,63 @@ struct ExerciseDetailView: View {
                 }
                 .padding()
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+                // 複数行の欄では Return が改行になり、キーボードを閉じる手段が無いため。
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Hide Keyboard") { isEditingNote = false }
+                }
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear { noteText = exercise.note ?? "" }
+        // 「完了」だけでなく下へ払って閉じたときも残すため、閉じた時点で渡す。
+        .onDisappear {
+            if noteText != (exercise.note ?? "") { onSaveNote?(noteText) }
+        }
+    }
+
+    private var noteField: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Note")
+                .font(.subheadline.weight(.semibold))
+                .accessibilityHidden(true)
+            TextField("Seat height, grip width…", text: $noteText, axis: .vertical)
+                .lineLimit(2...5)
+                .focused($isEditingNote)
+                .padding(Spacing.m)
+                .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .contentShape(Rectangle())
+                .onTapGesture { isEditingNote = true }
+                .accessibilityLabel(Text("Note"))
+                .onChange(of: noteText) { _, newValue in
+                    guard newValue.count > Exercise.maxNoteLength else { return }
+                    noteText = String(newValue.prefix(Exercise.maxNoteLength))
+                    AccessibilityNotification.Announcement(String(localized: "The note is at its limit.")).post()
+                }
+            HStack(alignment: .firstTextBaseline) {
+                Text("Saved when you close this screen.")
+                Spacer()
+                if remainingNoteCharacters <= Self.remainingCountThreshold {
+                    Text("\(remainingNoteCharacters) left")
+                        .monospacedDigit()
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.liftraSecondaryText)
+        }
+    }
+
+    private static let remainingCountThreshold = 20
+
+    private var remainingNoteCharacters: Int {
+        max(Exercise.maxNoteLength - noteText.count, 0)
     }
 }
 

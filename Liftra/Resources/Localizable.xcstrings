@@ -3456,6 +3456,166 @@
           }
         }
       }
+    },
+    "Remove this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を外しますか？"
+          }
+        }
+      }
+    },
+    "The %lld sets you logged will also be deleted.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録した %lld セットも消えます。"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
+          }
+        }
+      }
+    },
+    "Seat height, grip width…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シートの高さ、グリップ幅など"
+          }
+        }
+      }
+    },
+    "Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ：%@"
+          }
+        }
+      }
+    },
+    "Set remaining to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りを %@ kg に"
+          }
+        }
+      }
+    },
+    "Set the remaining sets to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りのセットを %@ kg にする"
+          }
+        }
+      }
+    },
+    "Changed the remaining sets to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りのセットを %@ kg にしました"
+          }
+        }
+      }
+    },
+    "You hit every target last time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回はすべてのセットで目標の回数に届きました。"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す"
+          }
+        }
+      }
+    },
+    "Undo the weight change": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重さの変更を元に戻す"
+          }
+        }
+      }
+    },
+    "Remove with Logged Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録ごと外す"
+          }
+        }
+      }
+    },
+    "The note is at its limit.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモが上限の文字数に達しました。"
+          }
+        }
+      }
+    },
+    "Saved when you close this screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると自動で保存されます。"
+          }
+        }
+      }
+    },
+    "%lld left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと %lld 字"
+          }
+        }
+      }
+    },
+    "Hide Keyboard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードを閉じる"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
