@@ -144,12 +144,15 @@ struct BundledExerciseCatalogTests {
 }
 
 struct LiftraSchemaTests {
-    @Test func スキーマはV1を残してV2に回す順番を足す() throws {
+    @Test func スキーマは古い版を残して1モデルずつ足す() throws {
         #expect(LiftraSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
         #expect(LiftraSchemaV1.models.count == 6)
         #expect(LiftraSchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
         #expect(LiftraSchemaV2.models.count == 7)
-        #expect(LiftraMigrationPlan.schemas.count == 2)
+        #expect(LiftraSchemaV3.versionIdentifier == Schema.Version(3, 0, 0))
+        #expect(LiftraSchemaV3.models.count == 8)
+        #expect(LiftraMigrationPlan.schemas.count == 3)
+        #expect(LiftraMigrationPlan.stages.count == 2)
         _ = try LiftraModelContainer.make(inMemory: true)
     }
 

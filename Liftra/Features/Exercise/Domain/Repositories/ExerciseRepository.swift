@@ -13,6 +13,8 @@ protocol ExerciseRepository: Sendable {
     func setArchived(_ isArchived: Bool, id: UUID) async throws -> Bool
     /// 利用者が選んだ休憩時間。標準種目でも同梱データの値より優先し、起動時に上書きしない。
     func setDefaultRestSeconds(_ seconds: Int, id: UUID) async throws -> Bool
+    /// nil で消す。読み出しでは all() などの Exercise.note に入る。
+    func setNote(_ note: String?, id: UUID) async throws -> Bool
 }
 
 extension ExerciseRepository {

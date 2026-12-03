@@ -15,6 +15,10 @@ struct Exercise: Identifiable, Equatable, Sendable {
     let trackingType: TrackingType
     let defaultRestSeconds: Int?
     let isCustom: Bool
+    /// シートの高さやグリップ幅など、種目ごとに覚えておくこと（Issue #46）。
+    private(set) var note: String?
+
+    static let maxNoteLength = 200
 
     /// primaryMuscle を省くと部位の代表の筋肉になる。
     init(
@@ -42,6 +46,12 @@ struct Exercise: Identifiable, Equatable, Sendable {
         self.trackingType = trackingType
         self.defaultRestSeconds = defaultRestSeconds
         self.isCustom = isCustom
+    }
+
+    func with(note: String?) -> Exercise {
+        var copy = self
+        copy.note = note
+        return copy
     }
 
     func displayName(languageCode: String?) -> String {

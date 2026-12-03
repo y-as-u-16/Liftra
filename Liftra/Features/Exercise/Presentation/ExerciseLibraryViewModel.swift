@@ -16,6 +16,7 @@ final class ExerciseLibraryViewModel {
     private(set) var hiddenBuiltIns: [Exercise] = []
     var searchText = ""
     var errorMessage: LocalizedStringResource?
+    @ObservationIgnored private var pendingNoteSave: Task<Void, Never>?
 
     private let dependencies: AppDependencies
     private let languageCode: String
@@ -46,6 +47,26 @@ final class ExerciseLibraryViewModel {
 
     func restore(_ exercise: Exercise) async {
         await change { try await dependencies.archiveExercise.restore(id: exercise.id) }
+    }
+
+    /// 閉じてすぐ開き直しても古いメモが出ないよう、保存を待たずに一覧へ映し、保存は順番に流す。
+    func saveNote(_ text: String, for exercise: Exercise) async {
+        let previous = pendingNoteSave
+        let current = Task { @MainActor [self] in
+            await previous?.value
+            do {
+                let saved = try await dependencies.setExerciseNote.execute(text, exerciseID: exercise.id)
+                guard saved != exercise.note else { return }
+                onExercisesChanged()
+            } catch {
+                errorMessage = ErrorMessages.message(for: error)
+            }
+            // 先に映した値を保存の結果に合わせる。失敗したときは元のメモに戻る。
+            try? await reload()
+        }
+        pendingNoteSave = current
+        exercises = exercises.map { $0.id == exercise.id ? $0.with(note: SetExerciseNoteUseCase.normalized(text)) : $0 }
+        await current.value
     }
 
     private func change(_ operation: () async throws -> Bool) async {
