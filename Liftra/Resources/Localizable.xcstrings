@@ -2706,6 +2706,126 @@
           }
         }
       }
+    },
+    "Front View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前面"
+          }
+        }
+      }
+    },
+    "Back View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背面"
+          }
+        }
+      }
+    },
+    "Muscle Map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉マップ"
+          }
+        }
+      }
+    },
+    "Muscle map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉マップ"
+          }
+        }
+      }
+    },
+    "Every muscle is on target.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての部位が目安に届いています。"
+          }
+        }
+      }
+    },
+    "Below %lld sets a week: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$lldセットに届いていない部位：%2$@"
+          }
+        }
+      }
+    },
+    "%@: %@ sets a week (target %lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：週%2$@セット（目安 週%3$lld）"
+          }
+        }
+      }
+    },
+    "Tap a muscle to see its sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位をタップするとセット数を表示します。"
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "なし"
+          }
+        }
+      }
+    },
+    "Low": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少ない"
+          }
+        }
+      }
+    },
+    "Getting there": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう少し"
+          }
+        }
+      }
+    },
+    "On target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安以上"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
