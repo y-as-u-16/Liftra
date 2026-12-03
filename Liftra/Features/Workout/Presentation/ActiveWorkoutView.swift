@@ -278,6 +278,16 @@ private struct ExerciseHeader: View {
     let onMoveDown: () -> Void
     let onRemove: () -> Void
     let onRestChange: (Int) -> Void
+    @State private var isConfirmingRemove = false
+
+    /// 外すと記録済みのセットも消えるので、記録があるときだけ確かめる。
+    private func requestRemove() {
+        if exercise.completedSets.isEmpty {
+            onRemove()
+        } else {
+            isConfirmingRemove = true
+        }
+    }
 
     var body: some View {
         HStack(alignment: .top) {
@@ -291,6 +301,13 @@ private struct ExerciseHeader: View {
                         Text("\(Text(catalogEntry.primaryMuscle?.displayName ?? catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
                             .font(.footnote)
                             .foregroundStyle(Color.liftraSecondaryText)
+                    }
+                    if let note = catalogEntry?.note {
+                        Label(note, systemImage: "note.text")
+                            .font(.footnote)
+                            .foregroundStyle(Color.primary)
+                            .lineLimit(3)
+                            .accessibilityLabel(Text("Note: \(note)"))
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -309,13 +326,18 @@ private struct ExerciseHeader: View {
             Menu {
                 Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
                 Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
-                Button("Remove Exercise", systemImage: "trash", role: .destructive, action: onRemove)
+                Button("Remove Exercise", systemImage: "trash", role: .destructive, action: requestRemove)
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
             }
             .accessibilityLabel(Text("Exercise options"))
+            .confirmationDialog("Remove this exercise?", isPresented: $isConfirmingRemove, titleVisibility: .visible) {
+                Button("Remove", role: .destructive, action: onRemove)
+            } message: {
+                Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
+            }
         }
         .padding(.top, Spacing.s)
     }
