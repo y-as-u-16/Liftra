@@ -53,17 +53,6 @@ struct HomeViewModelTests {
         #expect(viewModel.routines.count == 3)
     }
 
-    @Test func ホームの行からそのメニューの編集を開ける() async throws {
-        let dependencies = try makeDependencies()
-        let lower = try await dependencies.saveRoutine.execute(.fixture(name: "下半身", exercises: [(.squat, 3)]))
-        let viewModel = HomeViewModel(dependencies: dependencies)
-
-        let editor = try #require(await viewModel.makeEditor(for: lower))
-
-        #expect(editor.draft.id == lower.id)
-        #expect(editor.catalog.contains { $0.id == Exercise.squat.id })
-    }
-
     @Test func 週の目標は分割の数とは別に決められる() async throws {
         let viewModel = HomeViewModel(dependencies: try makeDependencies())
         await viewModel.load()

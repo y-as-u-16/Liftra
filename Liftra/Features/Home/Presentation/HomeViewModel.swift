@@ -11,7 +11,6 @@ final class HomeViewModel {
     private(set) var recentWorkouts: [Workout] = []
     private(set) var split: Split = .empty
     private(set) var isBusy = false
-    private var isOpeningEditor = false
     var errorMessage: LocalizedStringResource?
 
     var lastWorkout: Workout? { recentWorkouts.first }
@@ -63,29 +62,6 @@ final class HomeViewModel {
             activeWorkout = result
         }
         return result
-    }
-
-    func makeSplitViewModel() -> SplitViewModel {
-        SplitViewModel(dependencies: dependencies)
-    }
-
-    /// 種目の読み込みを待つ間に重ねてタップされても、編集画面を2つ作らない。
-    /// ホームの行から、そのメニューの編集を直接開く（Issue #28）。
-    func makeEditor(for routine: Routine) async -> RoutineEditorViewModel? {
-        guard !isOpeningEditor else { return nil }
-        isOpeningEditor = true
-        defer { isOpeningEditor = false }
-        do {
-            return RoutineEditorViewModel(
-                routine: routine,
-                catalog: try await dependencies.getExercises.all(),
-                dependencies: dependencies,
-                languageCode: AppLanguage.currentCode
-            )
-        } catch {
-            errorMessage = ErrorMessages.message(for: error)
-            return nil
-        }
     }
 
     /// 実施中が無ければ開始する。実施中があれば新しく始めず、それを返して再開してもらう（設計書 8.1）。

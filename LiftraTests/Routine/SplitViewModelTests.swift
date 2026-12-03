@@ -4,13 +4,17 @@ import Testing
 
 @MainActor
 struct SplitViewModelTests {
-    private func makeViewModel() async throws -> SplitViewModel {
-        let dependencies = AppDependencies(
+    private func makeDependencies() throws -> AppDependencies {
+        AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
             goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja"
         )
+    }
+
+    private func makeViewModel() async throws -> SplitViewModel {
+        let dependencies = try makeDependencies()
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "上半身A"))
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "下半身"))
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "上半身B"))
@@ -74,5 +78,37 @@ struct SplitViewModelTests {
 
         #expect(viewModel.routines.map(\.name) == ["上半身A", "上半身B"])
         #expect(viewModel.split.rotation.map(\.name) == ["上半身A", "上半身B"])
+    }
+
+    @Test func メニュー編集で無い種目をその場で作ると対象部位の種目として足される() async throws {
+        let viewModel = try await makeViewModel()
+        var changes = 0
+        let editor = RoutineEditorViewModel(
+            routine: Routine(id: UUID(), name: "胸の日", targetMuscles: [], exercises: [], sortOrder: 0),
+            catalog: viewModel.catalog,
+            dependencies: try makeDependencies(),
+            languageCode: "ja",
+            onExercisesChanged: { changes += 1 }
+        )
+        editor.toggle(.chest)
+        editor.searchText = "ケーブルフライ"
+        #expect(editor.canCreateFromSearch)
+
+        let error = await editor.createFromSearchAndAdd()
+
+        #expect(error == nil)
+        let created = try #require(editor.catalog.first { $0.displayName(languageCode: "ja") == "ケーブルフライ" })
+        #expect(created.muscleGroup == .chest)
+        #expect(editor.draft.exercises.map(\.exerciseID) == [created.id])
+        #expect(changes == 1)
+    }
+
+    @Test func 既にある種目名では作る候補を出さない() async throws {
+        let viewModel = try await makeViewModel()
+        let editor = viewModel.makeEditor(for: nil)
+
+        editor.searchText = Exercise.squat.displayName(languageCode: "ja")
+
+        #expect(!editor.canCreateFromSearch)
     }
 }

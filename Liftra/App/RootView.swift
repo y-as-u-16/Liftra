@@ -6,6 +6,7 @@ struct RootView: View {
 
     @State private var homeViewModel: HomeViewModel
     @State private var historyViewModel: HistoryViewModel
+    @State private var splitViewModel: SplitViewModel
     @State private var analyticsViewModel: AnalyticsViewModel
     // 画面を開いている間は同じ ViewModel を使う。描画のたびに作り直すと入力途中の値が消える。
     @State private var workoutViewModel: ActiveWorkoutViewModel?
@@ -21,13 +22,23 @@ struct RootView: View {
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
+        _splitViewModel = State(initialValue: SplitViewModel(dependencies: dependencies, onExercisesChanged: onExercisesChanged))
         _analyticsViewModel = State(initialValue: AnalyticsViewModel(dependencies: dependencies))
     }
 
     var body: some View {
         TabView(selection: $selectedTab) {
             Tab("Home", systemImage: "house", value: RootTab.home) {
-                HomeView(viewModel: homeViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh) { openWorkout() }
+                HomeView(
+                    viewModel: homeViewModel,
+                    makeDetailViewModel: makeDetailViewModel,
+                    onChanged: refresh,
+                    onOpenMenu: { selectedTab = .menu }
+                ) { openWorkout() }
+                    .tint(Color.liftraInk)
+            }
+            Tab("Menu", systemImage: "list.bullet.rectangle", value: RootTab.menu) {
+                SplitView(viewModel: splitViewModel)
                     .tint(Color.liftraInk)
             }
             Tab("History", systemImage: "calendar", value: RootTab.history) {
@@ -87,6 +98,7 @@ struct RootView: View {
     private func refresh() {
         Task {
             await homeViewModel.load()
+            await splitViewModel.load()
             await historyViewModel.load()
             await analyticsViewModel.load()
         }
@@ -95,6 +107,7 @@ struct RootView: View {
 
 private enum RootTab: Hashable {
     case home
+    case menu
     case history
     case analytics
 }

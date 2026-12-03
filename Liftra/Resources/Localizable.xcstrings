@@ -1077,16 +1077,6 @@
         }
       }
     },
-    "Set Up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定する"
-          }
-        }
-      }
-    },
     "Edit": {
       "localizations": {
         "ja": {
@@ -2853,6 +2843,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "図のライセンス"
+          }
+        }
+      }
+    },
+    "Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー"
+          }
+        }
+      }
+    },
+    "All Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての種目"
+          }
+        }
+      }
+    },
+    "New Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい種目"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自作"
+          }
+        }
+      }
+    },
+    "e.g. Cable Fly": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：ケーブルフライ"
+          }
+        }
+      }
+    },
+    "Muscle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位"
+          }
+        }
+      }
+    },
+    "Set Up in Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュータブで設定"
+          }
+        }
+      }
+    },
+    "Pick the main muscle so this exercise counts on the muscle map.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主に鍛える部位を選ぶと、筋肉マップに数えられます。"
+          }
+        }
+      }
+    },
+    "Add your own exercises here. They also appear when you build a menu or log a workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の種目をここで追加できます。メニュー作りやトレーニングの記録でも選べます。"
           }
         }
       }

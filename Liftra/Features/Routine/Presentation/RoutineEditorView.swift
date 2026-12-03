@@ -111,12 +111,27 @@ struct MuscleChips: View {
 private struct RoutineExercisePicker: View {
     @Bindable var viewModel: RoutineEditorViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isCreating = false
+    @State private var errorMessage: LocalizedStringResource?
 
     var body: some View {
         NavigationStack {
             List {
                 if !viewModel.draft.targetMuscles.isEmpty {
                     Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
+                }
+                if viewModel.canCreateFromSearch {
+                    Button {
+                        Task {
+                            isCreating = true
+                            errorMessage = await viewModel.createFromSearchAndAdd()
+                            isCreating = false
+                            if errorMessage == nil { dismiss() }
+                        }
+                    } label: {
+                        Label("Create “\(viewModel.searchText)”", systemImage: "plus.circle.fill")
+                    }
+                    .disabled(isCreating)
                 }
                 ForEach(viewModel.candidates) { exercise in
                     Button {
@@ -142,6 +157,7 @@ private struct RoutineExercisePicker: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
             }
+            .errorAlert($errorMessage)
         }
     }
 }
