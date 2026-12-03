@@ -32,20 +32,6 @@ enum MuscleVolumeLevel: Int, Comparable, CaseIterable, Sendable {
     static func < (lhs: Self, rhs: Self) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
-
-    /// 目安に届いていない部位を、少ない順に返す。一度もやっていない部位も含める。
-    static func lacking(in setsPerWeek: [MuscleGroup: Double], target: Int = defaultWeeklyTargetSets) -> [MuscleGroup] {
-        MuscleGroup.trainable
-            .map { ($0, setsPerWeek[$0] ?? 0) }
-            .filter { MuscleVolumeLevel(setsPerWeek: $0.1, target: target) < .enough }
-            .sorted { $0.1 < $1.1 }
-            .map(\.0)
-    }
-}
-
-extension MuscleGroup {
-    /// 体の特定の場所を指す部位。全身とその他は図に置けないので除く。
-    static let trainable: [MuscleGroup] = allCases.filter { $0 != .fullBody && $0 != .other }
 }
 
 /// ホームの筋肉マップで集計する直近の期間（Issue #33）。
@@ -73,19 +59,19 @@ enum MuscleMapPeriod: String, CaseIterable, Sendable {
 enum MuscleVolume {
     /// 週の数は端数のまま割る。1か月（約4.3週）を5週として割ると、実際より少なく見えるため。
     /// 集計には今日の記録も入るので、日数にも今日を含める。含めないと直近1週間で最大8日分を7日で割ってしまう。
-    static func setsPerWeek(
-        setsByMuscleGroup: [MuscleGroup: Int],
+    static func setsPerWeek<Key: Hashable>(
+        sets: [Key: Int],
         from start: Date,
         to now: Date,
         calendar: Calendar
-    ) -> [MuscleGroup: Double] {
+    ) -> [Key: Double] {
         let elapsed = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: now)).day ?? 0
         let weeks = max(1, Double(elapsed + 1) / 7)
-        return setsByMuscleGroup.mapValues { Double($0) / weeks }
+        return sets.mapValues { Double($0) / weeks }
     }
 
     /// 目安に届いた部位の数。全身図に出す部位だけを数える。
-    static func onTargetCount(in setsPerWeek: [MuscleGroup: Double], target: Int) -> Int {
-        MuscleGroup.trainable.count { MuscleVolumeLevel(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) == .enough }
+    static func onTargetCount(in setsPerWeek: [Muscle: Double], target: Int) -> Int {
+        Muscle.allCases.count { MuscleVolumeLevel(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) == .enough }
     }
 }

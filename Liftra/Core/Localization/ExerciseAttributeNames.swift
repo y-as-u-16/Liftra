@@ -8,13 +8,41 @@ extension MuscleGroup {
         case .shoulders: "Shoulders"
         case .biceps: "Biceps"
         case .triceps: "Triceps"
+        case .forearms: "Forearms"
+        case .core: "Core"
         case .quadriceps: "Quads"
         case .hamstrings: "Hamstrings"
         case .glutes: "Glutes"
+        case .adductors: "Adductors"
         case .calves: "Calves"
-        case .core: "Core"
         case .fullBody: "Full Body"
         case .other: "Other"
+        }
+    }
+}
+
+extension Muscle {
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .upperChest: "Upper Chest"
+        case .midChest: "Mid Chest"
+        case .lowerChest: "Lower Chest"
+        case .traps: "Traps"
+        case .lats: "Lats"
+        case .lowerBack: "Lower Back"
+        case .frontDelts: "Front Delts"
+        case .sideDelts: "Side Delts"
+        case .rearDelts: "Rear Delts"
+        case .biceps: "Biceps"
+        case .triceps: "Triceps"
+        case .forearms: "Forearms"
+        case .abs: "Abs"
+        case .obliques: "Obliques"
+        case .quadriceps: "Quads"
+        case .hamstrings: "Hamstrings"
+        case .glutes: "Glutes"
+        case .adductors: "Adductors"
+        case .calves: "Calves"
         }
     }
 }

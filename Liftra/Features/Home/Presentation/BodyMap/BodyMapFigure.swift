@@ -12,19 +12,19 @@ enum BodySide: CaseIterable {
     }
 }
 
-/// 1面分の全身図。陰影は元データの細かいパーツごとに付け、タップは部位ごとにまとめた図形で受ける。
+/// 1面分の全身図。陰影は元データの細かいパーツごとに付け、タップは筋肉ごとにまとめた図形で受ける。
 struct BodyMapFigure {
     struct Part {
-        /// 部位を持たない頭・手などは nil。体の輪郭として淡く塗る。
-        let group: MuscleGroup?
+        /// 筋肉を持たない頭・手などは nil。体の輪郭として淡く塗る。
+        let muscle: Muscle?
         let path: Path
     }
 
     struct Layer: Identifiable {
-        let group: MuscleGroup
+        let muscle: Muscle
         let path: Path
 
-        var id: MuscleGroup { group }
+        var id: Muscle { muscle }
     }
 
     /// 輪郭が先、筋肉が後。この順に描くと筋肉が上に重なる。
@@ -42,40 +42,103 @@ struct BodyMapFigure {
         }
     }
 
-    /// 元データの slug を、アプリの部位に割り当てる。内転筋・前脛骨筋はアプリに対応する部位が無いので輪郭扱い。
-    static func group(forSlug slug: String) -> MuscleGroup? {
+    /// 元データの slug を筋肉に割り当てる。胸と前面の三角筋はここで返す筋肉のまま使わず、`regions` の帯に切り分ける。
+    static func muscle(forSlug slug: String) -> Muscle? {
         switch slug {
-        case "chest": .chest
-        case "abs", "obliques": .core
+        case "chest": .midChest
+        case "deltoids": .frontDelts
+        case "rear-deltoid": .rearDelts
+        case "trapezius": .traps
+        case "upper-back", "rotator-cuff", "rhomboids": .lats
+        case "lower-back": .lowerBack
+        case "abs": .abs
+        case "obliques": .obliques
         case "biceps": .biceps
         case "triceps": .triceps
-        case "deltoids": .shoulders
-        case "trapezius", "upper-back", "lower-back": .back
+        case "forearm": .forearms
         case "quadriceps": .quadriceps
         case "hamstring": .hamstrings
         case "gluteal": .glutes
+        case "adductors": .adductors
         case "calves": .calves
         default: nil
         }
     }
 
+    private struct Region {
+        let muscle: Muscle
+        let areas: [CGRect]
+    }
+
+    private static let far: CGFloat = 10_000
+
+    /// 上部の境目と三角筋の前後の境目は MuscleMap の upper-chest・front-deltoid の切り口。胸の中部と下部は大胸筋の下3分の1あたりで分けた。
+    private static let regions: [String: [Region]] = [
+        "chest": [
+            Region(muscle: .upperChest, areas: [rows(-far, 366.7)]),
+            Region(muscle: .midChest, areas: [rows(366.7, 400)]),
+            Region(muscle: .lowerChest, areas: [rows(400, far)]),
+        ],
+        "deltoids": [
+            Region(muscle: .frontDelts, areas: [columns(231.1, 497.1)]),
+            Region(muscle: .sideDelts, areas: [columns(-far, 231.1), columns(497.1, far)]),
+        ],
+    ]
+
+    private static func rows(_ top: CGFloat, _ bottom: CGFloat) -> CGRect {
+        CGRect(x: -far, y: top, width: 2 * far, height: bottom - top)
+    }
+
+    private static func columns(_ left: CGFloat, _ right: CGFloat) -> CGRect {
+        CGRect(x: left, y: -far, width: right - left, height: 2 * far)
+    }
+
     init(paths: [BodyMapPath]) {
         // データは同梱の固定値で、すべて読めることをテストで確かめている。
-        let all = paths.compactMap { item in
-            (try? SVGPathParser.path(from: item.d)).map { Part(group: Self.group(forSlug: item.slug), path: $0) }
+        let sources = paths.compactMap { item in
+            (try? SVGPathParser.path(from: item.d)).map { (slug: item.slug, path: $0) }
         }
-        parts = all.filter { $0.group == nil } + all.filter { $0.group != nil }
+        assert(sources.count == paths.count, "筋肉図のデータに読めないパスがある")
 
-        var order: [MuscleGroup] = []
-        var merged: [MuscleGroup: Path] = [:]
-        for part in parts {
-            guard let group = part.group else { continue }
-            if merged[group] == nil { order.append(group) }
-            merged[group, default: Path()].addPath(part.path)
+        // 菱形筋は僧帽筋の絵に重ねた図形なので、僧帽筋からくり抜いて重なりを無くす。
+        let rhomboids = Self.union(of: sources, slug: "rhomboids")
+        let trapezius = Self.union(of: sources, slug: "trapezius")
+        let all = sources.flatMap { source -> [Part] in
+            switch source.slug {
+            case "rhomboids":
+                Self.parts(of: source.path.intersection(trapezius), slug: source.slug)
+            case "trapezius" where !rhomboids.isEmpty:
+                Self.parts(of: source.path.subtracting(rhomboids), slug: source.slug)
+            default:
+                Self.parts(of: source.path, slug: source.slug)
+            }
         }
-        layers = order.map { Layer(group: $0, path: merged[$0] ?? Path()) }
+        parts = all.filter { $0.muscle == nil } + all.filter { $0.muscle != nil }
+
+        var order: [Muscle] = []
+        var merged: [Muscle: Path] = [:]
+        for part in parts {
+            guard let muscle = part.muscle else { continue }
+            if merged[muscle] == nil { order.append(muscle) }
+            merged[muscle, default: Path()].addPath(part.path)
+        }
+        layers = order.map { Layer(muscle: $0, path: merged[$0] ?? Path()) }
         bounds = parts.reduce(CGRect.null) { $0.union($1.path.boundingRect) }
-        assert(parts.count == paths.count, "筋肉図のデータに読めないパスがある")
+    }
+
+    private static func union(of sources: [(slug: String, path: Path)], slug: String) -> Path {
+        sources.filter { $0.slug == slug }.reduce(Path()) { $0.union($1.path) }
+    }
+
+    private static func parts(of path: Path, slug: String) -> [Part] {
+        guard !path.isEmpty else { return [] }
+        guard let regions = regions[slug] else {
+            return [Part(muscle: muscle(forSlug: slug), path: path)]
+        }
+        return regions.compactMap { region in
+            let clipped = path.intersection(Path { area in region.areas.forEach { area.addRect($0) } })
+            return clipped.isEmpty ? nil : Part(muscle: region.muscle, path: clipped)
+        }
     }
 
     func transform(fitting rect: CGRect) -> CGAffineTransform {

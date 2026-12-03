@@ -39,12 +39,12 @@ struct HomeViewModelTests {
         let viewModel = HomeViewModel(dependencies: dependencies)
         await viewModel.load()
         #expect(viewModel.muscleMap?.period == .default)
-        let lastMonth = try #require(viewModel.muscleMap?.setsPerWeek[.chest])
+        let lastMonth = try #require(viewModel.muscleMap?.setsPerWeek[.midChest])
 
         await viewModel.setMuscleMapPeriod(.oneYear)
 
         #expect(viewModel.muscleMap?.period == .oneYear)
-        #expect(try #require(viewModel.muscleMap?.setsPerWeek[.chest]) < lastMonth)
+        #expect(try #require(viewModel.muscleMap?.setsPerWeek[.midChest]) < lastMonth)
         #expect(await goals.muscleMapPeriod() == .oneYear)
     }
 

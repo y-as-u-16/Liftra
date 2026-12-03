@@ -4,11 +4,13 @@ enum MuscleGroup: String, Codable, CaseIterable, Sendable {
     case shoulders
     case biceps
     case triceps
+    case forearms
+    case core
     case quadriceps
     case hamstrings
     case glutes
+    case adductors
     case calves
-    case core
     case fullBody
     case other
 }

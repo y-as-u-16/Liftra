@@ -8,19 +8,23 @@ struct Exercise: Identifiable, Equatable, Sendable {
     let names: [String: String]
     let aliases: [String]
     let muscleGroup: MuscleGroup
-    let secondaryMuscles: [MuscleGroup]
+    /// 筋肉マップで数える筋肉。全身・その他の種目は nil。
+    let primaryMuscle: Muscle?
+    let secondaryMuscles: [Muscle]
     let equipment: Equipment
     let trackingType: TrackingType
     let defaultRestSeconds: Int?
     let isCustom: Bool
 
+    /// primaryMuscle を省くと部位の代表の筋肉になる。
     init(
         id: UUID,
         masterKey: String?,
         names: [String: String],
         aliases: [String],
         muscleGroup: MuscleGroup = .other,
-        secondaryMuscles: [MuscleGroup] = [],
+        primaryMuscle: Muscle? = nil,
+        secondaryMuscles: [Muscle] = [],
         equipment: Equipment = .other,
         trackingType: TrackingType = .weightAndReps,
         defaultRestSeconds: Int? = nil,
@@ -30,8 +34,10 @@ struct Exercise: Identifiable, Equatable, Sendable {
         self.masterKey = masterKey
         self.names = names
         self.aliases = aliases
-        self.muscleGroup = muscleGroup
-        self.secondaryMuscles = secondaryMuscles
+        let primary = primaryMuscle ?? muscleGroup.representativeMuscle
+        self.muscleGroup = primary?.group ?? muscleGroup
+        self.primaryMuscle = primary
+        self.secondaryMuscles = secondaryMuscles.filter { $0 != primary }
         self.equipment = equipment
         self.trackingType = trackingType
         self.defaultRestSeconds = defaultRestSeconds
@@ -43,6 +49,11 @@ struct Exercise: Identifiable, Equatable, Sendable {
             return name
         }
         return names[Self.fallbackLanguageCode] ?? names.values.sorted().first ?? ""
+    }
+
+    /// 種目を部位で探すときの当たり判定。補助筋で鍛える部位も含める。
+    var trainedGroups: Set<MuscleGroup> {
+        Set([muscleGroup] + secondaryMuscles.map(\.group))
     }
 
     var searchTerms: [String] {

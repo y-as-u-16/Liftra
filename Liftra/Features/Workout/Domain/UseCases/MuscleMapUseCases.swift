@@ -4,7 +4,7 @@ import Foundation
 struct MuscleMapSummary: Equatable, Sendable {
     let period: MuscleMapPeriod
     let weeklySetTarget: Int
-    let setsPerWeek: [MuscleGroup: Double]
+    let setsPerWeek: [Muscle: Double]
 
     var onTargetCount: Int {
         MuscleVolume.onTargetCount(in: setsPerWeek, target: weeklySetTarget)
@@ -38,12 +38,13 @@ struct GetMuscleMapUseCase: Sendable {
         let now = now()
         let start = period.startDate(now: now, calendar: calendar)
         let inPeriod = try await workouts.completed(in: DateInterval(start: start, end: max(start, now)))
-        let groups = Dictionary(try await exercises.all().map { ($0.id, $0.muscleGroup) }, uniquingKeysWith: { first, _ in first })
-        let summary = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
+        let known = try await exercises.all() + exercises.archived()
+        let muscles = Dictionary(known.compactMap { exercise in exercise.primaryMuscle.map { (exercise.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        let sets = TrainingSummary.setsByMuscle(workouts: inPeriod) { muscles[$0] }
         return MuscleMapSummary(
             period: period,
             weeklySetTarget: target,
-            setsPerWeek: MuscleVolume.setsPerWeek(setsByMuscleGroup: summary.setsByMuscleGroup, from: start, to: now, calendar: calendar)
+            setsPerWeek: MuscleVolume.setsPerWeek(sets: sets, from: start, to: now, calendar: calendar)
         )
     }
 }

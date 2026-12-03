@@ -57,9 +57,9 @@ struct MuscleMapTests {
         let lastMonth = try await dependencies.getMuscleMap.execute()
 
         // 直近1週間は今日を含めて8日、つまり 8/7 週で割る。
-        let weekSets = try #require(lastWeek.setsPerWeek[.chest])
+        let weekSets = try #require(lastWeek.setsPerWeek[.midChest])
         #expect(abs(weekSets - Self.threeSetsInLastWeek) < 1e-9)
-        let monthSets = try #require(lastMonth.setsPerWeek[.chest])
+        let monthSets = try #require(lastMonth.setsPerWeek[.midChest])
         #expect(abs(monthSets * lastMonthWeeks(now: clock.now()) - 5) < 1e-9)
     }
 
@@ -84,7 +84,7 @@ struct MuscleMapTests {
 
         let summary = try await dependencies.getMuscleMap.execute()
 
-        let chestSets = try #require(summary.setsPerWeek[.chest])
+        let chestSets = try #require(summary.setsPerWeek[.midChest])
         #expect(abs(chestSets - Self.threeSetsInLastWeek) < 1e-9)
         #expect(summary.setsPerWeek[.quadriceps] == nil)
         #expect(summary.onTargetCount == 0)
