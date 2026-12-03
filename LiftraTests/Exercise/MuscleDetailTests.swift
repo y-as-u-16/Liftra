@@ -107,6 +107,16 @@ struct RotationAndRestTests {
         #expect(try await dependencies.getSplit.execute().next != nil)
     }
 
+    @Test func 回すかどうかは端末に保存され作り直しても読める() async {
+        let suiteName = "RotationAndRestTests-\(UUID().uuidString)"
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).isRotationEnabled() == nil)
+        await UserDefaultsTrainingGoalRepository(suiteName: suiteName).saveRotationEnabled(false)
+
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).isRotationEnabled() == false)
+    }
+
     @Test func 休憩時間を変えると今回の種目と次回の既定の両方に効く() async throws {
         let dependencies = try makeDependencies()
         _ = try await dependencies.startWorkout.execute()

@@ -14,6 +14,7 @@ final class SplitViewModel {
     private(set) var split: Split = .empty
     private(set) var slots: [RotationSlot] = []
     private(set) var catalog: [Exercise] = []
+    private var archived: [Exercise] = []
     private(set) var isSavingRotation = false
     var errorMessage: LocalizedStringResource?
 
@@ -43,6 +44,7 @@ final class SplitViewModel {
         await perform {
             show(try await dependencies.getSplit.execute())
             catalog = try await dependencies.getExercises.all()
+            archived = try await dependencies.getExercises.archived()
         }
     }
 
@@ -130,6 +132,7 @@ final class SplitViewModel {
         RoutineEditorViewModel(
             routine: routine ?? Routine(id: UUID(), name: "", targetMuscles: [], exercises: [], sortOrder: routines.count),
             catalog: catalog,
+            archived: archived,
             dependencies: dependencies,
             languageCode: languageCode,
             onExercisesChanged: onExercisesChanged
@@ -156,6 +159,8 @@ final class RoutineEditorViewModel: Identifiable {
     var errorMessage: LocalizedStringResource?
 
     private(set) var catalog: [Exercise]
+    /// 選ぶ候補には出さないが、メニューに入ったまま非表示にした種目の名前と部位を引くために持つ。
+    private let archived: [Exercise]
     private let dependencies: AppDependencies
     private let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
@@ -163,12 +168,14 @@ final class RoutineEditorViewModel: Identifiable {
     init(
         routine: Routine,
         catalog: [Exercise],
+        archived: [Exercise] = [],
         dependencies: AppDependencies,
         languageCode: String,
         onExercisesChanged: @escaping @MainActor () -> Void = {}
     ) {
         draft = routine
         self.catalog = catalog
+        self.archived = archived
         self.dependencies = dependencies
         self.languageCode = languageCode
         self.onExercisesChanged = onExercisesChanged
@@ -201,7 +208,7 @@ final class RoutineEditorViewModel: Identifiable {
     }
 
     func exercise(for planned: RoutineExercise) -> Exercise? {
-        catalog.first { $0.id == planned.exerciseID }
+        (catalog + archived).first { $0.id == planned.exerciseID }
     }
 
     func toggle(_ muscle: MuscleGroup) {

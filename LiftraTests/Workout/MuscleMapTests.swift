@@ -73,6 +73,17 @@ struct MuscleMapTests {
         return Double(days + 1) / 7
     }
 
+    @Test func 非表示にした種目の記録も部位ごとに数える() async throws {
+        let dependencies = try makeDependencies(goals: InMemoryTrainingGoalRepository(muscleMapPeriod: .oneWeek))
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        _ = try await dependencies.finishWorkout.execute()
+
+        #expect(try await dependencies.archiveExercise.archive(id: Exercise.benchPress.id))
+        let summary = try await dependencies.getMuscleMap.execute()
+
+        #expect(summary.setsPerWeek[.midChest] != nil)
+    }
+
     @Test func 期間に入ったセットだけを週あたりに均して部位ごとに出す() async throws {
         let clock = SteppingClock(start: Date(timeIntervalSince1970: 1_796_266_800))
         let goals = InMemoryTrainingGoalRepository(muscleMapPeriod: .oneWeek)

@@ -7,6 +7,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     let id = UUID()
     private(set) var workout: Workout?
     private(set) var catalog: [Exercise] = []
+    /// 途中で非表示にした種目も、記録中の行に名前と部位を出すために持つ。
+    private var archived: [Exercise] = []
     private(set) var previousRecords: [UUID: PreviousRecord] = [:]
     private(set) var targetMuscles: [MuscleGroup] = []
     private(set) var isBusy = false
@@ -62,7 +64,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     func catalogEntry(for workoutExercise: WorkoutExercise) -> Exercise? {
-        catalog.first { $0.id == workoutExercise.exerciseID }
+        (catalog + archived).first { $0.id == workoutExercise.exerciseID }
     }
 
     /// 表の「前回」列。ウォームアップはウォームアップ同士、本番は本番同士で同じ順番のセット。
@@ -98,6 +100,7 @@ final class ActiveWorkoutViewModel: Identifiable {
         do {
             workout = try await dependencies.getActiveWorkout.execute()
             catalog = try await dependencies.getExercises.all()
+            archived = try await dependencies.getExercises.archived()
             if let routineID = workout?.routineID {
                 targetMuscles = try await dependencies.getRoutines.execute().first { $0.id == routineID }?.targetMuscles ?? []
             }
