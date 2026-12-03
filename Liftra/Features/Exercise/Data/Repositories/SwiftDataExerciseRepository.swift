@@ -48,16 +48,26 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
     private func ensureBuiltIns() throws {
         guard !hasEnsuredBuiltIns else { return }
 
-        let existingKeys = Set(try modelContext.fetch(FetchDescriptor<ExerciseModel>()).compactMap(\.masterKey))
-        let missing = try builtIns.load().filter { exercise in
+        let existing = try modelContext.fetch(FetchDescriptor<ExerciseModel>())
+        let existingByKey = Dictionary(existing.compactMap { model in model.masterKey.map { ($0, model) } }, uniquingKeysWith: { first, _ in first })
+        let catalog = try builtIns.load()
+        let missing = catalog.filter { exercise in
             guard let key = exercise.masterKey else { return false }
-            return !existingKeys.contains(key)
+            return existingByKey[key] == nil
         }
         let now = Date()
         for exercise in missing {
             modelContext.insert(ExerciseModel(exercise: exercise, now: now))
         }
-        if !missing.isEmpty {
+        // 投入済みの標準種目は作り直さないため、後から同梱データに足した休憩時間はここで補う。
+        var backfilled = false
+        for exercise in catalog {
+            guard let key = exercise.masterKey, let model = existingByKey[key],
+                  model.defaultRestSeconds == nil, let seconds = exercise.defaultRestSeconds else { continue }
+            model.defaultRestSeconds = seconds
+            backfilled = true
+        }
+        if !missing.isEmpty || backfilled {
             try modelContext.saveOrRollback()
         }
         hasEnsuredBuiltIns = true

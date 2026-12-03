@@ -32,6 +32,25 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(try await secondLaunch.all().count == 1)
     }
 
+    @Test func 投入済みの標準種目に後から足した休憩時間を補う() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let withoutRest = Exercise.fixture(id: Exercise.benchPress.id, masterKey: "barbell_bench_press", ja: "ベンチプレス")
+        _ = try await SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [withoutRest])
+        ).all()
+
+        let updated = Exercise.fixture(masterKey: "barbell_bench_press", ja: "ベンチプレス", defaultRestSeconds: 90)
+        let nextLaunch = SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [updated])
+        )
+
+        let all = try await nextLaunch.all()
+        #expect(all.count == 1)
+        #expect(all.first?.defaultRestSeconds == 90)
+    }
+
     @Test func 標準種目の投入が同時に呼ばれても二重にならない() async throws {
         let repository = try makeRepository(builtIns: [.benchPress, .squat])
 

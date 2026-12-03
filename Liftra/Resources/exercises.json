@@ -5,7 +5,8 @@
     "aliases": { "ja": ["ベンチ", "バーベルベンチプレス"], "en": ["Bench", "Bench Press"] },
     "muscleGroup": "chest",
     "equipment": "barbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "incline_dumbbell_press",
@@ -13,7 +14,8 @@
     "aliases": { "ja": ["インクラインプレス", "インクライン"], "en": ["Incline Press", "Incline"] },
     "muscleGroup": "chest",
     "equipment": "dumbbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "barbell_squat",
@@ -21,7 +23,8 @@
     "aliases": { "ja": ["バーベルスクワット", "バックスクワット"], "en": ["Squat", "Back Squat"] },
     "muscleGroup": "quadriceps",
     "equipment": "barbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "barbell_deadlift",
@@ -29,7 +32,8 @@
     "aliases": { "ja": ["デッド"], "en": ["Barbell Deadlift"] },
     "muscleGroup": "back",
     "equipment": "barbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "overhead_press",
@@ -37,7 +41,8 @@
     "aliases": { "ja": ["オーバーヘッドプレス"], "en": ["Shoulder Press", "OHP"] },
     "muscleGroup": "shoulders",
     "equipment": "barbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "lat_pulldown",
@@ -45,7 +50,8 @@
     "aliases": { "ja": ["ラットプル"], "en": ["Pulldown"] },
     "muscleGroup": "back",
     "equipment": "cable",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "bent_over_row",
@@ -53,7 +59,8 @@
     "aliases": { "ja": ["ベントロー", "バーベルロー"], "en": ["Barbell Row"] },
     "muscleGroup": "back",
     "equipment": "barbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   },
   {
     "id": "side_raise",
@@ -61,7 +68,8 @@
     "aliases": { "ja": ["ラテラルレイズ"], "en": ["Side Raise"] },
     "muscleGroup": "shoulders",
     "equipment": "dumbbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 90
   },
   {
     "id": "dumbbell_curl",
@@ -69,7 +77,8 @@
     "aliases": { "ja": ["ダンベルカール", "カール"], "en": ["Biceps Curl", "Curl"] },
     "muscleGroup": "biceps",
     "equipment": "dumbbell",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 90
   },
   {
     "id": "leg_press",
@@ -77,6 +86,7 @@
     "aliases": { "ja": [], "en": [] },
     "muscleGroup": "quadriceps",
     "equipment": "machine",
-    "trackingType": "weightAndReps"
+    "trackingType": "weightAndReps",
+"defaultRestSeconds": 180
   }
 ]
