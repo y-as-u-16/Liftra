@@ -28,6 +28,8 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 
 **CD を入れた後は、PR 1本 = TestFlight アップロード1回になる。** 関連する Issue は1本の PR にまとめる。
 
+**CI（ビルドとテスト）は PR でだけ走り、マージ後の `main` では走らない（#48）。** 代わりにルールセットでブランチを最新の `main` に追いつかせる条件を課している。`main` が先に進んだ PR は、GitHub の「Update branch」か `git merge origin/main` で更新し、CI をもう一度緑にしてからマージする。
+
 ## CD（TestFlight 配信）
 
 `main` への push で `.github/workflows/cd.yml` が `fastlane beta` を実行し、TestFlight へ上げる。結果は GitHub の Actions タブで見る。アップロード後、TestFlight に出るまで数分かかる。
