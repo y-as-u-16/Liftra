@@ -85,18 +85,28 @@ extension ProgressMetric {
 
 private struct SummaryGrid: View {
     let summary: TrainingSummary?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if let summary {
             let volume = WorkoutFormat.volume(summary.volumeKg)
-            Grid(horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
-                GridRow {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: Spacing.m) {
                     tile("Workout Count", "\(summary.workoutCount)", "")
                     tile("Time", WorkoutFormat.durationText(summary.duration), "")
-                }
-                GridRow {
                     tile("Sets", "\(summary.workingSetCount)", "")
                     tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
+                }
+            } else {
+                Grid(horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
+                    GridRow {
+                        tile("Workout Count", "\(summary.workoutCount)", "")
+                        tile("Time", WorkoutFormat.durationText(summary.duration), "")
+                    }
+                    GridRow {
+                        tile("Sets", "\(summary.workingSetCount)", "")
+                        tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
+                    }
                 }
             }
         }
@@ -108,8 +118,8 @@ private struct SummaryGrid: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.liftraSecondaryText)
             MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title2, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.6)
             if let note {
                 Text(note)
                     .font(.caption2)
@@ -126,6 +136,7 @@ private struct ProgressSection: View {
     @Bindable var viewModel: AnalyticsViewModel
     @State private var selectedDate: Date?
     @State private var showsExplanation = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -164,7 +175,7 @@ private struct ProgressSection: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(isSelected ? Color.liftraOnPrimary : Color.primary)
                         .padding(.horizontal, Spacing.m)
-                        .frame(minHeight: 36)
+                        .frame(minHeight: Layout.minTapTarget)
                         .background(isSelected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -173,7 +184,7 @@ private struct ProgressSection: View {
             Spacer()
             if viewModel.effectiveMetric == .estimatedOneRepMax {
                 Button {
-                    withAnimation(.snappy) { showsExplanation.toggle() }
+                    withAnimation(reduceMotion ? nil : .snappy) { showsExplanation.toggle() }
                 } label: {
                     Image(systemName: "info.circle")
                         .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
@@ -229,7 +240,9 @@ private struct ProgressSection: View {
                     .foregroundStyle(Color.liftraInk)
                     .symbolSize(item.value == best ? 120 : 30)
                     .accessibilityLabel(Text(item.point.date.formatted(.dateTime.month().day())))
-                    .accessibilityValue(Text(verbatim: "\(metric.format(item.value)) \(metric.unit)"))
+                    .accessibilityValue(Text(verbatim: item.value == best
+                        ? "\(metric.format(item.value)) \(metric.unit), \(String(localized: "Highest in this period"))"
+                        : "\(metric.format(item.value)) \(metric.unit)"))
             }
             if let selected {
                 RuleMark(x: .value("Date", selected.point.date))
@@ -300,6 +313,7 @@ private struct WeeklyCountSection: View {
 
 private struct MuscleGroupSection: View {
     let loads: [MuscleGroupLoad]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -313,27 +327,45 @@ private struct MuscleGroupSection: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 let maxValue = loads.map(\.setsPerWeek).max() ?? 1
                 ForEach(loads) { load in
-                    HStack(spacing: Spacing.m) {
-                        Text(load.group.displayName)
-                            .font(.subheadline)
-                            .frame(width: 88, alignment: .leading)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        GeometryReader { proxy in
-                            Capsule()
-                                .fill(Color.liftraInk)
-                                .frame(width: max(6, proxy.size.width * load.setsPerWeek / maxValue))
-                        }
-                        .frame(height: 10)
-                        Text(load.setsPerWeek.formatted(.number.precision(.fractionLength(1))))
-                            .font(.subheadline.monospacedDigit())
-                            .frame(width: 40, alignment: .trailing)
-                    }
+                    row(load, maxValue: maxValue)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text("\(load.group.displayName): \(load.setsPerWeek.formatted(.number.precision(.fractionLength(1)))) sets per week"))
                 }
             }
             .liftraCard()
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ load: MuscleGroupLoad, maxValue: Double) -> some View {
+        let name = Text(load.group.displayName).font(.subheadline)
+        let value = Text(load.setsPerWeek.formatted(.number.precision(.fractionLength(1))))
+            .font(.subheadline.monospacedDigit())
+        let bar = GeometryReader { proxy in
+            Capsule()
+                .fill(Color.liftraInk)
+                .frame(width: max(6, proxy.size.width * load.setsPerWeek / maxValue))
+        }
+        .frame(height: 10)
+
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack {
+                    name
+                    Spacer()
+                    value
+                }
+                bar
+            }
+        } else {
+            HStack(spacing: Spacing.m) {
+                name
+                    .frame(width: 88, alignment: .leading)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                bar
+                value.frame(width: 40, alignment: .trailing)
+            }
         }
     }
 }

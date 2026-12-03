@@ -2456,6 +2456,16 @@
           }
         }
       }
+    },
+    "Highest in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間内の最高"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

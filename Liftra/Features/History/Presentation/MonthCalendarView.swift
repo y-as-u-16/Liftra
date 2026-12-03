@@ -9,6 +9,7 @@ struct MonthCalendarView: View {
     let onSelect: (Date) -> Void
 
     @ScaledMetric(relativeTo: .body) private var cellHeight: CGFloat = 40
+    private var dayHeight: CGFloat { min(max(cellHeight, Layout.minTapTarget), 64) }
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
 
     var body: some View {
@@ -21,7 +22,7 @@ struct MonthCalendarView: View {
                         .accessibilityHidden(true)
                 }
                 ForEach(0..<month.leadingBlankDays, id: \.self) { _ in
-                    Color.clear.frame(height: cellHeight).accessibilityHidden(true)
+                    Color.clear.frame(height: dayHeight).accessibilityHidden(true)
                 }
                 ForEach(month.days, id: \.self) { day in
                     DayCell(
@@ -30,11 +31,13 @@ struct MonthCalendarView: View {
                         isToday: calendar.isDate(day, inSameDayAs: today),
                         isFuture: day > today,
                         isSelected: selectedDay.map { calendar.isDate($0, inSameDayAs: day) } ?? false,
-                        height: min(cellHeight, 64),
+                        height: dayHeight,
                         calendar: calendar
                     ) { onSelect(day) }
                 }
             }
+            // 7列は画面幅で決まるため、文字だけ大きくしても数字がセルからあふれる。
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 

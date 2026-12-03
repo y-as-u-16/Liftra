@@ -5,6 +5,7 @@ struct HistoryView: View {
     @Bindable var viewModel: HistoryViewModel
     let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
     let onChanged: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -53,7 +54,7 @@ struct HistoryView: View {
                 selectedDay: viewModel.selectedDay,
                 calendar: viewModel.calendar
             ) { day in
-                withAnimation(.snappy) { viewModel.select(day) }
+                withAnimation(reduceMotion ? nil : .snappy) { viewModel.select(day) }
             }
         }
         .liftraCard()
