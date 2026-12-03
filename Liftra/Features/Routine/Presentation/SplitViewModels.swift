@@ -2,12 +2,22 @@ import Foundation
 import Observation
 import SwiftUI
 
+/// 回す順番の1枠。同じメニューが何度も出るので、行の区別に枠ごとの ID を持つ。
+struct RotationSlot: Identifiable, Equatable {
+    let id: UUID
+    let routine: Routine
+}
+
 @MainActor
 @Observable
 final class SplitViewModel {
-    private(set) var routines: [Routine] = []
+    private(set) var split: Split = .empty
+    private(set) var slots: [RotationSlot] = []
     private(set) var catalog: [Exercise] = []
+    private(set) var isSavingRotation = false
     var errorMessage: LocalizedStringResource?
+
+    var routines: [Routine] { split.routines }
 
     private let dependencies: AppDependencies
     let languageCode: String
@@ -19,7 +29,7 @@ final class SplitViewModel {
 
     func load() async {
         await perform {
-            routines = try await dependencies.getRoutines.execute()
+            show(try await dependencies.getSplit.execute())
             catalog = try await dependencies.getExercises.all()
         }
     }
@@ -27,7 +37,8 @@ final class SplitViewModel {
     func apply(_ template: SplitTemplate) async {
         await perform {
             if catalog.isEmpty { catalog = try await dependencies.getExercises.all() }
-            routines = try await dependencies.applySplitTemplate.execute(template.routines(using: catalog))
+            _ = try await dependencies.applySplitTemplate.execute(template.routines(using: catalog))
+            show(try await dependencies.getSplit.execute())
         }
     }
 
@@ -37,18 +48,65 @@ final class SplitViewModel {
             for id in ids {
                 try await dependencies.deleteRoutine.execute(id: id)
             }
-            routines = try await dependencies.getRoutines.execute()
+            show(try await dependencies.getSplit.execute())
         }
     }
 
     func move(from source: IndexSet, to destination: Int) async {
         var reordered = routines
         reordered.move(fromOffsets: source, toOffset: destination)
-        routines = reordered
         await perform {
             try await dependencies.reorderRoutines.execute(ids: reordered.map(\.id))
-            routines = try await dependencies.getRoutines.execute()
+            show(try await dependencies.getSplit.execute())
         }
+    }
+
+    func addToRotation(_ routine: Routine) async {
+        await saveRotation(slots + [RotationSlot(id: UUID(), routine: routine)])
+    }
+
+    func removeFromRotation(at offsets: IndexSet) async {
+        var remaining = slots
+        remaining.remove(atOffsets: offsets)
+        // 空にすると「メニューの並び順」に戻ってしまい、消したはずの日が全部戻って見える。
+        guard !remaining.isEmpty else { return }
+        await saveRotation(remaining)
+    }
+
+    func moveRotation(from source: IndexSet, to destination: Int) async {
+        var reordered = slots
+        reordered.move(fromOffsets: source, toOffset: destination)
+        await saveRotation(reordered)
+    }
+
+    /// 手を離した直後に並びを反映し、保存が終わるまで次の操作は受けない。
+    /// 保存前の並びを元に次の操作を組むと、先の変更が消えるため。
+    private func saveRotation(_ newSlots: [RotationSlot]) async {
+        guard !isSavingRotation else { return }
+        isSavingRotation = true
+        defer { isSavingRotation = false }
+        slots = newSlots
+        // 「次」は記録と照らし直すまで分からないので、保存中は出さない。
+        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), nextIndex: nil)
+        do {
+            try await dependencies.saveRotation.execute(newSlots.map(\.routine.id))
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+        // 失敗したときも、画面を保存先の並びに戻す。
+        await perform { show(try await dependencies.getSplit.execute()) }
+    }
+
+    /// 位置とメニューが変わらない枠は ID を引き継ぎ、行が作り直されて見えないようにする。
+    private func show(_ newSplit: Split) {
+        let previous = slots
+        slots = newSplit.rotation.enumerated().map { index, routine in
+            if previous.indices.contains(index), previous[index].routine.id == routine.id {
+                return RotationSlot(id: previous[index].id, routine: routine)
+            }
+            return RotationSlot(id: UUID(), routine: routine)
+        }
+        split = newSplit
     }
 
     func makeEditor(for routine: Routine?) -> RoutineEditorViewModel {

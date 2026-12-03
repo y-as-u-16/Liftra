@@ -19,7 +19,7 @@ enum DemoData {
         do {
             let container = try LiftraModelContainer.make(inMemory: true)
             try seed(scenario, into: container, now: Date(), languageCode: AppLanguage.currentCode)
-            return DependencyProvider(result: .success(AppDependencies(container: container)))
+            return DependencyProvider(result: .success(AppDependencies(container: container, goals: InMemoryTrainingGoalRepository())))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))
         }

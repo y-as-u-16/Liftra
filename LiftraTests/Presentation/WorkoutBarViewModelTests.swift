@@ -8,6 +8,7 @@ struct WorkoutBarViewModelTests {
     private func makeSUT() async throws -> (ActiveWorkoutViewModel, AppDependencies) {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
@@ -183,6 +184,28 @@ struct WorkoutBarViewModelTests {
 
         #expect(viewModel.exercises[0].sets.count == 2)
         #expect(viewModel.exercises[0].sets[1].weightKg == 60)
+    }
+
+    @Test func 下部バーには次のセットの前回の値を出す() async throws {
+        let (viewModel, dependencies) = try await makeSUT()
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture(weightKg: 70, reps: 8))
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture(weightKg: 75, reps: 5))
+        _ = try await dependencies.finishWorkout.execute()
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+        await viewModel.addSetToActiveExercise()
+
+        #expect(viewModel.previousOfNextSet?.weightKg == 70)
+        await viewModel.recordNext()
+        await viewModel.skipRest()
+        #expect(viewModel.previousOfNextSet?.weightKg == 75)
+    }
+
+    @Test func 前回の記録が無ければ下部バーに前回を出さない() async throws {
+        let (viewModel, _) = try await makeSUT()
+        await viewModel.addExercise(.benchPress)
+
+        #expect(viewModel.previousOfNextSet == nil)
     }
 
     @Test func 前回の列はウォームアップ同士と本番同士で並べる() async throws {

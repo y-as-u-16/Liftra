@@ -26,7 +26,7 @@ struct DependencyProviderTests {
 
     @Test func Domainのエラーはその文言でSiriに伝える() async {
         let provider = DependencyProvider(
-            result: .success(AppDependencies(container: try! LiftraModelContainer.make(inMemory: true)))
+            result: .success(AppDependencies(container: try! LiftraModelContainer.make(inMemory: true), goals: InMemoryTrainingGoalRepository()))
         )
 
         do {

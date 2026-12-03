@@ -1,6 +1,6 @@
 import Foundation
 
-/// 分割法の1日分（「胸の日」など）。ルーティンの並び順そのものが利用者の分割法になる（docs/DEVELOPMENT.md）。
+/// 分割法の1日分のメニュー（「胸の日」など）。回す順番は別に持つ（SplitRotation）。
 struct Routine: Identifiable, Equatable, Sendable {
     static let maxNameLength = 30
     static let setCountRange: ClosedRange<Int> = 1...20
@@ -26,15 +26,6 @@ struct Routine: Identifiable, Equatable, Sendable {
             return renumbered
         }
         return routine
-    }
-
-    /// 分割法の次の日。直前に行った日の次を返し、最後の日の次は最初に戻る。
-    static func next(after lastRoutineID: UUID?, in routines: [Routine]) -> Routine? {
-        let ordered = routines.sorted { $0.sortOrder < $1.sortOrder }
-        guard let lastRoutineID, let index = ordered.firstIndex(where: { $0.id == lastRoutineID }) else {
-            return ordered.first
-        }
-        return ordered[(index + 1) % ordered.count]
     }
 }
 
@@ -63,6 +54,10 @@ protocol RoutineRepository: Sendable {
     func delete(id: UUID) async throws
     /// 渡した ID の順に並び順を振り直す。
     func reorder(ids: [UUID]) async throws
-    /// ひな形から作るときに、今のルーティンをすべて置き換える。
+    /// ひな形から作るときに、今のルーティンをすべて置き換える。回す順番もメニューの並びに戻す。
     func replaceAll(with routines: [Routine]) async throws
+    /// 回す順番（メニューの ID の並び）。決めていなければメニューの並び順。
+    func rotation() async throws -> [UUID]
+    /// 回す順番を置き換える。空にするとメニューの並び順に戻る。
+    func saveRotation(_ routineIDs: [UUID]) async throws
 }

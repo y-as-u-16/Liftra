@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 自分の分割法（ルーティンの並び）を作る・並べ替える画面。
+/// 自分の分割法を作る画面。メニュー（種目の組み合わせ）と、それを回す順番を別々に編集する。
 struct SplitView: View {
     @Bindable var viewModel: SplitViewModel
     @Environment(\.dismiss) private var dismiss
@@ -13,22 +13,9 @@ struct SplitView: View {
                 if viewModel.routines.isEmpty {
                     templatesSection(header: "Start from a template")
                 } else {
-                    Section {
-                        ForEach(viewModel.routines) { routine in
-                            Button { editor = viewModel.makeEditor(for: routine) } label: {
-                                RoutineRow(routine: routine)
-                            }
-                            .foregroundStyle(Color.primary)
-                        }
-                        .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
-                        .onMove { source, destination in Task { await viewModel.move(from: source, to: destination) } }
-                    } footer: {
-                        Text("Days repeat in this order. Liftra suggests the day after the one you did last.")
-                    }
+                    rotationSection
                 }
-                Section {
-                    Button("Add Day", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
-                }
+                menusSection
                 if !viewModel.routines.isEmpty {
                     templatesSection(header: "Replace with a template")
                 }
@@ -59,6 +46,63 @@ struct SplitView: View {
             .errorAlert($viewModel.errorMessage)
         }
         .task { await viewModel.load() }
+    }
+
+    private var rotationSection: some View {
+        let slots = Array(viewModel.slots.enumerated())
+        return Section {
+            ForEach(slots, id: \.element.id) { index, slot in
+                Button { editor = viewModel.makeEditor(for: slot.routine) } label: {
+                    RotationRow(index: index, routine: slot.routine, isNext: index == viewModel.split.nextIndex)
+                }
+                .foregroundStyle(Color.primary)
+                .accessibilityHint(Text("Edits the exercises in this menu."))
+                .deleteDisabled(slots.count <= 1)
+            }
+            .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
+            .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }
+            Menu {
+                ForEach(viewModel.routines) { routine in
+                    Button(routine.name) { Task { await viewModel.addToRotation(routine) } }
+                }
+            } label: {
+                Label("Add to Rotation", systemImage: "plus")
+            }
+            .disabled(viewModel.isSavingRotation)
+        } header: {
+            Text("Rotation")
+        } footer: {
+            Text("Days repeat in this order. The same menu can appear more than once, like Upper A → Lower → Upper B → Lower.")
+        }
+    }
+
+    private var menusSection: some View {
+        Section {
+            ForEach(viewModel.routines) { routine in
+                Button { editor = viewModel.makeEditor(for: routine) } label: {
+                    HStack {
+                        RoutineRow(routine: routine)
+                        Image(systemName: "chevron.right")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.liftraTertiary)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .foregroundStyle(Color.primary)
+                .accessibilityHint(Text("Edits the exercises in this menu."))
+            }
+            .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
+            .onMove { source, destination in Task { await viewModel.move(from: source, to: destination) } }
+            Button("New Menu", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
+        } header: {
+            if !viewModel.routines.isEmpty {
+                Text("Menus")
+            }
+        } footer: {
+            if !viewModel.routines.isEmpty {
+                Text("Tap a menu to change its exercises. Deleting a menu also removes it from the rotation.")
+            }
+        }
     }
 
     private func templatesSection(header: LocalizedStringResource) -> some View {
@@ -109,7 +153,35 @@ struct RoutineRow: View {
                     .padding(.horizontal, Spacing.s)
                     .padding(.vertical, Spacing.xs)
                     .background(Color.liftraInk, in: Capsule())
+                    .fixedSize()
+                    .accessibilityLabel(Text("Up next"))
             }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// 回す順番の1行。番号・メニュー・「次」を VoiceOver で1つにまとめて読む。
+/// 同じメニューが何度も出るので、番号まで読まないと区別できない。
+struct RotationRow: View {
+    let index: Int
+    let routine: Routine
+    let isNext: Bool
+    @ScaledMetric(relativeTo: .subheadline) private var numberWidth: CGFloat = 20
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            Text("\(index + 1)")
+                .font(.subheadline.weight(.bold).monospacedDigit())
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(minWidth: numberWidth)
+                .accessibilityLabel(Text("Day \(index + 1)"))
+            RoutineRow(routine: routine, isNext: isNext)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.liftraTertiary)
+                .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

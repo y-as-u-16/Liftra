@@ -6,7 +6,7 @@ struct HomeView: View {
     let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
     let onChanged: () -> Void
     let onOpenWorkout: () -> Void
-    @State private var splitViewModel: SplitViewModel?
+    @State private var sheet: HomeSheet?
 
     var body: some View {
         NavigationStack {
@@ -15,7 +15,7 @@ struct HomeView: View {
                     header
                     startCard
                     if let summary = viewModel.summary {
-                        WeeklySummaryCard(summary: summary)
+                        WeeklySummaryCard(summary: summary) { goal in Task { await viewModel.setWeeklyGoal(goal) } }
                     }
                     routinesSection
                     lastWorkoutSection
@@ -29,12 +29,11 @@ struct HomeView: View {
                 WorkoutDetailView(viewModel: makeDetailViewModel(id)) { onChanged() }
             }
             .errorAlert($viewModel.errorMessage)
-            .sheet(
-                isPresented: Binding(get: { splitViewModel != nil }, set: { if !$0 { splitViewModel = nil } }),
-                onDismiss: { Task { await viewModel.load() } }
-            ) {
-                if let splitViewModel {
-                    SplitView(viewModel: splitViewModel)
+            // 2つの sheet を別々に持つと、片方を出している間にもう片方が黙って無視される。
+            .sheet(item: $sheet, onDismiss: { Task { await viewModel.load() } }) { sheet in
+                switch sheet {
+                case .split(let split): SplitView(viewModel: split)
+                case .editor(let editor): RoutineEditorView(viewModel: editor)
                 }
             }
         }
@@ -163,7 +162,7 @@ struct HomeView: View {
                 SectionLabel(title: "My Split")
                 Spacer()
                 Button(viewModel.routines.isEmpty ? "Set Up" : "Edit") {
-                    splitViewModel = viewModel.makeSplitViewModel()
+                    sheet = .split(viewModel.makeSplitViewModel())
                 }
                 .font(.subheadline.weight(.semibold))
                 .frame(minHeight: Layout.minTapTarget)
@@ -173,17 +172,23 @@ struct HomeView: View {
                     .foregroundStyle(Color.liftraSecondaryText)
                     .liftraCard()
             } else {
+                // 同じメニューが順番に何度も出るので、ID ではなく位置で区別する。
+                let rotation = Array(viewModel.split.rotation.enumerated())
                 VStack(spacing: 0) {
-                    ForEach(viewModel.routines) { routine in
+                    ForEach(rotation, id: \.offset) { index, routine in
                         Button {
-                            splitViewModel = viewModel.makeSplitViewModel()
+                            Task {
+                                if let editor = await viewModel.makeEditor(for: routine), sheet == nil {
+                                    sheet = .editor(editor)
+                                }
+                            }
                         } label: {
-                            RoutineRow(routine: routine, isNext: routine.id == viewModel.nextRoutine?.id)
+                            RotationRow(index: index, routine: routine, isNext: index == viewModel.split.nextIndex)
                                 .padding(.vertical, Spacing.s)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityHint(Text("Opens your split to edit it."))
-                        if routine.id != viewModel.routines.last?.id {
+                        .accessibilityHint(Text("Edits the exercises in this menu."))
+                        if index != rotation.count - 1 {
                             Divider()
                         }
                     }
@@ -216,30 +221,53 @@ struct HomeView: View {
 
 private struct WeeklySummaryCard: View {
     let summary: WeeklySummary
+    let onGoalChange: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            SectionLabel(title: "This Week")
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                Text("\(summary.workoutCount) / \(summary.goal)")
-                    .font(.liftraNumber(.largeTitle, weight: .bold))
-                Text("Workouts")
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
             HStack {
-                ForEach(summary.weekdays, id: \.self) { weekday in
-                    WeekdayDot(
-                        weekday: weekday,
-                        isTrained: summary.trainedWeekdays.contains(weekday),
-                        isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
-                    )
-                    .frame(maxWidth: .infinity)
+                SectionLabel(title: "This Week")
+                Spacer()
+                goalMenu
+            }
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                    Text("\(summary.workoutCount) / \(summary.goal)")
+                        .font(.liftraNumber(.largeTitle, weight: .bold))
+                    Text("Workouts")
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
+                HStack {
+                    ForEach(summary.weekdays, id: \.self) { weekday in
+                        WeekdayDot(
+                            weekday: weekday,
+                            isTrained: summary.trainedWeekdays.contains(weekday),
+                            isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
+                        )
+                        .frame(maxWidth: .infinity)
+                    }
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
         }
         .liftraCard()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
+    }
+
+    /// 分割の数と週に行く回数は別物（2分割を週4回など）なので、目標は利用者が選ぶ。
+    private var goalMenu: some View {
+        Menu {
+            Picker("Weekly Goal", selection: Binding(get: { summary.goal }, set: onGoalChange)) {
+                ForEach(Array(WeeklySummary.goalRange), id: \.self) { goal in
+                    Text("\(goal) per week").tag(goal)
+                }
+            }
+        } label: {
+            Label("Goal: \(summary.goal) a week", systemImage: "target")
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
+        }
+        .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
 }
 
@@ -286,5 +314,17 @@ struct WorkoutSummaryRow: View {
         }
         .padding(.vertical, Spacing.s)
         .accessibilityElement(children: .combine)
+    }
+}
+
+private enum HomeSheet: Identifiable {
+    case split(SplitViewModel)
+    case editor(RoutineEditorViewModel)
+
+    var id: ObjectIdentifier {
+        switch self {
+        case .split(let split): ObjectIdentifier(split)
+        case .editor(let editor): ObjectIdentifier(editor)
+        }
     }
 }

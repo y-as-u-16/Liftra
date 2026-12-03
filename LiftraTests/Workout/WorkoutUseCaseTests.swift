@@ -216,6 +216,7 @@ struct WorkoutUseCaseTests {
         let lastWeek = Workout.fixture(startedAt: now.addingTimeInterval(-7 * 86_400), finished: true)
         let useCase = GetWeeklySummaryUseCase(
             workouts: InMemoryWorkoutRepository(workouts: [thisWeek, lastWeek]),
+            goals: InMemoryTrainingGoalRepository(),
             calendar: calendar,
             now: { now }
         )

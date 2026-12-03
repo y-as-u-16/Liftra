@@ -9,12 +9,14 @@ final class HomeViewModel {
     private(set) var summary: WeeklySummary?
     private(set) var activeWorkout: Workout?
     private(set) var recentWorkouts: [Workout] = []
-    private(set) var routines: [Routine] = []
-    private(set) var nextRoutine: Routine?
+    private(set) var split: Split = .empty
     private(set) var isBusy = false
+    private var isOpeningEditor = false
     var errorMessage: LocalizedStringResource?
 
     var lastWorkout: Workout? { recentWorkouts.first }
+    var routines: [Routine] { split.routines }
+    var nextRoutine: Routine? { split.next }
 
     /// ルーティンを使わない人には「自由に開始」を主ボタンにする（docs/ui-spec-phase4.md 3.1）。
     /// 直近がルーティンなしなら、次のルーティンを勧めても外れやすい。
@@ -34,8 +36,16 @@ final class HomeViewModel {
             activeWorkout = try await dependencies.getActiveWorkout.execute()
             summary = try await dependencies.getWeeklySummary.execute()
             recentWorkouts = try await dependencies.getRecentWorkouts.execute(limit: Self.recentLimit)
-            routines = try await dependencies.getRoutines.execute()
-            nextRoutine = try await dependencies.getNextRoutine.execute()
+            split = try await dependencies.getSplit.execute()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    func setWeeklyGoal(_ goal: Int) async {
+        await dependencies.setWeeklyGoal.execute(goal)
+        do {
+            summary = try await dependencies.getWeeklySummary.execute()
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
@@ -57,6 +67,25 @@ final class HomeViewModel {
 
     func makeSplitViewModel() -> SplitViewModel {
         SplitViewModel(dependencies: dependencies)
+    }
+
+    /// 種目の読み込みを待つ間に重ねてタップされても、編集画面を2つ作らない。
+    /// ホームの行から、そのメニューの編集を直接開く（Issue #28）。
+    func makeEditor(for routine: Routine) async -> RoutineEditorViewModel? {
+        guard !isOpeningEditor else { return nil }
+        isOpeningEditor = true
+        defer { isOpeningEditor = false }
+        do {
+            return RoutineEditorViewModel(
+                routine: routine,
+                catalog: try await dependencies.getExercises.all(),
+                dependencies: dependencies,
+                languageCode: AppLanguage.currentCode
+            )
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+            return nil
+        }
     }
 
     /// 実施中が無ければ開始する。実施中があれば新しく始めず、それを返して再開してもらう（設計書 8.1）。

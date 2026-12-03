@@ -27,7 +27,7 @@ struct MuscleGroupLoad: Identifiable, Equatable, Sendable {
 @MainActor
 @Observable
 final class AnalyticsViewModel {
-    static let weeklyGoal = WeeklySummary.defaultGoal
+    private(set) var weeklyGoal = WeeklySummary.defaultGoal
     static let recentRecordLimit = 4
 
     var period: AnalyticsPeriod = .threeMonths
@@ -96,12 +96,14 @@ final class AnalyticsViewModel {
             let calendar = dependencies.calendar
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
             let exercises = try await dependencies.getExercises.all()
+            let goal = await dependencies.getWeeklyGoal.execute()
             guard loadID == latestLoadID else { return }
             let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
             let inPeriod = all.filter { $0.startedAt >= start }
             let groups = Dictionary(exercises.map { ($0.id, $0.muscleGroup) }, uniquingKeysWith: { first, _ in first })
             let bodyweight = Set(exercises.filter { $0.equipment == .bodyweight }.map(\.id))
 
+            weeklyGoal = goal
             periodWorkouts = inPeriod
             let made = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
             summary = made

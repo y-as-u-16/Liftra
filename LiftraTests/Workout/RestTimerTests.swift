@@ -135,6 +135,7 @@ struct RestTimerSyncTests {
         let clock = SteppingClock()
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
             languageCode: "ja",
             now: clock.now,
@@ -156,6 +157,7 @@ struct RestTimerSyncTests {
     @Test func 休憩の延長とスキップは実施中のトレーニングに保存される() async throws {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
             languageCode: "ja",
             now: { FixedClock.date }
@@ -300,6 +302,7 @@ struct RestTimerReviewFixTests {
         let clock = Mutex(FixedClock.date)
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
             languageCode: "ja",
             now: { clock.withLock { $0 } }

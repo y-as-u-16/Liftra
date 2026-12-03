@@ -114,10 +114,41 @@ struct BundledExerciseCatalogTests {
 }
 
 struct LiftraSchemaTests {
-    @Test func スキーマはV1で全モデルを含む() throws {
+    @Test func スキーマはV1を残してV2に回す順番を足す() throws {
         #expect(LiftraSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
         #expect(LiftraSchemaV1.models.count == 6)
-        #expect(LiftraMigrationPlan.schemas.count == 1)
+        #expect(LiftraSchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
+        #expect(LiftraSchemaV2.models.count == 7)
+        #expect(LiftraMigrationPlan.schemas.count == 2)
         _ = try LiftraModelContainer.make(inMemory: true)
+    }
+
+    @Test func V1のストアをV2で開くとメニューが残り順番はメニューの並びになる() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "Liftra.store")
+        let chest = Routine.fixture(name: "胸", sortOrder: 0)
+        let back = Routine.fixture(name: "背中", sortOrder: 1)
+
+        do {
+            let v1 = Schema(versionedSchema: LiftraSchemaV1.self)
+            let container = try ModelContainer(for: v1, configurations: [ModelConfiguration(schema: v1, url: url)])
+            let context = ModelContext(container)
+            RoutineMapper.insert(chest, into: context)
+            RoutineMapper.insert(back, into: context)
+            try context.save()
+        }
+
+        let v2 = Schema(versionedSchema: LiftraSchemaV2.self)
+        let migrated = try ModelContainer(
+            for: v2,
+            migrationPlan: LiftraMigrationPlan.self,
+            configurations: [ModelConfiguration(schema: v2, url: url)]
+        )
+        let repository = SwiftDataRoutineRepository(modelContainer: migrated)
+
+        #expect(try await repository.all().map(\.name) == ["胸", "背中"])
+        #expect(try await repository.rotation() == [chest.id, back.id])
     }
 }

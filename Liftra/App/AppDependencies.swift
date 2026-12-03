@@ -13,6 +13,8 @@ final class AppDependencies: Sendable {
     let getActiveWorkout: GetActiveWorkoutUseCase
     let getRecentWorkouts: GetRecentWorkoutsUseCase
     let getWeeklySummary: GetWeeklySummaryUseCase
+    let setWeeklyGoal: SetWeeklyGoalUseCase
+    let getWeeklyGoal: GetWeeklyGoalUseCase
     let getPreviousRecord: GetPreviousRecordUseCase
     let getExercises: GetExercisesUseCase
     let searchExercises: SearchExercisesUseCase
@@ -24,7 +26,8 @@ final class AppDependencies: Sendable {
     let deleteRoutine: DeleteRoutineUseCase
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
-    let getNextRoutine: GetNextRoutineUseCase
+    let getSplit: GetSplitUseCase
+    let saveRotation: SaveRotationUseCase
     let restTimer: RestTimerUseCase
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
     let getWorkout: GetWorkoutUseCase
@@ -38,6 +41,7 @@ final class AppDependencies: Sendable {
 
     init(
         container: ModelContainer,
+        goals: any TrainingGoalRepository = UserDefaultsTrainingGoalRepository(),
         builtIns: any BuiltInExerciseSource = BundledExerciseCatalog(),
         languageCode: String = AppLanguage.currentCode,
         defaultWorkoutName: String = String(localized: "Workout"),
@@ -77,7 +81,9 @@ final class AppDependencies: Sendable {
         undoLastSet = UndoLastSetUseCase(workouts: workouts)
         getActiveWorkout = GetActiveWorkoutUseCase(workouts: workouts)
         getRecentWorkouts = GetRecentWorkoutsUseCase(workouts: workouts)
-        getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, calendar: calendar, now: now)
+        getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, goals: goals, calendar: calendar, now: now)
+        setWeeklyGoal = SetWeeklyGoalUseCase(goals: goals)
+        getWeeklyGoal = GetWeeklyGoalUseCase(goals: goals)
         getPreviousRecord = GetPreviousRecordUseCase(workouts: workouts)
         getExercises = GetExercisesUseCase(repository: exercises)
         searchExercises = SearchExercisesUseCase(repository: exercises)
@@ -95,7 +101,8 @@ final class AppDependencies: Sendable {
         deleteRoutine = DeleteRoutineUseCase(routines: routines)
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
-        getNextRoutine = GetNextRoutineUseCase(routines: routines, workouts: workouts)
+        getSplit = GetSplitUseCase(routines: routines, workouts: workouts)
+        saveRotation = SaveRotationUseCase(routines: routines)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
         getWorkout = GetWorkoutUseCase(workouts: workouts)

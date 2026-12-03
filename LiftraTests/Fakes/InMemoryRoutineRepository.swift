@@ -3,9 +3,19 @@ import Foundation
 
 actor InMemoryRoutineRepository: RoutineRepository {
     private(set) var routines: [Routine]
+    private(set) var slots: [UUID] = []
 
-    init(routines: [Routine] = []) {
+    init(routines: [Routine] = [], rotation: [UUID] = []) {
         self.routines = routines
+        slots = rotation
+    }
+
+    func rotation() -> [UUID] {
+        slots.isEmpty ? all().map(\.id) : slots
+    }
+
+    func saveRotation(_ routineIDs: [UUID]) {
+        slots = routineIDs
     }
 
     func all() -> [Routine] {
@@ -25,11 +35,13 @@ actor InMemoryRoutineRepository: RoutineRepository {
             var appended = routine
             appended.sortOrder = (routines.map(\.sortOrder).max() ?? -1) + 1
             routines.append(appended)
+            if !slots.isEmpty { slots.append(routine.id) }
         }
     }
 
     func delete(id: UUID) {
         routines.removeAll { $0.id == id }
+        slots.removeAll { $0 == id }
     }
 
     func reorder(ids: [UUID]) {
@@ -42,6 +54,7 @@ actor InMemoryRoutineRepository: RoutineRepository {
 
     func replaceAll(with routines: [Routine]) {
         self.routines = routines
+        slots = []
     }
 }
 

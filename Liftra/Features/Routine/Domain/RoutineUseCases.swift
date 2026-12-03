@@ -69,9 +69,10 @@ struct ApplySplitTemplateUseCase: Sendable {
     }
 }
 
-/// ホームの「次は背中の日」。直近にルーティンから行ったトレーニングの、次の日を返す。
-struct GetNextRoutineUseCase: Sendable {
-    static let lookback = 30
+/// 分割法の全体（メニューと回す順番）と、次に行う位置。
+struct GetSplitUseCase: Sendable {
+    /// 自由開始の記録も件数に入るので、メニューから行った日が十分に残るよう多めに読む。
+    static let lookback = 100
 
     private let routines: any RoutineRepository
     private let workouts: any WorkoutRepository
@@ -81,14 +82,33 @@ struct GetNextRoutineUseCase: Sendable {
         self.workouts = workouts
     }
 
-    func execute() async throws -> Routine? {
+    func execute() async throws -> Split {
         let all = try await routines.all()
-        guard !all.isEmpty else { return nil }
-        let ids = Set(all.map(\.id))
-        // ルーティン無しで記録した日や、削除したルーティンで行った日は飛ばして、その前を見る。
-        let last = try await workouts.recentCompleted(limit: Self.lookback)
-            .compactMap(\.routineID)
-            .first { ids.contains($0) }
-        return Routine.next(after: last, in: all)
+        guard !all.isEmpty else { return .empty }
+        let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let resolved = try await routines.rotation().compactMap { byID[$0] }
+        // 消したメニューの枠しか残っていなければ、メニューの並びで回す（「次」が消えないように）。
+        let rotation = resolved.isEmpty ? all : resolved
+        // ルーティン無しで記録した日や、削除したルーティンで行った日は SplitRotation の側で飛ばす。
+        let history = try await workouts.recentCompleted(limit: Self.lookback).compactMap(\.routineID)
+        return Split(
+            routines: all,
+            rotation: rotation,
+            nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: history)
+        )
+    }
+}
+
+/// 回す順番を保存する。消したメニューを指す枠は捨てる。
+struct SaveRotationUseCase: Sendable {
+    private let routines: any RoutineRepository
+
+    init(routines: any RoutineRepository) {
+        self.routines = routines
+    }
+
+    func execute(_ routineIDs: [UUID]) async throws {
+        let known = Set(try await routines.all().map(\.id))
+        try await routines.saveRotation(routineIDs.filter(known.contains))
     }
 }

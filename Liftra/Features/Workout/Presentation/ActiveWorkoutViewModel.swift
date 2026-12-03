@@ -74,6 +74,14 @@ final class ActiveWorkoutViewModel: Identifiable {
         return record.matchingSet(type: set.setType, ordinal: ordinal)
     }
 
+    /// 下部バーの「前回」。次のセットと同じ種類・同じ順番の、前回のセット。
+    var previousOfNextSet: WorkoutSet? {
+        guard let id = workout?.nextSet?.set.id,
+              let exercise = exercises.first(where: { $0.sets.contains { $0.id == id } }),
+              let index = exercise.sets.firstIndex(where: { $0.id == id }) else { return nil }
+        return previousSet(for: exercise, at: index)
+    }
+
     /// 下部バーに出すもの。休憩が終わったかは時刻で決まるため、表示する時刻を受け取る。
     func barState(at now: Date) -> WorkoutBarState {
         guard let workout else { return .empty }

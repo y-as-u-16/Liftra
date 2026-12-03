@@ -11,6 +11,7 @@ struct ActiveWorkoutViewModelTests {
     private func makeSUT(counter: CallCounter = CallCounter()) throws -> (ActiveWorkoutViewModel, AppDependencies) {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
@@ -192,6 +193,7 @@ struct ActiveWorkoutEditingTests {
     private func makeSUT() throws -> ActiveWorkoutViewModel {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             now: SteppingClock().now

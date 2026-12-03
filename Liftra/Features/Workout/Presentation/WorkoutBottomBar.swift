@@ -26,6 +26,7 @@ struct WorkoutBottomBar: View {
         case .next(let next):
             NextSetPanel(
                 next: next,
+                previous: viewModel.previousOfNextSet,
                 onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
                 onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
                 onRecord: { Task { await viewModel.recordNext() } }
@@ -34,6 +35,7 @@ struct WorkoutBottomBar: View {
             RestPanel(
                 rest: rest,
                 next: viewModel.workout?.nextSet,
+                previous: viewModel.previousOfNextSet,
                 now: now,
                 onExtend: { Task { await viewModel.extendRest() } },
                 onSkip: { Task { await viewModel.skipRest() } }
@@ -69,6 +71,7 @@ struct RestEndFeedback: ViewModifier {
 
 private struct NextSetPanel: View {
     let next: NextSet
+    let previous: WorkoutSet?
     let onWeight: (Int) -> Void
     let onReps: (Int) -> Void
     let onRecord: () -> Void
@@ -76,22 +79,8 @@ private struct NextSetPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            // 文字が大きいと種目名が数文字で切れるため、何セット目かを下の行に回す。
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    HStack(spacing: Spacing.s) { chip; name }
-                    progress
-                }
-                .accessibilityElement(children: .combine)
-            } else {
-                HStack(spacing: Spacing.s) {
-                    chip
-                    name
-                    Spacer()
-                    progress
-                }
-                .accessibilityElement(children: .combine)
-            }
+            header
+            PreviousLine(set: previous)
             // 文字が大きいと横に並べた −／＋ が押せないほど縮むため、2段に分ける。
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.s) { steppers }
@@ -102,6 +91,26 @@ private struct NextSetPanel: View {
                 Label("Record Set", systemImage: "checkmark")
             }
             .buttonStyle(.liftraPrimary)
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        // 文字が大きいと種目名が数文字で切れるため、何セット目かを下の行に回す。
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.s) { chip; name }
+                progress
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            HStack(spacing: Spacing.s) {
+                chip
+                name
+                Spacer()
+                progress
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -188,6 +197,7 @@ private struct ValueStepper: View {
 private struct RestPanel: View {
     let rest: RestTimer
     let next: NextSet?
+    let previous: WorkoutSet?
     let now: Date
     let onExtend: () -> Void
     let onSkip: () -> Void
@@ -240,6 +250,7 @@ private struct RestPanel: View {
                     .font(.footnote)
                     .foregroundStyle(Color.liftraSecondaryText)
                     .lineLimit(2)
+                PreviousLine(set: previous)
             }
         }
     }
@@ -294,5 +305,20 @@ private extension View {
         foregroundStyle(Color.primary)
             .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+    }
+}
+
+/// 前回の同じセット。表の「前回」列に目を移さずに済むよう、下部バーにも出す。
+private struct PreviousLine: View {
+    let set: WorkoutSet?
+
+    var body: some View {
+        if let set, let weight = set.weightKg, let reps = set.reps {
+            Text("Last time: \(SetMessages.weightText(weight)) kg × \(reps) reps")
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(Color.liftraSecondaryText)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
