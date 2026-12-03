@@ -17,6 +17,13 @@ struct HomeView: View {
                     if let summary = viewModel.summary {
                         WeeklySummaryCard(summary: summary) { goal in Task { await viewModel.setWeeklyGoal(goal) } }
                     }
+                    if let muscleMap = viewModel.muscleMap {
+                        MuscleMapSection(
+                            summary: muscleMap,
+                            onPeriodChange: { period in Task { await viewModel.setMuscleMapPeriod(period) } },
+                            onTargetChange: { target in Task { await viewModel.setWeeklySetTarget(target) } }
+                        )
+                    }
                     setUpSplitCard
                     lastWorkoutSection
                 }

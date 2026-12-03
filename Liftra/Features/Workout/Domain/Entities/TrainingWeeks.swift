@@ -41,12 +41,6 @@ enum TrainingWeeks {
         return weeks
     }
 
-    /// 期間の週数。週平均の分母に使うので、端数は切り上げて最低1にする。
-    static func weekCount(from: Date, to: Date, calendar: Calendar) -> Int {
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: from), to: calendar.startOfDay(for: to)).day ?? 0
-        return max(1, Int((Double(days) / 7).rounded(.up)))
-    }
-
     private static func previousWeek(of week: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .weekOfYear, value: -1, to: week) ?? week
     }

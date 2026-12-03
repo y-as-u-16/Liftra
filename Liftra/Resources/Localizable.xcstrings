@@ -2827,16 +2827,6 @@
         }
       }
     },
-    "Weekly average over the selected period.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選んだ期間の1週間あたりの平均です。"
-          }
-        }
-      }
-    },
     "Illustration license": {
       "localizations": {
         "ja": {
@@ -2933,6 +2923,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "自分の種目をここで追加できます。メニュー作りやトレーニングの記録でも選べます。"
+          }
+        }
+      }
+    },
+    "1W": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週"
+          }
+        }
+      }
+    },
+    "Last week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1週間"
+          }
+        }
+      }
+    },
+    "Last month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1か月"
+          }
+        }
+      }
+    },
+    "Last 3 months": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近3か月"
+          }
+        }
+      }
+    },
+    "Last year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1年"
+          }
+        }
+      }
+    },
+    "Weekly Sets Target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の目安セット数"
+          }
+        }
+      }
+    },
+    "%lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lldセット"
+          }
+        }
+      }
+    },
+    "Target: %lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 週%lldセット"
+          }
+        }
+      }
+    },
+    "Changes how many sets per muscle each week count as on target.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1部位あたり週何セットで目安達成とするかを変えます。"
+          }
+        }
+      }
+    },
+    "muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位が目安を達成"
+          }
+        }
+      }
+    },
+    "%lld of %lld muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld部位中%1$lld部位が目安を達成"
+          }
+        }
+      }
+    },
+    "Weekly average over the selected period. Primary muscle only.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ期間の1週間あたりの平均です。主働筋で集計しています。"
           }
         }
       }

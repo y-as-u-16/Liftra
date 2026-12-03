@@ -7,6 +7,7 @@ struct MuscleBodyFigure: View {
     let setsPerWeek: [MuscleGroup: Double]
     @Binding var selected: MuscleGroup?
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.muscleMapWeeklyTarget) private var target
 
     private static let dimmedOpacity = 0.45
 
@@ -41,7 +42,7 @@ struct MuscleBodyFigure: View {
             if let group = part.group, let selected, group != selected {
                 layer.opacity = Self.dimmedOpacity
             }
-            let style = BodyPartStyle(part.group.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0) } ?? .outline)
+            let style = BodyPartStyle(part.group.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) } ?? .outline)
             layer.fill(path, with: .color(style.fill))
             if style.isShaded {
                 // 左上を明るく右下を暗くして膨らみに見せる。段階の濃淡より目立たない強さに抑える。
@@ -66,7 +67,7 @@ private struct BodyPartStyle {
     enum Kind {
         /// 頭・手など、アプリの部位に当たらないパーツ。
         case outline
-        case muscle(setsPerWeek: Double)
+        case muscle(setsPerWeek: Double, target: Int)
     }
 
     let fill: Color
@@ -81,14 +82,14 @@ private struct BodyPartStyle {
             stroke = Color.liftraHairline
             lineWidth = 0.75
             isShaded = false
-        case .muscle(let sets) where MuscleVolumeLevel(setsPerWeek: sets) == .untrained:
+        case .muscle(let sets, let target) where MuscleVolumeLevel(setsPerWeek: sets, target: target) == .untrained:
             // 塗らずに輪郭だけ出す。濃さだけに頼らず「やっていない」と分かるように。
             fill = Color.liftraSurface
             stroke = Color.liftraTertiary
             lineWidth = 1
             isShaded = false
-        case .muscle(let sets):
-            fill = Self.muscleColor(progress: MuscleVolumeLevel.progress(setsPerWeek: sets))
+        case .muscle(let sets, let target):
+            fill = Self.muscleColor(progress: MuscleVolumeLevel.progress(setsPerWeek: sets, target: target))
             // 一番薄い塗りでも背景と見分けられるよう、輪郭は中間の灰色にする。
             stroke = Color.liftraTertiary
             lineWidth = 0.75
@@ -116,8 +117,36 @@ extension MuscleVolumeLevel {
     }
 }
 
+extension EnvironmentValues {
+    /// 図・部位ボタン・凡例が同じ目安で塗るよう、マップ全体に配る。
+    @Entry var muscleMapWeeklyTarget: Int = MuscleVolumeLevel.defaultWeeklyTargetSets
+}
+
+extension MuscleMapPeriod {
+    var title: LocalizedStringResource {
+        switch self {
+        case .oneWeek: "1W"
+        case .oneMonth: "1M"
+        case .threeMonths: "3M"
+        case .oneYear: "1Y"
+        }
+    }
+
+    var accessibilityTitle: LocalizedStringResource {
+        switch self {
+        case .oneWeek: "Last week"
+        case .oneMonth: "Last month"
+        case .threeMonths: "Last 3 months"
+        case .oneYear: "Last year"
+        }
+    }
+}
+
+/// ホームの筋肉マップ（Issue #33）。期間と目安はこの場で変える。この図にしか効かない設定なので、設定画面には置かない。
 struct MuscleMapSection: View {
-    let setsPerWeek: [MuscleGroup: Double]
+    let summary: MuscleMapSummary
+    let onPeriodChange: (MuscleMapPeriod) -> Void
+    let onTargetChange: (Int) -> Void
     @State private var selected: MuscleGroup?
     @State private var isShowingLicense = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -126,25 +155,24 @@ struct MuscleMapSection: View {
 
     private static let figureMaxHeight: CGFloat = 340
 
+    private var setsPerWeek: [MuscleGroup: Double] { summary.setsPerWeek }
+    private var target: Int { summary.weeklySetTarget }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline) {
-                    SectionLabel(title: "Muscle Map")
-                    Spacer()
-                    footnote
-                }
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    SectionLabel(title: "Muscle Map")
-                    footnote
-                }
+            HStack {
+                SectionLabel(title: "Muscle Map")
+                Spacer()
+                targetMenu
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
+                periodPicker
+                progressHeadline
                 figures
                 detail
                 legend
                 muscleButtons
-                Text("Weekly average over the selected period.")
+                Text("Weekly average over the selected period. Primary muscle only.")
                     .font(.caption)
                     .foregroundStyle(Color.liftraSecondaryText)
             }
@@ -155,15 +183,48 @@ struct MuscleMapSection: View {
                 .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget, alignment: .trailing)
                 .contentShape(Rectangle())
         }
+        .environment(\.muscleMapWeeklyTarget, target)
         .sheet(isPresented: $isShowingLicense) {
             BodyMapLicenseSheet()
         }
     }
 
-    private var footnote: some View {
-        Text("Primary muscle only")
-            .font(.caption)
-            .foregroundStyle(Color.liftraSecondaryText)
+    /// 頑張る量は人それぞれなので、色の濃さの基準になる目安を選べるようにする。
+    private var targetMenu: some View {
+        Menu {
+            Picker("Weekly Sets Target", selection: Binding(get: { target }, set: onTargetChange)) {
+                ForEach(Array(MuscleVolumeLevel.weeklyTargetRange), id: \.self) { sets in
+                    Text("\(sets) sets a week").tag(sets)
+                }
+            }
+        } label: {
+            Label("Target: \(target) sets a week", systemImage: "target")
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
+        }
+        .accessibilityHint(Text("Changes how many sets per muscle each week count as on target."))
+    }
+
+    private var periodPicker: some View {
+        Picker("Period", selection: Binding(get: { summary.period }, set: onPeriodChange)) {
+            ForEach(MuscleMapPeriod.allCases, id: \.self) { period in
+                Text(period.title)
+                    .accessibilityLabel(Text(period.accessibilityTitle))
+                    .tag(period)
+            }
+        }
+        .pickerStyle(.segmented)
+    }
+
+    private var progressHeadline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Text("\(summary.onTargetCount) / \(MuscleGroup.trainable.count)")
+                .font(.liftraNumber(.largeTitle, weight: .bold))
+            Text("muscles on target")
+                .foregroundStyle(Color.liftraSecondaryText)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(summary.onTargetCount) of \(MuscleGroup.trainable.count) muscles on target"))
     }
 
     private var figures: some View {
@@ -183,17 +244,17 @@ struct MuscleMapSection: View {
     }
 
     private var summaryText: Text {
-        let lacking = MuscleVolumeLevel.lacking(in: setsPerWeek)
+        let lacking = MuscleVolumeLevel.lacking(in: setsPerWeek, target: target)
         guard !lacking.isEmpty else { return Text("Every muscle is on target.") }
         let names = lacking.map { String(localized: $0.displayName) }.formatted(.list(type: .and))
-        return Text("Below \(Int(MuscleVolumeLevel.weeklyTargetSets)) sets a week: \(names)")
+        return Text("Below \(target) sets a week: \(names)")
     }
 
     @ViewBuilder
     private var detail: some View {
         if let selected {
             let sets = setsPerWeek[selected] ?? 0
-            Text("\(Text(selected.displayName).bold()): \(sets.formatted(.number.precision(.fractionLength(1)))) sets a week (target \(Int(MuscleVolumeLevel.weeklyTargetSets)))")
+            Text("\(Text(selected.displayName).bold()): \(sets.formatted(.number.precision(.fractionLength(1)))) sets a week (target \(target))")
                 .font(.subheadline.monospacedDigit())
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -263,9 +324,10 @@ struct MuscleMapSection: View {
 private struct LevelSwatch: View {
     let setsPerWeek: Double
     @ScaledMetric private var size: CGFloat = 10
+    @Environment(\.muscleMapWeeklyTarget) private var target
 
     var body: some View {
-        let style = BodyPartStyle(.muscle(setsPerWeek: setsPerWeek))
+        let style = BodyPartStyle(.muscle(setsPerWeek: setsPerWeek, target: target))
         Circle()
             .fill(style.fill)
             .overlay { Circle().stroke(style.stroke, lineWidth: 1) }
@@ -280,7 +342,8 @@ private struct MuscleButton: View {
     let isSelected: Bool
     let action: () -> Void
 
-    private var level: MuscleVolumeLevel { MuscleVolumeLevel(setsPerWeek: setsPerWeek) }
+    @Environment(\.muscleMapWeeklyTarget) private var target
+    private var level: MuscleVolumeLevel { MuscleVolumeLevel(setsPerWeek: setsPerWeek, target: target) }
     private var formattedSets: String { setsPerWeek.formatted(.number.precision(.fractionLength(1))) }
 
     var body: some View {

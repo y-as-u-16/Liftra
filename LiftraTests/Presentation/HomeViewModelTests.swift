@@ -32,6 +32,23 @@ struct HomeViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
+    @Test func ホームの筋肉マップは期間と目安を変えるとその値で出し直す() async throws {
+        let dependencies = try makeDependencies()
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        _ = try await dependencies.finishWorkout.execute()
+        let viewModel = HomeViewModel(dependencies: dependencies)
+        await viewModel.load()
+        #expect(viewModel.muscleMap?.period == .default)
+        #expect(viewModel.muscleMap?.setsPerWeek[.chest] != nil)
+
+        await viewModel.setMuscleMapPeriod(.oneYear)
+        await viewModel.setWeeklySetTarget(6)
+
+        #expect(viewModel.muscleMap?.period == .oneYear)
+        #expect(viewModel.muscleMap?.weeklySetTarget == 6)
+        #expect(await goals.muscleMapPeriod() == .oneYear)
+    }
+
     @Test func ホームの次のメニューは回す順番と記録から決まる() async throws {
         let dependencies = try makeDependencies()
         let upperA = try await dependencies.saveRoutine.execute(.fixture(name: "上半身A"))

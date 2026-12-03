@@ -10,6 +10,7 @@ final class HomeViewModel {
     private(set) var activeWorkout: Workout?
     private(set) var recentWorkouts: [Workout] = []
     private(set) var split: Split = .empty
+    private(set) var muscleMap: MuscleMapSummary?
     private(set) var isBusy = false
     var errorMessage: LocalizedStringResource?
 
@@ -36,6 +37,25 @@ final class HomeViewModel {
             summary = try await dependencies.getWeeklySummary.execute()
             recentWorkouts = try await dependencies.getRecentWorkouts.execute(limit: Self.recentLimit)
             split = try await dependencies.getSplit.execute()
+            muscleMap = try await dependencies.getMuscleMap.execute()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    func setMuscleMapPeriod(_ period: MuscleMapPeriod) async {
+        await dependencies.setMuscleMapPreferences.execute(period: period)
+        await reloadMuscleMap()
+    }
+
+    func setWeeklySetTarget(_ target: Int) async {
+        await dependencies.setMuscleMapPreferences.execute(weeklySetTarget: target)
+        await reloadMuscleMap()
+    }
+
+    private func reloadMuscleMap() async {
+        do {
+            muscleMap = try await dependencies.getMuscleMap.execute()
         } catch {
             errorMessage = ErrorMessages.message(for: error)
         }
