@@ -6,6 +6,8 @@ enum WorkoutRepositoryError: Error {
     case activeWorkoutReplaced
     /// 実施中が無いのに、実施中ではないトレーニングを新しく保存しようとした。
     case newWorkoutNotInProgress
+    /// 完了済みの修正で、ID や状態を変えようとした。
+    case completedWorkoutReplaced
 }
 
 // actor なので、Siri と画面からの書き込みは到着順に1件ずつ処理される（設計書 8.4）。
@@ -61,6 +63,44 @@ actor SwiftDataWorkoutRepository: WorkoutRepository {
     }
 
     private static let pageSize = 20
+
+    func completed(in interval: DateInterval) throws -> [Workout] {
+        let completed = Self.completedRaw
+        let (start, end) = (interval.start, interval.end)
+        let descriptor = FetchDescriptor<WorkoutModel>(
+            predicate: #Predicate { $0.statusRaw == completed && $0.startedAt >= start && $0.startedAt < end },
+            sortBy: [SortDescriptor(\.startedAt)]
+        )
+        return try modelContext.fetch(descriptor).map(WorkoutMapper.domain(from:))
+    }
+
+    func workout(id: UUID) throws -> Workout? {
+        try fetchModel(id: id).map(WorkoutMapper.domain(from:))
+    }
+
+    func updateCompleted(id: UUID, _ transform: @Sendable (Workout) throws -> Workout) throws -> Bool {
+        guard let model = try fetchModel(id: id), model.statusRaw == Self.completedRaw else { return false }
+        let updated = try transform(WorkoutMapper.domain(from: model))
+        guard updated.id == id, updated.status == .completed else {
+            throw WorkoutRepositoryError.completedWorkoutReplaced
+        }
+        WorkoutMapper.apply(updated, to: model, in: modelContext, now: Date())
+        try modelContext.saveOrRollback()
+        return true
+    }
+
+    func deleteCompleted(id: UUID) throws -> Bool {
+        guard let model = try fetchModel(id: id), model.statusRaw == Self.completedRaw else { return false }
+        modelContext.delete(model)
+        try modelContext.saveOrRollback()
+        return true
+    }
+
+    private func fetchModel(id: UUID) throws -> WorkoutModel? {
+        var descriptor = FetchDescriptor<WorkoutModel>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first
+    }
 
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)

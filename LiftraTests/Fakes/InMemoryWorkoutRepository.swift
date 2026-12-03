@@ -27,6 +27,32 @@ actor InMemoryWorkoutRepository: WorkoutRepository {
         }
     }
 
+    func completed(in interval: DateInterval) -> [Workout] {
+        completedNewestFirst()
+            .filter { $0.startedAt >= interval.start && $0.startedAt < interval.end }
+            .reversed()
+    }
+
+    func workout(id: UUID) -> Workout? {
+        workouts.first { $0.id == id }
+    }
+
+    func updateCompleted(id: UUID, _ transform: @Sendable (Workout) throws -> Workout) throws -> Bool {
+        guard let current = workout(id: id), current.status == .completed else { return false }
+        let updated = try transform(current)
+        guard updated.id == id, updated.status == .completed else {
+            throw WorkoutRepositoryError.completedWorkoutReplaced
+        }
+        workouts = workouts.map { $0.id == id ? updated : $0 }
+        return true
+    }
+
+    func deleteCompleted(id: UUID) -> Bool {
+        guard workout(id: id)?.status == .completed else { return false }
+        workouts.removeAll { $0.id == id }
+        return true
+    }
+
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)
     ) throws -> Result {
