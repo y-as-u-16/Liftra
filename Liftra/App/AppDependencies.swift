@@ -13,6 +13,7 @@ final class AppDependencies: Sendable {
     let getActiveWorkout: GetActiveWorkoutUseCase
     let getRecentWorkouts: GetRecentWorkoutsUseCase
     let getWeeklySummary: GetWeeklySummaryUseCase
+    let setWeeklyGoal: SetWeeklyGoalUseCase
     let getPreviousRecord: GetPreviousRecordUseCase
     let getExercises: GetExercisesUseCase
     let searchExercises: SearchExercisesUseCase
@@ -41,6 +42,7 @@ final class AppDependencies: Sendable {
         builtIns: any BuiltInExerciseSource = BundledExerciseCatalog(),
         languageCode: String = AppLanguage.currentCode,
         defaultWorkoutName: String = String(localized: "Workout"),
+        goals: any TrainingGoalRepository = UserDefaultsTrainingGoalRepository(),
         calendar: Calendar = .autoupdatingCurrent,
         now: @escaping @Sendable () -> Date = Date.init,
         onActiveWorkoutChanged: @escaping @Sendable (Workout?) async -> Void = { _ in },
@@ -77,7 +79,8 @@ final class AppDependencies: Sendable {
         undoLastSet = UndoLastSetUseCase(workouts: workouts)
         getActiveWorkout = GetActiveWorkoutUseCase(workouts: workouts)
         getRecentWorkouts = GetRecentWorkoutsUseCase(workouts: workouts)
-        getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, calendar: calendar, now: now)
+        getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, goals: goals, calendar: calendar, now: now)
+        setWeeklyGoal = SetWeeklyGoalUseCase(goals: goals)
         getPreviousRecord = GetPreviousRecordUseCase(workouts: workouts)
         getExercises = GetExercisesUseCase(repository: exercises)
         searchExercises = SearchExercisesUseCase(repository: exercises)

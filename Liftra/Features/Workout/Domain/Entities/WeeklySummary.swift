@@ -3,6 +3,7 @@ import Foundation
 /// ホーム画面の「今週 2 / 3 回」と曜日ごとの実施状況（設計書 3.2）。
 struct WeeklySummary: Equatable, Sendable {
     static let defaultGoal = 3
+    static let goalRange: ClosedRange<Int> = 1...7
 
     let workoutCount: Int
     let goal: Int

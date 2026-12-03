@@ -15,7 +15,7 @@ struct HomeView: View {
                     header
                     startCard
                     if let summary = viewModel.summary {
-                        WeeklySummaryCard(summary: summary)
+                        WeeklySummaryCard(summary: summary) { goal in Task { await viewModel.setWeeklyGoal(goal) } }
                     }
                     routinesSection
                     lastWorkoutSection
@@ -216,30 +216,53 @@ struct HomeView: View {
 
 private struct WeeklySummaryCard: View {
     let summary: WeeklySummary
+    let onGoalChange: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            SectionLabel(title: "This Week")
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                Text("\(summary.workoutCount) / \(summary.goal)")
-                    .font(.liftraNumber(.largeTitle, weight: .bold))
-                Text("Workouts")
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
             HStack {
-                ForEach(summary.weekdays, id: \.self) { weekday in
-                    WeekdayDot(
-                        weekday: weekday,
-                        isTrained: summary.trainedWeekdays.contains(weekday),
-                        isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
-                    )
-                    .frame(maxWidth: .infinity)
+                SectionLabel(title: "This Week")
+                Spacer()
+                goalMenu
+            }
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                    Text("\(summary.workoutCount) / \(summary.goal)")
+                        .font(.liftraNumber(.largeTitle, weight: .bold))
+                    Text("Workouts")
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
+                HStack {
+                    ForEach(summary.weekdays, id: \.self) { weekday in
+                        WeekdayDot(
+                            weekday: weekday,
+                            isTrained: summary.trainedWeekdays.contains(weekday),
+                            isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
+                        )
+                        .frame(maxWidth: .infinity)
+                    }
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
         }
         .liftraCard()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
+    }
+
+    /// 分割の数と週に行く回数は別物（2分割を週4回など）なので、目標は利用者が選ぶ。
+    private var goalMenu: some View {
+        Menu {
+            Picker("Weekly Goal", selection: Binding(get: { summary.goal }, set: onGoalChange)) {
+                ForEach(Array(WeeklySummary.goalRange), id: \.self) { goal in
+                    Text("\(goal) per week").tag(goal)
+                }
+            }
+        } label: {
+            Label("Goal: \(summary.goal) a week", systemImage: "target")
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: Layout.minTapTarget)
+        }
+        .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
 }
 

@@ -2606,6 +2606,46 @@
           }
         }
       }
+    },
+    "Weekly Goal": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の目標"
+          }
+        }
+      }
+    },
+    "%lld per week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lld回"
+          }
+        }
+      }
+    },
+    "Goal: %lld a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標 週%lld回"
+          }
+        }
+      }
+    },
+    "Changes how many workouts you aim for each week.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週間に何回トレーニングするかの目標を変えます。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

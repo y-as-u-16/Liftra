@@ -4,12 +4,15 @@ import Testing
 
 @MainActor
 struct HomeViewModelTests {
+    private let goals = InMemoryTrainingGoalRepository()
+
     private func makeDependencies() throws -> AppDependencies {
         AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
+            goals: goals,
             now: SteppingClock(start: Date()).now
         )
     }
@@ -27,6 +30,26 @@ struct HomeViewModelTests {
         #expect(viewModel.activeWorkout != nil)
         #expect(viewModel.recentWorkouts.count == 1)
         #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func 週の目標は分割の数とは別に決められる() async throws {
+        let viewModel = HomeViewModel(dependencies: try makeDependencies())
+        await viewModel.load()
+        #expect(viewModel.summary?.goal == WeeklySummary.defaultGoal)
+
+        await viewModel.setWeeklyGoal(4)
+
+        #expect(viewModel.summary?.goal == 4)
+        #expect(await goals.weeklyGoal() == 4)
+    }
+
+    @Test(arguments: [(0, 1), (8, 7)])
+    func 週の目標は1回から7回に収める(input: Int, expected: Int) async throws {
+        let viewModel = HomeViewModel(dependencies: try makeDependencies())
+
+        await viewModel.setWeeklyGoal(input)
+
+        #expect(viewModel.summary?.goal == expected)
     }
 
     @Test func 実施中が無ければ開始し二度目は同じトレーニングを返す() async throws {

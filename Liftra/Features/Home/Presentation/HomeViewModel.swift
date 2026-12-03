@@ -41,6 +41,15 @@ final class HomeViewModel {
         }
     }
 
+    func setWeeklyGoal(_ goal: Int) async {
+        await dependencies.setWeeklyGoal.execute(goal)
+        do {
+            summary = try await dependencies.getWeeklySummary.execute()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
     /// 分割法の1日分から始める。実施中があれば新しく始めず、それを再開する（設計書 8.1）。
     func start(_ routine: Routine) async -> Workout? {
         var result: Workout?
