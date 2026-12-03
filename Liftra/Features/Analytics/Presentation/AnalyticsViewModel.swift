@@ -55,10 +55,8 @@ final class AnalyticsViewModel {
         trainedExercises.first { $0.exerciseID == selectedExerciseID }
     }
 
-    var points: [ExerciseProgressPoint] {
-        guard let selectedExerciseID else { return [] }
-        return ExerciseProgress.points(for: selectedExerciseID, in: periodWorkouts)
-    }
+    /// グラフのドラッグ中は毎フレーム描き直されるので、種目か期間が変わったときだけ計算する。
+    private(set) var points: [ExerciseProgressPoint] = []
 
     /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを見る。
     var availableMetrics: [ProgressMetric] {
@@ -86,12 +84,19 @@ final class AnalyticsViewModel {
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: dependencies.now())).day
     }
 
+    /// 期間を素早く切り替えたとき、先に始めた読み込みが後から終わって別の期間の数字を出さないようにする。
+    private var latestLoadID = 0
+
     func load() async {
+        latestLoadID += 1
+        let loadID = latestLoadID
+        let period = period
         do {
             let now = dependencies.now()
             let calendar = dependencies.calendar
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
             let exercises = try await dependencies.getExercises.all()
+            guard loadID == latestLoadID else { return }
             let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
             let inPeriod = all.filter { $0.startedAt >= start }
             let groups = Dictionary(exercises.map { ($0.id, $0.muscleGroup) }, uniquingKeysWith: { first, _ in first })
@@ -111,8 +116,10 @@ final class AnalyticsViewModel {
             if selectedExerciseID == nil || selectedExercise == nil {
                 selectedExerciseID = trainedExercises.first?.exerciseID
             }
+            updatePoints()
             hasLoaded = true
         } catch {
+            guard loadID == latestLoadID else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
     }
@@ -124,5 +131,10 @@ final class AnalyticsViewModel {
 
     func selectExercise(_ id: UUID) {
         selectedExerciseID = id
+        updatePoints()
+    }
+
+    private func updatePoints() {
+        points = selectedExerciseID.map { ExerciseProgress.points(for: $0, in: periodWorkouts) } ?? []
     }
 }

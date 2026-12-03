@@ -28,33 +28,46 @@ final class HistoryViewModel {
         calendar.isDate(displayedMonth, equalTo: dependencies.now(), toGranularity: .month)
     }
 
-    var consecutiveWeeks: Int {
-        TrainingWeeks.consecutiveWeeks(of: allWorkoutDates, now: dependencies.now(), calendar: calendar)
-    }
+    private(set) var consecutiveWeeks = 0
 
     var totalWorkoutCount: Int { allWorkoutDates.count }
 
     /// 一覧に出すトレーニング。新しい順。
-    var listedWorkouts: [Workout] {
-        guard let month else { return [] }
-        let workouts = selectedDay.map { month.workouts(on: $0) }
-            ?? month.days.flatMap { month.workouts(on: $0) }
-        return workouts.reversed()
-    }
+    private(set) var listedWorkouts: [Workout] = []
+
+    /// 月送りを連打したとき、先に始めた読み込みが後から終わって表示を巻き戻さないようにする。
+    private var latestLoadID = 0
 
     func load() async {
+        latestLoadID += 1
+        let loadID = latestLoadID
+        let targetMonth = displayedMonth
         do {
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
+            guard loadID == latestLoadID else { return }
             allWorkoutDates = all.map(\.startedAt)
-            let built = TrainingMonth.make(containing: displayedMonth, workouts: all, calendar: calendar)
+            consecutiveWeeks = TrainingWeeks.consecutiveWeeks(of: allWorkoutDates, now: dependencies.now(), calendar: calendar)
+            let built = TrainingMonth.make(containing: targetMonth, workouts: all, calendar: calendar)
             month = built
             monthDuration = TrainingSummary.make(workouts: built.days.flatMap { built.workouts(on: $0) }) { _ in nil }.duration
             if let selectedDay, !built.interval.contains(selectedDay) {
                 self.selectedDay = nil
             }
+            updateListedWorkouts()
         } catch {
+            guard loadID == latestLoadID else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
+    }
+
+    private func updateListedWorkouts() {
+        guard let month else {
+            listedWorkouts = []
+            return
+        }
+        let workouts = selectedDay.map { month.workouts(on: $0) }
+            ?? month.days.flatMap { month.workouts(on: $0) }
+        listedWorkouts = workouts.reversed()
     }
 
     func showMonth(offset: Int) async {
@@ -73,5 +86,6 @@ final class HistoryViewModel {
     /// 同じ日をもう一度選ぶと、月全体の表示に戻す。
     func select(_ day: Date) {
         selectedDay = selectedDay.map { calendar.isDate($0, inSameDayAs: day) } == true ? nil : day
+        updateListedWorkouts()
     }
 }
