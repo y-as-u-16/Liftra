@@ -6,6 +6,7 @@ struct RootView: View {
 
     @State private var homeViewModel: HomeViewModel
     @State private var historyViewModel: HistoryViewModel
+    @State private var analyticsViewModel: AnalyticsViewModel
     // 画面を開いている間は同じ ViewModel を使う。描画のたびに作り直すと入力途中の値が消える。
     @State private var workoutViewModel: ActiveWorkoutViewModel?
     @State private var hasCheckedActiveWorkout = false
@@ -19,26 +20,30 @@ struct RootView: View {
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
+        _analyticsViewModel = State(initialValue: AnalyticsViewModel(dependencies: dependencies))
     }
 
     var body: some View {
         TabView {
             Tab("Home", systemImage: "house") {
-                HomeView(viewModel: homeViewModel) { openWorkout() }
+                HomeView(viewModel: homeViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh) { openWorkout() }
+                    .tint(Color.accentColor)
             }
             Tab("History", systemImage: "calendar") {
-                HistoryView(viewModel: historyViewModel)
+                HistoryView(viewModel: historyViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh)
+                    .tint(Color.accentColor)
             }
             Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis") {
-                ComingSoonView(title: "Analytics", systemImage: "chart.line.uptrend.xyaxis")
-            }
-            Tab("Settings", systemImage: "gearshape") {
-                ComingSoonView(title: "Settings", systemImage: "gearshape")
+                AnalyticsView(viewModel: analyticsViewModel)
+                    .tint(Color.accentColor)
             }
         }
+        // 選択中のタブだけ朱にする。中身は黒（AccentColor）に戻し、朱が画面に広がらないようにする。
+        .tint(Color.liftraVoiceText)
         // item で渡すと、閉じるアニメーションの間も中身が保たれ、一瞬空白が見えることがない。
         .fullScreenCover(item: $workoutViewModel, onDismiss: refresh) { viewModel in
             ActiveWorkoutView(viewModel: viewModel)
+                .tint(Color.accentColor)
         }
         // 設計書 3.3「アプリ強制終了後もトレーニングを復元可能」。起動時に実施中があれば開き直す。
         .task {
@@ -69,27 +74,15 @@ struct RootView: View {
         )
     }
 
+    private func makeDetailViewModel(_ id: UUID) -> WorkoutDetailViewModel {
+        WorkoutDetailViewModel(id: id, dependencies: dependencies)
+    }
+
     private func refresh() {
         Task {
             await homeViewModel.load()
             await historyViewModel.load()
-        }
-    }
-}
-
-private struct ComingSoonView: View {
-    let title: LocalizedStringResource
-    let systemImage: String
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView {
-                Label { Text(title) } icon: { Image(systemName: systemImage) }
-            } description: {
-                Text("Coming in a later phase.")
-            }
-            .background(Color.liftraBackground)
-            .navigationTitle(Text(title))
+            await analyticsViewModel.load()
         }
     }
 }
