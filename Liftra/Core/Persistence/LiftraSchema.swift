@@ -18,9 +18,21 @@ enum LiftraSchemaV1: VersionedSchema {
     }
 }
 
+/// 分割法を回す順番（SplitSlotModel）を足した版（Issue #27）。既存のモデルは変えていない。
+enum LiftraSchemaV2: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        LiftraSchemaV1.models + [SplitSlotModel.self]
+    }
+}
+
 enum LiftraMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [LiftraSchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
+    static var schemas: [any VersionedSchema.Type] { [LiftraSchemaV1.self, LiftraSchemaV2.self] }
+    // モデルを1つ足しただけなので軽量移行で足りる。順番の枠が無い間はメニューの並び順で回る。
+    static var stages: [MigrationStage] {
+        [.lightweight(fromVersion: LiftraSchemaV1.self, toVersion: LiftraSchemaV2.self)]
+    }
 }
 
 enum LiftraModelContainer {
@@ -28,7 +40,7 @@ enum LiftraModelContainer {
     static let storeFileName = "Liftra.store"
 
     static func make(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: LiftraSchemaV1.self)
+        let schema = Schema(versionedSchema: LiftraSchemaV2.self)
         let configuration: ModelConfiguration
         if inMemory {
             configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)

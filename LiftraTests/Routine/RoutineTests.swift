@@ -9,13 +9,72 @@ struct RoutineTests {
     private let legs = Routine.fixture(name: "脚", muscles: [.quadriceps], exercises: [(.squat, 4)], sortOrder: 2)
 
     @Test func 次の日は直前に行った日の次で最後の次は最初に戻る() {
-        let routines = [legs, chest, back]
+        let rotation = [chest.id, back.id, legs.id]
 
-        #expect(Routine.next(after: chest.id, in: routines) == back)
-        #expect(Routine.next(after: legs.id, in: routines) == chest)
-        #expect(Routine.next(after: nil, in: routines) == chest)
-        #expect(Routine.next(after: UUID(), in: routines) == chest)
-        #expect(Routine.next(after: nil, in: []) == nil)
+        #expect(SplitRotation.nextIndex(in: rotation, history: [chest.id]) == 1)
+        #expect(SplitRotation.nextIndex(in: rotation, history: [legs.id]) == 0)
+        #expect(SplitRotation.nextIndex(in: rotation, history: []) == 0)
+        #expect(SplitRotation.nextIndex(in: rotation, history: [UUID()]) == 0)
+        #expect(SplitRotation.nextIndex(in: [], history: [chest.id]) == nil)
+    }
+
+    @Test func 同じメニューが何度も出る順番でも記録の並びから位置を決める() {
+        let upperA = UUID(), lower = UUID(), upperB = UUID()
+        let rotation = [upperA, lower, upperB, lower]
+
+        // 新しい順。上半身A → 下半身 と来たら次は上半身B。
+        #expect(SplitRotation.nextIndex(in: rotation, history: [lower, upperA]) == 2)
+        #expect(SplitRotation.nextIndex(in: rotation, history: [lower, upperB]) == 0)
+        #expect(SplitRotation.nextIndex(in: rotation, history: [upperB, lower, upperA]) == 3)
+        // 下半身だけでは決まらないので、順番の前のほうを選ぶ。
+        #expect(SplitRotation.nextIndex(in: rotation, history: [lower]) == 2)
+        // 順番に無い記録（自由なトレーニングや消したメニュー）は飛ばす。
+        #expect(SplitRotation.nextIndex(in: rotation, history: [UUID(), lower, UUID(), upperB]) == 0)
+    }
+
+    @Test func 回す順番を変えたあとは新しい順番で次の日を決める() async throws {
+        let upperA = Routine.fixture(name: "上半身A", sortOrder: 0)
+        let lower = Routine.fixture(name: "下半身", sortOrder: 1)
+        let upperB = Routine.fixture(name: "上半身B", sortOrder: 2)
+        let routines = InMemoryRoutineRepository(routines: [upperA, lower, upperB])
+        var first = Workout.fixture(startedAt: FixedClock.date, finished: true)
+        first.routineID = upperA.id
+        var second = Workout.fixture(startedAt: FixedClock.date.addingTimeInterval(86_400), finished: true)
+        second.routineID = lower.id
+        let workouts = InMemoryWorkoutRepository(workouts: [first, second])
+
+        try await SaveRotationUseCase(routines: routines).execute([upperA.id, lower.id, upperB.id, lower.id, UUID()])
+        let split = try await GetSplitUseCase(routines: routines, workouts: workouts).execute()
+
+        #expect(split.rotation.map(\.name) == ["上半身A", "下半身", "上半身B", "下半身"])
+        #expect(split.nextIndex == 2)
+        #expect(split.next == upperB)
+        #expect(split.routines.count == 3)
+    }
+
+    @Test func 順番を決めていなければメニューの並びで回し消したメニューは順番から外れる() async throws {
+        let routines = InMemoryRoutineRepository(routines: [chest, back, legs])
+        let workouts = InMemoryWorkoutRepository(workouts: [])
+
+        let initial = try await GetSplitUseCase(routines: routines, workouts: workouts).execute()
+        #expect(initial.rotation == [chest, back, legs])
+        #expect(initial.next == chest)
+
+        try await SaveRotationUseCase(routines: routines).execute([chest.id, back.id, chest.id, legs.id])
+        try await DeleteRoutineUseCase(routines: routines).execute(id: chest.id)
+        let afterDelete = try await GetSplitUseCase(routines: routines, workouts: workouts).execute()
+
+        #expect(afterDelete.rotation.map(\.id) == [back.id, legs.id])
+    }
+
+    @Test func メニューが無ければ分割法は空になる() async throws {
+        let split = try await GetSplitUseCase(
+            routines: InMemoryRoutineRepository(),
+            workouts: InMemoryWorkoutRepository(workouts: [])
+        ).execute()
+
+        #expect(split == .empty)
+        #expect(split.next == nil)
     }
 
     @Test func 保存前に名前の空白を除き種目の並び順を振り直す() throws {
@@ -280,6 +339,28 @@ struct SwiftDataRoutineRepositoryTests {
         let all = try await repository.all()
         #expect(all.map(\.name) == ["胸の日", "背中"])
         #expect(all[0].exercises.map(\.exerciseID) == [Exercise.squat.id])
+    }
+
+    @Test func 回す順番は保存でき追加と削除とひな形に追従する() async throws {
+        let repository = try makeRepository()
+        let a = Routine.fixture(name: "A")
+        let b = Routine.fixture(name: "B")
+        try await repository.save(a)
+        try await repository.save(b)
+        #expect(try await repository.rotation() == [a.id, b.id])
+
+        try await repository.saveRotation([a.id, b.id, a.id])
+        let c = Routine.fixture(name: "C")
+        try await repository.save(c)
+        #expect(try await repository.rotation() == [a.id, b.id, a.id, c.id])
+
+        try await repository.delete(id: a.id)
+        #expect(try await repository.rotation() == [b.id, c.id])
+
+        try await repository.saveRotation([c.id, b.id, c.id])
+        try await repository.replaceAll(with: [Routine.fixture(name: "新", sortOrder: 0)])
+        let replaced = try await repository.all()
+        #expect(try await repository.rotation() == replaced.map(\.id))
     }
 
     @Test func 並べ替えと削除と置き換えができる() async throws {

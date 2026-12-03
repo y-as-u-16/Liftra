@@ -36,3 +36,18 @@ final class RoutineExerciseModel {
         self.id = id
     }
 }
+
+/// 分割法を回す順番の1枠（スキーマ V2、Issue #27）。同じメニューを何度でも置けるよう、メニューとは別に持つ。
+/// メニューを消しても枠が残らないよう、消すときにリポジトリで一緒に消す。
+@Model
+final class SplitSlotModel {
+    var id: UUID = UUID()
+    var routineID: UUID = UUID()
+    var sortOrder: Int = 0
+
+    init(id: UUID, routineID: UUID, sortOrder: Int) {
+        self.id = id
+        self.routineID = routineID
+        self.sortOrder = sortOrder
+    }
+}

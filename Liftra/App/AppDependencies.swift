@@ -26,6 +26,8 @@ final class AppDependencies: Sendable {
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
     let getNextRoutine: GetNextRoutineUseCase
+    let getSplit: GetSplitUseCase
+    let saveRotation: SaveRotationUseCase
     let restTimer: RestTimerUseCase
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
     let getWorkout: GetWorkoutUseCase
@@ -99,6 +101,8 @@ final class AppDependencies: Sendable {
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
         getNextRoutine = GetNextRoutineUseCase(routines: routines, workouts: workouts)
+        getSplit = GetSplitUseCase(routines: routines, workouts: workouts)
+        saveRotation = SaveRotationUseCase(routines: routines)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
         getWorkout = GetWorkoutUseCase(workouts: workouts)

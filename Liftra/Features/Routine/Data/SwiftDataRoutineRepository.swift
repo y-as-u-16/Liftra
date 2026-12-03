@@ -21,6 +21,11 @@ actor SwiftDataRoutineRepository: RoutineRepository {
             var appended = routine
             appended.sortOrder = (try fetchAll().map(\.sortOrder).max() ?? -1) + 1
             RoutineMapper.insert(appended, into: modelContext)
+            // 順番を決めてあるときだけ末尾に足す。決めていなければメニューの並びがそのまま順番になる。
+            let slots = try fetchSlots()
+            if !slots.isEmpty {
+                modelContext.insert(SplitSlotModel(id: UUID(), routineID: routine.id, sortOrder: slots.count))
+            }
         }
         try modelContext.saveOrRollback()
     }
@@ -28,6 +33,24 @@ actor SwiftDataRoutineRepository: RoutineRepository {
     func delete(id: UUID) throws {
         guard let model = try fetch(id: id) else { return }
         modelContext.delete(model)
+        let remaining = try fetchSlots().filter { slot in
+            guard slot.routineID == id else { return true }
+            modelContext.delete(slot)
+            return false
+        }
+        for (index, slot) in remaining.enumerated() {
+            slot.sortOrder = index
+        }
+        try modelContext.saveOrRollback()
+    }
+
+    func rotation() throws -> [UUID] {
+        let slots = try fetchSlots()
+        return slots.isEmpty ? try fetchAll().map(\.id) : slots.map(\.routineID)
+    }
+
+    func saveRotation(_ routineIDs: [UUID]) throws {
+        try replaceSlots(with: routineIDs)
         try modelContext.saveOrRollback()
     }
 
@@ -46,7 +69,21 @@ actor SwiftDataRoutineRepository: RoutineRepository {
         for routine in routines {
             RoutineMapper.insert(routine, into: modelContext)
         }
+        try replaceSlots(with: [])
         try modelContext.saveOrRollback()
+    }
+
+    private func replaceSlots(with routineIDs: [UUID]) throws {
+        for slot in try fetchSlots() {
+            modelContext.delete(slot)
+        }
+        for (index, routineID) in routineIDs.enumerated() {
+            modelContext.insert(SplitSlotModel(id: UUID(), routineID: routineID, sortOrder: index))
+        }
+    }
+
+    private func fetchSlots() throws -> [SplitSlotModel] {
+        try modelContext.fetch(FetchDescriptor<SplitSlotModel>(sortBy: [SortDescriptor(\.sortOrder)]))
     }
 
     private func fetchAll() throws -> [RoutineModel] {
