@@ -27,6 +27,8 @@ struct WorkoutBottomBar: View {
             NextSetPanel(
                 next: next,
                 previous: viewModel.previousOfNextSet,
+                suggestedWeight: viewModel.suggestedWeightForNextSet,
+                onApplySuggestion: { Task { await viewModel.applySuggestedWeight() } },
                 onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
                 onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
                 onRecord: { Task { await viewModel.recordNext() } }
@@ -72,6 +74,8 @@ struct RestEndFeedback: ViewModifier {
 private struct NextSetPanel: View {
     let next: NextSet
     let previous: WorkoutSet?
+    let suggestedWeight: Double?
+    let onApplySuggestion: () -> Void
     let onWeight: (Int) -> Void
     let onReps: (Int) -> Void
     let onRecord: () -> Void
@@ -80,7 +84,17 @@ private struct NextSetPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             header
-            PreviousLine(set: previous)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) {
+                    PreviousLine(set: previous)
+                    Spacer(minLength: 0)
+                    suggestionButton
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    PreviousLine(set: previous)
+                    suggestionButton
+                }
+            }
             // 文字が大きいと横に並べた −／＋ が押せないほど縮むため、2段に分ける。
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.s) { steppers }
@@ -91,6 +105,22 @@ private struct NextSetPanel: View {
                 Label("Record Set", systemImage: "checkmark")
             }
             .buttonStyle(.liftraPrimary)
+        }
+    }
+
+    @ViewBuilder
+    private var suggestionButton: some View {
+        if let suggestedWeight {
+            Button(action: onApplySuggestion) {
+                Label("Try \(SetMessages.weightText(suggestedWeight)) kg", systemImage: "arrow.up.right")
+                    .font(.footnote.weight(.semibold))
+                    .padding(.horizontal, Spacing.m)
+                    .frame(minHeight: Layout.minTapTarget)
+                    .background(Color.liftraSurfaceSunken, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("You hit every target last time. Sets the remaining sets to this weight."))
         }
     }
 

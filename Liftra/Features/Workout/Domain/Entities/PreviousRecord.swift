@@ -24,4 +24,14 @@ struct PreviousRecord: Equatable, Sendable {
         guard ordinal >= 0, let last = candidates.last else { return nil }
         return ordinal < candidates.count ? candidates[ordinal] : last
     }
+
+    /// 本番セットがすべて目標回数に届いていたら、最も重いセットに刻みを足した重量（Issue #45）。
+    /// 目標回数が無ければ1セット目の回数を目標とみなす。後半で回数が落ちた日は上げない。
+    func suggestedNextWeight(targetReps: Int?, stepKg: Double) -> Double? {
+        let working = sets.filter { $0.setType != .warmup }
+        guard let target = targetReps ?? working.first?.reps, target > 0,
+              !working.isEmpty, working.allSatisfy({ ($0.reps ?? 0) >= target }),
+              let heaviest = working.compactMap(\.weightKg).max(), heaviest > 0 else { return nil }
+        return min(heaviest + stepKg, SetInput.weightRange.upperBound)
+    }
 }

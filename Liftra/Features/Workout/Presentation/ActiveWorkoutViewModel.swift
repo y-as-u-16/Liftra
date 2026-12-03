@@ -11,6 +11,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     private var archived: [Exercise] = []
     private(set) var previousRecords: [UUID: PreviousRecord] = [:]
     private(set) var targetMuscles: [MuscleGroup] = []
+    private var routineTargetReps: [UUID: Int] = [:]
     private(set) var isBusy = false
     private(set) var isFinished = false
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
@@ -101,8 +102,13 @@ final class ActiveWorkoutViewModel: Identifiable {
             workout = try await dependencies.getActiveWorkout.execute()
             catalog = try await dependencies.getExercises.all()
             archived = try await dependencies.getExercises.archived()
-            if let routineID = workout?.routineID {
-                targetMuscles = try await dependencies.getRoutines.execute().first { $0.id == routineID }?.targetMuscles ?? []
+            if let routineID = workout?.routineID,
+               let routine = try await dependencies.getRoutines.execute().first(where: { $0.id == routineID }) {
+                targetMuscles = routine.targetMuscles
+                routineTargetReps = Dictionary(
+                    routine.exercises.compactMap { planned in planned.targetReps.map { (planned.exerciseID, $0) } },
+                    uniquingKeysWith: { first, _ in first }
+                )
             }
             for exercise in workout?.exercises ?? [] {
                 try await loadPreviousRecord(for: exercise.exerciseID)
@@ -197,6 +203,30 @@ final class ActiveWorkoutViewModel: Identifiable {
             let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
             let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
             await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
+        }
+    }
+
+    /// 下部バーの「次は ○ kg」。次が本番セットで、前回の達成状況から上げられるときだけ出す（Issue #45）。
+    var suggestedWeightForNextSet: Double? {
+        guard let next = workout?.nextSet?.set, next.setType != .warmup,
+              let exercise = exercises.first(where: { $0.sets.contains { $0.id == next.id } }),
+              let suggestion = previousRecords[exercise.exerciseID]?.suggestedNextWeight(
+                  targetReps: routineTargetReps[exercise.exerciseID],
+                  stepKg: Self.weightStepKg
+              ),
+              (next.weightKg ?? 0) < suggestion else { return nil }
+        return suggestion
+    }
+
+    /// 提案の重量を、その種目のまだ終えていない本番セットに入れる。重いセットを組んでいたら下げない。
+    func applySuggestedWeight() async {
+        await enqueueStep { [self] in
+            guard let suggestion = suggestedWeightForNextSet, let nextID = workout?.nextSet?.set.id,
+                  let exercise = exercises.first(where: { $0.sets.contains { $0.id == nextID } }) else { return }
+            let targets = exercise.sets.filter { $0.completedAt == nil && $0.setType != .warmup && ($0.weightKg ?? 0) < suggestion }
+            for set in targets {
+                await edit(.updateSet(setID: set.id, weightKg: suggestion, reps: set.reps))
+            }
         }
     }
 
