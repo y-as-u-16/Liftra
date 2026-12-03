@@ -1,21 +1,13 @@
 # Build & Test / ビルドとテスト
 #
-# Runs on every pull request to main and on direct pushes to main.
-# main への PR、および main への直接 push で実行する。
+# Runs on every pull request to main. Not on pushes to main: the ruleset requires
+# PR branches to be up to date, so the PR run already tested what lands (#48).
+# main への PR で実行する。main への push では走らせない。ルールセットでブランチを
+# 最新に保つ条件を課しているため、PR の実行がマージ後と同じ中身を確かめている（#48）。
 name: CI
 
 on:
   pull_request:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
-      - '.gitignore'
-      - '**/*.png'
-      - '**/*.jpg'
-      - '**/*.svg'
-  push:
     branches: [main]
     paths-ignore:
       - '**/*.md'
