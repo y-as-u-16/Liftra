@@ -279,6 +279,7 @@ private struct ExerciseHeader: View {
     let onRemove: () -> Void
     let onRestChange: (Int) -> Void
     @State private var isConfirmingRemove = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// 外すと記録済みのセットも消えるので、記録があるときだけ確かめる。
     private func requestRemove() {
@@ -302,16 +303,18 @@ private struct ExerciseHeader: View {
                             .font(.footnote)
                             .foregroundStyle(Color.liftraSecondaryText)
                     }
-                    if let note = catalogEntry?.note {
-                        Label(note, systemImage: "note.text")
-                            .font(.footnote)
-                            .foregroundStyle(Color.primary)
-                            .lineLimit(3)
-                            .accessibilityLabel(Text("Note: \(note)"))
-                    }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
+                // 見出しの読み上げを長くしないよう、メモは見出しのまとまりの外に置く。
+                if let note = catalogEntry?.note {
+                    Label(note, systemImage: "note.text")
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("Note: \(note)"))
+                }
                 restMenu
             }
             .textCase(nil)
@@ -334,7 +337,7 @@ private struct ExerciseHeader: View {
             }
             .accessibilityLabel(Text("Exercise options"))
             .confirmationDialog("Remove this exercise?", isPresented: $isConfirmingRemove, titleVisibility: .visible) {
-                Button("Remove", role: .destructive, action: onRemove)
+                Button("Remove with Logged Sets", role: .destructive, action: onRemove)
             } message: {
                 Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
             }

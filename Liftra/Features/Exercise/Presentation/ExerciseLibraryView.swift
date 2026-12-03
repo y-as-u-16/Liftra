@@ -136,6 +136,7 @@ struct ExerciseDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
     @State private var noteText = ""
+    @FocusState private var isEditingNote: Bool
 
     var body: some View {
         NavigationStack {
@@ -174,11 +175,17 @@ struct ExerciseDetailView: View {
                 }
                 .padding()
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                }
+                // 複数行の欄では Return が改行になり、キーボードを閉じる手段が無いため。
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Hide Keyboard") { isEditingNote = false }
                 }
             }
         }
@@ -194,16 +201,37 @@ struct ExerciseDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text("Note")
                 .font(.subheadline.weight(.semibold))
+                .accessibilityHidden(true)
             TextField("Seat height, grip width…", text: $noteText, axis: .vertical)
                 .lineLimit(2...5)
+                .focused($isEditingNote)
                 .padding(Spacing.m)
                 .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .contentShape(Rectangle())
+                .onTapGesture { isEditingNote = true }
+                .accessibilityLabel(Text("Note"))
                 .onChange(of: noteText) { _, newValue in
-                    if newValue.count > Exercise.maxNoteLength {
-                        noteText = String(newValue.prefix(Exercise.maxNoteLength))
-                    }
+                    guard newValue.count > Exercise.maxNoteLength else { return }
+                    noteText = String(newValue.prefix(Exercise.maxNoteLength))
+                    AccessibilityNotification.Announcement(String(localized: "The note is at its limit.")).post()
                 }
+            HStack(alignment: .firstTextBaseline) {
+                Text("Saved when you close this screen.")
+                Spacer()
+                if remainingNoteCharacters <= Self.remainingCountThreshold {
+                    Text("\(remainingNoteCharacters) left")
+                        .monospacedDigit()
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(Color.liftraSecondaryText)
         }
+    }
+
+    private static let remainingCountThreshold = 20
+
+    private var remainingNoteCharacters: Int {
+        max(Exercise.maxNoteLength - noteText.count, 0)
     }
 }
 
