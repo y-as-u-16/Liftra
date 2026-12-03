@@ -98,7 +98,7 @@ struct ActiveWorkoutView: View {
                     label: label(for: set, at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
                     focus: $focusedField,
-                    onToggleWarmup: { Task { await viewModel.toggleWarmup(set) } },
+                    onToggleWarmup: { Task { await viewModel.setType(set.setType == .warmup ? .normal : .warmup, of: set) } },
                     onComplete: { weight, reps in Task { await viewModel.complete(set, weightText: weight, repsText: reps) } },
                     onUncomplete: { Task { await viewModel.uncomplete(set) } },
                     onCommit: { weight, reps in Task { await viewModel.updateValues(set, weightText: weight, repsText: reps) } }

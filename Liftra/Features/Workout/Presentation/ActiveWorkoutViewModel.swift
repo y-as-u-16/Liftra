@@ -125,8 +125,8 @@ final class ActiveWorkoutViewModel: Identifiable {
         await edit(.addSet(workoutExerciseID: exercise.id))
     }
 
-    func toggleWarmup(_ set: WorkoutSet) async {
-        await edit(.toggleWarmup(setID: set.id))
+    func setType(_ type: SetType, of set: WorkoutSet) async {
+        await edit(.setType(setID: set.id, type: type))
     }
 
     func remove(_ set: WorkoutSet) async {

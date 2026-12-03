@@ -142,6 +142,7 @@ extension Workout {
             filled.source = input.source
             updated.exercises[index].sets[plannedIndex] = filled
             set = filled
+            updated = updated.carryingForward(weightKg: input.weightKg, from: sets[plannedIndex])
         } else {
             set = WorkoutSet(
                 id: UUID(),
