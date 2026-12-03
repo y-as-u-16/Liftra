@@ -148,7 +148,7 @@ private struct SetDetailRow: View {
 
     private var estimateText: String {
         guard set.isWorkingSet, let estimate = set.estimatedOneRepMaxKg else { return "—" }
-        return "1RM \(WorkoutFormat.weight(estimate))"
+        return "1RM \(WorkoutFormat.estimate(estimate))"
     }
 
     /// 一番伝わりやすい1つだけを出す。重量 > 推定1RM > 回数の順。

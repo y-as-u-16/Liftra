@@ -108,7 +108,7 @@ struct RoutineRow: View {
                     .foregroundStyle(Color.liftraOnPrimary)
                     .padding(.horizontal, Spacing.s)
                     .padding(.vertical, Spacing.xs)
-                    .background(Color.accentColor, in: Capsule())
+                    .background(Color.liftraInk, in: Capsule())
             }
         }
         .contentShape(Rectangle())

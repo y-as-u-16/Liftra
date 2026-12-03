@@ -45,7 +45,7 @@ struct InkButtonStyle: ButtonStyle {
             .foregroundStyle(Color.liftraOnPrimary)
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
-            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .background(Color.liftraInk, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(Rectangle())
     }
@@ -81,7 +81,7 @@ struct PersonalRecordBadge: View {
             .foregroundStyle(Color.liftraOnPrimary)
             .padding(.horizontal, Spacing.s)
             .padding(.vertical, 2)
-            .background(Color.accentColor, in: Capsule())
+            .background(Color.liftraInk, in: Capsule())
     }
 }
 

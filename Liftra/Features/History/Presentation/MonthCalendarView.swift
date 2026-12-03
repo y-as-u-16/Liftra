@@ -65,7 +65,7 @@ private struct DayCell: View {
                     .frame(maxWidth: .infinity, minHeight: height)
                     .background {
                         Circle()
-                            .fill(isTrained ? Color.accentColor : Color.clear)
+                            .fill(isTrained ? Color.liftraInk : Color.clear)
                             .padding(isToday ? 5 : 2)
                     }
                     .overlay {
@@ -76,7 +76,7 @@ private struct DayCell: View {
                     .overlay {
                         if isSelected {
                             RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                                .strokeBorder(Color.accentColor, lineWidth: 2)
+                                .strokeBorder(Color.liftraInk, lineWidth: 2)
                         }
                     }
                 if workoutCount > 1 {
@@ -84,8 +84,8 @@ private struct DayCell: View {
                         .font(.caption2.weight(.bold).monospacedDigit())
                         .padding(.horizontal, 4)
                         .background(Color.liftraSurface, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.accentColor, lineWidth: 1))
-                        .foregroundStyle(Color.accentColor)
+                        .overlay(Capsule().strokeBorder(Color.liftraInk, lineWidth: 1))
+                        .foregroundStyle(Color.liftraInk)
                 }
             }
             .contentShape(Rectangle())

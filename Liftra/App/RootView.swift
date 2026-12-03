@@ -27,15 +27,15 @@ struct RootView: View {
         TabView {
             Tab("Home", systemImage: "house") {
                 HomeView(viewModel: homeViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh) { openWorkout() }
-                    .tint(Color.accentColor)
+                    .tint(Color.liftraInk)
             }
             Tab("History", systemImage: "calendar") {
                 HistoryView(viewModel: historyViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh)
-                    .tint(Color.accentColor)
+                    .tint(Color.liftraInk)
             }
             Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis") {
                 AnalyticsView(viewModel: analyticsViewModel)
-                    .tint(Color.accentColor)
+                    .tint(Color.liftraInk)
             }
         }
         // 選択中のタブだけ朱にする。中身は黒（AccentColor）に戻し、朱が画面に広がらないようにする。
@@ -43,7 +43,7 @@ struct RootView: View {
         // item で渡すと、閉じるアニメーションの間も中身が保たれ、一瞬空白が見えることがない。
         .fullScreenCover(item: $workoutViewModel, onDismiss: refresh) { viewModel in
             ActiveWorkoutView(viewModel: viewModel)
-                .tint(Color.accentColor)
+                .tint(Color.liftraInk)
         }
         // 設計書 3.3「アプリ強制終了後もトレーニングを復元可能」。起動時に実施中があれば開き直す。
         .task {

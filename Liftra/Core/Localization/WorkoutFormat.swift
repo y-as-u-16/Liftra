@@ -10,6 +10,11 @@ enum WorkoutFormat {
     }
 
     static func weight(_ kg: Double) -> String {
+        kg.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    /// 推定 1RM は計算値なので、2桁まで出すと実際以上に正確に見える。
+    static func estimate(_ kg: Double) -> String {
         kg.formatted(.number.precision(.fractionLength(0...1)))
     }
 

@@ -13,7 +13,7 @@ struct HistoryView: View {
                     if let month = viewModel.month {
                         calendarCard(month)
                         MonthSummaryView(viewModel: viewModel, month: month)
-                        workoutList
+                        workoutList(month)
                     }
                 }
                 .padding(.horizontal, Spacing.l)
@@ -70,14 +70,13 @@ struct HistoryView: View {
         .accessibilityLabel(Text(label))
     }
 
-    @ViewBuilder
-    private var workoutList: some View {
+    private func workoutList(_ month: TrainingMonth) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack {
                 if let day = viewModel.selectedDay {
                     SectionLabel(title: "\(day.formatted(.dateTime.month(.abbreviated).day().weekday(.abbreviated)))")
                 } else {
-                    SectionLabel(title: "This Month")
+                    SectionLabel(title: "Workouts in \(month.interval.start.formatted(.dateTime.month(.wide)))")
                 }
             }
             if viewModel.listedWorkouts.isEmpty {
@@ -94,6 +93,7 @@ struct HistoryView: View {
                                     .font(.footnote.weight(.semibold))
                                     .foregroundStyle(Color.liftraTertiary)
                             }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         if workout.id != viewModel.listedWorkouts.last?.id {

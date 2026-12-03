@@ -54,7 +54,7 @@ struct RestBar: View {
                 .foregroundStyle(Color.liftraOnPrimary)
                 .padding(.horizontal, Spacing.m)
                 .frame(minWidth: 64, minHeight: Layout.minTapTarget)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .background(Color.liftraInk, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .accessibilityLabel(Text("Skip rest"))
         }
         .buttonStyle(.plain)

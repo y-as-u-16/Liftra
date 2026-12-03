@@ -75,7 +75,11 @@ extension ProgressMetric {
     }
 
     func format(_ value: Double) -> String {
-        self == .maxReps ? "\(Int(value))" : WorkoutFormat.weight(value)
+        switch self {
+        case .maxReps: "\(Int(value))"
+        case .estimatedOneRepMax: WorkoutFormat.estimate(value)
+        case .maxWeight: WorkoutFormat.weight(value)
+        }
     }
 }
 
@@ -112,7 +116,7 @@ private struct SummaryGrid: View {
                     .foregroundStyle(Color.liftraSecondaryText)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .liftraCard()
         .accessibilityElement(children: .combine)
     }
@@ -161,7 +165,7 @@ private struct ProgressSection: View {
                         .foregroundStyle(isSelected ? Color.liftraOnPrimary : Color.primary)
                         .padding(.horizontal, Spacing.m)
                         .frame(minHeight: 36)
-                        .background(isSelected ? Color.accentColor : Color.liftraSurfaceSunken, in: Capsule())
+                        .background(isSelected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -219,10 +223,10 @@ private struct ProgressSection: View {
         return Chart {
             ForEach(values, id: \.point.workoutID) { item in
                 LineMark(x: .value("Date", item.point.date), y: .value(metric.unit, item.value))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.liftraInk)
                     .interpolationMethod(.monotone)
                 PointMark(x: .value("Date", item.point.date), y: .value(metric.unit, item.value))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Color.liftraInk)
                     .symbolSize(item.value == best ? 120 : 30)
                     .accessibilityLabel(Text(item.point.date.formatted(.dateTime.month().day())))
                     .accessibilityValue(Text(verbatim: "\(metric.format(item.value)) \(metric.unit)"))
@@ -263,11 +267,17 @@ private struct WeeklyCountSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            SectionLabel(title: "Workouts per Week")
+            HStack(alignment: .firstTextBaseline) {
+                SectionLabel(title: "Workouts per Week")
+                Spacer()
+                Text("Goal \(goal)")
+                    .font(.caption)
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
             Chart {
                 ForEach(weeks, id: \.start) { week in
                     BarMark(x: .value("Week", week.start, unit: .weekOfYear), y: .value("Workouts", week.count))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.liftraInk)
                         .annotation(position: .top) {
                             if week.count >= goal {
                                 Image(systemName: "checkmark")
@@ -280,11 +290,6 @@ private struct WeeklyCountSection: View {
                 RuleMark(y: .value("Goal", goal))
                     .foregroundStyle(Color.liftraTertiary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    .annotation(position: .top, alignment: .leading) {
-                        Text("Goal \(goal)")
-                            .font(.caption2)
-                            .foregroundStyle(Color.liftraSecondaryText)
-                    }
             }
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
             .frame(height: 140)
@@ -316,7 +321,7 @@ private struct MuscleGroupSection: View {
                             .minimumScaleFactor(0.7)
                         GeometryReader { proxy in
                             Capsule()
-                                .fill(Color.accentColor)
+                                .fill(Color.liftraInk)
                                 .frame(width: max(6, proxy.size.width * load.setsPerWeek / maxValue))
                         }
                         .frame(height: 10)

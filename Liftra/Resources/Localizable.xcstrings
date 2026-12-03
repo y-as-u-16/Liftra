@@ -1817,16 +1817,6 @@
         }
       }
     },
-    "This Month": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今月"
-          }
-        }
-      }
-    },
     "No workouts this month.": {
       "localizations": {
         "ja": {
@@ -2443,6 +2433,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "分割法の編集を開きます。"
+          }
+        }
+      }
+    },
+    "Workouts in %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のトレーニング"
           }
         }
       }

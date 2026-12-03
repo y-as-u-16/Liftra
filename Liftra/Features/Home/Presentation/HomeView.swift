@@ -205,6 +205,7 @@ struct HomeView: View {
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Color.liftraTertiary)
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .liftraCard()
@@ -254,7 +255,7 @@ private struct WeekdayDot: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(isToday ? Color.liftraVoiceText : Color.liftraSecondaryText)
             Circle()
-                .fill(isTrained ? Color.accentColor : Color.liftraHairline)
+                .fill(isTrained ? Color.liftraInk : Color.liftraHairline)
                 .frame(width: 12, height: 12)
                 .padding(3)
                 .overlay {
