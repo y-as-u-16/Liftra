@@ -21,7 +21,9 @@ final class AppDependencies: Sendable {
     let getExercises: GetExercisesUseCase
     let searchExercises: SearchExercisesUseCase
     let addCustomExercise: AddCustomExerciseUseCase
+    let archiveExercise: ArchiveExerciseUseCase
     let editWorkout: EditWorkoutUseCase
+    let setRestDuration: SetRestDurationUseCase
     let startWorkoutFromRoutine: StartWorkoutFromRoutineUseCase
     let getRoutines: GetRoutinesUseCase
     let saveRoutine: SaveRoutineUseCase
@@ -29,6 +31,7 @@ final class AppDependencies: Sendable {
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
     let getSplit: GetSplitUseCase
+    let setRotationEnabled: SetRotationEnabledUseCase
     let saveRotation: SaveRotationUseCase
     let restTimer: RestTimerUseCase
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
@@ -92,7 +95,9 @@ final class AppDependencies: Sendable {
         getExercises = GetExercisesUseCase(repository: exercises)
         searchExercises = SearchExercisesUseCase(repository: exercises)
         addCustomExercise = AddCustomExerciseUseCase(repository: exercises, languageCode: languageCode)
+        archiveExercise = ArchiveExerciseUseCase(repository: exercises)
         editWorkout = EditWorkoutUseCase(workouts: workouts, now: now)
+        setRestDuration = SetRestDurationUseCase(edit: editWorkout, exercises: exercises)
         startWorkoutFromRoutine = StartWorkoutFromRoutineUseCase(
             workouts: workouts,
             routines: routines,
@@ -105,7 +110,8 @@ final class AppDependencies: Sendable {
         deleteRoutine = DeleteRoutineUseCase(routines: routines)
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)
-        getSplit = GetSplitUseCase(routines: routines, workouts: workouts)
+        getSplit = GetSplitUseCase(routines: routines, workouts: workouts, goals: goals)
+        setRotationEnabled = SetRotationEnabledUseCase(goals: goals)
         saveRotation = SaveRotationUseCase(routines: routines)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)

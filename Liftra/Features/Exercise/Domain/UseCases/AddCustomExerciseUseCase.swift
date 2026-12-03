@@ -12,7 +12,8 @@ struct AddCustomExerciseUseCase: Sendable {
     }
 
     /// 部位を選ばずに作った種目は「その他」になり、筋肉マップには出ない。
-    func execute(name rawName: String, muscleGroup: MuscleGroup = .other) async throws -> Exercise {
+    /// 部位だけ選んだときは、その部位の代表の筋肉で数える。
+    func execute(name rawName: String, muscleGroup: MuscleGroup = .other, primaryMuscle: Muscle? = nil) async throws -> Exercise {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ExerciseError.emptyName }
         guard name.count <= Self.maxNameLength else { throw ExerciseError.nameTooLong }
@@ -23,6 +24,7 @@ struct AddCustomExerciseUseCase: Sendable {
             names: [languageCode: name],
             aliases: [],
             muscleGroup: muscleGroup,
+            primaryMuscle: primaryMuscle,
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。
