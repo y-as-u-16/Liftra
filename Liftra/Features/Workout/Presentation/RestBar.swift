@@ -47,7 +47,7 @@ struct RestBar: View {
                 .font(.headline.monospacedDigit())
                 .padding(.horizontal, Spacing.m)
                 .frame(minWidth: 64, minHeight: Layout.minTapTarget)
-                .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .accessibilityLabel(Text("+30 seconds"))
             Button("Skip", action: onSkip)
                 .font(.headline)

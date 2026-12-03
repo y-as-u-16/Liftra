@@ -190,7 +190,7 @@ private struct SetTableRow: View {
             Button(action: onToggleWarmup) {
                 Text(label)
                     .font(.liftraNumber(.body))
-                    .foregroundStyle(workoutSet.setType == .warmup ? Color.orange : Color.liftraSecondaryText)
+                    .foregroundStyle(workoutSet.setType == .warmup ? Color.liftraWarmup : Color.liftraSecondaryText)
                     .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
             }
             .buttonStyle(.plain)
