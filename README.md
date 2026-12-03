@@ -24,7 +24,8 @@ Swift 6 · SwiftUI · SwiftData · App Intents · Swift Testing
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layering rules enforced by CI / CI で検査する依存ルール |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Build, test, workflow, TestFlight delivery (CD), Siri verification checklist / ビルド・テスト・開発の流れ・TestFlight 配信・Siri 検証項目 |
 | [design/README.md](design/README.md) | App icon: concept, regeneration, constraints / アイコンの意図・再生成・制約 |
+| [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) | Third-party assets and their licenses / 同梱している第三者素材のライセンス |
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The muscle map illustration is based on third-party MIT-licensed data; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). / 筋肉マップの図は第三者の MIT ライセンスのデータを元にしています。
