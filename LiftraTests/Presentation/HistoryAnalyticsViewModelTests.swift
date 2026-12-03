@@ -23,6 +23,7 @@ struct HistoryAnalyticsViewModelTests {
     private func makeDependencies() throws -> AppDependencies {
         AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",

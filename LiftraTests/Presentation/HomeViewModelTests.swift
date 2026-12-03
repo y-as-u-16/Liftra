@@ -9,10 +9,10 @@ struct HomeViewModelTests {
     private func makeDependencies() throws -> AppDependencies {
         AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: goals,
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
-            goals: goals,
             now: SteppingClock(start: Date()).now
         )
     }
@@ -30,6 +30,38 @@ struct HomeViewModelTests {
         #expect(viewModel.activeWorkout != nil)
         #expect(viewModel.recentWorkouts.count == 1)
         #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func ホームの次のメニューは回す順番と記録から決まる() async throws {
+        let dependencies = try makeDependencies()
+        let upperA = try await dependencies.saveRoutine.execute(.fixture(name: "上半身A"))
+        let lower = try await dependencies.saveRoutine.execute(.fixture(name: "下半身", exercises: [(.squat, 3)]))
+        let upperB = try await dependencies.saveRoutine.execute(.fixture(name: "上半身B"))
+        try await dependencies.saveRotation.execute([upperA.id, lower.id, upperB.id, lower.id])
+        for routine in [upperA, lower] {
+            _ = try await dependencies.startWorkoutFromRoutine.execute(routineID: routine.id)
+            _ = try await dependencies.logSet.execute(exerciseID: routine.exercises[0].exerciseID, input: .fixture())
+            _ = try await dependencies.finishWorkout.execute()
+        }
+        let viewModel = HomeViewModel(dependencies: dependencies)
+
+        await viewModel.load()
+
+        #expect(viewModel.split.rotation.map(\.name) == ["上半身A", "下半身", "上半身B", "下半身"])
+        #expect(viewModel.split.nextIndex == 2)
+        #expect(viewModel.nextRoutine?.id == upperB.id)
+        #expect(viewModel.routines.count == 3)
+    }
+
+    @Test func ホームの行からそのメニューの編集を開ける() async throws {
+        let dependencies = try makeDependencies()
+        let lower = try await dependencies.saveRoutine.execute(.fixture(name: "下半身", exercises: [(.squat, 3)]))
+        let viewModel = HomeViewModel(dependencies: dependencies)
+
+        let editor = try #require(await viewModel.makeEditor(for: lower))
+
+        #expect(editor.draft.id == lower.id)
+        #expect(editor.catalog.contains { $0.id == Exercise.squat.id })
     }
 
     @Test func 週の目標は分割の数とは別に決められる() async throws {

@@ -169,6 +169,7 @@ struct WorkoutConcurrencyTests {
         let container = try LiftraModelContainer.make(inMemory: true)
         let dependencies = AppDependencies(
             container: container,
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
@@ -202,6 +203,7 @@ struct WorkoutConcurrencyTests {
     @Test func 取り消しを同時に実行しても同じセットを二重に消さない() async throws {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress]),
             languageCode: "ja",
             now: SteppingClock().now

@@ -21,7 +21,7 @@ struct AnalyticsView: View {
                     if viewModel.hasWorkouts {
                         SummaryGrid(summary: viewModel.summary)
                         ProgressSection(viewModel: viewModel)
-                        WeeklyCountSection(weeks: viewModel.weeks, goal: AnalyticsViewModel.weeklyGoal)
+                        WeeklyCountSection(weeks: viewModel.weeks, goal: viewModel.weeklyGoal)
                         MuscleGroupSection(loads: viewModel.muscleLoads)
                         RecentRecordsSection(records: viewModel.recentRecords)
                     } else if viewModel.hasLoaded {
