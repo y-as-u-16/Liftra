@@ -1,100 +1,102 @@
 import SwiftUI
 
-/// 1面分の全身図。絵は Canvas で描き、その上に部位ごとの透明なボタンを重ねてタップと VoiceOver を受ける。
+/// 1面分の全身図。絵は Canvas で描き、その上に部位ごとの透明なボタンを重ねてタップを受ける。
+/// 小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
 struct MuscleBodyFigure: View {
     let side: BodySide
     let setsPerWeek: [MuscleGroup: Double]
     @Binding var selected: MuscleGroup?
+    @Environment(\.colorSchemeContrast) private var contrast
 
-    private static let dimmedOpacity = 0.3
+    private static let dimmedOpacity = 0.45
 
     var body: some View {
         let figure = BodyMapFigure.of(side)
-        let readable = BodyMapFigure.firstAppearingGroups(on: side)
         ZStack {
             Canvas { context, size in
                 draw(figure, in: &context, size: size)
             }
-            .accessibilityHidden(true)
             ForEach(figure.layers) { layer in
-                hitTarget(layer, figure: figure, isReadable: readable.contains(layer.group))
+                let shape = BodyMapShape(figure: figure, path: layer.path)
+                Button {
+                    selected = selected == layer.group ? nil : layer.group
+                } label: {
+                    Color.clear
+                }
+                .buttonStyle(.plain)
+                .contentShape(shape)
             }
         }
         .aspectRatio(figure.bounds.width / figure.bounds.height, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 
     private func draw(_ figure: BodyMapFigure, in context: inout GraphicsContext, size: CGSize) {
         let transform = figure.transform(fitting: CGRect(origin: .zero, size: size))
+        let lineScale: CGFloat = contrast == .increased ? 1.6 : 1
+        var selectedOutline = Path()
         for part in figure.parts {
             let path = part.path.applying(transform)
             var layer = context
             if let group = part.group, let selected, group != selected {
                 layer.opacity = Self.dimmedOpacity
             }
-            let style = BodyPartStyle(level: part.group.map(level(of:)))
+            let style = BodyPartStyle(part.group.map { .muscle(level(of: $0)) } ?? .outline)
             layer.fill(path, with: .color(style.fill))
-            if part.group != nil {
-                // パーツごとに左上を明るく右下を暗くして、筋肉の膨らみに見せる。
+            if style.isShaded {
+                // 左上を明るく右下を暗くして膨らみに見せる。段階の濃淡より目立たない強さに抑える。
                 let box = path.boundingRect
                 layer.fill(path, with: .linearGradient(
-                    Gradient(colors: [.white.opacity(0.28), .white.opacity(0), .black.opacity(0.14)]),
+                    Gradient(colors: [.white.opacity(0.12), .white.opacity(0), .black.opacity(0.08)]),
                     startPoint: CGPoint(x: box.minX, y: box.minY),
                     endPoint: CGPoint(x: box.maxX, y: box.maxY)
                 ))
             }
-            layer.stroke(path, with: .color(style.stroke), lineWidth: style.lineWidth)
+            layer.stroke(path, with: .color(style.stroke), lineWidth: style.lineWidth * lineScale)
             if part.group != nil, part.group == selected {
-                layer.stroke(path, with: .color(Color.liftraInk), lineWidth: 1.5)
+                selectedOutline.addPath(path)
             }
         }
-    }
-
-    private func hitTarget(_ layer: BodyMapFigure.Layer, figure: BodyMapFigure, isReadable: Bool) -> some View {
-        let shape = BodyMapShape(figure: figure, path: layer.path)
-        let group = layer.group
-        return Button {
-            selected = selected == group ? nil : group
-        } label: {
-            Color.clear.contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .contentShape(shape)
-        .accessibilityLabel(Text(group.displayName))
-        .accessibilityValue(Text("\(formattedSets(group)) sets a week, \(Text(level(of: group).title))"))
-        .accessibilityAddTraits(selected == group ? .isSelected : [])
-        .accessibilityHidden(!isReadable)
+        // 隣のパーツに隠れないよう、選択の輪郭は全部描いた後に重ねる。
+        context.stroke(selectedOutline, with: .color(Color.liftraInk), lineWidth: 2 * lineScale)
     }
 
     private func level(of group: MuscleGroup) -> MuscleVolumeLevel {
         MuscleVolumeLevel(setsPerWeek: setsPerWeek[group] ?? 0)
     }
-
-    private func formattedSets(_ group: MuscleGroup) -> String {
-        (setsPerWeek[group] ?? 0).formatted(.number.precision(.fractionLength(1)))
-    }
 }
 
-/// 全身図のパーツの塗りと線。部位を持たないパーツは `level` が nil。
 private struct BodyPartStyle {
+    enum Kind {
+        /// 頭・手など、アプリの部位に当たらないパーツ。
+        case outline
+        case muscle(MuscleVolumeLevel)
+    }
+
     let fill: Color
     let stroke: Color
     let lineWidth: CGFloat
+    let isShaded: Bool
 
-    init(level: MuscleVolumeLevel?) {
-        switch level {
-        case nil:
+    init(_ kind: Kind) {
+        switch kind {
+        case .outline:
             fill = Color.liftraSurfaceSunken
             stroke = Color.liftraHairline
             lineWidth = 0.75
-        case .none?:
-            // 塗らずに輪郭だけ出す。色の濃さだけに頼らず「やっていない」と分かるように。
+            isShaded = false
+        case .muscle(.untrained):
+            // 塗らずに輪郭だけ出す。濃さだけに頼らず「やっていない」と分かるように。
             fill = Color.liftraSurface
             stroke = Color.liftraTertiary
             lineWidth = 1
-        case let level?:
+            isShaded = false
+        case .muscle(let level):
             fill = level.color
-            stroke = Color.liftraSurface
+            // 一番薄い段階でも背景と見分けられるよう、輪郭は中間の灰色にする。
+            stroke = Color.liftraTertiary
             lineWidth = 0.75
+            isShaded = true
         }
     }
 }
@@ -103,16 +105,16 @@ extension MuscleVolumeLevel {
     /// 黒＝やったこと（DesignTokens）に合わせ、やった量を黒の濃さで表す。
     var color: Color {
         switch self {
-        case .none: Color.liftraSurface
-        case .low: Color.liftraInk.opacity(0.25)
-        case .moderate: Color.liftraInk.opacity(0.55)
+        case .untrained: Color.liftraSurface
+        case .low: Color.liftraInk.opacity(0.3)
+        case .moderate: Color.liftraInk.opacity(0.62)
         case .enough: Color.liftraInk
         }
     }
 
     var title: LocalizedStringResource {
         switch self {
-        case .none: "Not trained"
+        case .untrained: "Not trained"
         case .low: "Low"
         case .moderate: "Getting there"
         case .enough: "On target"
@@ -120,40 +122,32 @@ extension MuscleVolumeLevel {
     }
 }
 
-/// 分析画面の全身図。前面と背面を並べ、叩いた部位の数字を下に出す。
 struct MuscleMapSection: View {
     let setsPerWeek: [MuscleGroup: Double]
     @State private var selected: MuscleGroup?
     @State private var isShowingLicense = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let figureMaxHeight: CGFloat = 340
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionLabel(title: "Muscle Map")
-                Spacer()
-                Text("Primary muscle only")
-                    .font(.caption)
-                    .foregroundStyle(Color.liftraSecondaryText)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    SectionLabel(title: "Muscle Map")
+                    Spacer()
+                    footnote
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    SectionLabel(title: "Muscle Map")
+                    footnote
+                }
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
-                HStack(alignment: .top, spacing: Spacing.m) {
-                    ForEach(BodySide.allCases, id: \.self) { side in
-                        VStack(spacing: Spacing.xs) {
-                            MuscleBodyFigure(side: side, setsPerWeek: setsPerWeek, selected: $selected)
-                                .frame(maxHeight: Self.figureMaxHeight)
-                            Text(side.title)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(Color.liftraSecondaryText)
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text("Body chart"))
+                figures
                 detail
                 legend
+                muscleButtons
                 Text("Weekly average over the selected period.")
                     .font(.caption)
                     .foregroundStyle(Color.liftraSecondaryText)
@@ -162,10 +156,33 @@ struct MuscleMapSection: View {
             Button("Illustration license") { isShowingLicense = true }
                 .font(.caption)
                 .foregroundStyle(Color.liftraSecondaryText)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget, alignment: .trailing)
+                .contentShape(Rectangle())
         }
         .sheet(isPresented: $isShowingLicense) {
             BodyMapLicenseSheet()
+        }
+    }
+
+    private var footnote: some View {
+        Text("Primary muscle only")
+            .font(.caption)
+            .foregroundStyle(Color.liftraSecondaryText)
+    }
+
+    private var figures: some View {
+        HStack(alignment: .top, spacing: Spacing.m) {
+            ForEach(BodySide.allCases, id: \.self) { side in
+                VStack(spacing: Spacing.xs) {
+                    MuscleBodyFigure(side: side, setsPerWeek: setsPerWeek, selected: $selected)
+                        .frame(maxHeight: Self.figureMaxHeight)
+                    Text(side.title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .accessibilityHidden(true)
+                }
+                .frame(maxWidth: .infinity)
+            }
         }
     }
 
@@ -208,11 +225,7 @@ struct MuscleMapSection: View {
     private var legendItems: some View {
         ForEach(MuscleVolumeLevel.allCases, id: \.self) { level in
             HStack(spacing: Spacing.xs) {
-                let style = BodyPartStyle(level: level)
-                Circle()
-                    .fill(style.fill)
-                    .overlay { Circle().stroke(style.stroke, lineWidth: 1) }
-                    .frame(width: 10, height: 10)
+                LevelSwatch(level: level)
                 Text(level.title)
                     .font(.caption)
                     .foregroundStyle(Color.liftraSecondaryText)
@@ -220,9 +233,82 @@ struct MuscleMapSection: View {
             }
         }
     }
+
+    private var muscleButtons: some View {
+        let columns = Array(
+            repeating: GridItem(.flexible(), spacing: Spacing.s),
+            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2
+        )
+        return LazyVGrid(columns: columns, spacing: Spacing.s) {
+            ForEach(MuscleGroup.trainable, id: \.self) { group in
+                MuscleButton(group: group, setsPerWeek: setsPerWeek[group] ?? 0, isSelected: selected == group) {
+                    selected = selected == group ? nil : group
+                }
+            }
+        }
+    }
 }
 
-/// 筋肉図の元データのライセンス全文。
+private struct LevelSwatch: View {
+    let level: MuscleVolumeLevel
+    @ScaledMetric private var size: CGFloat = 10
+
+    var body: some View {
+        let style = BodyPartStyle(.muscle(level))
+        Circle()
+            .fill(style.fill)
+            .overlay { Circle().stroke(style.stroke, lineWidth: 1) }
+            .frame(width: size, height: size)
+    }
+}
+
+/// 図の部位と同じ選択を、44pt 以上の大きさで行えるボタン。
+private struct MuscleButton: View {
+    let group: MuscleGroup
+    let setsPerWeek: Double
+    let isSelected: Bool
+    let action: () -> Void
+
+    private var level: MuscleVolumeLevel { MuscleVolumeLevel(setsPerWeek: setsPerWeek) }
+    private var formattedSets: String { setsPerWeek.formatted(.number.precision(.fractionLength(1))) }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.s) {
+                LevelSwatch(level: level)
+                Text(group.displayName)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.liftraInk)
+                Spacer(minLength: Spacing.xs)
+                Text(formattedSets)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(Color.liftraSecondaryText)
+            }
+            .padding(.horizontal, Spacing.s)
+            .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+            .background {
+                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                    .fill(isSelected ? Color.liftraSurfaceSunken : Color.clear)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
+                    .stroke(isSelected ? Color.liftraInk : Color.liftraHairline, lineWidth: isSelected ? 1.5 : 1)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(group.displayName))
+        .accessibilityValue(valueText)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var valueText: Text {
+        guard level != .untrained else { return Text(level.title) }
+        return Text("\(formattedSets) sets a week, \(Text(level.title))")
+    }
+}
+
 private struct BodyMapLicenseSheet: View {
     @Environment(\.dismiss) private var dismiss
 

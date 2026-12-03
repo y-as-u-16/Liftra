@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// 全身図の前面と背面。
 enum BodySide: CaseIterable {
     case front
     case back
@@ -76,16 +75,9 @@ struct BodyMapFigure {
         }
         layers = order.map { Layer(group: $0, path: merged[$0] ?? Path()) }
         bounds = parts.reduce(CGRect.null) { $0.union($1.path.boundingRect) }
+        assert(parts.count == paths.count, "筋肉図のデータに読めないパスがある")
     }
 
-    /// その面で初めて出てくる部位。VoiceOver で同じ部位を前面と背面で2回読ませないために使う。
-    static func firstAppearingGroups(on side: BodySide) -> Set<MuscleGroup> {
-        let earlier = BodySide.allCases.prefix { $0 != side }
-            .flatMap { of($0).layers.map(\.group) }
-        return Set(of(side).layers.map(\.group)).subtracting(earlier)
-    }
-
-    /// 元データの座標を、表示枠の中央に縦横比を保って収める変換。
     func transform(fitting rect: CGRect) -> CGAffineTransform {
         guard bounds.width > 0, bounds.height > 0 else { return .identity }
         let scale = min(rect.width / bounds.width, rect.height / bounds.height)
@@ -95,7 +87,6 @@ struct BodyMapFigure {
     }
 }
 
-/// 部位ひとつ分の図形。タップを受ける範囲に使う。
 struct BodyMapShape: Shape {
     let figure: BodyMapFigure
     let path: Path

@@ -4,8 +4,8 @@ import Testing
 
 struct MuscleVolumeLevelTests {
     @Test(arguments: [
-        (0.0, MuscleVolumeLevel.none),
-        (0.04, .none),
+        (0.0, MuscleVolumeLevel.untrained),
+        (0.04, .untrained),
         (0.3, .low),
         (4.94, .low),
         (4.96, .moderate),
@@ -14,9 +14,9 @@ struct MuscleVolumeLevelTests {
         (9.96, .enough),
         (10.0, .enough),
         (25.0, .enough),
-        (-1.0, .none),
-        (.nan, .none),
-        (.infinity, .none),
+        (-1.0, .untrained),
+        (.nan, .untrained),
+        (.infinity, .untrained),
     ])
     func 週のセット数を表示と同じ小数1桁で目安と比べて4段階にする(setsPerWeek: Double, expected: MuscleVolumeLevel) {
         #expect(MuscleVolumeLevel(setsPerWeek: setsPerWeek) == expected)
@@ -38,5 +38,4 @@ struct MuscleVolumeLevelTests {
         #expect(!lacking.contains(.chest))
         #expect(!lacking.contains(.other))
     }
-
 }

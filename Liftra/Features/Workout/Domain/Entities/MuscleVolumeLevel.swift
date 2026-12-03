@@ -3,7 +3,7 @@ import Foundation
 /// 部位ごとの1週間あたりのセット数が、目安にどれだけ届いているか（Issue #30）。
 /// 筋肥大の目安としてよく使われる「1部位あたり週10セット前後」を基準にする。
 enum MuscleVolumeLevel: Int, Comparable, CaseIterable, Sendable {
-    case none
+    case untrained
     case low
     case moderate
     case enough
@@ -12,9 +12,9 @@ enum MuscleVolumeLevel: Int, Comparable, CaseIterable, Sendable {
 
     /// 画面は小数1桁で出すので、判定も同じ桁に丸める。9.96 が「10.0」と出ながら足りない扱いにならないように。
     init(setsPerWeek: Double) {
-        guard setsPerWeek.isFinite else { self = .none; return }
+        guard setsPerWeek.isFinite else { self = .untrained; return }
         switch (setsPerWeek * 10).rounded() / 10 {
-        case ...0: self = .none
+        case ...0: self = .untrained
         case ..<(Self.weeklyTargetSets / 2): self = .low
         case ..<Self.weeklyTargetSets: self = .moderate
         default: self = .enough

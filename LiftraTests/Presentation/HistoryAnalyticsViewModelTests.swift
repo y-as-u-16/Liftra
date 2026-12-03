@@ -150,6 +150,20 @@ struct HistoryAnalyticsViewModelTests {
         #expect(viewModel.change == 10)
     }
 
+    @Test func 全身図に渡す週あたりのセット数は部位別の値と同じで期間を変えると変わる() async throws {
+        let (dependencies, _, _) = try await makeWeek()
+        let viewModel = AnalyticsViewModel(dependencies: dependencies)
+        await viewModel.load()
+        let threeMonths = viewModel.setsPerWeekByGroup
+
+        #expect(threeMonths == Dictionary(uniqueKeysWithValues: viewModel.muscleLoads.map { ($0.group, $0.setsPerWeek) }))
+        #expect(threeMonths[.chest] != nil)
+
+        await viewModel.select(period: .oneMonth)
+
+        #expect(viewModel.setsPerWeekByGroup[.chest] != threeMonths[.chest])
+    }
+
     @Test func 記録が無ければ分析は空の状態になる() async throws {
         let viewModel = AnalyticsViewModel(dependencies: try makeDependencies())
 

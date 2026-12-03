@@ -134,15 +134,18 @@ private struct Scanner {
             }
             while index < bytes.count, Self.isDigit(bytes[index]) { index += 1 }
         }
-        guard hasDigit, let value = Double(String(decoding: bytes[start..<index], as: UTF8.self)) else {
+        guard hasDigit, let value = Double(String(decoding: bytes[start..<index], as: UTF8.self)), value.isFinite else {
             throw SVGPathParser.Failure.unexpectedCharacter(start)
         }
         return CGFloat(value)
     }
 
     private mutating func skipSeparators() {
-        while index < bytes.count, [UInt8(ascii: " "), UInt8(ascii: ","), 0x09, 0x0A, 0x0D].contains(bytes[index]) {
-            index += 1
+        while index < bytes.count {
+            switch bytes[index] {
+            case 0x20, 0x2C, 0x09, 0x0A, 0x0D: index += 1
+            default: return
+            }
         }
     }
 
