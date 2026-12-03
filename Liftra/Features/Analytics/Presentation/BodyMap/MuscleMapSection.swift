@@ -41,7 +41,7 @@ struct MuscleBodyFigure: View {
             if let group = part.group, let selected, group != selected {
                 layer.opacity = Self.dimmedOpacity
             }
-            let style = BodyPartStyle(part.group.map { .muscle(level(of: $0)) } ?? .outline)
+            let style = BodyPartStyle(part.group.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0) } ?? .outline)
             layer.fill(path, with: .color(style.fill))
             if style.isShaded {
                 // 左上を明るく右下を暗くして膨らみに見せる。段階の濃淡より目立たない強さに抑える。
@@ -60,17 +60,13 @@ struct MuscleBodyFigure: View {
         // 隣のパーツに隠れないよう、選択の輪郭は全部描いた後に重ねる。
         context.stroke(selectedOutline, with: .color(Color.liftraInk), lineWidth: 2 * lineScale)
     }
-
-    private func level(of group: MuscleGroup) -> MuscleVolumeLevel {
-        MuscleVolumeLevel(setsPerWeek: setsPerWeek[group] ?? 0)
-    }
 }
 
 private struct BodyPartStyle {
     enum Kind {
         /// 頭・手など、アプリの部位に当たらないパーツ。
         case outline
-        case muscle(MuscleVolumeLevel)
+        case muscle(setsPerWeek: Double)
     }
 
     let fill: Color
@@ -85,33 +81,31 @@ private struct BodyPartStyle {
             stroke = Color.liftraHairline
             lineWidth = 0.75
             isShaded = false
-        case .muscle(.untrained):
+        case .muscle(let sets) where MuscleVolumeLevel(setsPerWeek: sets) == .untrained:
             // 塗らずに輪郭だけ出す。濃さだけに頼らず「やっていない」と分かるように。
             fill = Color.liftraSurface
             stroke = Color.liftraTertiary
             lineWidth = 1
             isShaded = false
-        case .muscle(let level):
-            fill = level.color
-            // 一番薄い段階でも背景と見分けられるよう、輪郭は中間の灰色にする。
+        case .muscle(let sets):
+            fill = Self.muscleColor(progress: MuscleVolumeLevel.progress(setsPerWeek: sets))
+            // 一番薄い塗りでも背景と見分けられるよう、輪郭は中間の灰色にする。
             stroke = Color.liftraTertiary
             lineWidth = 0.75
             isShaded = true
         }
     }
+
+    /// 多くやった部位ほど濃い赤にする。黒の濃淡だと灰色ばかりで差が見えにくく、朱は「いまのこと」に取ってあるため別の赤を使う。
+    /// 少しでもやった部位が未実施と見分けられるよう、薄い側の下限を設ける。
+    static func muscleColor(progress: Double) -> Color {
+        Color.liftraMuscle.opacity(minimumOpacity + (1 - minimumOpacity) * progress)
+    }
+
+    private static let minimumOpacity = 0.15
 }
 
 extension MuscleVolumeLevel {
-    /// 黒＝やったこと（DesignTokens）に合わせ、やった量を黒の濃さで表す。
-    var color: Color {
-        switch self {
-        case .untrained: Color.liftraSurface
-        case .low: Color.liftraInk.opacity(0.3)
-        case .moderate: Color.liftraInk.opacity(0.62)
-        case .enough: Color.liftraInk
-        }
-    }
-
     var title: LocalizedStringResource {
         switch self {
         case .untrained: "Not trained"
@@ -127,6 +121,8 @@ struct MuscleMapSection: View {
     @State private var selected: MuscleGroup?
     @State private var isShowingLicense = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric private var legendBarWidth: CGFloat = 72
+    @ScaledMetric private var legendBarHeight: CGFloat = 10
 
     private static let figureMaxHeight: CGFloat = 340
 
@@ -222,16 +218,31 @@ struct MuscleMapSection: View {
         .accessibilityHidden(true)
     }
 
+    @ViewBuilder
     private var legendItems: some View {
-        ForEach(MuscleVolumeLevel.allCases, id: \.self) { level in
-            HStack(spacing: Spacing.xs) {
-                LevelSwatch(level: level)
-                Text(level.title)
-                    .font(.caption)
-                    .foregroundStyle(Color.liftraSecondaryText)
-                    .fixedSize()
-            }
+        HStack(spacing: Spacing.xs) {
+            LevelSwatch(setsPerWeek: 0)
+            legendText(MuscleVolumeLevel.untrained.title)
         }
+        HStack(spacing: Spacing.xs) {
+            legendText(MuscleVolumeLevel.low.title)
+            Capsule()
+                .fill(LinearGradient(
+                    colors: [BodyPartStyle.muscleColor(progress: 0), BodyPartStyle.muscleColor(progress: 1)],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                ))
+                .overlay { Capsule().stroke(Color.liftraTertiary, lineWidth: 0.75) }
+                .frame(width: legendBarWidth, height: legendBarHeight)
+            legendText(MuscleVolumeLevel.enough.title)
+        }
+    }
+
+    private func legendText(_ title: LocalizedStringResource) -> some View {
+        Text(title)
+            .font(.caption)
+            .foregroundStyle(Color.liftraSecondaryText)
+            .fixedSize()
     }
 
     private var muscleButtons: some View {
@@ -250,11 +261,11 @@ struct MuscleMapSection: View {
 }
 
 private struct LevelSwatch: View {
-    let level: MuscleVolumeLevel
+    let setsPerWeek: Double
     @ScaledMetric private var size: CGFloat = 10
 
     var body: some View {
-        let style = BodyPartStyle(.muscle(level))
+        let style = BodyPartStyle(.muscle(setsPerWeek: setsPerWeek))
         Circle()
             .fill(style.fill)
             .overlay { Circle().stroke(style.stroke, lineWidth: 1) }
@@ -275,7 +286,7 @@ private struct MuscleButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.s) {
-                LevelSwatch(level: level)
+                LevelSwatch(setsPerWeek: setsPerWeek)
                 Text(group.displayName)
                     .font(.subheadline)
                     .foregroundStyle(Color.liftraInk)

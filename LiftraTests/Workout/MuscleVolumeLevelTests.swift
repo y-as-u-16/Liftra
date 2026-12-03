@@ -22,6 +22,11 @@ struct MuscleVolumeLevelTests {
         #expect(MuscleVolumeLevel(setsPerWeek: setsPerWeek) == expected)
     }
 
+    @Test(arguments: [(0.0, 0.0), (2.5, 0.25), (10.0, 1.0), (25.0, 1.0), (-3.0, 0.0), (.nan, 0.0), (.infinity, 0.0)])
+    func 目安に対する進み具合は0から1に収める(setsPerWeek: Double, expected: Double) {
+        #expect(MuscleVolumeLevel.progress(setsPerWeek: setsPerWeek) == expected)
+    }
+
     @Test func 全身図に出す部位は全身とその他を除いたすべて() {
         #expect(Set(MuscleGroup.trainable) == Set(MuscleGroup.allCases).subtracting([.fullBody, .other]))
     }
