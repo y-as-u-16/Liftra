@@ -18,6 +18,11 @@ extension WorkoutSet {
         completedAt != nil && setType != .warmup
     }
 
+    /// セット数に数えるか。ドロップセットは直前のセットの続きとみなし、ボリュームにだけ入れる。
+    var countsAsSet: Bool {
+        isWorkingSet && setType != .dropSet
+    }
+
     var volumeKg: Double? {
         guard let weightKg, let reps else { return nil }
         return weightKg * Double(reps)
@@ -34,11 +39,15 @@ extension WorkoutExercise {
     var workingSets: [WorkoutSet] {
         sets.filter(\.isWorkingSet).sorted(by: WorkoutSet.recordedOrder)
     }
+
+    var workingSetCount: Int {
+        sets.filter(\.countsAsSet).count
+    }
 }
 
 extension Workout {
     var workingSetCount: Int {
-        exercises.reduce(0) { $0 + $1.workingSets.count }
+        exercises.reduce(0) { $0 + $1.workingSetCount }
     }
 
     var workingVolumeKg: Double {
