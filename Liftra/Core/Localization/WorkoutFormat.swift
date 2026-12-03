@@ -9,6 +9,16 @@ enum WorkoutFormat {
         "\(workout.completedSetCount) sets · \(durationText(workout.duration(until: now)))"
     }
 
+    static func weight(_ kg: Double) -> String {
+        kg.formatted(.number.precision(.fractionLength(0...1)))
+    }
+
+    /// 総重量は桁が大きくなるので、10 t 以上は t で表す。
+    static func volume(_ kg: Double) -> (value: String, unit: String) {
+        guard kg >= 10_000 else { return (kg.formatted(.number.precision(.fractionLength(0))), "kg") }
+        return ((kg / 1000).formatted(.number.precision(.fractionLength(1))), "t")
+    }
+
     static func shortDate(_ date: Date) -> String {
         date.formatted(.dateTime.month(.abbreviated).day())
     }

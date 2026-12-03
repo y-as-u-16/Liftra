@@ -1,0 +1,128 @@
+import Foundation
+import Observation
+
+enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
+    case estimatedOneRepMax
+    case maxWeight
+    case maxReps
+
+    var id: String { rawValue }
+
+    func value(of point: ExerciseProgressPoint) -> Double? {
+        switch self {
+        case .estimatedOneRepMax: point.bestEstimatedOneRepMaxKg
+        case .maxWeight: point.maxWeightKg
+        case .maxReps: point.maxReps.map(Double.init)
+        }
+    }
+}
+
+struct MuscleGroupLoad: Identifiable, Equatable, Sendable {
+    let group: MuscleGroup
+    let setsPerWeek: Double
+    var id: MuscleGroup { group }
+}
+
+/// 分析画面（docs/ui-spec-phase4.md 3.4）。集計は保存せず、開くたびに完了済みトレーニングから計算する。
+@MainActor
+@Observable
+final class AnalyticsViewModel {
+    static let weeklyGoal = WeeklySummary.defaultGoal
+    static let recentRecordLimit = 4
+
+    var period: AnalyticsPeriod = .threeMonths
+    private(set) var summary: TrainingSummary?
+    private(set) var weeks: [TrainingWeeks.Week] = []
+    private(set) var muscleLoads: [MuscleGroupLoad] = []
+    private(set) var trainedExercises: [TrainedExercise] = []
+    private(set) var recentRecords: [PersonalRecordEvent] = []
+    private(set) var selectedExerciseID: UUID?
+    var metric: ProgressMetric = .estimatedOneRepMax
+    private(set) var hasLoaded = false
+    var errorMessage: LocalizedStringResource?
+
+    private var periodWorkouts: [Workout] = []
+    private var allEvents: [PersonalRecordEvent] = []
+    private let dependencies: AppDependencies
+
+    init(dependencies: AppDependencies) {
+        self.dependencies = dependencies
+    }
+
+    var hasWorkouts: Bool { (summary?.workoutCount ?? 0) > 0 }
+
+    var selectedExercise: TrainedExercise? {
+        trainedExercises.first { $0.exerciseID == selectedExerciseID }
+    }
+
+    var points: [ExerciseProgressPoint] {
+        guard let selectedExerciseID else { return [] }
+        return ExerciseProgress.points(for: selectedExerciseID, in: periodWorkouts)
+    }
+
+    /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを見る。
+    var availableMetrics: [ProgressMetric] {
+        points.contains { $0.maxWeightKg != nil } ? [.estimatedOneRepMax, .maxWeight] : [.maxReps]
+    }
+
+    var effectiveMetric: ProgressMetric {
+        availableMetrics.contains(metric) ? metric : availableMetrics[0]
+    }
+
+    var chartValues: [(point: ExerciseProgressPoint, value: Double)] {
+        points.compactMap { point in effectiveMetric.value(of: point).map { (point, $0) } }
+    }
+
+    /// 期間の最初の点からの増減。点が2つ未満なら出さない。
+    var change: Double? {
+        guard chartValues.count >= 2, let first = chartValues.first, let last = chartValues.last else { return nil }
+        return last.value - first.value
+    }
+
+    var daysSinceLastRecord: Int? {
+        guard let selectedExerciseID,
+              let date = PersonalRecords.lastRecordDate(of: selectedExerciseID, in: allEvents) else { return nil }
+        let calendar = dependencies.calendar
+        return calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: dependencies.now())).day
+    }
+
+    func load() async {
+        do {
+            let now = dependencies.now()
+            let calendar = dependencies.calendar
+            let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
+            let exercises = try await dependencies.getExercises.all()
+            let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
+            let inPeriod = all.filter { $0.startedAt >= start }
+            let groups = Dictionary(exercises.map { ($0.id, $0.muscleGroup) }, uniquingKeysWith: { first, _ in first })
+            let bodyweight = Set(exercises.filter { $0.equipment == .bodyweight }.map(\.id))
+
+            periodWorkouts = inPeriod
+            let made = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
+            summary = made
+            weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
+            let weekCount = Double(TrainingWeeks.weekCount(from: start, to: now, calendar: calendar))
+            muscleLoads = made.setsByMuscleGroup
+                .map { MuscleGroupLoad(group: $0.key, setsPerWeek: Double($0.value) / weekCount) }
+                .sorted { $0.setsPerWeek > $1.setsPerWeek }
+            allEvents = PersonalRecords.events(in: all) { bodyweight.contains($0) }
+            recentRecords = Array(allEvents.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
+            trainedExercises = ExerciseProgress.mostTrained(in: inPeriod)
+            if selectedExerciseID == nil || selectedExercise == nil {
+                selectedExerciseID = trainedExercises.first?.exerciseID
+            }
+            hasLoaded = true
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    func select(period: AnalyticsPeriod) async {
+        self.period = period
+        await load()
+    }
+
+    func selectExercise(_ id: UUID) {
+        selectedExerciseID = id
+    }
+}
