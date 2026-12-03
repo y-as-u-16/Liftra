@@ -58,10 +58,13 @@ struct MuscleMapTests {
 
         // 直近1週間は今日を含めて8日、つまり 8/7 週で割る。
         let weekSets = try #require(lastWeek.setsPerWeek[.chest])
-        #expect(abs(weekSets - 3 / (8.0 / 7)) < 1e-9)
+        #expect(abs(weekSets - Self.threeSetsInLastWeek) < 1e-9)
         let monthSets = try #require(lastMonth.setsPerWeek[.chest])
         #expect(abs(monthSets * lastMonthWeeks(now: clock.now()) - 5) < 1e-9)
     }
+
+    // CI のコンパイラは #expect 内の数値リテラル混じりの式で型推論が時間切れになるため、型を付けて外に出す。
+    private static let threeSetsInLastWeek: Double = 3 / (8.0 / 7)
 
     private func lastMonthWeeks(now: Date) -> Double {
         let calendar = Calendar.current
@@ -81,7 +84,8 @@ struct MuscleMapTests {
 
         let summary = try await dependencies.getMuscleMap.execute()
 
-        #expect(abs((summary.setsPerWeek[.chest] ?? 0) - 3 / (8.0 / 7)) < 1e-9)
+        let chestSets = try #require(summary.setsPerWeek[.chest])
+        #expect(abs(chestSets - Self.threeSetsInLastWeek) < 1e-9)
         #expect(summary.setsPerWeek[.quadriceps] == nil)
         #expect(summary.onTargetCount == 0)
     }
