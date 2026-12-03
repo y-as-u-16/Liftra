@@ -5,8 +5,9 @@ struct HomeView: View {
     @Bindable var viewModel: HomeViewModel
     let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
     let onChanged: () -> Void
+    let onOpenMenu: () -> Void
     let onOpenWorkout: () -> Void
-    @State private var sheet: HomeSheet?
+    @State private var isShowingSettings = false
 
     var body: some View {
         NavigationStack {
@@ -17,7 +18,14 @@ struct HomeView: View {
                     if let summary = viewModel.summary {
                         WeeklySummaryCard(summary: summary) { goal in Task { await viewModel.setWeeklyGoal(goal) } }
                     }
-                    routinesSection
+                    if let muscleMap = viewModel.muscleMap {
+                        MuscleMapSection(
+                            summary: muscleMap,
+                            onPeriodChange: { period in Task { await viewModel.setMuscleMapPeriod(period) } },
+                            onTargetChange: { target in Task { await viewModel.setWeeklySetTarget(target) } }
+                        )
+                    }
+                    setUpSplitCard
                     lastWorkoutSection
                 }
                 .padding(.horizontal, Spacing.l)
@@ -29,13 +37,6 @@ struct HomeView: View {
                 WorkoutDetailView(viewModel: makeDetailViewModel(id)) { onChanged() }
             }
             .errorAlert($viewModel.errorMessage)
-            // 2つの sheet を別々に持つと、片方を出している間にもう片方が黙って無視される。
-            .sheet(item: $sheet, onDismiss: { Task { await viewModel.load() } }) { sheet in
-                switch sheet {
-                case .split(let split): SplitView(viewModel: split)
-                case .editor(let editor): RoutineEditorView(viewModel: editor)
-                }
-            }
         }
         .task { await viewModel.load() }
     }
@@ -45,16 +46,25 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                .font(.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(Color.liftraSecondaryText)
-            Text("Workout")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(Color.liftraSecondaryText)
+                Text("Workout")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer()
+            Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .padding(.top, Spacing.l)
+        .sheet(isPresented: $isShowingSettings) { SettingsView() }
     }
 
     @ViewBuilder
@@ -156,43 +166,20 @@ struct HomeView: View {
         .accessibilityLabel(Text("Other ways to start"))
     }
 
-    private var routinesSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack {
+    /// 編集はメニュータブに集めた（Issue #32）。まだ無い人にだけ、作る場所を案内する。
+    @ViewBuilder
+    private var setUpSplitCard: some View {
+        if viewModel.routines.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.s) {
                 SectionLabel(title: "My Split")
-                Spacer()
-                Button(viewModel.routines.isEmpty ? "Set Up" : "Edit") {
-                    sheet = .split(viewModel.makeSplitViewModel())
+                VStack(alignment: .leading, spacing: Spacing.m) {
+                    Text("Register your own split, like Chest Day → Back Day → Leg Day.")
+                        .foregroundStyle(Color.liftraSecondaryText)
+                    Button("Set Up in Menu", systemImage: "list.bullet.rectangle", action: onOpenMenu)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: Layout.minTapTarget)
                 }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Layout.minTapTarget)
-            }
-            if viewModel.routines.isEmpty {
-                Text("Register your own split, like Chest Day → Back Day → Leg Day.")
-                    .foregroundStyle(Color.liftraSecondaryText)
-                    .liftraCard()
-            } else {
-                // 同じメニューが順番に何度も出るので、ID ではなく位置で区別する。
-                let rotation = Array(viewModel.split.rotation.enumerated())
-                VStack(spacing: 0) {
-                    ForEach(rotation, id: \.offset) { index, routine in
-                        Button {
-                            Task {
-                                if let editor = await viewModel.makeEditor(for: routine), sheet == nil {
-                                    sheet = .editor(editor)
-                                }
-                            }
-                        } label: {
-                            RotationRow(index: index, routine: routine, isNext: index == viewModel.split.nextIndex)
-                                .padding(.vertical, Spacing.s)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint(Text("Edits the exercises in this menu."))
-                        if index != rotation.count - 1 {
-                            Divider()
-                        }
-                    }
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .liftraCard()
             }
         }
@@ -263,9 +250,14 @@ private struct WeeklySummaryCard: View {
                 }
             }
         } label: {
-            Label("Goal: \(summary.goal) a week", systemImage: "target")
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: Layout.minTapTarget)
+            HStack(spacing: Spacing.xs) {
+                Label("Goal: \(summary.goal) a week", systemImage: "target")
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(minHeight: Layout.minTapTarget)
         }
         .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
@@ -314,17 +306,5 @@ struct WorkoutSummaryRow: View {
         }
         .padding(.vertical, Spacing.s)
         .accessibilityElement(children: .combine)
-    }
-}
-
-private enum HomeSheet: Identifiable {
-    case split(SplitViewModel)
-    case editor(RoutineEditorViewModel)
-
-    var id: ObjectIdentifier {
-        switch self {
-        case .split(let split): ObjectIdentifier(split)
-        case .editor(let editor): ObjectIdentifier(editor)
-        }
     }
 }

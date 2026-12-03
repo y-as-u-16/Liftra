@@ -1017,16 +1017,6 @@
         }
       }
     },
-    "New Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい日"
-          }
-        }
-      }
-    },
     "Save": {
       "localizations": {
         "ja": {
@@ -1073,16 +1063,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "ルーティンなしで開始"
-          }
-        }
-      }
-    },
-    "Set Up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定する"
           }
         }
       }
@@ -2627,16 +2607,6 @@
         }
       }
     },
-    "Menus": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニュー"
-          }
-        }
-      }
-    },
     "Add to Rotation": {
       "localizations": {
         "ja": {
@@ -2837,22 +2807,302 @@
         }
       }
     },
-    "Weekly average over the selected period.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選んだ期間の1週間あたりの平均です。"
-          }
-        }
-      }
-    },
     "Illustration license": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "図のライセンス"
+          }
+        }
+      }
+    },
+    "Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュー"
+          }
+        }
+      }
+    },
+    "All Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての種目"
+          }
+        }
+      }
+    },
+    "New Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい種目"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自作"
+          }
+        }
+      }
+    },
+    "e.g. Cable Fly": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：ケーブルフライ"
+          }
+        }
+      }
+    },
+    "Muscle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位"
+          }
+        }
+      }
+    },
+    "Set Up in Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュータブで設定"
+          }
+        }
+      }
+    },
+    "Pick the main muscle so this exercise counts on the muscle map.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主に鍛える部位を選ぶと、筋肉マップに数えられます。"
+          }
+        }
+      }
+    },
+    "Add your own exercises here. They also appear when you build a menu or log a workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分の種目をここで追加できます。メニュー作りやトレーニングの記録でも選べます。"
+          }
+        }
+      }
+    },
+    "1W": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週"
+          }
+        }
+      }
+    },
+    "Last week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1週間"
+          }
+        }
+      }
+    },
+    "Last month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1か月"
+          }
+        }
+      }
+    },
+    "Last 3 months": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近3か月"
+          }
+        }
+      }
+    },
+    "Last year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1年"
+          }
+        }
+      }
+    },
+    "Weekly Sets Target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の目安セット数"
+          }
+        }
+      }
+    },
+    "%lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lldセット"
+          }
+        }
+      }
+    },
+    "Target: %lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 週%lldセット"
+          }
+        }
+      }
+    },
+    "Changes how many sets per muscle each week count as on target.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1部位あたり週何セットで目安達成とするかを変えます。"
+          }
+        }
+      }
+    },
+    "muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位が目安を達成"
+          }
+        }
+      }
+    },
+    "%lld of %lld muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld部位中%1$lld部位が目安を達成"
+          }
+        }
+      }
+    },
+    "Weekly average over the selected period. Primary muscle only.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選んだ期間の1週間あたりの平均です。主働筋で集計しています。"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示モード"
+          }
+        }
+      }
+    },
+    "Match System": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムに合わせる"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        }
+      }
+    },
+    "My Menus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のメニュー"
+          }
+        }
+      }
+    },
+    "Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリの「アプリ」→「Liftra」→「言語」で選びます。選ぶと Liftra がその言語で起動し直します。"
+          }
+        }
+      }
+    },
+    "Opens the Settings app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリを開きます"
           }
         }
       }

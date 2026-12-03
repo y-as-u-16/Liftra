@@ -10,8 +10,8 @@ final class HomeViewModel {
     private(set) var activeWorkout: Workout?
     private(set) var recentWorkouts: [Workout] = []
     private(set) var split: Split = .empty
+    private(set) var muscleMap: MuscleMapSummary?
     private(set) var isBusy = false
-    private var isOpeningEditor = false
     var errorMessage: LocalizedStringResource?
 
     var lastWorkout: Workout? { recentWorkouts.first }
@@ -25,6 +25,7 @@ final class HomeViewModel {
     }
 
     private let dependencies: AppDependencies
+    @ObservationIgnored private var muscleMapRequest = 0
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
@@ -38,6 +39,31 @@ final class HomeViewModel {
             recentWorkouts = try await dependencies.getRecentWorkouts.execute(limit: Self.recentLimit)
             split = try await dependencies.getSplit.execute()
         } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+        await reloadMuscleMap()
+    }
+
+    func setMuscleMapPeriod(_ period: MuscleMapPeriod) async {
+        await dependencies.setMuscleMapPreferences.execute(period: period)
+        await reloadMuscleMap()
+    }
+
+    func setWeeklySetTarget(_ target: Int) async {
+        await dependencies.setMuscleMapPreferences.execute(weeklySetTarget: target)
+        await reloadMuscleMap()
+    }
+
+    /// 期間を続けて押すと集計が並走し、先に頼んだ結果が後から届いて上書きすることがある。最後に頼んだ結果だけを使う。
+    private func reloadMuscleMap() async {
+        muscleMapRequest += 1
+        let request = muscleMapRequest
+        do {
+            let summary = try await dependencies.getMuscleMap.execute()
+            guard request == muscleMapRequest else { return }
+            muscleMap = summary
+        } catch {
+            guard request == muscleMapRequest else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
     }
@@ -63,29 +89,6 @@ final class HomeViewModel {
             activeWorkout = result
         }
         return result
-    }
-
-    func makeSplitViewModel() -> SplitViewModel {
-        SplitViewModel(dependencies: dependencies)
-    }
-
-    /// 種目の読み込みを待つ間に重ねてタップされても、編集画面を2つ作らない。
-    /// ホームの行から、そのメニューの編集を直接開く（Issue #28）。
-    func makeEditor(for routine: Routine) async -> RoutineEditorViewModel? {
-        guard !isOpeningEditor else { return nil }
-        isOpeningEditor = true
-        defer { isOpeningEditor = false }
-        do {
-            return RoutineEditorViewModel(
-                routine: routine,
-                catalog: try await dependencies.getExercises.all(),
-                dependencies: dependencies,
-                languageCode: AppLanguage.currentCode
-            )
-        } catch {
-            errorMessage = ErrorMessages.message(for: error)
-            return nil
-        }
     }
 
     /// 実施中が無ければ開始する。実施中があれば新しく始めず、それを返して再開してもらう（設計書 8.1）。

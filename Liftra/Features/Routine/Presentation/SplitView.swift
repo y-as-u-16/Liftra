@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// 自分の分割法を作る画面。メニュー（種目の組み合わせ）と、それを回す順番を別々に編集する。
+/// メニュータブ（Issue #32）。作る・直すことをここに集め、ホームは始めることに絞る。
+/// メニュー（種目の組み合わせ）と、それを回す順番を別々に編集する。
 struct SplitView: View {
     @Bindable var viewModel: SplitViewModel
-    @Environment(\.dismiss) private var dismiss
     @State private var editor: RoutineEditorViewModel?
     @State private var pendingTemplate: SplitTemplate?
+    @State private var isShowingLibrary = false
 
     var body: some View {
         NavigationStack {
@@ -16,19 +17,23 @@ struct SplitView: View {
                     rotationSection
                 }
                 menusSection
+                exercisesSection
                 if !viewModel.routines.isEmpty {
                     templatesSection(header: "Replace with a template")
                 }
             }
-            .navigationTitle("My Split")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Menu")
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
                 if !viewModel.routines.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) { EditButton() }
+                    ToolbarItem(placement: .primaryAction) { EditButton() }
                 }
+            }
+            .navigationDestination(isPresented: $isShowingLibrary) {
+                ExerciseLibraryView(viewModel: viewModel.library)
+            }
+            // 一覧で作った種目を、すぐ後に開くメニュー編集の候補に出すため。
+            .onChange(of: isShowingLibrary) { _, isShowing in
+                if !isShowing { Task { await viewModel.load() } }
             }
             .sheet(item: $editor, onDismiss: { Task { await viewModel.load() } }) { editor in
                 RoutineEditorView(viewModel: editor)
@@ -96,12 +101,33 @@ struct SplitView: View {
             Button("New Menu", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
         } header: {
             if !viewModel.routines.isEmpty {
-                Text("Menus")
+                Text("My Menus")
             }
         } footer: {
             if !viewModel.routines.isEmpty {
                 Text("Tap a menu to change its exercises. Deleting a menu also removes it from the rotation.")
             }
+        }
+    }
+
+    private var exercisesSection: some View {
+        Section {
+            Button { isShowingLibrary = true } label: {
+                HStack {
+                    Label("All Exercises", systemImage: "list.bullet")
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.liftraTertiary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .foregroundStyle(Color.primary)
+        } header: {
+            Text("Exercises")
+        } footer: {
+            Text("Add your own exercises here. They also appear when you build a menu or log a workout.")
         }
     }
 

@@ -14,6 +14,17 @@ struct AddCustomExerciseUseCaseTests {
         #expect(await repository.exercises.count == 2)
     }
 
+    @Test func 部位を選んで作ると筋肉マップに数えられる部位になる() async throws {
+        let repository = InMemoryExerciseRepository()
+        let useCase = AddCustomExerciseUseCase(repository: repository, languageCode: "ja")
+
+        let chosen = try await useCase.execute(name: "ケーブルフライ", muscleGroup: .chest)
+        let unspecified = try await useCase.execute(name: "謎の種目")
+
+        #expect(chosen.muscleGroup == .chest)
+        #expect(unspecified.muscleGroup == .other)
+    }
+
     @Test(arguments: ["", "   "])
     func 空の名前は追加しない(name: String) async {
         let repository = InMemoryExerciseRepository()

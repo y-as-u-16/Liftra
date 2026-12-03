@@ -21,10 +21,22 @@ final class SplitViewModel {
 
     private let dependencies: AppDependencies
     let languageCode: String
+    private let onExercisesChanged: @MainActor () -> Void
+    let library: ExerciseLibraryViewModel
 
-    init(dependencies: AppDependencies, languageCode: String = AppLanguage.currentCode) {
+    init(
+        dependencies: AppDependencies,
+        languageCode: String = AppLanguage.currentCode,
+        onExercisesChanged: @escaping @MainActor () -> Void = {}
+    ) {
         self.dependencies = dependencies
         self.languageCode = languageCode
+        self.onExercisesChanged = onExercisesChanged
+        library = ExerciseLibraryViewModel(
+            dependencies: dependencies,
+            languageCode: languageCode,
+            onExercisesChanged: onExercisesChanged
+        )
     }
 
     func load() async {
@@ -114,7 +126,8 @@ final class SplitViewModel {
             routine: routine ?? Routine(id: UUID(), name: "", targetMuscles: [], exercises: [], sortOrder: routines.count),
             catalog: catalog,
             dependencies: dependencies,
-            languageCode: languageCode
+            languageCode: languageCode,
+            onExercisesChanged: onExercisesChanged
         )
     }
 
@@ -137,15 +150,45 @@ final class RoutineEditorViewModel: Identifiable {
     private(set) var isSaved = false
     var errorMessage: LocalizedStringResource?
 
-    let catalog: [Exercise]
+    private(set) var catalog: [Exercise]
     private let dependencies: AppDependencies
     private let languageCode: String
+    private let onExercisesChanged: @MainActor () -> Void
 
-    init(routine: Routine, catalog: [Exercise], dependencies: AppDependencies, languageCode: String) {
+    init(
+        routine: Routine,
+        catalog: [Exercise],
+        dependencies: AppDependencies,
+        languageCode: String,
+        onExercisesChanged: @escaping @MainActor () -> Void = {}
+    ) {
         draft = routine
         self.catalog = catalog
         self.dependencies = dependencies
         self.languageCode = languageCode
+        self.onExercisesChanged = onExercisesChanged
+    }
+
+    /// 検索した名前の種目が無いときだけ、その名前で作れるようにする。
+    var canCreateFromSearch: Bool {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !query.isEmpty && ExerciseMatcher.exactMatch(in: catalog, name: query) == nil
+    }
+
+    /// 対象部位が1つなら、その部位の種目として作る。複数だとどれか決められないので「その他」。
+    /// 失敗の理由を返す。種目選びのシートの上で出すため、errorMessage には入れない。
+    func createFromSearchAndAdd() async -> LocalizedStringResource? {
+        let muscle = draft.targetMuscles.count == 1 ? draft.targetMuscles[0] : .other
+        do {
+            let created = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle)
+            // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
+            catalog = (try? await dependencies.getExercises.all()) ?? catalog + [created]
+            onExercisesChanged()
+            add(created)
+            return nil
+        } catch {
+            return ErrorMessages.message(for: error)
+        }
     }
 
     func displayName(of exercise: Exercise) -> String {

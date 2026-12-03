@@ -51,10 +51,6 @@ final class AnalyticsViewModel {
 
     var hasWorkouts: Bool { (summary?.workoutCount ?? 0) > 0 }
 
-    var setsPerWeekByGroup: [MuscleGroup: Double] {
-        Dictionary(muscleLoads.map { ($0.group, $0.setsPerWeek) }, uniquingKeysWith: +)
-    }
-
     var selectedExercise: TrainedExercise? {
         trainedExercises.first { $0.exerciseID == selectedExerciseID }
     }
@@ -112,9 +108,9 @@ final class AnalyticsViewModel {
             let made = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
             summary = made
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
-            let weekCount = Double(TrainingWeeks.weekCount(from: start, to: now, calendar: calendar))
-            muscleLoads = made.setsByMuscleGroup
-                .map { MuscleGroupLoad(group: $0.key, setsPerWeek: Double($0.value) / weekCount) }
+            // ホームの筋肉マップと同じ均し方にし、同じ期間なら同じ数字が出るようにする。
+            muscleLoads = MuscleVolume.setsPerWeek(setsByMuscleGroup: made.setsByMuscleGroup, from: start, to: now, calendar: calendar)
+                .map { MuscleGroupLoad(group: $0.key, setsPerWeek: $0.value) }
                 .sorted { $0.setsPerWeek > $1.setsPerWeek }
             allEvents = PersonalRecords.events(in: all) { bodyweight.contains($0) }
             recentRecords = Array(allEvents.filter { $0.date >= start }.prefix(Self.recentRecordLimit))

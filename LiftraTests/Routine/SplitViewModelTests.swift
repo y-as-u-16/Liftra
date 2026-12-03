@@ -4,13 +4,17 @@ import Testing
 
 @MainActor
 struct SplitViewModelTests {
-    private func makeViewModel() async throws -> SplitViewModel {
-        let dependencies = AppDependencies(
+    private func makeDependencies() throws -> AppDependencies {
+        AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
             goals: InMemoryTrainingGoalRepository(),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja"
         )
+    }
+
+    private func makeViewModel() async throws -> SplitViewModel {
+        let dependencies = try makeDependencies()
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "上半身A"))
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "下半身"))
         _ = try await dependencies.saveRoutine.execute(.fixture(name: "上半身B"))
@@ -74,5 +78,59 @@ struct SplitViewModelTests {
 
         #expect(viewModel.routines.map(\.name) == ["上半身A", "上半身B"])
         #expect(viewModel.split.rotation.map(\.name) == ["上半身A", "上半身B"])
+    }
+
+    @Test(arguments: [
+        ([], MuscleGroup.other),
+        ([.chest], .chest),
+        ([.chest, .back], .other),
+    ] as [([MuscleGroup], MuscleGroup)])
+    func メニュー編集で無い種目をその場で作ると対象部位が1つのときだけその部位になる(
+        targets: [MuscleGroup],
+        expected: MuscleGroup
+    ) async throws {
+        var changes = 0
+        let viewModel = SplitViewModel(dependencies: try makeDependencies(), languageCode: "ja") { changes += 1 }
+        await viewModel.load()
+        let editor = viewModel.makeEditor(for: nil)
+        for muscle in targets { editor.toggle(muscle) }
+        editor.searchText = "ケーブルフライ"
+        #expect(editor.canCreateFromSearch)
+
+        let error = await editor.createFromSearchAndAdd()
+
+        #expect(error == nil)
+        let created = try #require(editor.catalog.first { $0.displayName(languageCode: "ja") == "ケーブルフライ" })
+        #expect(created.muscleGroup == expected)
+        #expect(editor.draft.exercises.map(\.exerciseID) == [created.id])
+        #expect(changes == 1)
+    }
+
+    @Test(arguments: ["", "   "])
+    func 空の検索では作る候補を出さない(query: String) async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+
+        editor.searchText = query
+
+        #expect(!editor.canCreateFromSearch)
+    }
+
+    @Test func 既にある種目名では前後に空白があっても作る候補を出さない() async throws {
+        let viewModel = try await makeViewModel()
+        let editor = viewModel.makeEditor(for: nil)
+
+        editor.searchText = " \(Exercise.squat.displayName(languageCode: "ja")) "
+
+        #expect(!editor.canCreateFromSearch)
+    }
+
+    @Test func 種目一覧で作った種目も変更として知らせる() async throws {
+        var changes = 0
+        let viewModel = SplitViewModel(dependencies: try makeDependencies(), languageCode: "ja") { changes += 1 }
+
+        let error = await viewModel.library.create(name: "ケーブルフライ", muscleGroup: .chest)
+
+        #expect(error == nil)
+        #expect(changes == 1)
     }
 }

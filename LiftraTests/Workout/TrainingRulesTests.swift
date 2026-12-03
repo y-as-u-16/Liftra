@@ -163,9 +163,4 @@ struct TrainingRulesTests {
         #expect(weeks.map(\.count) == [0, 2, 0, 1])
         #expect(weeks.last?.start == monday)
     }
-
-    @Test func 期間の週数は端数を切り上げて最低1() {
-        #expect(TrainingWeeks.weekCount(from: monday, to: monday.addingTimeInterval(day * 15), calendar: calendar) == 3)
-        #expect(TrainingWeeks.weekCount(from: monday, to: monday, calendar: calendar) == 1)
-    }
 }

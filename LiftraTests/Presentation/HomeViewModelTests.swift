@@ -32,6 +32,32 @@ struct HomeViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
+    @Test func ホームの筋肉マップは期間を延ばすと同じ記録でも週あたりが減る() async throws {
+        let dependencies = try makeDependencies()
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        _ = try await dependencies.finishWorkout.execute()
+        let viewModel = HomeViewModel(dependencies: dependencies)
+        await viewModel.load()
+        #expect(viewModel.muscleMap?.period == .default)
+        let lastMonth = try #require(viewModel.muscleMap?.setsPerWeek[.chest])
+
+        await viewModel.setMuscleMapPeriod(.oneYear)
+
+        #expect(viewModel.muscleMap?.period == .oneYear)
+        #expect(try #require(viewModel.muscleMap?.setsPerWeek[.chest]) < lastMonth)
+        #expect(await goals.muscleMapPeriod() == .oneYear)
+    }
+
+    @Test func ホームの筋肉マップの目安を変えると保存して出し直す() async throws {
+        let viewModel = HomeViewModel(dependencies: try makeDependencies())
+        await viewModel.load()
+
+        await viewModel.setWeeklySetTarget(6)
+
+        #expect(viewModel.muscleMap?.weeklySetTarget == 6)
+        #expect(await goals.weeklySetTarget() == 6)
+    }
+
     @Test func ホームの次のメニューは回す順番と記録から決まる() async throws {
         let dependencies = try makeDependencies()
         let upperA = try await dependencies.saveRoutine.execute(.fixture(name: "上半身A"))
@@ -51,17 +77,6 @@ struct HomeViewModelTests {
         #expect(viewModel.split.nextIndex == 2)
         #expect(viewModel.nextRoutine?.id == upperB.id)
         #expect(viewModel.routines.count == 3)
-    }
-
-    @Test func ホームの行からそのメニューの編集を開ける() async throws {
-        let dependencies = try makeDependencies()
-        let lower = try await dependencies.saveRoutine.execute(.fixture(name: "下半身", exercises: [(.squat, 3)]))
-        let viewModel = HomeViewModel(dependencies: dependencies)
-
-        let editor = try #require(await viewModel.makeEditor(for: lower))
-
-        #expect(editor.draft.id == lower.id)
-        #expect(editor.catalog.contains { $0.id == Exercise.squat.id })
     }
 
     @Test func 週の目標は分割の数とは別に決められる() async throws {

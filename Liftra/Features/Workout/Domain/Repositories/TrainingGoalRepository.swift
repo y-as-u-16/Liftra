@@ -5,4 +5,10 @@ protocol TrainingGoalRepository: Sendable {
     /// 未設定なら nil。
     func weeklyGoal() async -> Int?
     func saveWeeklyGoal(_ goal: Int) async
+    /// 筋肉マップの、1部位あたり週の目安セット数（Issue #33）。未設定なら nil。
+    func weeklySetTarget() async -> Int?
+    func saveWeeklySetTarget(_ target: Int) async
+    /// 筋肉マップで集計する直近の期間。未設定なら nil。
+    func muscleMapPeriod() async -> MuscleMapPeriod?
+    func saveMuscleMapPeriod(_ period: MuscleMapPeriod) async
 }
