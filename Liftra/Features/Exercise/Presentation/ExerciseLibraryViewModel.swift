@@ -48,6 +48,13 @@ final class ExerciseLibraryViewModel {
         await change { try await dependencies.archiveExercise.restore(id: exercise.id) }
     }
 
+    func saveNote(_ text: String, for exercise: Exercise) async {
+        await change {
+            let saved = try await dependencies.setExerciseNote.execute(text, exerciseID: exercise.id)
+            return saved != exercise.note
+        }
+    }
+
     private func change(_ operation: () async throws -> Bool) async {
         do {
             guard try await operation() else { return }

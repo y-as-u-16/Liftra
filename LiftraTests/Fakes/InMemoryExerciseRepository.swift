@@ -4,21 +4,22 @@ import Foundation
 actor InMemoryExerciseRepository: ExerciseRepository {
     private(set) var exercises: [Exercise]
     private(set) var archivedIDs: Set<UUID> = []
+    private(set) var notesByID: [UUID: String] = [:]
 
     init(exercises: [Exercise] = []) {
         self.exercises = exercises
     }
 
     func all() -> [Exercise] {
-        exercises.filter { !archivedIDs.contains($0.id) }
+        exercises.filter { !archivedIDs.contains($0.id) }.map(withNote)
     }
 
     func find(ids: [UUID]) -> [Exercise] {
-        ids.compactMap { id in exercises.first { $0.id == id } }
+        ids.compactMap { id in exercises.first { $0.id == id } }.map(withNote)
     }
 
     func archived() -> [Exercise] {
-        exercises.filter { archivedIDs.contains($0.id) }
+        exercises.filter { archivedIDs.contains($0.id) }.map(withNote)
     }
 
     func setArchived(_ isArchived: Bool, id: UUID) -> Bool {
@@ -37,6 +38,16 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         guard exercises.contains(where: { $0.id == id }), restSecondsByID[id] != seconds else { return false }
         restSecondsByID[id] = seconds
         return true
+    }
+
+    func setNote(_ note: String?, id: UUID) -> Bool {
+        guard exercises.contains(where: { $0.id == id }), notesByID[id] != note else { return false }
+        notesByID[id] = note
+        return true
+    }
+
+    private func withNote(_ exercise: Exercise) -> Exercise {
+        exercise.with(note: notesByID[exercise.id])
     }
 
     func insertUnlessDuplicate(_ exercise: Exercise) -> Exercise? {

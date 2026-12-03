@@ -64,9 +64,12 @@ struct ExerciseLibraryView: View {
             }
         }
         .sheet(item: $detail) { exercise in
-            ExerciseDetailView(exercise: exercise, name: viewModel.displayName(of: exercise)) {
-                Task { await viewModel.archive(exercise) }
-            }
+            ExerciseDetailView(
+                exercise: exercise,
+                name: viewModel.displayName(of: exercise),
+                onArchive: { Task { await viewModel.archive(exercise) } },
+                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } }
+            )
         }
         .confirmationDialog(
             "Delete this exercise?",
@@ -128,8 +131,11 @@ struct ExerciseDetailView: View {
     let name: String
     /// nil なら一覧から外すボタンを出さない（メニュー編集から開いたとき）。
     var onArchive: (() -> Void)?
+    /// 閉じるときに、変えたメモを渡す。
+    var onSaveNote: ((String) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
+    @State private var noteText = ""
 
     var body: some View {
         NavigationStack {
@@ -139,6 +145,11 @@ struct ExerciseDetailView: View {
                         .frame(maxHeight: 280)
                     ExerciseMuscleLegend(primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles)
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
+                    if onSaveNote != nil {
+                        noteField
+                    } else if let note = exercise.note {
+                        LabeledContent("Note") { Text(note) }
+                    }
                     if let onArchive {
                         Button(role: exercise.isCustom ? .destructive : nil) {
                             isConfirmingArchive = true
@@ -172,6 +183,27 @@ struct ExerciseDetailView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .onAppear { noteText = exercise.note ?? "" }
+        // 「完了」だけでなく下へ払って閉じたときも残すため、閉じた時点で渡す。
+        .onDisappear {
+            if noteText != (exercise.note ?? "") { onSaveNote?(noteText) }
+        }
+    }
+
+    private var noteField: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Note")
+                .font(.subheadline.weight(.semibold))
+            TextField("Seat height, grip width…", text: $noteText, axis: .vertical)
+                .lineLimit(2...5)
+                .padding(Spacing.m)
+                .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .onChange(of: noteText) { _, newValue in
+                    if newValue.count > Exercise.maxNoteLength {
+                        noteText = String(newValue.prefix(Exercise.maxNoteLength))
+                    }
+                }
+        }
     }
 }
 
