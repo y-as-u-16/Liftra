@@ -104,6 +104,20 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 
 **`setup_certificates` はローカルで1回だけ実行する。** CI からは実行できないようにしてある。CI から作り直させると、証明書を共有する他アプリの署名まで壊れる。
 
+## App Store の掲載情報
+
+掲載テキストは `fastlane/metadata/`（`ja`・`en-US`）、設定は `fastlane/Deliverfile`。BaseMatch・Cookory と同じ形。
+
+```bash
+op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
+```
+
+- **審査には提出しない。** ASC の画面で内容を確認してから提出する
+- 価格・配信国・年齢制限・App Privacy は ASC 側で設定する（Deliverfile では触らない）
+- 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）
+- プライバシーポリシーは `PRIVACY.md`。URL は `main` の GitHub ページなので、マージ後に開ける
+- 初回のバージョンでは `release_notes` が赤字で「Skipping」と出る。失敗ではない（初回はリリースノートを送れない）
+
 ## 公開リポジトリの注意
 
 - `DEVELOPMENT_TEAM` は `project.pbxproj` で空に保つ。Xcode で開くと書き戻されるので、Guards が落ちたら `git checkout -- Liftra.xcodeproj/project.pbxproj`

@@ -1,0 +1,13 @@
+# 掲載情報のアップロード設定。deliver（upload_to_app_store）が読む。
+# テキストは fastlane/metadata/ から読む。他の個人アプリ（BaseMatch・Cookory）と同じ形。
+app_identifier("com.egi-engineer.Liftra")
+
+# 価格・配信国・年齢制限は App Store Connect 側の設定を正とする。
+# ここで上書きすると手動で直した内容が巻き戻るため触らない。
+submit_for_review(false)
+automatic_release(false)
+
+# 実行のたびに確認プロンプトが出ると止まるため無効にする。
+force(true)
+
+precheck_include_in_app_purchases(false)
