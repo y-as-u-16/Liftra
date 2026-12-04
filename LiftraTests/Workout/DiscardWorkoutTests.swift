@@ -70,3 +70,58 @@ struct DiscardWorkoutTests {
         #expect(try await dependencies.getActiveWorkout.execute() == nil)
     }
 }
+
+struct DiscardWorkoutSideEffectTests {
+    @Test func 休憩中に破棄すると休憩の通知も取り消す() async throws {
+        let scheduler = RecordingScheduler()
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(restTimerEnabled: true),
+            builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
+            languageCode: "ja",
+            now: SteppingClock().now,
+            onActiveWorkoutChanged: { await RestTimerNotifications(scheduler: scheduler, now: { FixedClock.date }).sync($0) }
+        )
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture())
+
+        try await dependencies.discardWorkout.execute()
+
+        #expect(scheduler.recorded.last == .cancel)
+    }
+
+    @Test func 破棄したトレーニングは前回の記録や繰り返しや集計に混ざらない() async throws {
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
+            builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
+            languageCode: "ja",
+            defaultWorkoutName: "トレーニング",
+            now: SteppingClock().now
+        )
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture(weightKg: 100, reps: 5))
+        let kept = try await dependencies.finishWorkout.execute()
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture(weightKg: 20, reps: 1))
+        try await dependencies.discardWorkout.execute()
+
+        #expect(try await dependencies.getRecentWorkouts.execute(limit: 10).map(\.id) == [kept.id])
+        let previous = try #require(try await dependencies.getPreviousRecord.execute(exerciseID: Exercise.squat.id))
+        #expect(previous.workoutDate == kept.startedAt)
+        #expect(previous.sets.map(\.weightKg) == [100])
+        let repeated = try await dependencies.repeatLastSet.execute(source: .siri)
+        #expect(repeated.set.weightKg == 100)
+        #expect(try await dependencies.getWeeklySummary.execute().workoutCount == 1)
+    }
+}
+
+struct RestTimerSettingStorageTests {
+    @Test func 休憩タイマーの設定は端末に保存され作り直しても読める() async {
+        let suiteName = "RestTimerSettingStorageTests-\(UUID().uuidString)"
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).isRestTimerEnabled() == nil)
+        await UserDefaultsTrainingGoalRepository(suiteName: suiteName).saveRestTimerEnabled(true)
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).isRestTimerEnabled() == true)
+        await UserDefaultsTrainingGoalRepository(suiteName: suiteName).saveRestTimerEnabled(false)
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).isRestTimerEnabled() == false)
+    }
+}

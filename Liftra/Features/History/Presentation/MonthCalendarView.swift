@@ -82,7 +82,7 @@ private struct DayCell: View {
                             Circle()
                                 .fill(isTrained ? Color.liftraVoice : Color.liftraVoiceText)
                                 .frame(width: 5, height: 5)
-                                .padding(.bottom, 9)
+                                .padding(.bottom, 7)
                         }
                     }
                 if workoutCount > 1 {
