@@ -3417,16 +3417,6 @@
         }
       }
     },
-    "%lld sets · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld セット · %2$@"
-          }
-        }
-      }
-    },
     "Show %@": {
       "localizations": {
         "ja": {

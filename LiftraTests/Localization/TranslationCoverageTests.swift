@@ -76,6 +76,13 @@ struct MessagesTests {
         #expect(render(SetMessages.logged(logged), language: "en") == "Logged ベンチプレス: 72.5 kg × 4 reps.")
     }
 
+    @Test func 一覧の要約はセット数だけで所要時間を含まない() {
+        let finished = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])], finished: true)
+
+        #expect(render(WorkoutFormat.summary(finished), language: "ja") == "2 セット")
+        #expect(render(WorkoutFormat.summary(finished), language: "en") == "2 sets")
+    }
+
     @Test func 終了の応答はセット数を伝え中止なら履歴に残らないことを伝える() throws {
         let finished = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])], finished: true)
         let cancelled = try Workout.start(name: "W", at: .now).finished(at: .now)

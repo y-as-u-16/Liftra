@@ -5,8 +5,9 @@ enum WorkoutFormat {
         Duration.seconds(seconds).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
     }
 
-    static func summary(_ workout: Workout, now: Date = Date()) -> LocalizedStringResource {
-        "\(workout.completedSetCount) sets · \(durationText(workout.duration(until: now)))"
+    /// 一覧の1行には所要時間を出さない（#50）。時間は詳細と集計で見る。
+    static func summary(_ workout: Workout) -> LocalizedStringResource {
+        "\(workout.completedSetCount) sets"
     }
 
     static func weight(_ kg: Double) -> String {
