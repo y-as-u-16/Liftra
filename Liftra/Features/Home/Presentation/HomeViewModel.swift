@@ -31,6 +31,10 @@ final class HomeViewModel {
         self.dependencies = dependencies
     }
 
+    func makeSettingsViewModel() -> SettingsViewModel {
+        SettingsViewModel(dependencies: dependencies)
+    }
+
     /// 前面に戻るたびに呼ばれる。読み直しは何度呼んでも安全なので、再入防止（isBusy）とは分ける。
     func load() async {
         do {

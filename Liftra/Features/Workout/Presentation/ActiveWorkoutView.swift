@@ -7,6 +7,7 @@ struct ActiveWorkoutView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingExercise = false
     @State private var isConfirmingFinish = false
+    @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
 
     var body: some View {
@@ -38,11 +39,11 @@ struct ActiveWorkoutView: View {
             .sheet(isPresented: $isAddingExercise) {
                 AddExerciseSheet(viewModel: viewModel)
             }
-            .alert("Finish this workout?", isPresented: $isConfirmingFinish) {
-                Button("Finish") { Task { await viewModel.finish() } }
+            .alert("Discard this workout?", isPresented: $isConfirmingDiscard) {
+                Button("Discard", role: .destructive) { Task { await viewModel.discard() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("\(viewModel.workout?.completedSetCount ?? 0) sets logged. Sets you didn't complete won't be saved.")
+                Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
             }
             .errorAlert($viewModel.errorMessage)
         }
@@ -57,6 +58,19 @@ struct ActiveWorkoutView: View {
         }
         .onChange(of: viewModel.isFinished) { _, finished in
             if finished { dismiss() }
+        }
+    }
+
+    private var loggedSetCount: Int {
+        viewModel.workout?.completedSetCount ?? 0
+    }
+
+    /// 消えて困る記録があるときだけ、もう一度確かめる。
+    private func requestDiscard() {
+        if loggedSetCount == 0 {
+            Task { await viewModel.discard() }
+        } else {
+            isConfirmingDiscard = true
         }
     }
 
@@ -78,9 +92,22 @@ struct ActiveWorkoutView: View {
             Button("Done") { focusedField = nil }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button("Finish") { isConfirmingFinish = true }
-                .buttonStyle(.liftraInk)
-                .disabled(viewModel.isBusy)
+            // 独自の面を描くと、ツールバーが付けるガラスの枠と二重になる。標準の目立つボタンに色だけ渡す。
+            Button { isConfirmingFinish = true } label: {
+                Text("Finish")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(Color.liftraOnPrimary)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color.liftraInk)
+            .disabled(viewModel.isBusy)
+            // 吹き出しの矢印が「終了」を指すよう、このボタンに付ける。下部バーの「終了」からもここが開く。
+            .confirmationDialog("Finish this workout?", isPresented: $isConfirmingFinish, titleVisibility: .visible) {
+                Button("Save and Finish") { Task { await viewModel.finish() } }
+                Button("Discard Workout", role: .destructive, action: requestDiscard)
+            } message: {
+                Text("\(loggedSetCount) sets logged. Sets you didn't complete won't be saved.")
+            }
         }
     }
 
@@ -114,6 +141,7 @@ struct ActiveWorkoutView: View {
                 exercise: exercise,
                 catalogEntry: viewModel.catalogEntry(for: exercise),
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
+                showsRest: viewModel.isRestTimerEnabled,
                 onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
                 onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
                 onRemove: { Task { await viewModel.remove(exercise) } },
@@ -274,6 +302,7 @@ private struct ExerciseHeader: View {
     let exercise: WorkoutExercise
     let catalogEntry: Exercise?
     let isActive: Bool
+    let showsRest: Bool
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onRemove: () -> Void
@@ -315,7 +344,9 @@ private struct ExerciseHeader: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text("Note: \(note)"))
                 }
-                restMenu
+                if showsRest {
+                    restMenu
+                }
             }
             .textCase(nil)
             Spacer()

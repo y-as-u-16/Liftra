@@ -15,6 +15,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     private var appliedSuggestion: AppliedSuggestion?
     private(set) var isBusy = false
     private(set) var isFinished = false
+    /// 休憩タイマーを使わない人には、種目ごとの休憩時間も出さない（Issue #56）。
+    private(set) var isRestTimerEnabled = RestTimerSetting.isEnabledByDefault
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
     private(set) var revision = 0
     @ObservationIgnored private var pendingStep: Task<Void, Never>?
@@ -99,6 +101,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// Siri など画面の外で記録が変わることがあるため、前面に戻るたびに呼ばれる。
     /// 読み直しは何度呼んでも安全なので、記録中の再入防止（isBusy）とは分けて扱う。
     func load() async {
+        isRestTimerEnabled = await dependencies.getRestTimerEnabled.execute()
         do {
             workout = try await dependencies.getActiveWorkout.execute()
             catalog = try await dependencies.getExercises.all()
@@ -178,7 +181,9 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     /// Siri の記録中は許可を求められないため、記録画面を開いたこの時点で求める。
+    /// 通知は休憩の終わりを知らせるためだけに使うので、休憩タイマーを使う人にだけ許可を求める。
     func requestNotificationPermission() async {
+        guard isRestTimerEnabled else { return }
         await dependencies.requestNotificationPermission()
     }
 
@@ -323,6 +328,14 @@ final class ActiveWorkoutViewModel: Identifiable {
     func finish() async {
         await perform {
             workout = try await dependencies.finishWorkout.execute()
+            isFinished = true
+        }
+    }
+
+    func discard() async {
+        await perform {
+            try await dependencies.discardWorkout.execute()
+            workout = nil
             isFinished = true
         }
     }

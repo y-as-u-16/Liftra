@@ -5,6 +5,7 @@ struct LogSetUseCase: Sendable {
     private let exercises: any ExerciseRepository
     private let defaultWorkoutName: String
     private let languageCode: String
+    private let restTimer: RestTimerSetting
     private let now: @Sendable () -> Date
 
     init(
@@ -12,12 +13,14 @@ struct LogSetUseCase: Sendable {
         exercises: any ExerciseRepository,
         defaultWorkoutName: String,
         languageCode: String,
+        restTimer: RestTimerSetting = .alwaysOn,
         now: @escaping @Sendable () -> Date = Date.init
     ) {
         self.workouts = workouts
         self.exercises = exercises
         self.defaultWorkoutName = defaultWorkoutName
         self.languageCode = languageCode
+        self.restTimer = restTimer
         self.now = now
     }
 
@@ -29,9 +32,11 @@ struct LogSetUseCase: Sendable {
             throw WorkoutError.exerciseNotFound
         }
         let (name, languageCode, date) = (defaultWorkoutName, self.languageCode, now())
+        let startsRest = await restTimer.isEnabled()
         return try await workouts.updateActive { active in
             let workout = active ?? Workout.start(name: name, at: date)
-            return try workout.loggingSet(input, for: exercise, languageCode: languageCode, at: date)
+            let (updated, logged) = try workout.loggingSet(input, for: exercise, languageCode: languageCode, at: date)
+            return (startsRest ? updated : updated.droppingRest(startedAt: date), logged)
         }
     }
 }

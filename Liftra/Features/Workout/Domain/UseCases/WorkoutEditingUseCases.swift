@@ -3,10 +3,12 @@ import Foundation
 /// 記録画面の表での編集を、実施中トレーニングへの1操作として適用する。
 struct EditWorkoutUseCase: Sendable {
     private let workouts: any WorkoutRepository
+    private let restTimer: RestTimerSetting
     private let now: @Sendable () -> Date
 
-    init(workouts: any WorkoutRepository, now: @escaping @Sendable () -> Date = Date.init) {
+    init(workouts: any WorkoutRepository, restTimer: RestTimerSetting = .alwaysOn, now: @escaping @Sendable () -> Date = Date.init) {
         self.workouts = workouts
+        self.restTimer = restTimer
         self.now = now
     }
 
@@ -15,9 +17,11 @@ struct EditWorkoutUseCase: Sendable {
         // 読むため、1操作の外で読んでも食い違わない。
         let previous = try await previousRecord(for: edit)
         let date = now()
+        let startsRest = await restTimer.isEnabled()
         return try await workouts.updateActive { active in
             guard let active else { throw WorkoutError.noActiveWorkout }
-            let updated = try active.applying(edit, previous: previous, at: date)
+            let applied = try active.applying(edit, previous: previous, at: date)
+            let updated = startsRest ? applied : applied.droppingRest(startedAt: date)
             return (updated, updated)
         }
     }

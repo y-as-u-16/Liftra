@@ -8,7 +8,7 @@ struct WorkoutBarViewModelTests {
     private func makeSUT() async throws -> (ActiveWorkoutViewModel, AppDependencies) {
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
-            goals: InMemoryTrainingGoalRepository(),
+            goals: InMemoryTrainingGoalRepository(restTimerEnabled: true),
             builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat]),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",

@@ -43,6 +43,24 @@ struct FinishWorkoutUseCase: Sendable {
     }
 }
 
+struct DiscardWorkoutUseCase: Sendable {
+    private let workouts: any WorkoutRepository
+    private let now: @Sendable () -> Date
+
+    init(workouts: any WorkoutRepository, now: @escaping @Sendable () -> Date = Date.init) {
+        self.workouts = workouts
+        self.now = now
+    }
+
+    func execute() async throws {
+        let date = now()
+        try await workouts.updateActive { active in
+            guard let active else { throw WorkoutError.noActiveWorkout }
+            return (try active.discarded(at: date), ())
+        }
+    }
+}
+
 struct AddExerciseToWorkoutUseCase: Sendable {
     private let workouts: any WorkoutRepository
     private let exercises: any ExerciseRepository

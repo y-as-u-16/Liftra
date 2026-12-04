@@ -3626,6 +3626,76 @@
           }
         }
       }
+    },
+    "Save and Finish": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録して終了"
+          }
+        }
+      }
+    },
+    "Discard Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録せずに破棄"
+          }
+        }
+      }
+    },
+    "Discard this workout?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングを破棄しますか？"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄"
+          }
+        }
+      }
+    },
+    "Rest Timer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩タイマー"
+          }
+        }
+      }
+    },
+    "The %lld sets you logged will also be deleted. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録した %lld セットも消えます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "When on, a rest timer starts each time you log a set, and you're notified when it ends.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにすると、セットを記録するたびに休憩タイマーが始まり、終わったら通知でお知らせします。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -5,6 +5,7 @@ import SwiftData
 final class AppDependencies: Sendable {
     let startWorkout: StartWorkoutUseCase
     let finishWorkout: FinishWorkoutUseCase
+    let discardWorkout: DiscardWorkoutUseCase
     let addExerciseToWorkout: AddExerciseToWorkoutUseCase
     let logSet: LogSetUseCase
     let logCurrentExerciseSet: LogCurrentExerciseSetUseCase
@@ -35,6 +36,8 @@ final class AppDependencies: Sendable {
     let setRotationEnabled: SetRotationEnabledUseCase
     let saveRotation: SaveRotationUseCase
     let restTimer: RestTimerUseCase
+    let getRestTimerEnabled: GetRestTimerEnabledUseCase
+    let setRestTimerEnabled: SetRestTimerEnabledUseCase
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
     let getWorkout: GetWorkoutUseCase
     let deleteWorkout: DeleteWorkoutUseCase
@@ -68,6 +71,8 @@ final class AppDependencies: Sendable {
 
         startWorkout = StartWorkoutUseCase(workouts: workouts, defaultName: defaultWorkoutName, now: now)
         finishWorkout = FinishWorkoutUseCase(workouts: workouts, now: now)
+        discardWorkout = DiscardWorkoutUseCase(workouts: workouts, now: now)
+        let restTimerSetting = RestTimerSetting(goals: goals)
         addExerciseToWorkout = AddExerciseToWorkoutUseCase(
             workouts: workouts,
             exercises: exercises,
@@ -80,10 +85,11 @@ final class AppDependencies: Sendable {
             exercises: exercises,
             defaultWorkoutName: defaultWorkoutName,
             languageCode: languageCode,
+            restTimer: restTimerSetting,
             now: now
         )
-        logCurrentExerciseSet = LogCurrentExerciseSetUseCase(workouts: workouts, now: now)
-        repeatLastSet = RepeatLastSetUseCase(workouts: workouts, defaultWorkoutName: defaultWorkoutName, now: now)
+        logCurrentExerciseSet = LogCurrentExerciseSetUseCase(workouts: workouts, restTimer: restTimerSetting, now: now)
+        repeatLastSet = RepeatLastSetUseCase(workouts: workouts, defaultWorkoutName: defaultWorkoutName, restTimer: restTimerSetting, now: now)
         undoLastSet = UndoLastSetUseCase(workouts: workouts)
         getActiveWorkout = GetActiveWorkoutUseCase(workouts: workouts)
         getRecentWorkouts = GetRecentWorkoutsUseCase(workouts: workouts)
@@ -98,7 +104,7 @@ final class AppDependencies: Sendable {
         addCustomExercise = AddCustomExerciseUseCase(repository: exercises, languageCode: languageCode)
         archiveExercise = ArchiveExerciseUseCase(repository: exercises)
         setExerciseNote = SetExerciseNoteUseCase(repository: exercises)
-        editWorkout = EditWorkoutUseCase(workouts: workouts, now: now)
+        editWorkout = EditWorkoutUseCase(workouts: workouts, restTimer: restTimerSetting, now: now)
         setRestDuration = SetRestDurationUseCase(edit: editWorkout, exercises: exercises)
         startWorkoutFromRoutine = StartWorkoutFromRoutineUseCase(
             workouts: workouts,
@@ -116,6 +122,8 @@ final class AppDependencies: Sendable {
         setRotationEnabled = SetRotationEnabledUseCase(goals: goals)
         saveRotation = SaveRotationUseCase(routines: routines)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
+        getRestTimerEnabled = GetRestTimerEnabledUseCase(goals: goals)
+        setRestTimerEnabled = SetRestTimerEnabledUseCase(goals: goals)
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
         getWorkout = GetWorkoutUseCase(workouts: workouts)
         deleteWorkout = DeleteWorkoutUseCase(workouts: workouts)
