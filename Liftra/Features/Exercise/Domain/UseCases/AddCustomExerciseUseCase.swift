@@ -28,9 +28,13 @@ struct AddCustomExerciseUseCase: Sendable {
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。
-        if let existing = try await repository.insertUnlessDuplicate(exercise) {
+        switch try await repository.insertUnlessDuplicate(exercise) {
+        case .inserted:
+            return exercise
+        case .restored(let hidden):
+            return hidden
+        case .duplicate(let existing):
             throw ExerciseError.duplicate(existingName: existing.displayName(languageCode: languageCode))
         }
-        return exercise
     }
 }

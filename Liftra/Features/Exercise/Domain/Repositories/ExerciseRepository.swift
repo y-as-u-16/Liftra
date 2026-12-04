@@ -4,9 +4,9 @@ protocol ExerciseRepository: Sendable {
     func all() async throws -> [Exercise]
     func find(ids: [UUID]) async throws -> [Exercise]
     /// 同名（正式名・エイリアス・表記揺れを含む）の種目が無ければ追加する。
-    /// 重複の確認と追加を1操作にし、同時に同じ名前を追加しても1件にとどめる。
-    /// - Returns: 重複して追加しなかった場合は既存の種目。追加した場合は nil。
-    func insertUnlessDuplicate(_ exercise: Exercise) async throws -> Exercise?
+    /// 同名が非表示で残っていれば、追加せずにそれを表示に戻す（Issue #52）。
+    /// 確認と追加・復帰を1操作にし、同時に同じ名前を追加しても1件にとどめる。
+    func insertUnlessDuplicate(_ exercise: Exercise) async throws -> ExerciseInsertOutcome
     /// 一覧から外した種目。記録には残っているので、集計では引けるようにしておく。
     func archived() async throws -> [Exercise]
     /// - Returns: 該当する種目があり、状態を変えたか。
@@ -15,6 +15,12 @@ protocol ExerciseRepository: Sendable {
     func setDefaultRestSeconds(_ seconds: Int, id: UUID) async throws -> Bool
     /// nil で消す。読み出しでは all() などの Exercise.note に入る。
     func setNote(_ note: String?, id: UUID) async throws -> Bool
+}
+
+enum ExerciseInsertOutcome: Equatable, Sendable {
+    case inserted
+    case duplicate(Exercise)
+    case restored(Exercise)
 }
 
 extension ExerciseRepository {

@@ -107,7 +107,10 @@ final class ExerciseLibraryViewModel {
         do {
             let created = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscle?.group ?? .other, primaryMuscle: muscle)
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
-            exercises = (try? await dependencies.getExercises.all()) ?? exercises + [created]
+            // 非表示から戻した場合もあるので、非表示の一覧ごと読み直す。
+            if (try? await reload()) == nil, !exercises.contains(where: { $0.id == created.id }) {
+                exercises = exercises + [created]
+            }
             onExercisesChanged()
             return nil
         } catch {

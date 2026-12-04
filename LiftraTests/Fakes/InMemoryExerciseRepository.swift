@@ -50,14 +50,16 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         exercise.with(note: notesByID[exercise.id])
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise) -> Exercise? {
-        for term in exercise.searchTerms {
-            if let duplicate = ExerciseMatcher.exactMatch(in: all(), name: term) {
-                return duplicate
-            }
+    func insertUnlessDuplicate(_ exercise: Exercise) -> ExerciseInsertOutcome {
+        if let visible = ExerciseMatcher.firstMatch(in: all(), names: exercise.searchTerms) {
+            return .duplicate(visible)
+        }
+        if let hidden = ExerciseMatcher.firstMatch(in: archived(), names: exercise.searchTerms) {
+            archivedIDs.remove(hidden.id)
+            return .restored(hidden)
         }
         exercises.append(exercise)
-        return nil
+        return .inserted
     }
 }
 
