@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の輪、選択中の日は黒の枠。
+/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の数字と点、選択中の日は黒の輪。
 struct MonthCalendarView: View {
     let month: TrainingMonth
     let today: Date
@@ -69,17 +69,20 @@ private struct DayCell: View {
                     .background {
                         Circle()
                             .fill(isTrained ? Color.liftraInk : Color.clear)
-                            .padding(isToday ? 5 : 2)
+                            .padding(5)
                     }
-                    .overlay {
-                        if isToday {
-                            Circle().strokeBorder(Color.liftraVoiceText, lineWidth: 2).padding(2)
-                        }
-                    }
+                    // 選択の輪は塗りの外側に離して描く。塗りと同じ黒でも、トレーニングした日を選んだと分かるように。
                     .overlay {
                         if isSelected {
-                            RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
-                                .strokeBorder(Color.liftraInk, lineWidth: 2)
+                            Circle().strokeBorder(Color.liftraInk, lineWidth: 2)
+                        }
+                    }
+                    .overlay(alignment: .bottom) {
+                        if isToday {
+                            Circle()
+                                .fill(isTrained ? Color.liftraVoice : Color.liftraVoiceText)
+                                .frame(width: 5, height: 5)
+                                .padding(.bottom, 9)
                         }
                     }
                 if workoutCount > 1 {
