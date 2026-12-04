@@ -97,16 +97,17 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return exercises.map { $0.with(note: textByID[$0.id]) }
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise) throws -> Exercise? {
-        let existing = try all()
-        for term in exercise.searchTerms {
-            if let duplicate = ExerciseMatcher.exactMatch(in: existing, name: term) {
-                return duplicate
-            }
+    func insertUnlessDuplicate(_ exercise: Exercise) throws -> ExerciseInsertOutcome {
+        if let visible = ExerciseMatcher.firstMatch(in: try all(), names: exercise.searchTerms) {
+            return .duplicate(visible)
+        }
+        if let hidden = ExerciseMatcher.firstMatch(in: try archived(), names: exercise.searchTerms) {
+            _ = try setArchived(false, id: hidden.id)
+            return .restored(hidden)
         }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
-        return nil
+        return .inserted
     }
 
     // Siri が初回起動の直後に種目を問い合わせることがあるため、起動時の非同期処理ではなく

@@ -192,7 +192,7 @@ final class RoutineEditorViewModel: Identifiable {
     func createFromSearchAndAdd() async -> LocalizedStringResource? {
         let muscle = draft.targetMuscles.count == 1 ? draft.targetMuscles[0] : .other
         do {
-            let created = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle)
+            let created = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle).exercise
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             catalog = (try? await dependencies.getExercises.all()) ?? catalog + [created]
             onExercisesChanged()

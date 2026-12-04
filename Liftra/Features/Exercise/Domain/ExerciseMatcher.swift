@@ -32,6 +32,10 @@ enum ExerciseMatcher {
         }
     }
 
+    static func firstMatch(in exercises: [Exercise], names: [String]) -> Exercise? {
+        names.lazy.compactMap { exactMatch(in: exercises, name: $0) }.first
+    }
+
     private static func rank(_ exercise: Exercise, needle: String) -> Int? {
         let terms = exercise.searchTerms.map(normalize)
         if terms.contains(needle) { return 0 }

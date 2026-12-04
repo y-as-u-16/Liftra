@@ -64,6 +64,27 @@ struct ExerciseLibraryViewModelTests {
         #expect(changes == 2)
     }
 
+    @Test func 非表示の標準種目と同じ名前で作るとその種目が戻り同名が並ばない() async throws {
+        let viewModel = try await makeViewModel()
+        let bench = try #require(viewModel.exercises.first { $0.masterKey == Exercise.benchPress.masterKey })
+        await viewModel.archive(bench)
+
+        let error = await viewModel.create(name: "ベンチプレス", muscle: .midChest)
+
+        #expect(error == nil)
+        #expect(viewModel.exercises.filter { viewModel.displayName(of: $0) == "ベンチプレス" }.map(\.id) == [bench.id])
+        #expect(viewModel.hiddenBuiltIns.isEmpty)
+        #expect(viewModel.restoredExerciseName == "ベンチプレス")
+    }
+
+    @Test func 新しく作ったときは戻したお知らせを出さない() async throws {
+        let viewModel = try await makeViewModel()
+
+        _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+
+        #expect(viewModel.restoredExerciseName == nil)
+    }
+
     @Test func 自作の種目を消すと一覧からも非表示の一覧からも消える() async throws {
         let viewModel = try await makeViewModel()
         _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)

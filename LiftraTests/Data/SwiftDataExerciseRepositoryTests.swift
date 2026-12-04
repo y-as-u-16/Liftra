@@ -98,7 +98,7 @@ struct SwiftDataExerciseRepositoryTests {
         let repository = try makeRepository()
         let custom = Exercise.fixture(ja: "ケーブルフライ", isCustom: true)
 
-        #expect(try await repository.insertUnlessDuplicate(custom) == nil)
+        #expect(try await repository.insertUnlessDuplicate(custom) == .inserted)
 
         #expect(try await repository.find(ids: [custom.id]) == [custom])
         #expect(try await repository.find(ids: [UUID()]).isEmpty)
@@ -107,9 +107,41 @@ struct SwiftDataExerciseRepositoryTests {
     @Test func 同名の種目は追加せず既存の種目を返す() async throws {
         let repository = try makeRepository(builtIns: [.benchPress])
 
-        let duplicate = try await repository.insertUnlessDuplicate(.fixture(ja: "べんち", isCustom: true))
+        let outcome = try await repository.insertUnlessDuplicate(.fixture(ja: "べんち", isCustom: true))
 
-        #expect(duplicate?.masterKey == "barbell_bench_press")
+        guard case .duplicate(let existing) = outcome else {
+            Issue.record("同名なのに重複扱いになっていません: \(outcome)")
+            return
+        }
+        #expect(existing.masterKey == "barbell_bench_press")
+        #expect(try await repository.all().count == 1)
+    }
+
+    @Test func 非表示の同名の種目があれば追加せず表示に戻す() async throws {
+        let repository = try makeRepository(builtIns: [.benchPress])
+        let hidden = try #require(try await repository.all().first)
+        _ = try await repository.setArchived(true, id: hidden.id)
+
+        let outcome = try await repository.insertUnlessDuplicate(.fixture(ja: "べんち", isCustom: true))
+
+        #expect(outcome == .restored(hidden))
+        #expect(try await repository.all().map(\.id) == [hidden.id])
+        #expect(try await repository.archived().isEmpty)
+    }
+
+    @Test func 表示中と非表示の両方に同名があれば重複として扱い非表示は戻さない() async throws {
+        let twin = Exercise.fixture(masterKey: "smith_bench_press", ja: "ベンチプレス", en: "Smith Bench Press", aliases: [], muscleGroup: .chest)
+        let repository = try makeRepository(builtIns: [.benchPress, twin])
+        let hidden = try #require(try await repository.all().first { $0.masterKey == twin.masterKey })
+        _ = try await repository.setArchived(true, id: hidden.id)
+
+        let outcome = try await repository.insertUnlessDuplicate(.fixture(ja: "ベンチプレス", isCustom: true))
+
+        guard case .duplicate = outcome else {
+            Issue.record("表示中に同名があるのに重複扱いになっていません: \(outcome)")
+            return
+        }
+        #expect(try await repository.archived().map(\.id) == [hidden.id])
         #expect(try await repository.all().count == 1)
     }
 
@@ -119,7 +151,7 @@ struct SwiftDataExerciseRepositoryTests {
         let results = try await withThrowingTaskGroup(of: Bool.self) { group in
             for _ in 0..<10 {
                 group.addTask {
-                    try await repository.insertUnlessDuplicate(.fixture(ja: "ケーブルフライ", isCustom: true)) == nil
+                    try await repository.insertUnlessDuplicate(.fixture(ja: "ケーブルフライ", isCustom: true)) == .inserted
                 }
             }
             return try await group.reduce(into: [Bool]()) { $0.append($1) }
