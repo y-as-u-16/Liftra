@@ -7,7 +7,7 @@ struct HomeView: View {
     let onChanged: () -> Void
     let onOpenMenu: () -> Void
     let onOpenWorkout: () -> Void
-    @State private var isShowingSettings = false
+    @State private var settings: SettingsViewModel?
 
     var body: some View {
         NavigationStack {
@@ -57,14 +57,14 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer()
-            Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+            Button("Settings", systemImage: "gearshape") { settings = viewModel.makeSettingsViewModel() }
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
         }
         .padding(.top, Spacing.l)
-        .sheet(isPresented: $isShowingSettings) { SettingsView() }
+        .sheet(item: $settings) { SettingsView(viewModel: $0) }
     }
 
     @ViewBuilder

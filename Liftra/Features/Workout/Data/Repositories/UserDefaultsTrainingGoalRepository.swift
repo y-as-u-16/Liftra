@@ -6,6 +6,7 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     static let weeklySetTargetKey = "muscleMapWeeklySetTarget"
     static let muscleMapPeriodKey = "muscleMapPeriod"
     static let rotationEnabledKey = "rotationEnabled"
+    static let restTimerEnabledKey = "restTimerEnabled"
 
     /// UserDefaults は Sendable でないため、スイート名だけを持って使うたびに開く。nil は標準。
     private let suiteName: String?
@@ -49,6 +50,14 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     func saveRotationEnabled(_ isEnabled: Bool) async {
         defaults.set(isEnabled, forKey: Self.rotationEnabledKey)
     }
+
+    func isRestTimerEnabled() async -> Bool? {
+        defaults.object(forKey: Self.restTimerEnabledKey) as? Bool
+    }
+
+    func saveRestTimerEnabled(_ isEnabled: Bool) async {
+        defaults.set(isEnabled, forKey: Self.restTimerEnabledKey)
+    }
 }
 
 /// デモとテスト用。端末の設定を汚さない。
@@ -57,9 +66,17 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     private var setTarget: Int?
     private var period: MuscleMapPeriod?
     private var rotationEnabled: Bool?
+    private var restTimerEnabled: Bool?
 
-    init(weeklyGoal: Int? = nil, weeklySetTarget: Int? = nil, muscleMapPeriod: MuscleMapPeriod? = nil, rotationEnabled: Bool? = nil) {
+    init(
+        weeklyGoal: Int? = nil,
+        weeklySetTarget: Int? = nil,
+        muscleMapPeriod: MuscleMapPeriod? = nil,
+        rotationEnabled: Bool? = nil,
+        restTimerEnabled: Bool? = nil
+    ) {
         self.rotationEnabled = rotationEnabled
+        self.restTimerEnabled = restTimerEnabled
         goal = weeklyGoal
         setTarget = weeklySetTarget
         period = muscleMapPeriod
@@ -73,4 +90,6 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     func saveMuscleMapPeriod(_ period: MuscleMapPeriod) { self.period = period }
     func isRotationEnabled() -> Bool? { rotationEnabled }
     func saveRotationEnabled(_ isEnabled: Bool) { rotationEnabled = isEnabled }
+    func isRestTimerEnabled() -> Bool? { restTimerEnabled }
+    func saveRestTimerEnabled(_ isEnabled: Bool) { restTimerEnabled = isEnabled }
 }

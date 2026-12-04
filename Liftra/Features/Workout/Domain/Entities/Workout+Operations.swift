@@ -120,6 +120,18 @@ extension Workout {
         return updated
     }
 
+    /// 記録したセットも残さずにやめる（Issue #57）。「中止」にして、履歴や週の回数に数えない。
+    func discarded(at date: Date) throws -> Workout {
+        guard isInProgress else { throw WorkoutError.noActiveWorkout }
+        var updated = self
+        updated.exercises = []
+        updated.activeExerciseID = nil
+        updated.rest = nil
+        updated.finishedAt = date
+        updated.status = .cancelled
+        return updated
+    }
+
     /// 種目の最初の予定のセットを埋める。予定が無ければ末尾に追加する（Siri からの記録もここを通る）。
     private func appendingSet(_ input: SetInput, to workoutExerciseID: UUID, at date: Date) throws -> (Workout, LoggedSet) {
         guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else {
