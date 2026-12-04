@@ -129,6 +129,22 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(try await repository.archived().isEmpty)
     }
 
+    @Test func 表示中と非表示の両方に同名があれば重複として扱い非表示は戻さない() async throws {
+        let twin = Exercise.fixture(masterKey: "smith_bench_press", ja: "ベンチプレス", en: "Smith Bench Press", aliases: [], muscleGroup: .chest)
+        let repository = try makeRepository(builtIns: [.benchPress, twin])
+        let hidden = try #require(try await repository.all().first { $0.masterKey == twin.masterKey })
+        _ = try await repository.setArchived(true, id: hidden.id)
+
+        let outcome = try await repository.insertUnlessDuplicate(.fixture(ja: "ベンチプレス", isCustom: true))
+
+        guard case .duplicate = outcome else {
+            Issue.record("表示中に同名があるのに重複扱いになっていません: \(outcome)")
+            return
+        }
+        #expect(try await repository.archived().map(\.id) == [hidden.id])
+        #expect(try await repository.all().count == 1)
+    }
+
     @Test func 同じ名前を同時に追加しても1件だけになる() async throws {
         let repository = try makeRepository()
 

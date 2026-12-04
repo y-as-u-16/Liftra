@@ -74,6 +74,15 @@ struct ExerciseLibraryViewModelTests {
         #expect(error == nil)
         #expect(viewModel.exercises.filter { viewModel.displayName(of: $0) == "ベンチプレス" }.map(\.id) == [bench.id])
         #expect(viewModel.hiddenBuiltIns.isEmpty)
+        #expect(viewModel.restoredExerciseName == "ベンチプレス")
+    }
+
+    @Test func 新しく作ったときは戻したお知らせを出さない() async throws {
+        let viewModel = try await makeViewModel()
+
+        _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+
+        #expect(viewModel.restoredExerciseName == nil)
     }
 
     @Test func 自作の種目を消すと一覧からも非表示の一覧からも消える() async throws {

@@ -16,6 +16,8 @@ final class ExerciseLibraryViewModel {
     private(set) var hiddenBuiltIns: [Exercise] = []
     var searchText = ""
     var errorMessage: LocalizedStringResource?
+    /// 作成したつもりが、非表示だった同名の種目を戻したときの名前。
+    var restoredExerciseName: String?
     @ObservationIgnored private var pendingNoteSave: Task<Void, Never>?
 
     private let dependencies: AppDependencies
@@ -105,11 +107,16 @@ final class ExerciseLibraryViewModel {
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
     func create(name: String, muscle: Muscle?) async -> LocalizedStringResource? {
         do {
-            let created = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscle?.group ?? .other, primaryMuscle: muscle)
+            let added = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscle?.group ?? .other, primaryMuscle: muscle)
+            let created = added.exercise
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             // 非表示から戻した場合もあるので、非表示の一覧ごと読み直す。
             if (try? await reload()) == nil, !exercises.contains(where: { $0.id == created.id }) {
                 exercises = exercises + [created]
+            }
+            // 選んだ部位ではなく元の種目のまま戻るため、黙っていると作れなかったように見える。
+            if added.wasRestored {
+                restoredExerciseName = displayName(of: created)
             }
             onExercisesChanged()
             return nil

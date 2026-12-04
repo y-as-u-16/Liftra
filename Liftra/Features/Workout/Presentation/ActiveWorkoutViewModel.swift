@@ -311,7 +311,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     func createAndAddExercise() async {
         var created: Exercise?
         await perform {
-            created = try await dependencies.addCustomExercise.execute(name: searchText)
+            created = try await dependencies.addCustomExercise.execute(name: searchText).exercise
             catalog = try await dependencies.getExercises.all()
             onExercisesChanged()
         }

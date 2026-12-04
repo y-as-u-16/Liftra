@@ -6,7 +6,7 @@ struct AddCustomExerciseUseCaseTests {
         let repository = InMemoryExerciseRepository(exercises: [.benchPress])
         let useCase = AddCustomExerciseUseCase(repository: repository, languageCode: "ja")
 
-        let added = try await useCase.execute(name: "  ケーブルフライ ")
+        let added = try await useCase.execute(name: "  ケーブルフライ ").exercise
 
         #expect(added.displayName(languageCode: "ja") == "ケーブルフライ")
         #expect(added.isCustom)
@@ -21,17 +21,28 @@ struct AddCustomExerciseUseCaseTests {
 
         let added = try await useCase.execute(name: "ベンチプレス")
 
-        #expect(added.id == Exercise.benchPress.id)
-        #expect(await repository.exercises.count == 1)
+        #expect(added.exercise.id == Exercise.benchPress.id)
+        #expect(added.wasRestored)
         #expect(await repository.all().map(\.id) == [Exercise.benchPress.id])
+    }
+
+    @Test func 非表示の種目の別名で作っても新しく作らずに戻す() async throws {
+        let repository = InMemoryExerciseRepository(exercises: [.benchPress])
+        _ = await repository.setArchived(true, id: Exercise.benchPress.id)
+        let useCase = AddCustomExerciseUseCase(repository: repository, languageCode: "ja")
+
+        let added = try await useCase.execute(name: "Bench Press")
+
+        #expect(added.exercise.id == Exercise.benchPress.id)
+        #expect(await repository.exercises.count == 1)
     }
 
     @Test func 部位を選んで作ると筋肉マップに数えられる部位になる() async throws {
         let repository = InMemoryExerciseRepository()
         let useCase = AddCustomExerciseUseCase(repository: repository, languageCode: "ja")
 
-        let chosen = try await useCase.execute(name: "ケーブルフライ", muscleGroup: .chest)
-        let unspecified = try await useCase.execute(name: "謎の種目")
+        let chosen = try await useCase.execute(name: "ケーブルフライ", muscleGroup: .chest).exercise
+        let unspecified = try await useCase.execute(name: "謎の種目").exercise
 
         #expect(chosen.muscleGroup == .chest)
         #expect(unspecified.muscleGroup == .other)

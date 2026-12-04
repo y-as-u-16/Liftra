@@ -3606,6 +3606,26 @@
           }
         }
       }
+    },
+    "Showing %@ again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を表示に戻しました"
+          }
+        }
+      }
+    },
+    "You had hidden an exercise with this name, so it's back instead of a new one. Its past workouts are kept.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ名前の種目を非表示にしていたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
