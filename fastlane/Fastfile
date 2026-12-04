@@ -132,4 +132,16 @@ platform :ios do
     # 紛れ込むのを防ぐため、CI では毎回捨てる。
     reset_git_repo(files: [PROJECT], force: true) if is_ci
   end
+
+  desc "掲載テキストを App Store Connect へアップロードする（スクショは触らない）"
+  desc "審査には提出しない。内容を確認してから ASC の画面で提出すること。"
+  lane :upload_text_only do
+    deliver(
+      api_key: asc_api_key,
+      # ビルドは CD が TestFlight へ上げるため、ここでは触らない。
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+    )
+  end
 end

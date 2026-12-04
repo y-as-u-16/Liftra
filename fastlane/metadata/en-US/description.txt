@@ -1,0 +1,31 @@
+Liftra is a strength-training log built to keep you off your phone and on the bar.
+
+LOG SETS BY VOICE
+Say "Log bench press in Liftra" and answer with the weight and reps. Doing the same again? Say "Same again in Liftra".
+With Siri you can also:
+- Undo your last set
+- Extend or skip your rest
+- Hear how your workout is going, or what you lifted last time
+On supported iPhone models, you can also assign a Liftra shortcut to the Action Button in Settings.
+
+REST TIMER ON YOUR LOCK SCREEN
+Turn on the rest timer in Settings, and each set you log starts your rest, showing time left and your next set on the Lock Screen and in the Dynamic Island. Add 30 seconds or skip right there. A notification tells you when rest is over.
+
+SEE LAST TIME AT A GLANCE
+The logging screen shows what you lifted last time. Mark warm-up sets, drop sets and sets to failure.
+
+YOUR OWN SPLIT
+Set up your split, like Chest Day, Back Day, Leg Day. Or start from a template: Upper / Lower, Push / Pull / Legs, or a 4-day split.
+
+WATCH YOURSELF GET STRONGER
+- Estimated 1RM, top weight and most reps over time, plus total volume
+- Workouts per week against your goal
+- Weekly sets by muscle
+- Recent personal records
+- A calendar of past workouts
+- A muscle map on the home screen
+
+NO ACCOUNT. YOUR DATA STAYS ON YOUR DEVICE.
+No sign-up or login. Everything you log is stored only on your device and is never sent anywhere. Deleting the app deletes your data too.
+
+Available in English and Japanese.
