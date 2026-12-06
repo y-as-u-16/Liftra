@@ -112,9 +112,13 @@ struct HistoryView: View {
 private struct MonthSummaryView: View {
     let viewModel: HistoryViewModel
     let month: TrainingMonth
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: Spacing.m) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.m))
+            : AnyLayout(HStackLayout(spacing: Spacing.m))
+        layout {
             stat(title: "Workout Count", value: "\(month.workoutCount)", unit: "")
             if viewModel.consecutiveWeeks > 0 {
                 stat(title: "Week Streak", value: "\(viewModel.consecutiveWeeks)", unit: String(localized: "wk"))
