@@ -10,7 +10,7 @@ enum DemoData {
     enum Scenario: String {
         case home
         case activeWorkout
-        /// 約3か月ぶんの履歴。カレンダーと分析の確認用。
+        /// 約1年ぶんの履歴。カレンダー・分析・筋肉マップのいろいろな見え方の確認用。
         case history
     }
 
@@ -42,24 +42,25 @@ enum DemoData {
 
         var workouts = [
             try finishedWorkout(push, daysAgo: 1, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_bench_press"), [(75, 8), (75, 8), (75, 7)]),
-                (exercise("incline_dumbbell_press"), [(26, 10), (26, 9), (26, 8)]),
-                (exercise("overhead_press"), [(40, 8), (40, 8), (40, 7)]),
+                (exercise("barbell_bench_press"), normalSets([(75, 8), (75, 8), (75, 7)])),
+                (exercise("incline_dumbbell_press"), normalSets([(26, 10), (26, 9), (26, 8)])),
+                (exercise("overhead_press"), normalSets([(40, 8), (40, 8), (40, 7)])),
             ]),
             try finishedWorkout(legs, daysAgo: 3, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_squat"), [(100, 5), (100, 5), (100, 5)]),
-                (exercise("leg_press"), [(160, 10), (160, 10), (160, 9)]),
+                (exercise("barbell_squat"), normalSets([(100, 5), (100, 5), (100, 5)])),
+                (exercise("leg_press"), normalSets([(160, 10), (160, 10), (160, 9)])),
             ]),
             try finishedWorkout(pull, daysAgo: 5, now: now, languageCode: languageCode, plan: [
-                (exercise("barbell_deadlift"), [(120, 5), (120, 5), (120, 5)]),
-                (exercise("lat_pulldown"), [(60, 10), (60, 10), (60, 9)]),
-                (exercise("bent_over_row"), [(60, 8), (60, 8), (60, 8)]),
-                (exercise("dumbbell_curl"), [(12, 10), (12, 10), (12, 9)]),
+                (exercise("barbell_deadlift"), normalSets([(120, 5), (120, 5), (120, 5)])),
+                (exercise("lat_pulldown"), normalSets([(60, 10), (60, 10), (60, 9)])),
+                (exercise("bent_over_row"), normalSets([(60, 8), (60, 8), (60, 8)])),
+                (exercise("dumbbell_curl"), normalSets([(12, 10), (12, 10), (12, 9)])),
             ]),
         ]
 
         if scenario == .history {
-            workouts += try olderHistory(push: push, pull: pull, legs: legs, exercise: exercise, now: now, languageCode: languageCode)
+            let routines = SplitRoutines(push: push, pull: pull, legs: legs)
+            workouts += try yearOfHistory(routines: routines, exercise: exercise, now: now, languageCode: languageCode)
         }
 
         if scenario == .activeWorkout {
@@ -94,48 +95,16 @@ enum DemoData {
         try context.save()
     }
 
-    private typealias Plan = [(Exercise, [(Double, Int)])]
+    struct DemoSet {
+        let weightKg: Double
+        let reps: Int
+        var setType: SetType = .normal
+    }
 
-    /// 8〜90日前の Push / Pull / Legs。重量は2週ごとに少しずつ上げ、途中に2週の空白を入れる。
-    private static func olderHistory(
-        push: Routine,
-        pull: Routine,
-        legs: Routine,
-        exercise: (String) -> Exercise,
-        now: Date,
-        languageCode: String
-    ) throws -> [Workout] {
-        let restWeeks = 4...5
-        var workouts: [Workout] = []
-        for (index, daysAgo) in stride(from: 8, through: 90, by: 2).enumerated() {
-            guard !restWeeks.contains(daysAgo / 7), daysAgo % 10 != 0 else { continue }
-            let step = Double((90 - daysAgo) / 14) * 2.5
-            let routine = [push, pull, legs][index % 3]
-            let plan: Plan
-            switch index % 3 {
-            case 0:
-                plan = [
-                    (exercise("barbell_bench_press"), [(40, 10), (65 + step, 8), (65 + step, 8), (65 + step, 6)]),
-                    (exercise("overhead_press"), [(32.5 + step / 2, 8), (32.5 + step / 2, 8)]),
-                ]
-            case 1:
-                plan = [
-                    (exercise("barbell_deadlift"), [(100 + step * 2, 5), (100 + step * 2, 5)]),
-                    (exercise("lat_pulldown"), [(50 + step, 10), (50 + step, 10), (50 + step, 9)]),
-                ]
-            default:
-                plan = [
-                    (exercise("barbell_squat"), [(85 + step, 5), (85 + step, 5), (85 + step, 5)]),
-                    (exercise("leg_press"), [(140 + step * 2, 10), (140 + step * 2, 10)]),
-                ]
-            }
-            var workout = try finishedWorkout(routine, daysAgo: daysAgo, now: now, languageCode: languageCode, plan: plan)
-            if index % 3 == 0, let bench = workout.exercises.first?.sets.first {
-                workout.exercises[0].sets[0].setType = bench.setType == .normal ? .warmup : bench.setType
-            }
-            workouts.append(workout)
-        }
-        return workouts
+    typealias Plan = [(Exercise, [DemoSet])]
+
+    static func normalSets(_ pairs: [(Double, Int)]) -> [DemoSet] {
+        pairs.map { DemoSet(weightKg: $0.0, reps: $0.1) }
     }
 
     private static func finishedWorkout(
@@ -145,21 +114,37 @@ enum DemoData {
         languageCode: String,
         plan: Plan
     ) throws -> Workout {
-        let started = now.addingTimeInterval(-Double(daysAgo) * 86_400)
-        var workout = Workout.start(name: routine.name, at: started, routineID: routine.id)
-        var clock = started
+        try finishedWorkout(
+            name: routine.name,
+            routineID: routine.id,
+            startedAt: now.addingTimeInterval(-Double(daysAgo) * 86_400),
+            languageCode: languageCode,
+            plan: plan
+        )
+    }
+
+    static func finishedWorkout(
+        name: String,
+        routineID: UUID?,
+        startedAt: Date,
+        languageCode: String,
+        plan: Plan
+    ) throws -> Workout {
+        var workout = Workout.start(name: name, at: startedAt, routineID: routineID)
+        var clock = startedAt
         for (exercise, sets) in plan {
-            for (weight, reps) in sets {
+            clock = clock.addingTimeInterval(60)
+            for set in sets {
                 clock = clock.addingTimeInterval(3 * 60)
                 (workout, _) = try workout.loggingSet(
-                    SetInput(weightKg: weight, reps: reps, source: .manual),
+                    SetInput(weightKg: set.weightKg, reps: set.reps, setType: set.setType, source: .manual),
                     for: exercise,
                     languageCode: languageCode,
                     at: clock
                 )
             }
         }
-        return try workout.finished(at: started.addingTimeInterval(52 * 60))
+        return try workout.finished(at: clock.addingTimeInterval(5 * 60))
     }
 }
 #endif
