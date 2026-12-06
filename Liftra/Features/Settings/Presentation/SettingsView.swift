@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -19,6 +20,23 @@ struct SettingsView: View {
                     Text("Workout")
                 } footer: {
                     Text("When on, a rest timer starts each time you log a set, and you're notified when it ends.")
+                }
+
+                if viewModel.isHealthAvailable {
+                    Section {
+                        Toggle("Save Workouts to Apple Health", isOn: Binding(
+                            get: { viewModel.isHealthExportEnabled },
+                            set: { isEnabled in Task { await viewModel.setHealthExportEnabled(isEnabled) } }
+                        ))
+                    } header: {
+                        Text("Apple Health")
+                    } footer: {
+                        if viewModel.isHealthExportDenied {
+                            Text("Liftra isn't allowed to save workouts. In the Health app, open your profile, then Apps under Privacy > Liftra, turn on Workouts, and try again.")
+                        } else {
+                            Text("When on, each finished workout is saved to the Health app as Strength Training.")
+                        }
+                    }
                 }
 
                 Section {
@@ -46,6 +64,19 @@ struct SettingsView: View {
                 }
             }
             .task { await viewModel.load() }
+            // ヘルスケアで許可を変えて戻ってきたときに、スイッチと案内を合わせ直す。
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                Task { await viewModel.load() }
+            }
+            // スイッチが黙ってオフに戻るだけだと、VoiceOver では理由が伝わらない。
+            .onChange(of: viewModel.isHealthExportDenied) { _, isDenied in
+                guard isDenied else { return }
+                AccessibilityNotification.Announcement(
+                    String(localized: "Couldn't turn on. Liftra isn't allowed to save workouts.")
+                ).post()
+            }
+            .errorAlert($viewModel.errorMessage)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

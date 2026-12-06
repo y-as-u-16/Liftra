@@ -44,7 +44,7 @@ PRESENTATION_DIRS=$(layer_dirs Presentation)
 while IFS=: read -r file line _; do
   [ -z "$file" ] && continue
   fail "$file" "$line" "Domain must not import UI/persistence/system frameworks (ARCHITECTURE.md #1) / Domain 層はフレームワークを import できません"
-done < <(scan '^import (SwiftUI|SwiftData|UIKit|AppIntents|ActivityKit|WidgetKit|StoreKit|Combine)$' $DOMAIN_DIRS)
+done < <(scan '^import (SwiftUI|SwiftData|UIKit|AppIntents|ActivityKit|WidgetKit|StoreKit|Combine|HealthKit)$' $DOMAIN_DIRS)
 
 # --- Rule 2: Domain entities must not be SwiftData models ------------------
 # Domain に @Model を付けない（ARCHITECTURE.md #2）
@@ -61,11 +61,11 @@ while IFS=: read -r file line _; do
 done < <(scan 'LocalizedStringResource|String\(localized:|NSLocalizedString' $DOMAIN_DIRS)
 
 # --- Rule 4: Presentation must not touch SwiftData -------------------------
-# Presentation から SwiftData を直接触らない（ARCHITECTURE.md #4）
+# Presentation から SwiftData・HealthKit を直接触らない（ARCHITECTURE.md #4）
 while IFS=: read -r file line _; do
   [ -z "$file" ] && continue
-  fail "$file" "$line" "Presentation must go through UseCases, not SwiftData (ARCHITECTURE.md #4) / 画面から SwiftData を直接操作しないでください"
-done < <(scan '^import SwiftData$|@Query|ModelContext|ModelContainer|FetchDescriptor' $PRESENTATION_DIRS)
+  fail "$file" "$line" "Presentation must go through UseCases, not SwiftData or HealthKit (ARCHITECTURE.md #4) / 画面から SwiftData・HealthKit を直接操作しないでください"
+done < <(scan '^import SwiftData$|^import HealthKit$|HKHealthStore|@Query|ModelContext|ModelContainer|FetchDescriptor' $PRESENTATION_DIRS)
 
 # --- Rule 5: Integrations must go through UseCases -------------------------
 # App Intent などの外部入口は UseCase だけを呼ぶ（ARCHITECTURE.md #5）

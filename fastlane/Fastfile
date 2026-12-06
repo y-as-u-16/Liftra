@@ -59,6 +59,20 @@ platform :ios do
     )
   end
 
+  desc "アプリ本体のプロファイルを作り直す（ローカル専用）"
+  desc "App ID に Capability を足したら実行する。既存のプロファイルには新しい権限が入らないため。"
+  lane :refresh_app_profile do
+    UI.user_error!("refresh_app_profile はローカル専用です") if is_ci
+
+    match(
+      type: "appstore",
+      app_identifier: [APP_IDENTIFIER],
+      api_key: asc_api_key,
+      readonly: false,
+      force: true,
+    )
+  end
+
   desc "TestFlight へ配信する"
   lane :beta do
     # 一時キーチェーンを作る。これが無いと match が

@@ -72,11 +72,14 @@ struct RootView: View {
             }
             // 起動し直したときも、保存されている休憩に合わせて通知と Live Activity を出し直す。
             await dependencies.syncActiveWorkoutEffects(active)
+            await dependencies.retryHealthExports.execute()
         }
         // Siri はアプリの外で記録・開始・終了するため、前面に戻るたびに読み直して反映する。
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             refresh()
+            // ロック中に Siri で終えるとヘルスケアに書けずに残るので、開いたときに送り直す。
+            Task { await dependencies.retryHealthExports.execute() }
             if let workoutViewModel {
                 Task { await workoutViewModel.load() }
             }

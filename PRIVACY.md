@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-12-05
+最終更新日 / Last updated: 2026-12-06
 
 ---
 
@@ -19,7 +19,7 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 
 - 個人情報（氏名、メールアドレス、電話番号、住所など）の収集
 - 利用状況・行動ログ・クラッシュレポートの収集
-- 位置情報、カメラ、マイク、連絡先、写真、ヘルスケアへのアクセス
+- 位置情報、カメラ、マイク、連絡先、写真へのアクセス
 - 広告識別子（IDFA）の取得
 - アカウント登録・ログイン
 
@@ -37,6 +37,15 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 - Siri で記録する場合、音声の認識は Apple の Siri が行い、本アプリが受け取るのは認識された種目名・重量・回数などの値だけです。音声の扱いは Apple のプライバシーポリシーに従います。
 - 休憩タイマーをオンにした場合、休憩の終わりを知らせるため、端末内で予約するローカル通知を使います。通知の許可はいつでも「設定」アプリから変更できます。
 
+### ヘルスケア（Apple Health）について
+
+利用者が許可した場合に限り、本アプリは Apple の「ヘルスケア」と次のやり取りをします。どちらも端末内で行われ、本アプリから外部へ送信されることはありません。
+
+- **読み込み**: 最新の体重と体脂肪率を読み込み、分析画面に表示します。読み込んだ値を本アプリ内に保存することはありません。
+- **書き込み**: 設定で「トレーニングをヘルスケアに保存」をオンにした場合、終えたトレーニングを「筋力トレーニング」として、開始・終了時刻と、重複して保存しないための本アプリ内の識別子（ランダムな ID）とともに保存します。
+
+ヘルスケアから得た情報を広告や販売、第三者への提供に使うことはありません。許可はいつでも「ヘルスケア」アプリのプロフィール →「アプリ」→「Liftra」から変更できます。
+
 ### 第三者への提供
 
 **ありません。**
@@ -48,6 +57,7 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 
 データは利用者の端末内にのみ存在します。
 **本アプリを端末から削除すると、保存されたすべてのデータも同時に削除されます。**
+ただし、ヘルスケアに保存したトレーニングはヘルスケア側に残ります。削除するには「ヘルスケア」アプリから操作してください。
 
 削除されたデータを復元する手段は提供していません。
 
@@ -83,7 +93,7 @@ The App does not do any of the following:
 
 - Collect personal information (name, email address, phone number, address, etc.)
 - Collect usage analytics, behavioral logs, or crash reports
-- Access location, camera, microphone, contacts, photos, or Health data
+- Access location, camera, microphone, contacts, or photos
 - Obtain advertising identifiers (IDFA)
 - Require account registration or sign-in
 
@@ -101,6 +111,15 @@ If you have iOS device backups turned on (iCloud Backup or a backup to your comp
 - When you log with Siri, speech recognition is performed by Apple's Siri. The App only receives the recognized values, such as the exercise name, weight, and reps. Your voice is handled under Apple's privacy policy.
 - If you turn on the rest timer, the App schedules local notifications on your device to tell you when rest is over. You can change notification permission at any time in the Settings app.
 
+### Apple Health
+
+Only if you allow it, the App exchanges the following with Apple Health. Both happen on your device; nothing is sent from the App to any external service.
+
+- **Read**: The App reads your latest body weight and body fat percentage to show them on the Analytics screen. It does not store these values in the App.
+- **Write**: If you turn on "Save Workouts to Apple Health" in Settings, each finished workout is saved as Strength Training with its start and end times and an in-app identifier (a random ID) used to avoid saving it twice.
+
+Information from Apple Health is never used for advertising, sold, or shared with third parties. You can change access at any time in the Health app under your profile > Apps > Liftra.
+
 ### Third-Party Sharing
 
 **None.**
@@ -112,6 +131,7 @@ Therefore, there is no data to share with third parties.
 
 Your data exists only on your device.
 **Deleting the App from your device also deletes all stored data.**
+Workouts you saved to Apple Health remain there; delete them from the Health app if you wish.
 
 We do not provide any means to recover deleted data.
 

@@ -11,7 +11,7 @@ Liftra/
 ├── Features/
 │   └── <Feature>/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
-│       ├── Data/          SwiftData の Model と Repository 実装
+│       ├── Data/          SwiftData の Model と Repository 実装（HealthKit などの外部ストアも）
 │       └── Presentation/  View と ViewModel
 ├── Integrations/   アプリの外との出入口（入口: App Intents。出口: 通知・Live Activities）
 └── Resources/      種目マスタ・文字列カタログ・アセット
@@ -36,10 +36,10 @@ Integrations ─┘
 
 | # | ルール | 理由 |
 | --- | --- | --- |
-| 1 | Domain は SwiftUI / SwiftData / UIKit / AppIntents などを import しない | フレームワークを差し替えても Domain が巻き込まれない。単体テストが速い |
+| 1 | Domain は SwiftUI / SwiftData / UIKit / AppIntents / HealthKit などを import しない | フレームワークを差し替えても Domain が巻き込まれない。単体テストが速い |
 | 2 | Domain の型に `@Model` を付けない | 永続化の都合（Optional・既定値）が業務ルールに漏れる |
 | 3 | Domain は利用者向けの文言を持たない。文言は `Core/Localization` に置く | 多言語化と Siri の読み上げを1か所で管理する |
-| 4 | Presentation から SwiftData（`@Query` / `ModelContext` など）を直接使わない | 画面が DB の形に縛られる。Siri と別ルールの記録経路ができてしまう |
+| 4 | Presentation から SwiftData（`@Query` / `ModelContext` など）や HealthKit を直接使わない | 画面が DB の形に縛られる。Siri と別ルールの記録経路ができてしまう |
 | 5 | Integrations（App Intents など）は UseCase だけを呼ぶ。Repository や SwiftData を直接触らない | Siri 経由の記録が画面と別のルールで保存されるのを防ぐ |
 | 6 | Domain は Data・Presentation・Integrations・App の型を参照しない | 単一ターゲットでは import 不要なため、コンパイラが逆流を検出しない |
 | 7 | Repository は集約単位（`WorkoutSetRepository`）。画面単位（`HistoryRepository`）にしない | 画面ごとに保存経路が増え、ルールが分散する |
@@ -48,7 +48,7 @@ Integrations ─┘
 ## 並行性
 
 - **Swift 6 言語モード**（厳格な並行性チェック）。ビルドが通れば、データ競合の多くはコンパイラが検出済み
-- Repository の実装は **actor**。Siri と画面から同時に保存されても直列化される（設計書 8.4）
+- Repository の実装は **actor**。Siri と画面から同時に保存されても直列化される（設計書 8.4）。ただし `HealthKitDataRepository` は状態を持たず、`HKHealthStore` 自体がスレッド安全なので class のまま
 - **Repository のインスタンスは `AppDependencies` で1つずつだけ作る。** actor を複数作ると、それぞれが別の順番待ち列を持つため直列化が効かない
 - 「取得してから削除」のように2手に分かれる操作は、Repository の1メソッドにまとめる（`deleteLatest()`）。actor のメソッド同士の間には他の処理が割り込めるため
 - 既定のアクター隔離は `MainActor` にしていない。Domain・Data・Intents は main 以外で動くため、既定を MainActor にすると全体に `nonisolated` が必要になる。ViewModel には明示的に `@MainActor` を付ける

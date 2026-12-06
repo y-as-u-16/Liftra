@@ -33,6 +33,17 @@ struct TranslationCoverageTests {
         ("ExerciseError.emptyName", ExerciseError.emptyName.localizedStringResource),
         ("ExerciseError.nameTooLong", ExerciseError.nameTooLong.localizedStringResource),
         ("ExerciseError.duplicate", ExerciseError.duplicate(existingName: "ベンチプレス").localizedStringResource),
+        ("Health.connect", "Connect to Apple Health"),
+        ("Health.connectHint", "Shows your latest weight and body fat from the Health app."),
+        ("Health.noData", "No weight or body fat in the Health app yet. If you have recorded them, check that Liftra can read them: in the Health app, open your profile, then Apps under Privacy > Liftra."),
+        ("Health.connectFailed", "Couldn't connect to Apple Health. Please try again."),
+        ("Health.sectionHeader", "Apple Health"),
+        ("Health.exportToggle", "Save Workouts to Apple Health"),
+        ("Health.exportFooter", "When on, each finished workout is saved to the Health app as Strength Training."),
+        ("Health.exportDenied", "Liftra isn't allowed to save workouts. In the Health app, open your profile, then Apps under Privacy > Liftra, turn on Workouts, and try again."),
+        ("Health.exportDeniedAnnouncement", "Couldn't turn on. Liftra isn't allowed to save workouts."),
+        ("Health.connectButtonHint", "Asks for access to the Health app"),
+        ("Health.measured", "\("72.4 kg"), measured \("2026年12月6日")"),
     ]
 
     static let workoutErrors: [WorkoutError] = [

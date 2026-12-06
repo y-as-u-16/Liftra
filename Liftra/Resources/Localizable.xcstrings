@@ -3397,12 +3397,62 @@
         }
       }
     },
-    "Apple Health support is coming soon.": {
+    "Connect to Apple Health": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ヘルスケア連携は準備中です。"
+            "value": "ヘルスケアと連携"
+          }
+        }
+      }
+    },
+    "Shows your latest weight and body fat from the Health app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアにある最新の体重と体脂肪率を表示します。"
+          }
+        }
+      }
+    },
+    "Couldn't connect to Apple Health. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアに接続できませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Apple Health": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケア"
+          }
+        }
+      }
+    },
+    "Save Workouts to Apple Health": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングをヘルスケアに保存"
+          }
+        }
+      }
+    },
+    "When on, each finished workout is saved to the Health app as Strength Training.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにすると、終えたトレーニングを「筋力トレーニング」としてヘルスケアに保存します。"
           }
         }
       }
@@ -3693,6 +3743,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "オンにすると、セットを記録するたびに休憩タイマーが始まり、終わったら通知でお知らせします。"
+          }
+        }
+      }
+    },
+    "No weight or body fat in the Health app yet. If you have recorded them, check that Liftra can read them: in the Health app, open your profile, then Apps under Privacy > Liftra.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアに体重・体脂肪率の記録がありません。記録がある場合は、ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で読み込みが許可されているか確認してください。"
+          }
+        }
+      }
+    },
+    "Liftra isn't allowed to save workouts. In the Health app, open your profile, then Apps under Privacy > Liftra, turn on Workouts, and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftra はヘルスケアへの保存を許可されていません。ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で「ワークアウト」をオンにしてから、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn't turn on. Liftra isn't allowed to save workouts.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにできませんでした。トレーニングの保存が許可されていません。"
+          }
+        }
+      }
+    },
+    "Asks for access to the Health app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアへのアクセスの許可を求めます"
+          }
+        }
+      }
+    },
+    "%@, measured %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@に測定"
           }
         }
       }

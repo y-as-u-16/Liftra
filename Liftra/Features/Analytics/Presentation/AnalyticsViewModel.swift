@@ -17,6 +17,13 @@ enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum BodyCompositionState: Equatable {
+    /// ヘルスケアが無い端末では枠ごと出さない。
+    case hidden
+    case needsAccess
+    case loaded(BodyComposition)
+}
+
 struct MuscleGroupLoad: Identifiable, Equatable, Sendable {
     let group: MuscleGroup
     let setsPerWeek: Double
@@ -39,6 +46,7 @@ final class AnalyticsViewModel {
     private(set) var selectedExerciseID: UUID?
     var metric: ProgressMetric = .estimatedOneRepMax
     private(set) var hasLoaded = false
+    private(set) var bodyComposition: BodyCompositionState = .hidden
     var errorMessage: LocalizedStringResource?
 
     private var periodWorkouts: [Workout] = []
@@ -124,6 +132,32 @@ final class AnalyticsViewModel {
             guard loadID == latestLoadID else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
+    }
+
+    func loadBodyComposition() async {
+        switch await dependencies.getHealthAccessStatus.execute() {
+        case .unavailable:
+            bodyComposition = .hidden
+        case .notRequested:
+            bodyComposition = .needsAccess
+        case .requested:
+            do {
+                bodyComposition = .loaded(try await dependencies.getBodyComposition.execute())
+            } catch {
+                // 画面を離れた取り消しや一時的な不調で、出ていた値を消さない。初回だけ「—」の枠にする。
+                if case .loaded = bodyComposition { return }
+                bodyComposition = .loaded(.empty)
+            }
+        }
+    }
+
+    func connectHealth() async {
+        do {
+            try await dependencies.requestHealthAccess.execute()
+        } catch {
+            errorMessage = "Couldn't connect to Apple Health. Please try again."
+        }
+        await loadBodyComposition()
     }
 
     func select(period: AnalyticsPeriod) async {
