@@ -17,4 +17,10 @@ protocol TrainingGoalRepository: Sendable {
     /// セットを記録したら休憩タイマーを始めるか（Issue #56）。未設定なら nil。
     func isRestTimerEnabled() async -> Bool?
     func saveRestTimerEnabled(_ isEnabled: Bool) async
+    /// 終えたトレーニングをヘルスケアへ書き出すか（Issue #65）。未設定なら nil。
+    func isHealthExportEnabled() async -> Bool?
+    func saveHealthExportEnabled(_ isEnabled: Bool) async
+    /// ヘルスケアへの書き出しに失敗し、あとで送り直すトレーニング。ロック中は書けないため。
+    func pendingHealthExportIDs() async -> [UUID]
+    func savePendingHealthExportIDs(_ ids: [UUID]) async
 }

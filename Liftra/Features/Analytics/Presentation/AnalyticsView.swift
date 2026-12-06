@@ -3,6 +3,7 @@ import SwiftUI
 
 struct AnalyticsView: View {
     @Bindable var viewModel: AnalyticsViewModel
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -24,7 +25,9 @@ struct AnalyticsView: View {
                         WeeklyCountSection(weeks: viewModel.weeks, goal: viewModel.weeklyGoal)
                         MuscleGroupSection(loads: viewModel.muscleLoads)
                         RecentRecordsSection(records: viewModel.recentRecords)
-                        BodyCompositionSection()
+                        BodyCompositionSection(state: viewModel.bodyComposition) {
+                            Task { await viewModel.connectHealth() }
+                        }
                     } else if viewModel.hasLoaded {
                         ContentUnavailableView(
                             "No Data Yet",
@@ -44,7 +47,15 @@ struct AnalyticsView: View {
             }
             .errorAlert($viewModel.errorMessage)
         }
-        .task { await viewModel.load() }
+        .task {
+            await viewModel.load()
+            await viewModel.loadBodyComposition()
+        }
+        // ヘルスケアアプリで値や許可を変えて戻ってきたときに反映する。
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await viewModel.loadBodyComposition() }
+        }
     }
 }
 

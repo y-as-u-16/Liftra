@@ -27,19 +27,28 @@ struct StartWorkoutUseCase: Sendable {
 struct FinishWorkoutUseCase: Sendable {
     private let workouts: any WorkoutRepository
     private let now: @Sendable () -> Date
+    private let onFinished: @Sendable (Workout) async -> Void
 
-    init(workouts: any WorkoutRepository, now: @escaping @Sendable () -> Date = Date.init) {
+    init(
+        workouts: any WorkoutRepository,
+        now: @escaping @Sendable () -> Date = Date.init,
+        onFinished: @escaping @Sendable (Workout) async -> Void = { _ in }
+    ) {
         self.workouts = workouts
         self.now = now
+        self.onFinished = onFinished
     }
 
+    /// 終了の保存が済んでから onFinished を呼ぶ。ヘルスケアへの書き出しが失敗しても記録は残す。
     func execute() async throws -> Workout {
         let date = now()
-        return try await workouts.updateActive { active in
+        let finished = try await workouts.updateActive { active in
             guard let active else { throw WorkoutError.noActiveWorkout }
             let finished = try active.finished(at: date)
             return (finished, finished)
         }
+        await onFinished(finished)
+        return finished
     }
 }
 

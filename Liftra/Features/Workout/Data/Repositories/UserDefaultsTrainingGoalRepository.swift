@@ -7,6 +7,8 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     static let muscleMapPeriodKey = "muscleMapPeriod"
     static let rotationEnabledKey = "rotationEnabled"
     static let restTimerEnabledKey = "restTimerEnabled"
+    static let healthExportEnabledKey = "healthExportEnabled"
+    static let pendingHealthExportIDsKey = "pendingHealthExportIDs"
 
     /// UserDefaults は Sendable でないため、スイート名だけを持って使うたびに開く。nil は標準。
     private let suiteName: String?
@@ -58,6 +60,22 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     func saveRestTimerEnabled(_ isEnabled: Bool) async {
         defaults.set(isEnabled, forKey: Self.restTimerEnabledKey)
     }
+
+    func isHealthExportEnabled() async -> Bool? {
+        defaults.object(forKey: Self.healthExportEnabledKey) as? Bool
+    }
+
+    func saveHealthExportEnabled(_ isEnabled: Bool) async {
+        defaults.set(isEnabled, forKey: Self.healthExportEnabledKey)
+    }
+
+    func pendingHealthExportIDs() async -> [UUID] {
+        (defaults.stringArray(forKey: Self.pendingHealthExportIDsKey) ?? []).compactMap(UUID.init(uuidString:))
+    }
+
+    func savePendingHealthExportIDs(_ ids: [UUID]) async {
+        defaults.set(ids.map(\.uuidString), forKey: Self.pendingHealthExportIDsKey)
+    }
 }
 
 /// デモとテスト用。端末の設定を汚さない。
@@ -67,16 +85,20 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     private var period: MuscleMapPeriod?
     private var rotationEnabled: Bool?
     private var restTimerEnabled: Bool?
+    private var healthExportEnabled: Bool?
+    private var pendingHealthExports: [UUID] = []
 
     init(
         weeklyGoal: Int? = nil,
         weeklySetTarget: Int? = nil,
         muscleMapPeriod: MuscleMapPeriod? = nil,
         rotationEnabled: Bool? = nil,
-        restTimerEnabled: Bool? = nil
+        restTimerEnabled: Bool? = nil,
+        healthExportEnabled: Bool? = nil
     ) {
         self.rotationEnabled = rotationEnabled
         self.restTimerEnabled = restTimerEnabled
+        self.healthExportEnabled = healthExportEnabled
         goal = weeklyGoal
         setTarget = weeklySetTarget
         period = muscleMapPeriod
@@ -92,4 +114,8 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     func saveRotationEnabled(_ isEnabled: Bool) { rotationEnabled = isEnabled }
     func isRestTimerEnabled() -> Bool? { restTimerEnabled }
     func saveRestTimerEnabled(_ isEnabled: Bool) { restTimerEnabled = isEnabled }
+    func isHealthExportEnabled() -> Bool? { healthExportEnabled }
+    func saveHealthExportEnabled(_ isEnabled: Bool) { healthExportEnabled = isEnabled }
+    func pendingHealthExportIDs() -> [UUID] { pendingHealthExports }
+    func savePendingHealthExportIDs(_ ids: [UUID]) { pendingHealthExports = ids }
 }

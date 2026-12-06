@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// Composition Root。画面と App Intent は、ここで組み立てた同じ UseCase を使う（設計書 6.2）。
@@ -41,6 +42,12 @@ final class AppDependencies: Sendable {
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
     let getWorkout: GetWorkoutUseCase
     let deleteWorkout: DeleteWorkoutUseCase
+    let getHealthAccessStatus: GetHealthAccessStatusUseCase
+    let requestHealthAccess: RequestHealthAccessUseCase
+    let getBodyComposition: GetBodyCompositionUseCase
+    let getHealthExportEnabled: GetHealthExportEnabledUseCase
+    let setHealthExportEnabled: SetHealthExportEnabledUseCase
+    let retryHealthExports: RetryPendingHealthExportsUseCase
     /// 履歴・分析の週と月の区切り、「今日」に使う。テストでは固定する。
     let calendar: Calendar
     let now: @Sendable () -> Date
@@ -52,6 +59,7 @@ final class AppDependencies: Sendable {
         container: ModelContainer,
         goals: any TrainingGoalRepository = UserDefaultsTrainingGoalRepository(),
         builtIns: any BuiltInExerciseSource = BundledExerciseCatalog(),
+        health: any HealthDataRepository = UnavailableHealthDataRepository(),
         languageCode: String = AppLanguage.currentCode,
         defaultWorkoutName: String = String(localized: "Workout"),
         calendar: Calendar = .autoupdatingCurrent,
@@ -70,7 +78,14 @@ final class AppDependencies: Sendable {
         let routines = SwiftDataRoutineRepository(modelContainer: container)
 
         startWorkout = StartWorkoutUseCase(workouts: workouts, defaultName: defaultWorkoutName, now: now)
-        finishWorkout = FinishWorkoutUseCase(workouts: workouts, now: now)
+        let exportToHealth = ExportWorkoutToHealthUseCase(goals: goals, health: health)
+        finishWorkout = FinishWorkoutUseCase(workouts: workouts, now: now) { workout in
+            do {
+                try await exportToHealth.execute(workout)
+            } catch {
+                Logger.health.error("Failed to save workout to Health: \(error.localizedDescription, privacy: .public)")
+            }
+        }
         discardWorkout = DiscardWorkoutUseCase(workouts: workouts, now: now)
         let restTimerSetting = RestTimerSetting(goals: goals)
         addExerciseToWorkout = AddExerciseToWorkoutUseCase(
@@ -127,6 +142,12 @@ final class AppDependencies: Sendable {
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
         getWorkout = GetWorkoutUseCase(workouts: workouts)
         deleteWorkout = DeleteWorkoutUseCase(workouts: workouts)
+        getHealthAccessStatus = GetHealthAccessStatusUseCase(health: health)
+        requestHealthAccess = RequestHealthAccessUseCase(health: health)
+        getBodyComposition = GetBodyCompositionUseCase(health: health)
+        getHealthExportEnabled = GetHealthExportEnabledUseCase(goals: goals, health: health)
+        setHealthExportEnabled = SetHealthExportEnabledUseCase(goals: goals, health: health)
+        retryHealthExports = RetryPendingHealthExportsUseCase(goals: goals, health: health, workouts: workouts)
         self.calendar = calendar
         self.now = now
     }
@@ -146,6 +167,7 @@ final class DependencyProvider: Sendable {
         do {
             return DependencyProvider(result: .success(AppDependencies(
                 container: try LiftraModelContainer.make(),
+                health: HealthKitDataRepository(),
                 onActiveWorkoutChanged: { await effects.sync($0) },
                 requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
             )))
@@ -157,4 +179,8 @@ final class DependencyProvider: Sendable {
     func dependencies() throws -> AppDependencies {
         try result.get()
     }
+}
+
+private extension Logger {
+    static let health = Logger(subsystem: "com.egi-engineer.Liftra", category: "Health")
 }
