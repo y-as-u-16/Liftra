@@ -22,7 +22,7 @@ extension DemoData {
     private static let sparseMonthSessionDay = 165
     private static let plateauDays = 200...240
     private static let sessionHours = [7, 19, 12, 20, 6, 18]
-    static let cancelledDaysAgo = [47, 190]
+    static let cancelledDaysAgo = [46, 190]
 
     static func yearOfHistory(
         routines: SplitRoutines,
