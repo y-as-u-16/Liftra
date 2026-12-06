@@ -6,7 +6,7 @@ import Foundation
 /// - 365〜280日前：初心者期。ルーティンなしの全身トレーニングを週2回
 /// - 279〜8日前：Push / Pull / Legs を A・B の2種類で回す。ときどき腕の日を挟む
 /// - 重量は1年かけて伸び、200〜240日前は停滞する。12週前はディロード（8割の重量）
-/// - 空白・詰まった週・1回しかない月・調子の悪い日・中止したトレーニングも入れる
+/// - 2週間の空白・週6回の週・4週間で1回だけの時期・調子の悪い日・中止したトレーニングも入れる
 extension DemoData {
     struct SplitRoutines {
         let push: Routine
@@ -22,6 +22,7 @@ extension DemoData {
     private static let sparseMonthSessionDay = 165
     private static let plateauDays = 200...240
     private static let sessionHours = [7, 19, 12, 20, 6, 18]
+    static let cancelledDaysAgo = [47, 190]
 
     static func yearOfHistory(
         routines: SplitRoutines,
@@ -35,6 +36,7 @@ extension DemoData {
         var workouts: [Workout] = []
         var sessionIndex = 0
         var splitIndex = 0
+        var lastArmDaySplitIndex: Int?
 
         for daysAgo in stride(from: 365, through: 8, by: -1) where trains(daysAgo: daysAgo) {
             defer { sessionIndex += 1 }
@@ -43,8 +45,9 @@ extension DemoData {
             let session: DemoSession
             if beginnerDays.contains(daysAgo) {
                 session = DemoSession(name: words.fullBody, routineID: nil, plan: templates.fullBody())
-            } else if splitIndex % 10 == 9 {
-                splitIndex += 1
+            } else if splitIndex % 9 == 8, lastArmDaySplitIndex != splitIndex {
+                // 腕の日は割り込みにして splitIndex を進めない。進めると Push / Pull / Legs の1回が抜ける。
+                lastArmDaySplitIndex = splitIndex
                 session = DemoSession(name: words.armDay, routineID: nil, plan: templates.armDay())
             } else {
                 let variantB = (splitIndex / 3) % 2 == 1
@@ -71,8 +74,8 @@ extension DemoData {
             workouts.append(workout)
         }
 
-        // 中止したトレーニング。履歴や週の回数に出ないことを確かめる用。
-        for daysAgo in [47, 190] {
+        // 中止したトレーニング。履歴や週の回数に出ないことを確かめる用。同じ日に完了したトレーニングもある日を選んでいる。
+        for daysAgo in cancelledDaysAgo {
             let started = startTime(daysAgo: daysAgo, sessionIndex: daysAgo, today: today, calendar: calendar)
             workouts.append(try Workout.start(name: routines.push.name, at: started, routineID: routines.push.id)
                 .finished(at: started.addingTimeInterval(4 * 60)))
@@ -95,7 +98,7 @@ extension DemoData {
         let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
         let hour = sessionHours[sessionIndex % sessionHours.count]
         let minute = (sessionIndex * 17) % 60
-        return day.addingTimeInterval(TimeInterval(hour * 3600 + minute * 60))
+        return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
     }
 
     fileprivate static func progress(daysAgo: Int) -> Double {
@@ -222,8 +225,8 @@ private struct DemoTemplates {
         [
             (exercise("close_grip_bench_press"), sets(day.kg(35, 65), [8, 8, 7], warmup: true)),
             (exercise("preacher_curl"), sets(day.kg(15, 30), [10, 10, 8])),
-            (exercise("triceps_pushdown"), sets(day.kg(15, 30), [12, 12, 10], finisher: .dropSet)),
-            (exercise("dumbbell_curl"), sets(day.kg(8, 12, step: 1), [12, 10, 10], finisher: .failure)),
+            (exercise("triceps_pushdown"), sets(day.kg(15, 30), [12, 12, 10], finisher: finisher(.dropSet))),
+            (exercise("dumbbell_curl"), sets(day.kg(8, 12, step: 1), [12, 10, 10], finisher: finisher(.failure))),
             (exercise("wrist_curl"), sets(day.kg(6, 14, step: 1), [15, 15, 12])),
         ]
     }
