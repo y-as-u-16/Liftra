@@ -176,7 +176,10 @@ op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
 - **Phase 0 の保存データは引き継がない。** 未配布のため、保存ファイル名を `Liftra.store` に変え、VersionedSchema は V1 から始める。PoC の `default.store` は読まれないだけで、起動は失敗しない
 - **トレーニング未開始で記録したら、自動で開始する。** 設計書 4.5 は「開始するか確認」だが、ハンズフリーで使う場面で確認を挟むと手が止まる。Siri の確認ダイアログは Phase 3 で再検討する
 - **セット0件で終了したトレーニングは「中止」（cancelled）にし、履歴と週の回数に数えない**
-- **画面確認用のデモデータ**：DEBUG ビルドで `-LiftraDemoScenario home` または `activeWorkout` を付けて起動すると、メモリ上のストアにデモデータを入れて起動する。実データには触れない
+- **画面確認用のデモデータ**：DEBUG ビルドで `-LiftraDemoScenario <名前>` を付けて起動すると、メモリ上のストアにデモデータを入れて起動する。実データには触れない
+  - `home`：直近3回だけ（スクショ用）
+  - `activeWorkout`：トレーニングの途中
+  - `history`：約1年ぶん。初心者期→分割期、停滞・ディロード・休暇の空白・詰まった週・メモ・セット種別などを含む（`App/DemoData+History.swift`）
 
 ### スクショの撮り方
 

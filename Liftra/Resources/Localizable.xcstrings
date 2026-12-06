@@ -1227,16 +1227,6 @@
         }
       }
     },
-    "Elapsed time": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "経過時間"
-          }
-        }
-      }
-    },
     "%lld sets logged. Sets you didn't complete won't be saved.": {
       "localizations": {
         "ja": {
@@ -1783,16 +1773,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "回数"
-          }
-        }
-      }
-    },
-    "Time": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "時間"
           }
         }
       }
