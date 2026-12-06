@@ -24,7 +24,7 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 2. `<type>/<Issue番号>-<slug>` のブランチを切る
 3. 実装 → 検査 → テストを緑にする
 4. PR 本文に `Closes #N` を書く（複数なら `Closes #1, closes #2`）
-5. `gh pr checks <番号> --watch` で緑を確認してから `gh pr merge <番号> --squash --delete-branch --admin`
+5. `gh pr checks <番号> --watch` で緑を確認してから `gh pr merge <番号> --merge --delete-branch --admin`
 
 **CD を入れた後は、PR 1本 = TestFlight アップロード1回になる。** 関連する Issue は1本の PR にまとめる。
 
