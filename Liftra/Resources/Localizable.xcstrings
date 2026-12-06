@@ -1787,16 +1787,6 @@
         }
       }
     },
-    "Time": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "時間"
-          }
-        }
-      }
-    },
     "Week Streak": {
       "localizations": {
         "ja": {

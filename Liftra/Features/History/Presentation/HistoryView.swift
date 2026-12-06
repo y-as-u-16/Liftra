@@ -116,7 +116,6 @@ private struct MonthSummaryView: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             stat(title: "Workout Count", value: "\(month.workoutCount)", unit: "")
-            stat(title: "Time", value: WorkoutFormat.durationText(viewModel.monthDuration), unit: "")
             if viewModel.consecutiveWeeks > 0 {
                 stat(title: "Week Streak", value: "\(viewModel.consecutiveWeeks)", unit: String(localized: "wk"))
             } else {

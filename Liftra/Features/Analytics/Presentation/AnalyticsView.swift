@@ -105,7 +105,6 @@ private struct SummaryGrid: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.m) {
                     tile("Workout Count", "\(summary.workoutCount)", "")
-                    tile("Time", WorkoutFormat.durationText(summary.duration), "")
                     tile("Sets", "\(summary.workingSetCount)", "")
                     tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
                 }
@@ -113,11 +112,11 @@ private struct SummaryGrid: View {
                 Grid(horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
                     GridRow {
                         tile("Workout Count", "\(summary.workoutCount)", "")
-                        tile("Time", WorkoutFormat.durationText(summary.duration), "")
+                        tile("Sets", "\(summary.workingSetCount)", "")
                     }
                     GridRow {
-                        tile("Sets", "\(summary.workingSetCount)", "")
                         tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
+                            .gridCellColumns(2)
                     }
                 }
             }

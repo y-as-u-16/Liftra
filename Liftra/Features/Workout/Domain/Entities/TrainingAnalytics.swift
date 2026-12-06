@@ -64,7 +64,6 @@ struct TrainingSummary: Equatable, Sendable {
     let workoutCount: Int
     let workingSetCount: Int
     let volumeKg: Double
-    let duration: TimeInterval
     /// 主働筋だけで数える。補助筋の加算は次回（docs/ui-spec-phase4.md 6章）。
     let setsByMuscleGroup: [MuscleGroup: Int]
 
@@ -75,7 +74,6 @@ struct TrainingSummary: Equatable, Sendable {
             workoutCount: completed.count,
             workingSetCount: completed.reduce(0) { $0 + $1.workingSetCount },
             volumeKg: completed.reduce(0) { $0 + $1.workingVolumeKg },
-            duration: completed.reduce(0) { $0 + $1.duration(until: $1.finishedAt ?? $1.startedAt) },
             setsByMuscleGroup: workingSets(in: completed) { muscleGroup($0) ?? .other }
         )
     }

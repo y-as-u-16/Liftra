@@ -8,7 +8,6 @@ final class HistoryViewModel {
     private(set) var month: TrainingMonth?
     /// 連続週を数えるため、表示中の月より前も含めた完了済みの開始日時。
     private(set) var allWorkoutDates: [Date] = []
-    private(set) var monthDuration: TimeInterval = 0
     /// nil のときは月全体を一覧に出す。
     private(set) var selectedDay: Date?
     var errorMessage: LocalizedStringResource?
@@ -49,7 +48,6 @@ final class HistoryViewModel {
             consecutiveWeeks = TrainingWeeks.consecutiveWeeks(of: allWorkoutDates, now: dependencies.now(), calendar: calendar)
             let built = TrainingMonth.make(containing: targetMonth, workouts: all, calendar: calendar)
             month = built
-            monthDuration = TrainingSummary.make(workouts: built.days.flatMap { built.workouts(on: $0) }) { _ in nil }.duration
             if let selectedDay, !built.interval.contains(selectedDay) {
                 self.selectedDay = nil
             }

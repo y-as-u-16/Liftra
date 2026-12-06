@@ -64,7 +64,6 @@ struct WorkoutDetailView: View {
             }
             let volume = WorkoutFormat.volume(workout.workingVolumeKg)
             let stats = [
-                (LocalizedStringResource("Time"), WorkoutFormat.durationText(workout.duration(until: workout.finishedAt ?? workout.startedAt)), ""),
                 (LocalizedStringResource("Sets"), "\(workout.workingSetCount)", ""),
                 (LocalizedStringResource("Total Weight"), volume.value, volume.unit),
             ]
