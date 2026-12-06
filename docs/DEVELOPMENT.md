@@ -18,7 +18,7 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 
 ## 開発の流れ
 
-`~/dev/personal/product-lab/_reference/ios-bootstrap/07-workflow.md` と同じ。
+`~/dev/work-knowledge/playbooks/ios-app/07-workflow.md` と同じ。
 
 1. Issue を立てる（背景・やること・完了条件）
 2. `<type>/<Issue番号>-<slug>` のブランチを切る
