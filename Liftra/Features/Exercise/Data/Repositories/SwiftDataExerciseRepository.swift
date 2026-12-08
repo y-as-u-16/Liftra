@@ -131,7 +131,7 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         for exercise in catalog {
             guard let key = exercise.masterKey, let model = existingByKey[key] else { continue }
             let stored = model.domain
-            if stored.primaryMuscle != exercise.primaryMuscle || stored.secondaryMuscles != exercise.secondaryMuscles {
+            if stored.muscleTargets != exercise.muscleTargets {
                 model.apply(muscles: exercise)
                 backfilled = true
             }

@@ -2767,16 +2767,6 @@
         }
       }
     },
-    "Muscle": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位"
-          }
-        }
-      }
-    },
     "Set Up in Menu": {
       "localizations": {
         "ja": {
@@ -3253,26 +3243,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "器具"
-          }
-        }
-      }
-    },
-    "Primary": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主働筋"
-          }
-        }
-      }
-    },
-    "Secondary": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "補助筋"
           }
         }
       }
@@ -3773,6 +3743,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@、%2$@に測定"
+          }
+        }
+      }
+    },
+    "Major": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多め"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通"
+          }
+        }
+      }
+    },
+    "Minor": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少なめ"
+          }
+        }
+      }
+    },
+    "Not Used": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使わない"
+          }
+        }
+      }
+    },
+    "Arms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腕"
+          }
+        }
+      }
+    },
+    "On the home map, a set counts as 1 set for Major, 0.6 for Moderate, and 0.3 for Minor.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームの筋肉マップでは、1セットを多めなら1セット、普通なら0.6セット、少なめなら0.3セットとして数えます。"
           }
         }
       }

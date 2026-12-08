@@ -144,7 +144,7 @@ struct SplitViewModelTests {
         var changes = 0
         let viewModel = SplitViewModel(dependencies: try makeDependencies(), languageCode: "ja") { changes += 1 }
 
-        let error = await viewModel.library.create(name: "ケーブルフライ", muscle: .midChest)
+        let error = await viewModel.library.create(name: "ケーブルフライ", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
         #expect(error == nil)
         #expect(changes == 1)

@@ -37,9 +37,9 @@ struct TrainingAnalyticsTests {
             workout(daysLater: 0, [(.benchPress, [(60, 10), (60, 10)]), (.squat, [(100, 5)])]),
             workout(daysLater: 2, [(.squat, [(100, 5), (100, 5)])]),
         ]
-        let groups: [UUID: MuscleGroup] = [
-            Exercise.benchPress.id: .chest,
-            Exercise.squat.id: .quadriceps,
+        let groups: [UUID: [MuscleGroup: Double]] = [
+            Exercise.benchPress.id: [.chest: 1],
+            Exercise.squat.id: [.quadriceps: 1],
         ]
 
         let summary = TrainingSummary.make(workouts: workouts) { groups[$0] }

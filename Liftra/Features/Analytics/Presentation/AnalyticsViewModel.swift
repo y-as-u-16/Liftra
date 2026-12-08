@@ -108,7 +108,7 @@ final class AnalyticsViewModel {
             guard loadID == latestLoadID else { return }
             let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
             let inPeriod = all.filter { $0.startedAt >= start }
-            let groups = Dictionary(exercises.map { ($0.id, $0.muscleGroup) }, uniquingKeysWith: { first, _ in first })
+            let groups = Dictionary(exercises.map { ($0.id, $0.groupWeights) }, uniquingKeysWith: { first, _ in first })
             let bodyweight = Set(exercises.filter { $0.equipment == .bodyweight }.map(\.id))
 
             weeklyGoal = goal

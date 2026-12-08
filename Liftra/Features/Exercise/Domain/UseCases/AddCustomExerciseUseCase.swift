@@ -11,20 +11,27 @@ struct AddCustomExerciseUseCase: Sendable {
         self.languageCode = languageCode
     }
 
-    /// 部位を選ばずに作った種目は「その他」になり、筋肉マップには出ない。
-    /// 部位だけ選んだときは、その部位の代表の筋肉で数える。
-    func execute(name rawName: String, muscleGroup: MuscleGroup = .other, primaryMuscle: Muscle? = nil) async throws -> AddedCustomExercise {
+    /// 筋肉も部位も選ばずに作った種目は「その他」になり、筋肉マップには出ない。
+    /// 筋肉を選ばず部位だけ選んだときは、その部位の代表の筋肉で数える。
+    func execute(
+        name rawName: String,
+        muscleTargets: [MuscleTarget] = [],
+        muscleGroup: MuscleGroup = .other
+    ) async throws -> AddedCustomExercise {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ExerciseError.emptyName }
         guard name.count <= Self.maxNameLength else { throw ExerciseError.nameTooLong }
 
+        let targets = muscleTargets.isEmpty
+            ? muscleGroup.representativeMuscle.map { [MuscleTarget(muscle: $0, emphasis: .high)] } ?? []
+            : muscleTargets
         let exercise = Exercise(
             id: UUID(),
             masterKey: nil,
             names: [languageCode: name],
             aliases: [],
             muscleGroup: muscleGroup,
-            primaryMuscle: primaryMuscle,
+            muscleTargets: targets,
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。

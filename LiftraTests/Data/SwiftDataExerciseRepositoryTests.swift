@@ -176,19 +176,22 @@ struct BundledExerciseCatalogTests {
 }
 
 struct LiftraSchemaTests {
-    @Test func スキーマは古い版を残して1モデルずつ足す() throws {
+    @Test func スキーマは古い版を残して版を足す() throws {
         #expect(LiftraSchemaV1.versionIdentifier == Schema.Version(1, 0, 0))
         #expect(LiftraSchemaV1.models.count == 6)
         #expect(LiftraSchemaV2.versionIdentifier == Schema.Version(2, 0, 0))
         #expect(LiftraSchemaV2.models.count == 7)
         #expect(LiftraSchemaV3.versionIdentifier == Schema.Version(3, 0, 0))
         #expect(LiftraSchemaV3.models.count == 8)
-        #expect(LiftraMigrationPlan.schemas.count == 3)
-        #expect(LiftraMigrationPlan.stages.count == 2)
+        #expect(LiftraSchemaV4.versionIdentifier == Schema.Version(4, 0, 0))
+        #expect(LiftraSchemaV4.models.count == 8)
+        #expect(LiftraMigrationPlan.schemas.count == 4)
+        #expect(LiftraMigrationPlan.stages.count == 3)
         _ = try LiftraModelContainer.make(inMemory: true)
     }
 
-    @Test func V1のストアをV2で開くとメニューが残り順番はメニューの並びになる() async throws {
+    // 移行計画は最後の版まで進めるため、途中の版の形では開けない。常に今の版で開く。
+    @Test func V1のストアを今の版で開くとメニューが残り順番はメニューの並びになる() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -205,12 +208,7 @@ struct LiftraSchemaTests {
             try context.save()
         }
 
-        let v2 = Schema(versionedSchema: LiftraSchemaV2.self)
-        let migrated = try ModelContainer(
-            for: v2,
-            migrationPlan: LiftraMigrationPlan.self,
-            configurations: [ModelConfiguration(schema: v2, url: url)]
-        )
+        let migrated = try LiftraModelContainer.make(url: url)
         let repository = SwiftDataRoutineRepository(modelContainer: migrated)
 
         #expect(try await repository.all().map(\.name) == ["胸", "背中"])

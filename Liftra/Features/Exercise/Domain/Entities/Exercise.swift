@@ -8,9 +8,8 @@ struct Exercise: Identifiable, Equatable, Sendable {
     let names: [String: String]
     let aliases: [String]
     let muscleGroup: MuscleGroup
-    /// 筋肉マップで数える筋肉。全身・その他の種目は nil。
-    let primaryMuscle: Muscle?
-    let secondaryMuscles: [Muscle]
+    /// 効く筋肉と効き具合。強い順に並ぶ。全身・その他の種目は空。
+    let muscleTargets: [MuscleTarget]
     let equipment: Equipment
     let trackingType: TrackingType
     let defaultRestSeconds: Int?
@@ -20,6 +19,33 @@ struct Exercise: Identifiable, Equatable, Sendable {
 
     static let maxNoteLength = 200
 
+    /// muscleGroup は筋肉を1つも選ばなかったときだけ使う。選んだときは一番効く筋肉の部位になる。
+    init(
+        id: UUID,
+        masterKey: String?,
+        names: [String: String],
+        aliases: [String],
+        muscleGroup: MuscleGroup = .other,
+        muscleTargets: [MuscleTarget],
+        equipment: Equipment = .other,
+        trackingType: TrackingType = .weightAndReps,
+        defaultRestSeconds: Int? = nil,
+        isCustom: Bool
+    ) {
+        self.id = id
+        self.masterKey = masterKey
+        self.names = names
+        self.aliases = aliases
+        let targets = MuscleTarget.normalized(muscleTargets)
+        self.muscleTargets = targets
+        self.muscleGroup = targets.first?.muscle.group ?? muscleGroup
+        self.equipment = equipment
+        self.trackingType = trackingType
+        self.defaultRestSeconds = defaultRestSeconds
+        self.isCustom = isCustom
+    }
+
+    /// 効き具合を持つ前の形。主働筋は「多め」、補助筋は「少なめ」として読む。
     /// primaryMuscle を省くと部位の代表の筋肉になる。
     init(
         id: UUID,
@@ -34,24 +60,42 @@ struct Exercise: Identifiable, Equatable, Sendable {
         defaultRestSeconds: Int? = nil,
         isCustom: Bool
     ) {
-        self.id = id
-        self.masterKey = masterKey
-        self.names = names
-        self.aliases = aliases
         let primary = primaryMuscle ?? muscleGroup.representativeMuscle
-        self.muscleGroup = primary?.group ?? muscleGroup
-        self.primaryMuscle = primary
-        self.secondaryMuscles = secondaryMuscles.filter { $0 != primary }
-        self.equipment = equipment
-        self.trackingType = trackingType
-        self.defaultRestSeconds = defaultRestSeconds
-        self.isCustom = isCustom
+        let targets = (primary.map { [MuscleTarget(muscle: $0, emphasis: .high)] } ?? [])
+            + secondaryMuscles.map { MuscleTarget(muscle: $0, emphasis: .low) }
+        self.init(
+            id: id,
+            masterKey: masterKey,
+            names: names,
+            aliases: aliases,
+            muscleGroup: muscleGroup,
+            muscleTargets: targets,
+            equipment: equipment,
+            trackingType: trackingType,
+            defaultRestSeconds: defaultRestSeconds,
+            isCustom: isCustom
+        )
     }
 
     func with(note: String?) -> Exercise {
         var copy = self
         copy.note = note
         return copy
+    }
+
+    func with(muscleTargets: [MuscleTarget]) -> Exercise {
+        Exercise(
+            id: id,
+            masterKey: masterKey,
+            names: names,
+            aliases: aliases,
+            muscleGroup: muscleTargets.isEmpty && muscleGroup.representativeMuscle != nil ? .other : muscleGroup,
+            muscleTargets: muscleTargets,
+            equipment: equipment,
+            trackingType: trackingType,
+            defaultRestSeconds: defaultRestSeconds,
+            isCustom: isCustom
+        ).with(note: note)
     }
 
     func displayName(languageCode: String?) -> String {
@@ -61,9 +105,29 @@ struct Exercise: Identifiable, Equatable, Sendable {
         return names[Self.fallbackLanguageCode] ?? names.values.sorted().first ?? ""
     }
 
-    /// 種目を部位で探すときの当たり判定。補助筋で鍛える部位も含める。
+    /// 一覧で部位として見せる、一番効く筋肉。
+    var primaryMuscle: Muscle? {
+        muscleTargets.first?.muscle
+    }
+
+    var secondaryMuscles: [Muscle] {
+        muscleTargets.dropFirst().map(\.muscle)
+    }
+
+    /// 筋肉マップで1セットを各筋肉の何セット分と数えるか。
+    var muscleWeights: [Muscle: Double] {
+        Dictionary(muscleTargets.map { ($0.muscle, $0.emphasis.weight) }, uniquingKeysWith: max)
+    }
+
+    /// 部位の集計の重み。同じ部位の筋肉は一番強いものだけ使い、1セットを1セットより多く数えない。
+    var groupWeights: [MuscleGroup: Double] {
+        guard !muscleTargets.isEmpty else { return [muscleGroup: 1] }
+        return Dictionary(muscleTargets.map { ($0.muscle.group, $0.emphasis.weight) }, uniquingKeysWith: max)
+    }
+
+    /// 種目を部位で探すときの当たり判定。少しだけ効く部位も含める。
     var trainedGroups: Set<MuscleGroup> {
-        Set([muscleGroup] + secondaryMuscles.map(\.group))
+        Set([muscleGroup] + muscleTargets.map(\.muscle.group))
     }
 
     var searchTerms: [String] {
