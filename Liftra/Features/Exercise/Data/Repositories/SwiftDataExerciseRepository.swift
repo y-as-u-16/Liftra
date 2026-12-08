@@ -116,12 +116,26 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             return .duplicate(visible)
         }
         if let hidden = ExerciseMatcher.firstMatch(in: try archived(), names: exercise.searchTerms) {
-            _ = try setArchived(false, id: hidden.id)
-            return .restored(hidden)
+            return .restored(try restore(hidden, as: exercise))
         }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
         return .inserted
+    }
+
+    private func restore(_ hidden: Exercise, as requested: Exercise) throws -> Exercise {
+        let restored = hidden.restored(as: requested)
+        let id = hidden.id
+        let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard let model = try modelContext.fetch(descriptor).first else { return hidden }
+        model.isArchived = false
+        model.names = restored.names
+        if restored.muscleTargets != hidden.muscleTargets {
+            model.apply(muscles: restored)
+        }
+        model.updatedAt = Date()
+        try modelContext.saveOrRollback()
+        return restored
     }
 
     // Siri が初回起動の直後に種目を問い合わせることがあるため、起動時の非同期処理ではなく

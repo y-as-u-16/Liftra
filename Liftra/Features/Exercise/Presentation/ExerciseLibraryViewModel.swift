@@ -16,8 +16,7 @@ final class ExerciseLibraryViewModel {
     private(set) var hiddenBuiltIns: [Exercise] = []
     var searchText = ""
     var errorMessage: LocalizedStringResource?
-    /// 作成したつもりが、非表示だった同名の種目を戻したときの名前。
-    var restoredExerciseName: String?
+    var restoredNotice: RestoredExerciseNotice?
     @ObservationIgnored private var pendingNoteSave: Task<Void, Never>?
 
     private let dependencies: AppDependencies
@@ -127,10 +126,7 @@ final class ExerciseLibraryViewModel {
             if (try? await reload()) == nil, !exercises.contains(where: { $0.id == created.id }) {
                 exercises = exercises + [created]
             }
-            // 選んだ部位ではなく元の種目のまま戻るため、黙っていると作れなかったように見える。
-            if added.wasRestored {
-                restoredExerciseName = displayName(of: created)
-            }
+            restoredNotice = RestoredExerciseNotice(added, name: displayName(of: created))
             onExercisesChanged()
             return nil
         } catch {

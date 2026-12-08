@@ -83,18 +83,7 @@ struct ExerciseLibraryView: View {
             Text("Past workouts keep this exercise.")
         }
         .errorAlert($viewModel.errorMessage)
-        // 作成シートが閉じてから出す。シートの上では親のアラートを出せない。
-        .alert(
-            Text("Showing \(viewModel.restoredExerciseName ?? "") again"),
-            isPresented: Binding(
-                get: { viewModel.restoredExerciseName != nil && !isCreating },
-                set: { if !$0 { viewModel.restoredExerciseName = nil } }
-            )
-        ) {
-            Button("OK") {}
-        } message: {
-            Text("You had hidden an exercise with this name, so it's back instead of a new one. Its past workouts are kept.")
-        }
+        .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isCreating)
         .task { await viewModel.load() }
     }
 

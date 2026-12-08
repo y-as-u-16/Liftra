@@ -64,7 +64,9 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         }
         if let hidden = ExerciseMatcher.firstMatch(in: archived(), names: exercise.searchTerms) {
             archivedIDs.remove(hidden.id)
-            return .restored(hidden)
+            let restored = hidden.restored(as: exercise)
+            exercises = exercises.map { $0.id == hidden.id ? restored.with(note: nil) : $0 }
+            return .restored(restored)
         }
         exercises.append(exercise)
         return .inserted

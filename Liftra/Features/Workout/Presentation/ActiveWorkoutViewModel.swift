@@ -23,6 +23,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     var searchText = ""
     var showsAllExercises = false
     var errorMessage: LocalizedStringResource?
+    var restoredNotice: RestoredExerciseNotice?
 
     private let dependencies: AppDependencies
     private let languageCode: String
@@ -316,7 +317,9 @@ final class ActiveWorkoutViewModel: Identifiable {
     func createAndAddExercise() async {
         var created: Exercise?
         await perform {
-            created = try await dependencies.addCustomExercise.execute(name: searchText).exercise
+            let added = try await dependencies.addCustomExercise.execute(name: searchText)
+            created = added.exercise
+            restoredNotice = RestoredExerciseNotice(added, name: added.exercise.displayName(languageCode: languageCode))
             catalog = try await dependencies.getExercises.all()
             onExercisesChanged()
         }

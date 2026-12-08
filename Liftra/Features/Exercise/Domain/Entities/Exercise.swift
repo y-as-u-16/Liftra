@@ -98,6 +98,25 @@ struct Exercise: Identifiable, Equatable, Sendable {
         ).with(note: note)
     }
 
+    /// 同じ名前で登録し直されたときに戻す姿（Issue #73）。過去の記録とつながるよう ID は変えない。
+    /// 自作の種目は、今回の名前の表記と、選んだ部位があればそれに合わせる。標準の種目はそのまま戻す。
+    func restored(as requested: Exercise) -> Exercise {
+        guard isCustom else { return self }
+        let renamed = Exercise(
+            id: id,
+            masterKey: masterKey,
+            names: names.merging(requested.names) { _, new in new },
+            aliases: aliases,
+            muscleGroup: muscleGroup,
+            muscleTargets: muscleTargets,
+            equipment: equipment,
+            trackingType: trackingType,
+            defaultRestSeconds: defaultRestSeconds,
+            isCustom: isCustom
+        ).with(note: note)
+        return requested.muscleTargets.isEmpty ? renamed : renamed.with(muscleTargets: requested.muscleTargets)
+    }
+
     func displayName(languageCode: String?) -> String {
         if let languageCode, let name = names[languageCode] {
             return name

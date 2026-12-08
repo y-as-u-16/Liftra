@@ -3617,16 +3617,6 @@
         }
       }
     },
-    "You had hidden an exercise with this name, so it's back instead of a new one. Its past workouts are kept.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同じ名前の種目を非表示にしていたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。"
-          }
-        }
-      }
-    },
     "Save and Finish": {
       "localizations": {
         "ja": {
@@ -3813,6 +3803,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "部位を編集"
+          }
+        }
+      }
+    },
+    "You had deleted an exercise with this name, so it's back instead of a new one. Its past workouts are kept, and any muscles you picked replace the old ones.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ名前の種目を以前削除していたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。部位を選んでいれば、その部位に置き換えています。"
+          }
+        }
+      }
+    },
+    "This is a built-in exercise you had hidden, so it's back in your list. Its past workouts are kept.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示にしていた標準の種目と同じ名前なので、その種目を一覧に戻しました。これまでの記録もそのまま使えます。"
           }
         }
       }

@@ -47,6 +47,8 @@ struct TranslationCoverageTests {
         ("MuscleEmphasis.high", MuscleEmphasis.high.displayName),
         ("MuscleEmphasis.medium", MuscleEmphasis.medium.displayName),
         ("MuscleEmphasis.low", MuscleEmphasis.low.displayName),
+        ("RestoredExerciseNotice.custom", RestoredExerciseNotice(name: "X", isCustom: true).message),
+        ("RestoredExerciseNotice.builtIn", RestoredExerciseNotice(name: "X", isCustom: false).message),
     ]
 
     static let workoutErrors: [WorkoutError] = [

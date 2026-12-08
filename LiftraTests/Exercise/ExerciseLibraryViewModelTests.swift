@@ -74,7 +74,7 @@ struct ExerciseLibraryViewModelTests {
         #expect(error == nil)
         #expect(viewModel.exercises.filter { viewModel.displayName(of: $0) == "ベンチプレス" }.map(\.id) == [bench.id])
         #expect(viewModel.hiddenBuiltIns.isEmpty)
-        #expect(viewModel.restoredExerciseName == "ベンチプレス")
+        #expect(viewModel.restoredNotice == RestoredExerciseNotice(name: "ベンチプレス", isCustom: false))
     }
 
     @Test func 新しく作ったときは戻したお知らせを出さない() async throws {
@@ -82,7 +82,7 @@ struct ExerciseLibraryViewModelTests {
 
         _ = await viewModel.create(name: "ケーブルフライ", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
-        #expect(viewModel.restoredExerciseName == nil)
+        #expect(viewModel.restoredNotice == nil)
     }
 
     @Test func 自作の種目を消すと一覧からも非表示の一覧からも消える() async throws {
