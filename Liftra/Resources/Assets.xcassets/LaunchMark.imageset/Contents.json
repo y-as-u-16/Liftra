@@ -1,15 +1,6 @@
 {
   "images" : [
     {
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
-      "appearances" : [ { "appearance" : "luminosity", "value" : "dark" } ],
-      "idiom" : "universal",
-      "scale" : "1x"
-    },
-    {
       "filename" : "LaunchMark@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
