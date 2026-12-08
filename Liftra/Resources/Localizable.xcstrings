@@ -2317,6 +2317,26 @@
         }
       }
     },
+    "Last done: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューの前回：%@"
+          }
+        }
+      }
+    },
+    "Not done yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ行っていません"
+          }
+        }
+      }
+    },
     "Tap Start, then add your first exercise.": {
       "localizations": {
         "ja": {

@@ -106,18 +106,27 @@ struct HomeView: View {
             if !viewModel.prefersFreeStart, let next = viewModel.nextRoutine {
                 SectionLabel(title: "Up Next")
                 Text(next.name).font(.title3.bold())
+                Group {
+                    if let date = viewModel.split.lastPerformed(next) {
+                        Text("Last done: \(date.formatted(.relative(presentation: .named)))")
+                    } else {
+                        Text("Not done yet")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.liftraSecondaryText)
             } else {
                 SectionLabel(title: "Today")
                 Text("Pick exercises as you go").font(.title3.bold())
-            }
-            if let last = viewModel.lastWorkout {
-                Text("Last workout: \(last.startedAt.formatted(.relative(presentation: .named)))")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.liftraSecondaryText)
-            } else {
-                Text("Tap Start, then add your first exercise.")
-                    .font(.subheadline)
-                    .foregroundStyle(Color.liftraSecondaryText)
+                Group {
+                    if let last = viewModel.lastWorkout {
+                        Text("Last workout: \(last.startedAt.formatted(.relative(presentation: .named)))")
+                    } else {
+                        Text("Tap Start, then add your first exercise.")
+                    }
+                }
+                .font(.subheadline)
+                .foregroundStyle(Color.liftraSecondaryText)
             }
         }
     }

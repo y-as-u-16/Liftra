@@ -94,12 +94,17 @@ struct GetSplitUseCase: Sendable {
         // 消したメニューの枠しか残っていなければ、メニューの並びで回す（「次」が消えないように）。
         let rotation = resolved.isEmpty ? all : resolved
         // ルーティン無しで記録した日や、削除したルーティンで行った日は SplitRotation の側で飛ばす。
-        let history = try await workouts.recentCompleted(limit: Self.lookback).compactMap(\.routineID)
+        let recent = try await workouts.recentCompleted(limit: Self.lookback)
+        let lastPerformed = recent.reduce(into: [UUID: Date]()) { dates, workout in
+            guard let routineID = workout.routineID else { return }
+            dates[routineID] = max(dates[routineID] ?? workout.startedAt, workout.startedAt)
+        }
         return Split(
             routines: all,
             rotation: rotation,
             isRotationEnabled: isRotationEnabled,
-            nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: history)
+            nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: recent.compactMap(\.routineID)),
+            lastPerformedDates: lastPerformed
         )
     }
 }
