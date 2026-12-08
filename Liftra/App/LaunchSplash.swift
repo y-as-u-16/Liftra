@@ -22,12 +22,32 @@ struct LaunchSplash: Equatable {
 
 /// 起動画面と同じ見た目。UILaunchScreen は画像を元の大きさのまま画面の中央に置くので、それに合わせる。
 struct LaunchSplashView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
             Color.liftraBackground
-            Image(.launchMark)
+            mark
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var mark: some View {
+        let traits = UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+        if let image = UIImage(resource: .launchMark).imageAsset?.image(with: traits).readAsDisplayP3() {
+            Image(uiImage: image)
+        } else {
+            Image(.launchMark)
+        }
+    }
+}
+
+extension UIImage {
+    /// 起動画面は画像の数値を Display P3 として出す（design/export-launch-mark.swift）。同じ読み方にして色を揃える。
+    func readAsDisplayP3() -> UIImage? {
+        guard let displayP3 = CGColorSpace(name: CGColorSpace.displayP3),
+              let reinterpreted = cgImage?.copy(colorSpace: displayP3) else { return nil }
+        return UIImage(cgImage: reinterpreted, scale: scale, orientation: imageOrientation)
     }
 }

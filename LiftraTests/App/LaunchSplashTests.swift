@@ -1,4 +1,5 @@
 import Testing
+import UIKit
 @testable import Liftra
 
 struct LaunchSplashTests {
@@ -18,5 +19,17 @@ struct LaunchSplashTests {
 
     @Test func テストやデモデータの起動では出さない() {
         #expect(LaunchSplash.make(reduceMotion: false, isAutomated: true) == nil)
+    }
+
+    @Test func 起動マークは数値を変えずにDisplayP3として読み替える() throws {
+        let original = UIImage(resource: .launchMark)
+        let originalImage = try #require(original.cgImage)
+
+        let image = try #require(original.readAsDisplayP3())
+        let reinterpreted = try #require(image.cgImage)
+
+        #expect(reinterpreted.colorSpace?.name == CGColorSpace.displayP3)
+        #expect(reinterpreted.dataProvider?.data == originalImage.dataProvider?.data)
+        #expect(image.scale == original.scale)
     }
 }

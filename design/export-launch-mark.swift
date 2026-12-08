@@ -1,5 +1,8 @@
 // LaunchMark*.svg を起動画面用の @2x/@3x PNG に書き出す。
-// qlmanage は地を白で塗り色も sRGB からずれるため、NSImage で sRGB のまま描く。
+// qlmanage は地を白で塗り色も sRGB からずれるため、NSImage で sRGB として描く。
+// 起動画面は画像の色プロファイルを無視し、数値を Display P3 として出す（iOS 18 以降。sRGB の画像だと鮮やかすぎる）。
+// そこで P3 に換算した数値を sRGB の札のまま保存する。札を P3 にしても actool が sRGB に戻してしまう。
+// アプリ内で同じ画像を描くときは LaunchSplashView が同じ読み替えをして揃える。
 // 起動画面は透過部分を白で塗るため、LiftraBackground と同じ色を地に敷く。
 //
 // Usage: swift design/export-launch-mark.swift   （リポジトリ直下から）
@@ -41,7 +44,8 @@ func export(svg: String, suffix: String, background: NSColor) throws {
         image.draw(in: CGRect(origin: origin, size: CGSize(width: side, height: side)))
         NSGraphicsContext.restoreGraphicsState()
 
-        guard let png = rep.representation(using: .png, properties: [:]) else {
+        guard let p3Values = rep.converting(to: .displayP3, renderingIntent: .default)?.retagging(with: .sRGB),
+              let png = p3Values.representation(using: .png, properties: [:]) else {
             throw NSError(domain: "export", code: 3)
         }
         let path = "\(outputDirectory)/LaunchMark\(suffix)@\(scale)x.png"
