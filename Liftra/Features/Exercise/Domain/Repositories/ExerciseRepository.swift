@@ -5,9 +5,10 @@ protocol ExerciseRepository: Sendable {
     func find(ids: [UUID]) async throws -> [Exercise]
     /// 同名（正式名・エイリアス・表記揺れを含む）の種目が無ければ追加する。
     /// 同名が非表示で残っていれば、追加せずにそれを表示に戻す（Issue #52）。
-    /// 戻した種目が自作なら、名前の表記と選んだ部位を渡した種目に合わせる（Issue #73, Exercise.restored(as:)）。
+    /// 戻した種目が自作なら、名前の表記と選んだ部位を渡した種目に合わせる（Issue #73, Exercise.restored(as:musclesWereChosen:)）。
     /// 確認と追加・復帰を1操作にし、同時に同じ名前を追加しても1件にとどめる。
-    func insertUnlessDuplicate(_ exercise: Exercise) async throws -> ExerciseInsertOutcome
+    /// - Parameter musclesWereChosen: 筋肉を利用者が選んだか。部位だけから補った筋肉なら false。
+    func insertUnlessDuplicate(_ exercise: Exercise, musclesWereChosen: Bool) async throws -> ExerciseInsertOutcome
     /// 一覧から外した種目。記録には残っているので、集計では引けるようにしておく。
     func archived() async throws -> [Exercise]
     /// - Returns: 該当する種目があり、状態を変えたか。
@@ -28,6 +29,10 @@ enum ExerciseInsertOutcome: Equatable, Sendable {
 }
 
 extension ExerciseRepository {
+    func insertUnlessDuplicate(_ exercise: Exercise) async throws -> ExerciseInsertOutcome {
+        try await insertUnlessDuplicate(exercise, musclesWereChosen: true)
+    }
+
     func find(id: UUID) async throws -> Exercise? {
         try await find(ids: [id]).first
     }

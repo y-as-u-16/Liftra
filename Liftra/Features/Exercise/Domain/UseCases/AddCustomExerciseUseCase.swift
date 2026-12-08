@@ -35,7 +35,7 @@ struct AddCustomExerciseUseCase: Sendable {
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。
-        switch try await repository.insertUnlessDuplicate(exercise) {
+        switch try await repository.insertUnlessDuplicate(exercise, musclesWereChosen: !muscleTargets.isEmpty) {
         case .inserted:
             return AddedCustomExercise(exercise: exercise, wasRestored: false)
         case .restored(let hidden):

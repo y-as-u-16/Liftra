@@ -100,8 +100,11 @@ struct Exercise: Identifiable, Equatable, Sendable {
 
     /// 同じ名前で登録し直されたときに戻す姿（Issue #73）。過去の記録とつながるよう ID は変えない。
     /// 自作の種目は、今回の名前の表記と、選んだ部位があればそれに合わせる。標準の種目はそのまま戻す。
-    func restored(as requested: Exercise) -> Exercise {
+    /// 筋肉を選ばず部位だけ選んだときは、同じ部位なら元の細かい筋肉を代表の筋肉で潰さない。
+    func restored(as requested: Exercise, musclesWereChosen: Bool) -> Exercise {
         guard isCustom else { return self }
+        let keepsMuscles = !musclesWereChosen && requested.muscleGroup == muscleGroup
+        let muscles = keepsMuscles ? [] : requested.muscleTargets
         let renamed = Exercise(
             id: id,
             masterKey: masterKey,
@@ -114,7 +117,7 @@ struct Exercise: Identifiable, Equatable, Sendable {
             defaultRestSeconds: defaultRestSeconds,
             isCustom: isCustom
         ).with(note: note)
-        return requested.muscleTargets.isEmpty ? renamed : renamed.with(muscleTargets: requested.muscleTargets)
+        return muscles.isEmpty ? renamed : renamed.with(muscleTargets: muscles)
     }
 
     func displayName(languageCode: String?) -> String {

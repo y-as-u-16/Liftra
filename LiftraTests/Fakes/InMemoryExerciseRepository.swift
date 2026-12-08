@@ -58,13 +58,13 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         exercise.with(note: notesByID[exercise.id])
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise) -> ExerciseInsertOutcome {
+    func insertUnlessDuplicate(_ exercise: Exercise, musclesWereChosen: Bool) -> ExerciseInsertOutcome {
         if let visible = ExerciseMatcher.firstMatch(in: all(), names: exercise.searchTerms) {
             return .duplicate(visible)
         }
         if let hidden = ExerciseMatcher.firstMatch(in: archived(), names: exercise.searchTerms) {
             archivedIDs.remove(hidden.id)
-            let restored = hidden.restored(as: exercise)
+            let restored = hidden.restored(as: exercise, musclesWereChosen: musclesWereChosen)
             exercises = exercises.map { $0.id == hidden.id ? restored.with(note: nil) : $0 }
             return .restored(restored)
         }

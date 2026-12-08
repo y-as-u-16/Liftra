@@ -45,6 +45,20 @@ struct RestoreDeletedExerciseTests {
         #expect(summary.setsPerWeek[.midChest] == nil)
     }
 
+    @Test func 部位だけを選んで登録し直すと同じ部位なら元の細かい筋肉のまま戻る() async throws {
+        let dependencies = try makeDependencies()
+        let created = try await dependencies.addCustomExercise.execute(
+            name: "Cable Fly",
+            muscleTargets: [MuscleTarget(muscle: .lowerChest, emphasis: .high), MuscleTarget(muscle: .frontDelts, emphasis: .low)]
+        ).exercise
+        #expect(try await dependencies.archiveExercise.archive(id: created.id))
+
+        let sameGroup = try await dependencies.addCustomExercise.execute(name: "Cable Fly", muscleGroup: .chest)
+
+        #expect(sameGroup.wasRestored)
+        #expect(sameGroup.exercise.muscleTargets == created.muscleTargets)
+    }
+
     @Test func 部位を選ばずに登録し直すと元の部位のまま戻る() async throws {
         let dependencies = try makeDependencies()
         let deleted = try await deletedCustomExercise(dependencies)

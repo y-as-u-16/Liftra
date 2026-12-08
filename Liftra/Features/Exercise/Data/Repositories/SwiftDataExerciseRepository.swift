@@ -111,20 +111,20 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return exercises.map { $0.with(note: textByID[$0.id]) }
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise) throws -> ExerciseInsertOutcome {
+    func insertUnlessDuplicate(_ exercise: Exercise, musclesWereChosen: Bool) throws -> ExerciseInsertOutcome {
         if let visible = ExerciseMatcher.firstMatch(in: try all(), names: exercise.searchTerms) {
             return .duplicate(visible)
         }
         if let hidden = ExerciseMatcher.firstMatch(in: try archived(), names: exercise.searchTerms) {
-            return .restored(try restore(hidden, as: exercise))
+            return .restored(try restore(hidden, as: exercise, musclesWereChosen: musclesWereChosen))
         }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
         return .inserted
     }
 
-    private func restore(_ hidden: Exercise, as requested: Exercise) throws -> Exercise {
-        let restored = hidden.restored(as: requested)
+    private func restore(_ hidden: Exercise, as requested: Exercise, musclesWereChosen: Bool) throws -> Exercise {
+        let restored = hidden.restored(as: requested, musclesWereChosen: musclesWereChosen)
         let id = hidden.id
         let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
         guard let model = try modelContext.fetch(descriptor).first else { return hidden }
