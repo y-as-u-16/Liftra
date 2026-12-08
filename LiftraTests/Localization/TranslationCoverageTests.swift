@@ -44,6 +44,11 @@ struct TranslationCoverageTests {
         ("Health.exportDeniedAnnouncement", "Couldn't turn on. Liftra isn't allowed to save workouts."),
         ("Health.connectButtonHint", "Asks for access to the Health app"),
         ("Health.measured", "\("72.4 kg"), measured \("2026年12月6日")"),
+        ("MuscleEmphasis.high", MuscleEmphasis.high.displayName),
+        ("MuscleEmphasis.medium", MuscleEmphasis.medium.displayName),
+        ("MuscleEmphasis.low", MuscleEmphasis.low.displayName),
+        ("RestoredExerciseNotice.custom", RestoredExerciseNotice(name: "X", isCustom: true).message),
+        ("RestoredExerciseNotice.builtIn", RestoredExerciseNotice(name: "X", isCustom: false).message),
     ]
 
     static let workoutErrors: [WorkoutError] = [

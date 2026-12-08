@@ -57,6 +57,7 @@ struct RoutineEditorView: View {
                 if saved { dismiss() }
             }
             .errorAlert($viewModel.errorMessage)
+            .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isAddingExercise)
         }
     }
 }

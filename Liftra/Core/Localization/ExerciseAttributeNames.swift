@@ -60,3 +60,13 @@ extension Equipment {
         }
     }
 }
+
+extension MuscleEmphasis {
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .high: "Major"
+        case .medium: "Moderate"
+        case .low: "Minor"
+        }
+    }
+}

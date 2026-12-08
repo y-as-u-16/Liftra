@@ -141,6 +141,12 @@ struct BodyMapFigure {
         }
     }
 
+    /// size の枠に合わせて描いた図で、point にある筋肉。重なりは上に描いた方を取る。
+    func muscle(at point: CGPoint, in size: CGSize) -> Muscle? {
+        let inFigure = point.applying(transform(fitting: CGRect(origin: .zero, size: size)).inverted())
+        return layers.last { $0.path.contains(inFigure) }?.muscle
+    }
+
     func transform(fitting rect: CGRect) -> CGAffineTransform {
         guard bounds.width > 0, bounds.height > 0 else { return .identity }
         let scale = min(rect.width / bounds.width, rect.height / bounds.height)

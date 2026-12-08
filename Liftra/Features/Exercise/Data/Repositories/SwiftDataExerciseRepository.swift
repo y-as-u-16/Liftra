@@ -88,6 +88,20 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return true
     }
 
+    func setMuscleTargets(_ targets: [MuscleTarget], id: UUID) throws -> Bool {
+        try ensureBuiltIns()
+        let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard let model = try modelContext.fetch(descriptor).first else { return false }
+        let current = model.domain
+        let updated = current.with(muscleTargets: targets)
+        guard updated.muscleTargets != current.muscleTargets || updated.muscleGroup != current.muscleGroup else { return false }
+        model.apply(muscles: updated)
+        model.hasCustomMuscles = true
+        model.updatedAt = Date()
+        try modelContext.saveOrRollback()
+        return true
+    }
+
     private func withNotes(_ exercises: [Exercise]) throws -> [Exercise] {
         let notes = try modelContext.fetch(
             FetchDescriptor<ExerciseNoteModel>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
@@ -97,17 +111,31 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return exercises.map { $0.with(note: textByID[$0.id]) }
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise) throws -> ExerciseInsertOutcome {
+    func insertUnlessDuplicate(_ exercise: Exercise, musclesWereChosen: Bool) throws -> ExerciseInsertOutcome {
         if let visible = ExerciseMatcher.firstMatch(in: try all(), names: exercise.searchTerms) {
             return .duplicate(visible)
         }
         if let hidden = ExerciseMatcher.firstMatch(in: try archived(), names: exercise.searchTerms) {
-            _ = try setArchived(false, id: hidden.id)
-            return .restored(hidden)
+            return .restored(try restore(hidden, as: exercise, musclesWereChosen: musclesWereChosen))
         }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
         return .inserted
+    }
+
+    private func restore(_ hidden: Exercise, as requested: Exercise, musclesWereChosen: Bool) throws -> Exercise {
+        let restored = hidden.restored(as: requested, musclesWereChosen: musclesWereChosen)
+        let id = hidden.id
+        let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard let model = try modelContext.fetch(descriptor).first else { return hidden }
+        model.isArchived = false
+        model.names = restored.names
+        if restored.muscleTargets != hidden.muscleTargets {
+            model.apply(muscles: restored)
+        }
+        model.updatedAt = Date()
+        try modelContext.saveOrRollback()
+        return restored
     }
 
     // Siri が初回起動の直後に種目を問い合わせることがあるため、起動時の非同期処理ではなく
@@ -127,11 +155,12 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             modelContext.insert(ExerciseModel(exercise: exercise, now: now))
         }
         // 投入済みの標準種目は作り直さないため、後から同梱データで変えた部位や足した休憩時間はここで合わせる。
+        // 利用者が部位を変えた種目は、その部位を残す。
         var backfilled = false
         for exercise in catalog {
             guard let key = exercise.masterKey, let model = existingByKey[key] else { continue }
             let stored = model.domain
-            if stored.primaryMuscle != exercise.primaryMuscle || stored.secondaryMuscles != exercise.secondaryMuscles {
+            if !model.hasCustomMuscles, stored.muscleTargets != exercise.muscleTargets {
                 model.apply(muscles: exercise)
                 backfilled = true
             }

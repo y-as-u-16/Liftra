@@ -59,8 +59,8 @@ struct ExerciseLibraryView: View {
         }
         .searchable(text: $viewModel.searchText, prompt: Text("Search exercises"))
         .sheet(isPresented: $isCreating) {
-            NewExerciseForm(initialName: viewModel.searchText) { name, muscle in
-                await viewModel.create(name: name, muscle: muscle)
+            NewExerciseForm(initialName: viewModel.searchText) { name, targets in
+                await viewModel.create(name: name, targets: targets)
             }
         }
         .sheet(item: $detail) { exercise in
@@ -68,7 +68,8 @@ struct ExerciseLibraryView: View {
                 exercise: exercise,
                 name: viewModel.displayName(of: exercise),
                 onArchive: { Task { await viewModel.archive(exercise) } },
-                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } }
+                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } },
+                onSaveMuscles: { targets in await viewModel.saveMuscles(targets, for: exercise) }
             )
         }
         .confirmationDialog(
@@ -82,18 +83,7 @@ struct ExerciseLibraryView: View {
             Text("Past workouts keep this exercise.")
         }
         .errorAlert($viewModel.errorMessage)
-        // 作成シートが閉じてから出す。シートの上では親のアラートを出せない。
-        .alert(
-            Text("Showing \(viewModel.restoredExerciseName ?? "") again"),
-            isPresented: Binding(
-                get: { viewModel.restoredExerciseName != nil && !isCreating },
-                set: { if !$0 { viewModel.restoredExerciseName = nil } }
-            )
-        ) {
-            Button("OK") {}
-        } message: {
-            Text("You had hidden an exercise with this name, so it's back instead of a new one. Its past workouts are kept.")
-        }
+        .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isCreating)
         .task { await viewModel.load() }
     }
 
@@ -145,18 +135,30 @@ struct ExerciseDetailView: View {
     var onArchive: (() -> Void)?
     /// 閉じるときに、変えたメモを渡す。
     var onSaveNote: ((String) -> Void)?
+    /// nil なら部位を編集するボタンを出さない。失敗の理由を返す（Issue #74）。
+    var onSaveMuscles: (([MuscleTarget]) async -> LocalizedStringResource?)?
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
+    @State private var isEditingMuscles = false
+    @State private var savedTargets: [MuscleTarget]?
     @State private var noteText = ""
     @FocusState private var isEditingNote: Bool
+
+    private var targets: [MuscleTarget] {
+        savedTargets ?? exercise.muscleTargets
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.l) {
-                    ExerciseMuscleFigure(primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles)
+                    ExerciseMuscleFigure(targets: targets)
                         .frame(maxHeight: 280)
-                    ExerciseMuscleLegend(primary: exercise.primaryMuscle, secondary: exercise.secondaryMuscles)
+                    ExerciseMuscleLegend(targets: targets)
+                    if onSaveMuscles != nil {
+                        Button("Edit Muscles", systemImage: "slider.horizontal.3") { isEditingMuscles = true }
+                            .frame(minHeight: Layout.minTapTarget)
+                    }
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
                     if onSaveNote != nil {
                         noteField
@@ -202,6 +204,13 @@ struct ExerciseDetailView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .sheet(isPresented: $isEditingMuscles) {
+            MuscleTargetEditor(name: name, initialTargets: targets) { edited in
+                let failure = await onSaveMuscles?(edited)
+                if failure == nil { savedTargets = MuscleTarget.normalized(edited) }
+                return failure
+            }
+        }
         .onAppear { noteText = exercise.note ?? "" }
         // 「完了」だけでなく下へ払って閉じたときも残すため、閉じた時点で渡す。
         .onDisappear {
@@ -247,24 +256,22 @@ struct ExerciseDetailView: View {
     }
 }
 
-/// 名前と鍛える筋肉だけを聞く。筋肉を選べば筋肉マップに数えられる。
+/// 名前と鍛える筋肉だけを聞く。筋肉を選べば効き具合に応じて筋肉マップに数えられる。
 struct NewExerciseForm: View {
     /// 失敗の理由を返す。nil なら保存できたので閉じる。
-    let onSave: (String, Muscle?) async -> LocalizedStringResource?
+    let onSave: (String, [MuscleTarget]) async -> LocalizedStringResource?
     @State private var name: String
-    @State private var muscle: Muscle?
+    @State private var targets: [MuscleTarget] = []
     @State private var isSaving = false
     @State private var errorMessage: LocalizedStringResource?
     @Environment(\.dismiss) private var dismiss
 
     init(
         initialName: String = "",
-        muscle: Muscle? = nil,
-        onSave: @escaping (String, Muscle?) async -> LocalizedStringResource?
+        onSave: @escaping (String, [MuscleTarget]) async -> LocalizedStringResource?
     ) {
         self.onSave = onSave
         _name = State(initialValue: initialName)
-        _muscle = State(initialValue: muscle)
     }
 
     private var trimmedName: String {
@@ -278,17 +285,7 @@ struct NewExerciseForm: View {
                     TextField("e.g. Cable Fly", text: $name)
                         .submitLabel(.done)
                 }
-                Section {
-                    Picker("Muscle", selection: $muscle) {
-                        Text("Other").tag(Muscle?.none)
-                        ForEach(Muscle.allCases, id: \.self) { muscle in
-                            Text(muscle.displayName).tag(Optional(muscle))
-                        }
-                    }
-                    ExerciseMuscleFigure(primary: muscle, secondary: [])
-                        .frame(height: 160)
-                        .listRowBackground(Color.clear)
-                }
+                MuscleTargetSections(targets: $targets)
             }
             .navigationTitle("New Exercise")
             .navigationBarTitleDisplayMode(.inline)
@@ -300,7 +297,7 @@ struct NewExerciseForm: View {
                     Button("Save") {
                         Task {
                             isSaving = true
-                            errorMessage = await onSave(trimmedName, muscle)
+                            errorMessage = await onSave(trimmedName, targets)
                             isSaving = false
                             if errorMessage == nil { dismiss() }
                         }

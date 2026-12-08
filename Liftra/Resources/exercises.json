@@ -16,7 +16,7 @@
     "aliases": { "ja": ["インクラインプレス", "インクライン", "インクラインベンチプレス"], "en": ["Incline Press", "Incline", "Incline Bench Press"] },
     "muscleGroup": "chest",
     "primaryMuscle": "upperChest",
-    "secondaryMuscles": ["frontDelts", "triceps"],
+    "secondaryMuscles": ["midChest", "frontDelts", "triceps"],
     "equipment": "dumbbell",
     "trackingType": "weightAndReps",
     "defaultRestSeconds": 120

@@ -32,7 +32,7 @@ struct TrainingRulesTests {
         let today = workout(daysLater: 0, [(80, 5), (60, 8)])
             .settingSetType(.dropSet, exercise: Exercise.benchPress.id, setIndex: 1)
 
-        let summary = TrainingSummary.make(workouts: [today]) { _ in .chest }
+        let summary = TrainingSummary.make(workouts: [today]) { _ in [.chest: 1] }
 
         #expect(summary.workingSetCount == 1)
         #expect(summary.setsByMuscleGroup == [.chest: 1])

@@ -157,6 +157,7 @@ final class RoutineEditorViewModel: Identifiable {
     var showsAllExercises = false
     private(set) var isSaved = false
     var errorMessage: LocalizedStringResource?
+    var restoredNotice: RestoredExerciseNotice?
 
     private(set) var catalog: [Exercise]
     /// 選ぶ候補には出さないが、メニューに入ったまま非表示にした種目の名前と部位を引くために持つ。
@@ -192,7 +193,9 @@ final class RoutineEditorViewModel: Identifiable {
     func createFromSearchAndAdd() async -> LocalizedStringResource? {
         let muscle = draft.targetMuscles.count == 1 ? draft.targetMuscles[0] : .other
         do {
-            let created = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle).exercise
+            let added = try await dependencies.addCustomExercise.execute(name: searchText, muscleGroup: muscle)
+            let created = added.exercise
+            restoredNotice = RestoredExerciseNotice(added, name: displayName(of: created))
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             catalog = (try? await dependencies.getExercises.all()) ?? catalog + [created]
             onExercisesChanged()

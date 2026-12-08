@@ -39,7 +39,7 @@ struct ExerciseLibraryViewModelTests {
         var changes = 0
         let viewModel = try await makeViewModel { changes += 1 }
 
-        let error = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+        let error = await viewModel.create(name: "ケーブルフライ", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
         #expect(error == nil)
         let chest = try #require(viewModel.sections.first { $0.group == .chest })
@@ -69,25 +69,25 @@ struct ExerciseLibraryViewModelTests {
         let bench = try #require(viewModel.exercises.first { $0.masterKey == Exercise.benchPress.masterKey })
         await viewModel.archive(bench)
 
-        let error = await viewModel.create(name: "ベンチプレス", muscle: .midChest)
+        let error = await viewModel.create(name: "ベンチプレス", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
         #expect(error == nil)
         #expect(viewModel.exercises.filter { viewModel.displayName(of: $0) == "ベンチプレス" }.map(\.id) == [bench.id])
         #expect(viewModel.hiddenBuiltIns.isEmpty)
-        #expect(viewModel.restoredExerciseName == "ベンチプレス")
+        #expect(viewModel.restoredNotice == RestoredExerciseNotice(name: "ベンチプレス", isCustom: false))
     }
 
     @Test func 新しく作ったときは戻したお知らせを出さない() async throws {
         let viewModel = try await makeViewModel()
 
-        _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+        _ = await viewModel.create(name: "ケーブルフライ", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
-        #expect(viewModel.restoredExerciseName == nil)
+        #expect(viewModel.restoredNotice == nil)
     }
 
     @Test func 自作の種目を消すと一覧からも非表示の一覧からも消える() async throws {
         let viewModel = try await makeViewModel()
-        _ = await viewModel.create(name: "ケーブルフライ", muscle: .midChest)
+        _ = await viewModel.create(name: "ケーブルフライ", targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
         let custom = try #require(viewModel.exercises.first { $0.isCustom })
 
         await viewModel.archive(custom)
@@ -99,7 +99,7 @@ struct ExerciseLibraryViewModelTests {
     @Test func 細かい部位を選んで作った種目はその筋肉で数える() async throws {
         let viewModel = try await makeViewModel()
 
-        _ = await viewModel.create(name: "インクラインフライ", muscle: .upperChest)
+        _ = await viewModel.create(name: "インクラインフライ", targets: [MuscleTarget(muscle: .upperChest, emphasis: .high)])
 
         let created = try #require(viewModel.exercises.first { $0.isCustom })
         #expect(created.primaryMuscle == .upperChest)
@@ -111,7 +111,7 @@ struct ExerciseLibraryViewModelTests {
         var changes = 0
         let viewModel = try await makeViewModel { changes += 1 }
 
-        let error = await viewModel.create(name: name, muscle: .midChest)
+        let error = await viewModel.create(name: name, targets: [MuscleTarget(muscle: .midChest, emphasis: .high)])
 
         #expect(error != nil)
         #expect(viewModel.exercises.count == 2)

@@ -39,8 +39,8 @@ struct GetMuscleMapUseCase: Sendable {
         let start = period.startDate(now: now, calendar: calendar)
         let inPeriod = try await workouts.completed(in: DateInterval(start: start, end: max(start, now)))
         let known = try await exercises.all() + exercises.archived()
-        let muscles = Dictionary(known.compactMap { exercise in exercise.primaryMuscle.map { (exercise.id, $0) } }, uniquingKeysWith: { first, _ in first })
-        let sets = TrainingSummary.setsByMuscle(workouts: inPeriod) { muscles[$0] }
+        let weights = Dictionary(known.map { ($0.id, $0.muscleWeights) }, uniquingKeysWith: { first, _ in first })
+        let sets = TrainingSummary.setsByMuscle(workouts: inPeriod) { weights[$0] ?? [:] }
         return MuscleMapSummary(
             period: period,
             weeklySetTarget: target,

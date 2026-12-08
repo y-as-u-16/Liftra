@@ -16,8 +16,7 @@ final class ExerciseLibraryViewModel {
     private(set) var hiddenBuiltIns: [Exercise] = []
     var searchText = ""
     var errorMessage: LocalizedStringResource?
-    /// 作成したつもりが、非表示だった同名の種目を戻したときの名前。
-    var restoredExerciseName: String?
+    var restoredNotice: RestoredExerciseNotice?
     @ObservationIgnored private var pendingNoteSave: Task<Void, Never>?
 
     private let dependencies: AppDependencies
@@ -71,6 +70,19 @@ final class ExerciseLibraryViewModel {
         await current.value
     }
 
+    /// 失敗の理由を返す。編集シートの上で出すため、errorMessage には入れない。
+    func saveMuscles(_ targets: [MuscleTarget], for exercise: Exercise) async -> LocalizedStringResource? {
+        do {
+            guard try await dependencies.setExerciseMuscles.execute(targets, exerciseID: exercise.id) else { return nil }
+        } catch {
+            return ErrorMessages.message(for: error)
+        }
+        // 保存は済んでいる。読み直しに失敗しても、次に開いたときに読める。
+        try? await reload()
+        onExercisesChanged()
+        return nil
+    }
+
     private func change(_ operation: () async throws -> Bool) async {
         do {
             guard try await operation() else { return }
@@ -105,19 +117,16 @@ final class ExerciseLibraryViewModel {
     }
 
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
-    func create(name: String, muscle: Muscle?) async -> LocalizedStringResource? {
+    func create(name: String, targets: [MuscleTarget]) async -> LocalizedStringResource? {
         do {
-            let added = try await dependencies.addCustomExercise.execute(name: name, muscleGroup: muscle?.group ?? .other, primaryMuscle: muscle)
+            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets)
             let created = added.exercise
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             // 非表示から戻した場合もあるので、非表示の一覧ごと読み直す。
             if (try? await reload()) == nil, !exercises.contains(where: { $0.id == created.id }) {
                 exercises = exercises + [created]
             }
-            // 選んだ部位ではなく元の種目のまま戻るため、黙っていると作れなかったように見える。
-            if added.wasRestored {
-                restoredExerciseName = displayName(of: created)
-            }
+            restoredNotice = RestoredExerciseNotice(added, name: displayName(of: created))
             onExercisesChanged()
             return nil
         } catch {

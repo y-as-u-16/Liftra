@@ -46,6 +46,7 @@ struct ActiveWorkoutView: View {
                 Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
             }
             .errorAlert($viewModel.errorMessage)
+            .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isAddingExercise)
         }
         // 下部バーは入力中に外すため、休憩終了の知らせはいつも残るこちらに付ける。
         .modifier(RestEndFeedback(endsAt: viewModel.workout?.rest?.endsAt))

@@ -64,31 +64,33 @@ struct TrainingSummary: Equatable, Sendable {
     let workoutCount: Int
     let workingSetCount: Int
     let volumeKg: Double
-    /// 主働筋だけで数える。補助筋の加算は次回（docs/ui-spec-phase4.md 6章）。
-    let setsByMuscleGroup: [MuscleGroup: Int]
+    /// 部位ごとのセット数。少しだけ効く部位は効き具合の重みを掛けて数える（Issue #75）。
+    let setsByMuscleGroup: [MuscleGroup: Double]
 
-    /// muscleGroup は種目 ID から部位を引く。引けない種目は「その他」に数える。
-    static func make(workouts: [Workout], muscleGroup: (UUID) -> MuscleGroup?) -> TrainingSummary {
+    /// groupWeights は種目 ID から部位ごとの重みを引く。引けない種目は「その他」に1セットと数える。
+    static func make(workouts: [Workout], groupWeights: (UUID) -> [MuscleGroup: Double]?) -> TrainingSummary {
         let completed = workouts.filter { $0.status == .completed }
         return TrainingSummary(
             workoutCount: completed.count,
             workingSetCount: completed.reduce(0) { $0 + $1.workingSetCount },
             volumeKg: completed.reduce(0) { $0 + $1.workingVolumeKg },
-            setsByMuscleGroup: workingSets(in: completed) { muscleGroup($0) ?? .other }
+            setsByMuscleGroup: weightedSets(in: completed) { groupWeights($0) ?? [.other: 1] }
         )
     }
 
-    /// 主働筋ごとの本番セット数。筋肉が分からない種目（全身・その他）は数えない。
-    static func setsByMuscle(workouts: [Workout], muscle: (UUID) -> Muscle?) -> [Muscle: Int] {
-        workingSets(in: workouts.filter { $0.status == .completed }, keyedBy: muscle)
+    /// 筋肉ごとの本番セット数に効き具合の重みを掛けて足す。筋肉が分からない種目（全身・その他）は数えない。
+    static func setsByMuscle(workouts: [Workout], weights: (UUID) -> [Muscle: Double]) -> [Muscle: Double] {
+        weightedSets(in: workouts.filter { $0.status == .completed }, weights: weights)
     }
 
-    private static func workingSets<Key: Hashable>(in completed: [Workout], keyedBy key: (UUID) -> Key?) -> [Key: Int] {
-        var sets: [Key: Int] = [:]
+    private static func weightedSets<Key: Hashable>(in completed: [Workout], weights: (UUID) -> [Key: Double]) -> [Key: Double] {
+        var sets: [Key: Double] = [:]
         for exercise in completed.flatMap(\.exercises) {
             let count = exercise.workingSetCount
-            guard count > 0, let key = key(exercise.exerciseID) else { continue }
-            sets[key, default: 0] += count
+            guard count > 0 else { continue }
+            for (key, weight) in weights(exercise.exerciseID) {
+                sets[key, default: 0] += Double(count) * weight
+            }
         }
         return sets
     }

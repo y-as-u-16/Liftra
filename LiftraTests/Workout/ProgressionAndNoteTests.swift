@@ -258,7 +258,7 @@ struct ExerciseNoteTests {
         #expect(try await !repository.setNote("x", id: UUID()))
     }
 
-    @Test func V2で保存したストアをV3で開いても種目が残りメモを付けられる() async throws {
+    @Test func V2で保存したストアを今の版で開いても種目が残りメモを付けられる() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "LiftraMigration-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -276,10 +276,12 @@ struct ExerciseNoteTests {
     }
 
     private func saveExerciseWithSchemaV2(_ exercise: Exercise, at url: URL) throws {
-        let schema = Schema(versionedSchema: LiftraSchemaV2.self)
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
-        let context = ModelContext(container)
-        context.insert(ExerciseModel(exercise: exercise, now: Date()))
-        try context.save()
+        var values: [String: Any] = [
+            "id": exercise.id,
+            "names": try JSONEncoder().encode(exercise.names),
+            "muscleGroupRaw": exercise.primaryMuscle?.rawValue ?? exercise.muscleGroup.rawValue,
+        ]
+        values["masterKey"] = exercise.masterKey
+        try LegacyStore.insert("ExerciseModel", values: values, schema: LiftraSchemaV2.self, at: url)
     }
 }
