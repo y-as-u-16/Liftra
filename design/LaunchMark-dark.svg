@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- ダークの地 #17181C に黒のプレートが沈むため、LiftraInk のダーク値で明るくする -->
+  <path d="M 236 512 H 480 C 505 512 515 412 540 412 C 590 412 610 632 660 632 C 689 632 701 512 730 512 H 788"
+        fill="none" stroke="#FF4F1F" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#FAF8F4">
+    <rect x="80" y="490" width="90" height="44" rx="22"/>
+    <rect x="854" y="490" width="90" height="44" rx="22"/>
+    <rect x="150" y="282" width="96" height="460" rx="44"/>
+    <rect x="778" y="282" width="96" height="460" rx="44"/>
+  </g>
+</svg>
