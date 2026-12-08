@@ -253,6 +253,45 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    /// 表で強調し、下部バーに隠れないよう寄せる行。
+    var nextSetID: UUID? {
+        workout?.nextSet?.set.id
+    }
+
+    /// 下部バーの重量を直接入れる。前回の値が無いと −／＋ では目的の重さまで遠いため。
+    func setNextWeight(_ text: String) async {
+        guard let weight = Self.parseWeight(text), SetInput.weightRange.contains(weight) else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await enqueueStep { [self] in
+            guard let set = workout?.nextSet?.set else { return }
+            await edit(.updateSet(setID: set.id, weightKg: weight, reps: set.reps))
+        }
+    }
+
+    func setNextReps(_ text: String) async {
+        guard let reps = Int(text.trimmingCharacters(in: .whitespaces)), SetInput.repsRange.contains(reps) else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await enqueueStep { [self] in
+            guard let set = workout?.nextSet?.set else { return }
+            await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: reps))
+        }
+    }
+
+    /// 休憩タイマーは初期値がオフで、設定画面を開かないと存在に気づけない（Issue #78）。記録した後に一度だけ勧める。
+    var suggestsRestTimer: Bool {
+        !isRestTimerEnabled && (workout?.completedSetCount ?? 0) > 0
+    }
+
+    func enableRestTimer() async {
+        await dependencies.setRestTimerEnabled.execute(true)
+        isRestTimerEnabled = true
+        await dependencies.requestNotificationPermission()
+    }
+
     /// 次のセットの回数を変える。1 回未満にはしない。
     func adjustNextReps(by delta: Int) async {
         await enqueueStep { [self] in
