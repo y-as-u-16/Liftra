@@ -11,9 +11,12 @@ struct MuscleTargetSections: View {
                 .padding(.vertical, Spacing.s)
             ExerciseMuscleLegend(targets: targets)
         } header: {
+            // 図は読み上げから外しているので、図の操作の案内も読ませない。VoiceOver では下の一覧で選ぶ。
             Text("Tap the muscles this exercise works")
+                .accessibilityHidden(true)
         } footer: {
             Text("Each tap switches Major → Moderate → Minor → Not Used.")
+                .accessibilityHidden(true)
         }
         Section {
             ForEach(MuscleTargetGroup.all) { group in
@@ -52,6 +55,7 @@ struct MuscleTargetSections: View {
                     .foregroundStyle(Color.liftraSecondaryText)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private func emphasis(of muscle: Muscle) -> Binding<MuscleEmphasis?> {
