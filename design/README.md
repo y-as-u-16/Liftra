@@ -61,6 +61,25 @@ sips -g pixelWidth -g pixelHeight -g hasAlpha \
   ../Liftra/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
 ```
 
+## Launch screen mark / 起動画面のマーク
+
+`LaunchMark.svg`（ライト）と `LaunchMark-dark.svg`（ダーク）は、AppIcon.svg から地を除いたもの。
+ダークの地 `#17181C` にプレートの黒が沈むため、ダーク版はプレートを `#FAF8F4` にしている。
+**マークの形を変えるときは3つの SVG をそろえる。**
+
+```bash
+swift design/export-launch-mark.swift   # リポジトリ直下から
+```
+
+| 決めたこと | 理由 |
+|---|---|
+| 218x116pt の PNG（@2x/@3x） | 起動画面の画像は拡大縮小されず点サイズのまま出る |
+| 地に `LiftraBackground` と同じ色を塗る | 起動画面は透過部分を白で塗るため、透過 PNG だと白い四角が出る |
+| qlmanage ではなく Swift（NSImage）で書き出す | qlmanage は地を白で塗り、色も sRGB からずれる |
+
+起動画面は Info.plist の `UILaunchScreen`（`UIImageName` / `UIColorName`）で設定している。
+`INFOPLIST_KEY_UILaunchScreen_UIImageName` のようなビルド設定は Info.plist に反映されない。
+
 ## Constraints / 制約
 
 | Rule | Why |
