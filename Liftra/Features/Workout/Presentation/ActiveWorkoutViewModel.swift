@@ -319,9 +319,10 @@ final class ActiveWorkoutViewModel: Identifiable {
         await perform {
             let added = try await dependencies.addCustomExercise.execute(name: searchText)
             created = added.exercise
-            restoredNotice = RestoredExerciseNotice(added, name: added.exercise.displayName(languageCode: languageCode))
             catalog = try await dependencies.getExercises.all()
             onExercisesChanged()
+            // 一覧の読み直しに失敗するとエラーのアラートが出るので、知らせは成功してから出す。
+            restoredNotice = RestoredExerciseNotice(added, name: added.exercise.displayName(languageCode: languageCode))
         }
         if let created {
             await addExercise(created)
