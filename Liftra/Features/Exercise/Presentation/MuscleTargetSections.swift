@@ -58,3 +58,47 @@ struct MuscleTargetGroup: Identifiable {
         MuscleTargetGroup(id: "legs", title: "Legs", muscles: [.quadriceps, .hamstrings, .glutes, .adductors, .calves]),
     ]
 }
+
+/// 種目の詳細から部位と効き具合を変えるシート（Issue #74）。
+struct MuscleTargetEditor: View {
+    let name: String
+    /// 失敗の理由を返す。nil なら保存できたので閉じる。
+    let onSave: ([MuscleTarget]) async -> LocalizedStringResource?
+    @State private var targets: [MuscleTarget]
+    @State private var isSaving = false
+    @State private var errorMessage: LocalizedStringResource?
+    @Environment(\.dismiss) private var dismiss
+
+    init(name: String, initialTargets: [MuscleTarget], onSave: @escaping ([MuscleTarget]) async -> LocalizedStringResource?) {
+        self.name = name
+        self.onSave = onSave
+        _targets = State(initialValue: initialTargets)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                MuscleTargetSections(targets: $targets)
+            }
+            .navigationTitle(name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .cancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        Task {
+                            isSaving = true
+                            errorMessage = await onSave(targets)
+                            isSaving = false
+                            if errorMessage == nil { dismiss() }
+                        }
+                    }
+                    .disabled(isSaving)
+                }
+            }
+            .errorAlert($errorMessage)
+        }
+    }
+}

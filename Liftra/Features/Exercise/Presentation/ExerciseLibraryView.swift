@@ -68,7 +68,8 @@ struct ExerciseLibraryView: View {
                 exercise: exercise,
                 name: viewModel.displayName(of: exercise),
                 onArchive: { Task { await viewModel.archive(exercise) } },
-                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } }
+                onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } },
+                onSaveMuscles: { targets in await viewModel.saveMuscles(targets, for: exercise) }
             )
         }
         .confirmationDialog(
@@ -145,18 +146,30 @@ struct ExerciseDetailView: View {
     var onArchive: (() -> Void)?
     /// 閉じるときに、変えたメモを渡す。
     var onSaveNote: ((String) -> Void)?
+    /// nil なら部位を編集するボタンを出さない。失敗の理由を返す（Issue #74）。
+    var onSaveMuscles: (([MuscleTarget]) async -> LocalizedStringResource?)?
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
+    @State private var isEditingMuscles = false
+    @State private var savedTargets: [MuscleTarget]?
     @State private var noteText = ""
     @FocusState private var isEditingNote: Bool
+
+    private var targets: [MuscleTarget] {
+        savedTargets ?? exercise.muscleTargets
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.l) {
-                    ExerciseMuscleFigure(targets: exercise.muscleTargets)
+                    ExerciseMuscleFigure(targets: targets)
                         .frame(maxHeight: 280)
-                    ExerciseMuscleLegend(targets: exercise.muscleTargets)
+                    ExerciseMuscleLegend(targets: targets)
+                    if onSaveMuscles != nil {
+                        Button("Edit Muscles", systemImage: "slider.horizontal.3") { isEditingMuscles = true }
+                            .frame(minHeight: Layout.minTapTarget)
+                    }
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
                     if onSaveNote != nil {
                         noteField
@@ -202,6 +215,13 @@ struct ExerciseDetailView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .sheet(isPresented: $isEditingMuscles) {
+            MuscleTargetEditor(name: name, initialTargets: targets) { edited in
+                let failure = await onSaveMuscles?(edited)
+                if failure == nil { savedTargets = MuscleTarget.normalized(edited) }
+                return failure
+            }
+        }
         .onAppear { noteText = exercise.note ?? "" }
         // 「完了」だけでなく下へ払って閉じたときも残すため、閉じた時点で渡す。
         .onDisappear {

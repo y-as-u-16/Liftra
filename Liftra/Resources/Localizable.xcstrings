@@ -3806,6 +3806,16 @@
           }
         }
       }
+    },
+    "Edit Muscles": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位を編集"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

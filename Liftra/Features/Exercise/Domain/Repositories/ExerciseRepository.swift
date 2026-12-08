@@ -15,6 +15,9 @@ protocol ExerciseRepository: Sendable {
     func setDefaultRestSeconds(_ seconds: Int, id: UUID) async throws -> Bool
     /// nil で消す。読み出しでは all() などの Exercise.note に入る。
     func setNote(_ note: String?, id: UUID) async throws -> Bool
+    /// 利用者が選んだ部位と効き具合（Issue #74）。標準種目でも同梱データより優先し、起動時に上書きしない。
+    /// - Returns: 該当する種目があり、部位を変えたか。
+    func setMuscleTargets(_ targets: [MuscleTarget], id: UUID) async throws -> Bool
 }
 
 enum ExerciseInsertOutcome: Equatable, Sendable {

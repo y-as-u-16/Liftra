@@ -71,6 +71,19 @@ final class ExerciseLibraryViewModel {
         await current.value
     }
 
+    /// 失敗の理由を返す。編集シートの上で出すため、errorMessage には入れない。
+    func saveMuscles(_ targets: [MuscleTarget], for exercise: Exercise) async -> LocalizedStringResource? {
+        do {
+            guard try await dependencies.setExerciseMuscles.execute(targets, exerciseID: exercise.id) else { return nil }
+        } catch {
+            return ErrorMessages.message(for: error)
+        }
+        // 保存は済んでいる。読み直しに失敗しても、次に開いたときに読める。
+        try? await reload()
+        onExercisesChanged()
+        return nil
+    }
+
     private func change(_ operation: () async throws -> Bool) async {
         do {
             guard try await operation() else { return }

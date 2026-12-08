@@ -46,6 +46,14 @@ actor InMemoryExerciseRepository: ExerciseRepository {
         return true
     }
 
+    func setMuscleTargets(_ targets: [MuscleTarget], id: UUID) -> Bool {
+        guard let index = exercises.firstIndex(where: { $0.id == id }) else { return false }
+        let updated = exercises[index].with(muscleTargets: targets)
+        guard updated != exercises[index] else { return false }
+        exercises = exercises.enumerated().map { $0.offset == index ? updated : $0.element }
+        return true
+    }
+
     private func withNote(_ exercise: Exercise) -> Exercise {
         exercise.with(note: notesByID[exercise.id])
     }

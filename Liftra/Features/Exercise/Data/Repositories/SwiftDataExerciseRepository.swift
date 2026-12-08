@@ -88,6 +88,20 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return true
     }
 
+    func setMuscleTargets(_ targets: [MuscleTarget], id: UUID) throws -> Bool {
+        try ensureBuiltIns()
+        let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard let model = try modelContext.fetch(descriptor).first else { return false }
+        let current = model.domain
+        let updated = current.with(muscleTargets: targets)
+        guard updated.muscleTargets != current.muscleTargets || updated.muscleGroup != current.muscleGroup else { return false }
+        model.apply(muscles: updated)
+        model.hasCustomMuscles = true
+        model.updatedAt = Date()
+        try modelContext.saveOrRollback()
+        return true
+    }
+
     private func withNotes(_ exercises: [Exercise]) throws -> [Exercise] {
         let notes = try modelContext.fetch(
             FetchDescriptor<ExerciseNoteModel>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
@@ -127,11 +141,12 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             modelContext.insert(ExerciseModel(exercise: exercise, now: now))
         }
         // 投入済みの標準種目は作り直さないため、後から同梱データで変えた部位や足した休憩時間はここで合わせる。
+        // 利用者が部位を変えた種目は、その部位を残す。
         var backfilled = false
         for exercise in catalog {
             guard let key = exercise.masterKey, let model = existingByKey[key] else { continue }
             let stored = model.domain
-            if stored.muscleTargets != exercise.muscleTargets {
+            if !model.hasCustomMuscles, stored.muscleTargets != exercise.muscleTargets {
                 model.apply(muscles: exercise)
                 backfilled = true
             }
