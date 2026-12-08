@@ -168,17 +168,14 @@ struct MuscleTargetTests {
     }
 
     private func saveExerciseWithSchemaV3(id: UUID, at url: URL) throws {
-        let schema = Schema(versionedSchema: LiftraSchemaV3.self)
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
-        let context = ModelContext(container)
-        let model = LiftraSchemaV1.ExerciseModel()
-        model.id = id
-        model.names = ["ja": "インクライン"]
-        model.muscleGroupRaw = "upperChest"
-        model.secondaryMusclesRaw = ["frontDelts"]
-        model.isCustom = true
-        context.insert(model)
-        try context.save()
+        let values: [String: Any] = [
+            "id": id,
+            "names": try JSONEncoder().encode(["ja": "インクライン"]),
+            "muscleGroupRaw": "upperChest",
+            "secondaryMusclesRaw": ["frontDelts"],
+            "isCustom": true,
+        ]
+        try LegacyStore.insert("ExerciseModel", values: values, schema: LiftraSchemaV3.self, at: url)
     }
 }
 

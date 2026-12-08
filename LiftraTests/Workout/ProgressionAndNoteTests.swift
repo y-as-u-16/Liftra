@@ -276,15 +276,12 @@ struct ExerciseNoteTests {
     }
 
     private func saveExerciseWithSchemaV2(_ exercise: Exercise, at url: URL) throws {
-        let schema = Schema(versionedSchema: LiftraSchemaV2.self)
-        let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
-        let context = ModelContext(container)
-        let model = LiftraSchemaV1.ExerciseModel()
-        model.id = exercise.id
-        model.masterKey = exercise.masterKey
-        model.names = exercise.names
-        model.muscleGroupRaw = exercise.primaryMuscle?.rawValue ?? exercise.muscleGroup.rawValue
-        context.insert(model)
-        try context.save()
+        var values: [String: Any] = [
+            "id": exercise.id,
+            "names": try JSONEncoder().encode(exercise.names),
+            "muscleGroupRaw": exercise.primaryMuscle?.rawValue ?? exercise.muscleGroup.rawValue,
+        ]
+        values["masterKey"] = exercise.masterKey
+        try LegacyStore.insert("ExerciseModel", values: values, schema: LiftraSchemaV2.self, at: url)
     }
 }
