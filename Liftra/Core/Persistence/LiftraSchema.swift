@@ -98,7 +98,7 @@ enum LiftraMigrationPlan: SchemaMigrationPlan {
             willMigrate: nil,
             didMigrate: { context in
                 for model in try context.fetch(FetchDescriptor<ExerciseModel>()) where model.muscleTargetsRaw.isEmpty {
-                    model.apply(muscles: model.domain)
+                    model.muscleTargetsRaw = model.domain.muscleTargets.map(MuscleTargetCoding.encode)
                 }
                 try context.save()
             }
