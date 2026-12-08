@@ -23,12 +23,12 @@ struct ExerciseMuscleFigure: View {
         let emphasis = Dictionary(targets.map { ($0.muscle, $0.emphasis) }, uniquingKeysWith: max)
         for part in figure.parts {
             let path = part.path.applying(transform)
-            context.fill(path, with: .color(fill(for: part.muscle, emphasis: emphasis)))
+            context.fill(path, with: .color(Self.fill(for: part.muscle, emphasis: emphasis)))
             context.stroke(path, with: .color(Color.liftraHairline), lineWidth: 0.75)
         }
     }
 
-    private func fill(for muscle: Muscle?, emphasis: [Muscle: MuscleEmphasis]) -> Color {
+    static func fill(for muscle: Muscle?, emphasis: [Muscle: MuscleEmphasis]) -> Color {
         guard let muscle else { return Color.liftraSurfaceSunken }
         guard let level = emphasis[muscle] else { return Color.liftraSurface }
         return Color.liftraMuscle.opacity(level.figureOpacity)
@@ -73,7 +73,7 @@ struct ExerciseMuscleLegend: View {
                 .fill(Color.liftraMuscle.opacity(emphasis.figureOpacity))
                 .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
-            Text("\(Text(emphasis.displayName).bold())  \(muscles.map { String(localized: $0.displayName) }.joined(separator: " · "))")
+            Text("\(Text(emphasis.displayName).bold())  \(muscles.map { String(localized: $0.displayName) }.formatted(.list(type: .and)))")
                 .font(.subheadline)
         }
         .accessibilityElement(children: .combine)

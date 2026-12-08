@@ -130,3 +130,33 @@ struct BodyMapFigureTests {
         #expect(abs(fitted.width / fitted.height - figure.bounds.width / figure.bounds.height) < 0.001)
     }
 }
+
+struct BodyMapHitTestTests {
+    private let size = CGSize(width: 170, height: 340)
+
+    @Test(arguments: [Muscle.quadriceps, .abs, .biceps])
+    func 図の中で筋肉の内側をタップするとその筋肉を返す(muscle: Muscle) throws {
+        let figure = BodyMapFigure.front
+        let layer = try #require(figure.layers.first { $0.muscle == muscle })
+        let transform = figure.transform(fitting: CGRect(origin: .zero, size: size))
+        let shape = layer.path.applying(transform)
+        let inside = try #require(Self.pointInside(shape))
+
+        #expect(figure.muscle(at: inside, in: size) == muscle)
+    }
+
+    @Test func 筋肉の無いところをタップすると何も返さない() {
+        #expect(BodyMapFigure.front.muscle(at: CGPoint(x: 1, y: 1), in: size) == nil)
+    }
+
+    /// 形の外接矩形を走査して、内側にある最初の点を探す。
+    private static func pointInside(_ path: Path) -> CGPoint? {
+        let box = path.boundingRect
+        for y in stride(from: box.minY, through: box.maxY, by: 1) {
+            for x in stride(from: box.minX, through: box.maxX, by: 1) where path.contains(CGPoint(x: x, y: y)) {
+                return CGPoint(x: x, y: y)
+            }
+        }
+        return nil
+    }
+}

@@ -3787,16 +3787,6 @@
         }
       }
     },
-    "On the home map, a set counts as 1 set for Major, 0.6 for Moderate, and 0.3 for Minor.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホームの筋肉マップでは、1セットを多めなら1セット、普通なら0.6セット、少なめなら0.3セットとして数えます。"
-          }
-        }
-      }
-    },
     "Edit Muscles": {
       "localizations": {
         "ja": {
@@ -3812,7 +3802,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "同じ名前の種目を以前削除していたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。部位を選んでいれば、その部位に置き換えています。"
+            "value": "同じ名前の種目を以前削除していたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。部位を選んだときは、その部位に置き換えました。"
           }
         }
       }
@@ -3823,6 +3813,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "非表示にしていた標準の種目と同じ名前なので、その種目を一覧に戻しました。これまでの記録もそのまま使えます。"
+          }
+        }
+      }
+    },
+    "Tap the muscles this exercise works": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "効く筋肉をタップ"
+          }
+        }
+      }
+    },
+    "Each tap switches Major → Moderate → Minor → Not Used.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップするたびに 多め → 普通 → 少なめ → 使わない の順に切り替わります。"
+          }
+        }
+      }
+    },
+    "Choose from a List": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一覧から選ぶ"
+          }
+        }
+      }
+    },
+    "On the home map, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームの筋肉マップでは、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+          }
+        }
+      }
+    },
+    "%lld chosen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld件"
           }
         }
       }

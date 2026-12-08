@@ -1,32 +1,55 @@
 import SwiftUI
 
 /// 筋肉ごとに効き具合を選ぶ Form の欄（Issue #75）。種目の作成と部位の編集で使う。
+/// 主な入口は図のタップ。小さい筋肉と VoiceOver のために、部位ごとに畳んだ一覧でも同じ選択ができる。
 struct MuscleTargetSections: View {
     @Binding var targets: [MuscleTarget]
 
     var body: some View {
         Section {
-            ExerciseMuscleFigure(targets: targets)
-                .frame(height: 160)
-                .listRowBackground(Color.clear)
+            MuscleTargetPickerFigure(targets: $targets)
+                .padding(.vertical, Spacing.s)
+            ExerciseMuscleLegend(targets: targets)
+        } header: {
+            Text("Tap the muscles this exercise works")
         } footer: {
-            Text("On the home map, a set counts as 1 set for Major, 0.6 for Moderate, and 0.3 for Minor.")
+            Text("Each tap switches Major → Moderate → Minor → Not Used.")
         }
-        ForEach(MuscleTargetGroup.all) { group in
-            Section {
-                ForEach(group.muscles, id: \.self) { muscle in
-                    Picker(selection: emphasis(of: muscle)) {
-                        Text("Not Used").tag(MuscleEmphasis?.none)
-                        ForEach(MuscleEmphasis.allCases.reversed(), id: \.self) { emphasis in
-                            Text(emphasis.displayName).tag(Optional(emphasis))
-                        }
-                    } label: {
-                        Text(muscle.displayName)
-                    }
-                    .pickerStyle(.menu)
+        Section {
+            ForEach(MuscleTargetGroup.all) { group in
+                DisclosureGroup {
+                    ForEach(group.muscles, id: \.self, content: picker)
+                } label: {
+                    groupLabel(group)
                 }
-            } header: {
-                Text(group.title)
+            }
+        } header: {
+            Text("Choose from a List")
+        } footer: {
+            Text("On the home map, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.")
+        }
+    }
+
+    private func picker(for muscle: Muscle) -> some View {
+        Picker(selection: emphasis(of: muscle)) {
+            ForEach(MuscleEmphasis.allCases.reversed(), id: \.self) { emphasis in
+                Text(emphasis.displayName).tag(Optional(emphasis))
+            }
+            Text("Not Used").tag(MuscleEmphasis?.none)
+        } label: {
+            Text(muscle.displayName)
+        }
+        .pickerStyle(.menu)
+    }
+
+    private func groupLabel(_ group: MuscleTargetGroup) -> some View {
+        let chosen = targets.filter { group.muscles.contains($0.muscle) }.count
+        return HStack {
+            Text(group.title)
+            Spacer()
+            if chosen > 0 {
+                Text("\(chosen) chosen")
+                    .foregroundStyle(Color.liftraSecondaryText)
             }
         }
     }
@@ -34,11 +57,7 @@ struct MuscleTargetSections: View {
     private func emphasis(of muscle: Muscle) -> Binding<MuscleEmphasis?> {
         Binding(
             get: { targets.first { $0.muscle == muscle }?.emphasis },
-            set: { newValue in
-                let others = targets.filter { $0.muscle != muscle }
-                let added = newValue.map { [MuscleTarget(muscle: muscle, emphasis: $0)] } ?? []
-                targets = MuscleTarget.normalized(others + added)
-            }
+            set: { targets = MuscleTarget.setting(muscle, to: $0, in: targets) }
         )
     }
 }

@@ -190,3 +190,44 @@ struct MuscleTargetGroupTests {
         #expect(Set(listed) == Set(Muscle.allCases))
     }
 }
+
+struct MuscleTargetCyclingTests {
+    @Test func 図で筋肉をタップするたびに多め普通少なめ使わないの順に変わる() {
+        var targets: [MuscleTarget] = []
+        var seen: [MuscleEmphasis?] = []
+        for _ in 0..<4 {
+            targets = MuscleTarget.cycling(.upperChest, in: targets)
+            seen.append(targets.first { $0.muscle == .upperChest }?.emphasis)
+        }
+
+        #expect(seen == [.high, .medium, .low, nil])
+        #expect(targets.isEmpty)
+    }
+
+    @Test func タップした筋肉だけを変え強い順の並びを保つ() {
+        let targets = [MuscleTarget(muscle: .upperChest, emphasis: .high), MuscleTarget(muscle: .triceps, emphasis: .low)]
+
+        let cycled = MuscleTarget.cycling(.frontDelts, in: targets)
+
+        #expect(cycled == [
+            MuscleTarget(muscle: .upperChest, emphasis: .high),
+            MuscleTarget(muscle: .frontDelts, emphasis: .high),
+            MuscleTarget(muscle: .triceps, emphasis: .low),
+        ])
+    }
+
+    @Test func 同じ部位の筋肉が複数あっても部位の重みは一番強いものにする() {
+        let exercise = Exercise(
+            id: UUID(), masterKey: nil, names: ["ja": "フライ"], aliases: [],
+            muscleTargets: [MuscleTarget(muscle: .upperChest, emphasis: .low), MuscleTarget(muscle: .midChest, emphasis: .medium)],
+            isCustom: true
+        )
+
+        #expect(exercise.groupWeights == [.chest: MuscleEmphasis.medium.weight])
+    }
+
+    @Test(arguments: ["upperChest", "foo:high", "upperChest:huge", "upperChest:high:x", ""])
+    func 壊れた保存値は読まない(raw: String) {
+        #expect(MuscleTargetCoding.decode(raw) == nil)
+    }
+}

@@ -34,4 +34,22 @@ struct MuscleTarget: Hashable, Sendable {
             firstSeen.filter { strongest[$0] == emphasis }.map { MuscleTarget(muscle: $0, emphasis: emphasis) }
         }
     }
+
+    /// 図で筋肉をタップしたときの次の状態。主に効く筋肉を1回で決められるよう、多めから始めて弱い方へ回し、少なめの次で外す。
+    static func cycling(_ muscle: Muscle, in targets: [MuscleTarget]) -> [MuscleTarget] {
+        let current = targets.first { $0.muscle == muscle }?.emphasis
+        let next: MuscleEmphasis? = switch current {
+        case nil: .high
+        case .high: .medium
+        case .medium: .low
+        case .low: nil
+        }
+        return setting(muscle, to: next, in: targets)
+    }
+
+    static func setting(_ muscle: Muscle, to emphasis: MuscleEmphasis?, in targets: [MuscleTarget]) -> [MuscleTarget] {
+        let others = targets.filter { $0.muscle != muscle }
+        let added = emphasis.map { [MuscleTarget(muscle: muscle, emphasis: $0)] } ?? []
+        return normalized(others + added)
+    }
 }
