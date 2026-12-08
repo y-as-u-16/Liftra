@@ -20,6 +20,47 @@ struct EditExerciseMusclesTests {
         #expect(try await relaunched.all().first?.muscleTargets == Self.upperHeavy)
     }
 
+    @Test func 部位を変えていない標準種目だけが同梱データの部位の変更に合わせる() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let squat = Exercise.squat
+        let firstCatalog = StubBuiltInExerciseSource(exercises: [.benchPress, squat])
+        let repository = SwiftDataExerciseRepository(modelContainer: container, builtIns: firstCatalog)
+        let bench = try #require(try await repository.all().first { $0.masterKey == Exercise.benchPress.masterKey })
+        #expect(try await repository.setMuscleTargets(Self.upperHeavy, id: bench.id))
+
+        let glutesFirst = [MuscleTarget(muscle: .glutes, emphasis: .high), MuscleTarget(muscle: .quadriceps, emphasis: .medium)]
+        let updatedCatalog = StubBuiltInExerciseSource(exercises: [
+            Exercise.benchPress.with(muscleTargets: [MuscleTarget(muscle: .lowerChest, emphasis: .high)]),
+            squat.with(muscleTargets: glutesFirst),
+        ])
+        let relaunched = SwiftDataExerciseRepository(modelContainer: container, builtIns: updatedCatalog)
+        let exercises = try await relaunched.all()
+
+        #expect(exercises.first { $0.masterKey == squat.masterKey }?.muscleTargets == glutesFirst)
+        #expect(exercises.first { $0.masterKey == Exercise.benchPress.masterKey }?.muscleTargets == Self.upperHeavy)
+    }
+
+    @Test func 部位を変えた標準種目は削除して登録し直しても変えた部位のまま() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let catalog = StubBuiltInExerciseSource(exercises: [.benchPress])
+        let repository = SwiftDataExerciseRepository(modelContainer: container, builtIns: catalog)
+        let bench = try #require(try await repository.all().first)
+        #expect(try await repository.setMuscleTargets(Self.upperHeavy, id: bench.id))
+        #expect(try await repository.setArchived(true, id: bench.id))
+
+        let outcome = try await repository.insertUnlessDuplicate(
+            Exercise.fixture(ja: "ベンチプレス", muscleGroup: .chest, isCustom: true)
+        )
+
+        guard case .restored(let restored) = outcome else {
+            Issue.record("登録し直した種目が戻らなかった: \(outcome)")
+            return
+        }
+        #expect(restored.muscleTargets == Self.upperHeavy)
+        let relaunched = SwiftDataExerciseRepository(modelContainer: container, builtIns: catalog)
+        #expect(try await relaunched.all().first?.muscleTargets == Self.upperHeavy)
+    }
+
     @Test func 自作種目の部位を変えられ全部外すとその他になる() async throws {
         let repository = SwiftDataExerciseRepository(
             modelContainer: try LiftraModelContainer.make(inMemory: true),
