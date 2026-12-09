@@ -72,38 +72,18 @@ struct ProgressChartTests {
         #expect(ProgressMetric.estimatedOneRepMax.formatChange(14) == "+14.0")
         #expect(ProgressMetric.estimatedOneRepMax.formatChange(5.333) == "+5.3")
         #expect(ProgressMetric.maxWeight.formatChange(-2.5) == "−2.5")
-        #expect(ProgressMetric.maxReps.formatChange(0) == "+0")
-    }
-}
-
-/// 分析で最初に見せる種目（Issue #79）。
-struct DefaultProgressExerciseTests {
-    private let triceps = TrainedExercise(exerciseID: UUID(), exerciseName: "プレスダウン", workingSetCount: 30)
-    private let bench = TrainedExercise(exerciseID: UUID(), exerciseName: "ベンチプレス", workingSetCount: 20)
-    private let squat = TrainedExercise(exerciseID: UUID(), exerciseName: "スクワット", workingSetCount: 10)
-
-    @Test func 前回見ていた種目が期間にあればそれを選ぶ() {
-        let chosen = ExerciseProgress.defaultExercise(
-            in: [triceps, bench, squat],
-            lastViewed: squat.exerciseID,
-            primaryLifts: [bench.exerciseID]
-        )
-
-        #expect(chosen == squat.exerciseID)
+        #expect(ProgressMetric.maxReps.formatChange(0) == "±0")
+        #expect(ProgressMetric.estimatedOneRepMax.formatChange(0.04) == "±0.0")
     }
 
-    @Test func 前回の種目が無ければ主要種目のうち一番多くやったものを選ぶ() {
-        let chosen = ExerciseProgress.defaultExercise(
-            in: [triceps, bench, squat],
-            lastViewed: UUID(),
-            primaryLifts: [squat.exerciseID, bench.exerciseID]
-        )
+    @Test func 最近の記録は続けて同じ重さのセットを回数だけで並べる() {
+        let sets = [
+            LoggedSetValue(weightKg: 75, reps: 8),
+            LoggedSetValue(weightKg: 75, reps: 7),
+            LoggedSetValue(weightKg: 70, reps: 10),
+            LoggedSetValue(weightKg: nil, reps: 12),
+        ]
 
-        #expect(chosen == bench.exerciseID)
-    }
-
-    @Test func 主要種目もやっていなければ一番多くやった種目を選ぶ() {
-        #expect(ExerciseProgress.defaultExercise(in: [triceps, bench], lastViewed: nil, primaryLifts: []) == triceps.exerciseID)
-        #expect(ExerciseProgress.defaultExercise(in: [], lastViewed: nil, primaryLifts: []) == nil)
+        #expect(SetText.summary(sets).hasPrefix("75 kg × 8, 7 / 70 kg × 10 / "))
     }
 }

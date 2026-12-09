@@ -13,6 +13,18 @@ struct WeeklyGoalTests {
         #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).weeklyGoal() == 5)
     }
 
+    @Test func 分析のピン留めは順番を保って保存し空で全部外せる() async {
+        let suiteName = "PinnedExercisesTests-\(UUID().uuidString)"
+        defer { UserDefaults().removePersistentDomain(forName: suiteName) }
+        let ids = [UUID(), UUID(), UUID()]
+
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).pinnedExerciseIDs().isEmpty)
+        await UserDefaultsTrainingGoalRepository(suiteName: suiteName).savePinnedExerciseIDs(ids)
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).pinnedExerciseIDs() == ids)
+        await UserDefaultsTrainingGoalRepository(suiteName: suiteName).savePinnedExerciseIDs([])
+        #expect(await UserDefaultsTrainingGoalRepository(suiteName: suiteName).pinnedExerciseIDs().isEmpty)
+    }
+
     @Test(arguments: [(nil, WeeklySummary.defaultGoal), (4, 4), (0, 1), (9, 7)] as [(Int?, Int)])
     func 保存した目標は範囲に収めて読む(saved: Int?, expected: Int) async {
         let goal = await GetWeeklyGoalUseCase(goals: InMemoryTrainingGoalRepository(weeklyGoal: saved)).execute()

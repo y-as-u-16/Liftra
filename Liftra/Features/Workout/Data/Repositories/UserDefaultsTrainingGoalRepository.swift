@@ -9,7 +9,7 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     static let restTimerEnabledKey = "restTimerEnabled"
     static let healthExportEnabledKey = "healthExportEnabled"
     static let pendingHealthExportIDsKey = "pendingHealthExportIDs"
-    static let analyticsExerciseIDKey = "analyticsExerciseID"
+    static let pinnedExerciseIDsKey = "analyticsPinnedExerciseIDs"
 
     /// UserDefaults は Sendable でないため、スイート名だけを持って使うたびに開く。nil は標準。
     private let suiteName: String?
@@ -78,12 +78,12 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
         defaults.set(ids.map(\.uuidString), forKey: Self.pendingHealthExportIDsKey)
     }
 
-    func analyticsExerciseID() async -> UUID? {
-        defaults.string(forKey: Self.analyticsExerciseIDKey).flatMap(UUID.init(uuidString:))
+    func pinnedExerciseIDs() async -> [UUID] {
+        (defaults.stringArray(forKey: Self.pinnedExerciseIDsKey) ?? []).compactMap(UUID.init(uuidString:))
     }
 
-    func saveAnalyticsExerciseID(_ id: UUID) async {
-        defaults.set(id.uuidString, forKey: Self.analyticsExerciseIDKey)
+    func savePinnedExerciseIDs(_ ids: [UUID]) async {
+        defaults.set(ids.map(\.uuidString), forKey: Self.pinnedExerciseIDsKey)
     }
 }
 
@@ -96,7 +96,7 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     private var restTimerEnabled: Bool?
     private var healthExportEnabled: Bool?
     private var pendingHealthExports: [UUID] = []
-    private var analyticsExercise: UUID?
+    private var pinnedExercises: [UUID] = []
 
     init(
         weeklyGoal: Int? = nil,
@@ -128,6 +128,6 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     func saveHealthExportEnabled(_ isEnabled: Bool) { healthExportEnabled = isEnabled }
     func pendingHealthExportIDs() -> [UUID] { pendingHealthExports }
     func savePendingHealthExportIDs(_ ids: [UUID]) { pendingHealthExports = ids }
-    func analyticsExerciseID() -> UUID? { analyticsExercise }
-    func saveAnalyticsExerciseID(_ id: UUID) { analyticsExercise = id }
+    func pinnedExerciseIDs() -> [UUID] { pinnedExercises }
+    func savePinnedExerciseIDs(_ ids: [UUID]) { pinnedExercises = ids }
 }
