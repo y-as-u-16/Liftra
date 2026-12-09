@@ -77,14 +77,6 @@ private struct DayCell: View {
                             Circle().strokeBorder(Color.liftraInk, lineWidth: 2)
                         }
                     }
-                    .overlay(alignment: .bottom) {
-                        if isToday {
-                            Circle()
-                                .fill(isTrained ? Color.liftraVoice : Color.liftraVoiceText)
-                                .frame(width: 5, height: 5)
-                                .padding(.bottom, 7)
-                        }
-                    }
                 if workoutCount > 1 {
                     Text("\(workoutCount)")
                         .font(.caption2.weight(.bold).monospacedDigit())
@@ -101,9 +93,10 @@ private struct DayCell: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    // 今日を点で示すと「記録あり」の印と見分けにくかった（Issue #80）。標準のカレンダーと同じく数字の色で示す。
     private var foreground: Color {
+        if isToday { return isTrained ? .liftraVoice : .liftraVoiceText }
         if isTrained { return .liftraOnPrimary }
-        if isToday { return .liftraVoiceText }
         return isFuture ? .liftraSecondaryText : .primary
     }
 

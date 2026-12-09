@@ -92,7 +92,9 @@ struct HomeView: View {
                 startCardTitle
                 HStack(spacing: Spacing.s) {
                     primaryStartButton
-                    otherStartMenu
+                    if viewModel.hasOtherWaysToStart {
+                        otherStartMenu
+                    }
                 }
             }
             .liftraCard()
@@ -154,7 +156,7 @@ struct HomeView: View {
     private var otherStartMenu: some View {
         Menu {
             if !viewModel.routines.isEmpty {
-                Section("Start a Routine") {
+                Section("Start Another Menu") {
                     ForEach(viewModel.routines) { routine in
                         Button(routine.name) {
                             Task { open(await viewModel.start(routine)) }
@@ -162,14 +164,20 @@ struct HomeView: View {
                     }
                 }
             }
-            Button("Start without a routine", systemImage: "plus") {
-                Task { open(await viewModel.startOrResume()) }
+            // 主ボタンがすでに「メニューなしで開始」なら、同じものを重ねない。
+            if !viewModel.prefersFreeStart {
+                Button("Start without a menu", systemImage: "plus") {
+                    Task { open(await viewModel.startOrResume()) }
+                }
             }
         } label: {
-            Image(systemName: "chevron.down")
-                .font(.headline)
+            // 「⌄」だけでは何が出るのか分からなかったため、言葉を添える。
+            Label("Others", systemImage: "chevron.down")
+                .labelStyle(.titleAndIcon)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.primary)
-                .frame(width: Layout.primaryButtonHeight, height: Layout.primaryButtonHeight)
+                .padding(.horizontal, Spacing.m)
+                .frame(height: Layout.primaryButtonHeight)
                 .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         }
         .accessibilityLabel(Text("Other ways to start"))
@@ -304,6 +312,11 @@ struct WorkoutSummaryRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(workout.name)
                     .font(.body.weight(.semibold))
+                if let names = WorkoutFormat.exerciseNames(workout) {
+                    Text(names)
+                        .font(.subheadline)
+                        .lineLimit(1)
+                }
                 Text(WorkoutFormat.summary(workout))
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(Color.liftraSecondaryText)

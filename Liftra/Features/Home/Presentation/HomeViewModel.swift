@@ -24,6 +24,12 @@ final class HomeViewModel {
         nextRoutine == nil || lastWorkout.map { $0.routineID == nil } == true
     }
 
+    /// 開始ボタンの横の「ほかの始め方」を出すか。メニューが無いと中身が開始ボタンと同じ1つだけになり、
+    /// 押しても意味が無かった（Issue #80）。
+    var hasOtherWaysToStart: Bool {
+        !routines.isEmpty
+    }
+
     private let dependencies: AppDependencies
     @ObservationIgnored private var muscleMapRequest = 0
 
