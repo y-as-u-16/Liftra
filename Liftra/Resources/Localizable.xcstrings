@@ -4026,6 +4026,386 @@
           }
         }
       }
+    },
+    "Past month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去1か月"
+          }
+        }
+      }
+    },
+    "Past 3 months": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去3か月"
+          }
+        }
+      }
+    },
+    "Past 6 months": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去6か月"
+          }
+        }
+      }
+    },
+    "Past year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去1年"
+          }
+        }
+      }
+    },
+    "All time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全期間"
+          }
+        }
+      }
+    },
+    "New best within the last week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この1週間で自己ベストを更新"
+          }
+        }
+      }
+    },
+    "No new best for %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld週間、自己ベストの更新なし"
+          }
+        }
+      }
+    },
+    "since the first workout in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間の最初の記録から"
+          }
+        }
+      }
+    },
+    "No workouts in this period. Pick a longer period to see more.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の記録はありません。期間を広げると見られます。"
+          }
+        }
+      }
+    },
+    "No workouts in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の記録なし"
+          }
+        }
+      }
+    },
+    "View workout on %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の記録を見る"
+          }
+        }
+      }
+    },
+    "Pin to Overview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概観にピン留め"
+          }
+        }
+      }
+    },
+    "Unpin from Overview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留めを外す"
+          }
+        }
+      }
+    },
+    "Personal Bests": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト"
+          }
+        }
+      }
+    },
+    "Opens that workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その日の記録を開きます"
+          }
+        }
+      }
+    },
+    "Volume and Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挙上量と回数"
+          }
+        }
+      }
+    },
+    "Average reps per set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1セットあたりの平均回数"
+          }
+        }
+      }
+    },
+    "Hit your goal of %lld a week in %lld of %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$lld回の目標を%3$lld週中%2$lld週で達成"
+          }
+        }
+      }
+    },
+    "%lld workouts so far this week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週はここまで%lld回"
+          }
+        }
+      }
+    },
+    "Shows this exercise's progress": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目の推移を表示します"
+          }
+        }
+      }
+    },
+    "Key Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主要種目"
+          }
+        }
+      }
+    },
+    "All Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての種目"
+          }
+        }
+      }
+    },
+    "Pinned": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留め中"
+          }
+        }
+      }
+    },
+    "Goal %lld · reached %lld of %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標 週%1$lld回・%3$lld週中%2$lld週達成"
+          }
+        }
+      }
+    },
+    "Totals": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計"
+          }
+        }
+      }
+    },
+    "Total weight is weight × reps, added up.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量は、重さ×回数を足し合わせたものです。"
+          }
+        }
+      }
+    },
+    "Total weight is weight × reps, added up. Differences are against the previous period of the same length.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量は、重さ×回数を足し合わせたものです。差は、同じ長さの前の期間と比べています。"
+          }
+        }
+      }
+    },
+    "%@ vs previous": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の期間より %@"
+          }
+        }
+      }
+    },
+    "Muscle Balance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位のバランス"
+          }
+        }
+      }
+    },
+    "Weekly average · target %lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週平均・目安 %lldセット"
+          }
+        }
+      }
+    },
+    "Shows weekly sets over time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週ごとのセット数の推移を表示します"
+          }
+        }
+      }
+    },
+    "Sets per week, counted the same way as the muscle balance.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週ごとのセット数です。部位のバランスと同じ数え方です。"
+          }
+        }
+      }
+    },
+    "%@ sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@セット"
+          }
+        }
+      }
+    },
+    "Target %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 %lld"
+          }
+        }
+      }
+    },
+    "Latest from Apple Health. Not affected by the period above.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアの最新値です。上の期間には関係しません。"
+          }
+        }
+      }
+    },
+    "Show fewer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少なく表示"
+          }
+        }
+      }
+    },
+    "Show all %lld muscles": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld部位すべてを表示"
+          }
+        }
+      }
+    },
+    "Total weight per week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週ごとの総重量"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
