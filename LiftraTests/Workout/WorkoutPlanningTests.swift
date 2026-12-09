@@ -124,4 +124,53 @@ struct WorkoutPlanningTests {
 
         #expect(replaced.rest == nil)
     }
+
+    @Test func ウォームアップを含む種目を入れ替えると種別ごとに前回の値が対応して入る() throws {
+        var last = Workout.fixture(plan: [(.deadlift, [(40, 5), (100, 5), (110, 3)])])
+        let lastWarmup = try #require(last.exercises.first?.sets.min { $0.sortOrder < $1.sortOrder })
+        last = try last.applying(.setType(setID: lastWarmup.id, type: .warmup), at: at(1)).finished(at: at(2))
+
+        var workout = try planned([.benchPress])
+        let bench = try #require(workout.exercises.first)
+        workout = try workout.applying(.addSet(workoutExerciseID: bench.id), at: at(3))
+        workout = try workout.applying(.addSet(workoutExerciseID: bench.id), at: at(4))
+        let firstSet = try #require(workout.exercises.first?.sets.min { $0.sortOrder < $1.sortOrder })
+        workout = try workout.applying(.setType(setID: firstSet.id, type: .warmup), at: at(5))
+
+        let replaced = try workout.replacingExercise(
+            bench.id,
+            with: .deadlift,
+            previous: PreviousRecord(workout: last, exerciseID: Exercise.deadlift.id),
+            languageCode: "ja"
+        )
+
+        let sets = try #require(replaced.exercises.first?.sets.sorted { $0.sortOrder < $1.sortOrder })
+        #expect(sets.map(\.setType) == [.warmup, .normal, .normal])
+        #expect(sets.map(\.weightKg) == [40, 100, 110])
+        #expect(sets.allSatisfy { $0.completedAt == nil })
+    }
+
+    @Test func 真ん中の種目を入れ替えても前後の並びは変わらない() throws {
+        let workout = try planned([.benchPress, .squat, .deadlift])
+        let squat = try #require(workout.exercises.first { $0.exerciseID == Exercise.squat.id })
+        let row = Exercise.fixture(ja: "ローイング", muscleGroup: .back)
+
+        let replaced = try workout.replacingExercise(squat.id, with: row, previous: nil, languageCode: "ja")
+
+        let ordered = replaced.exercises.sorted { $0.sortOrder < $1.sortOrder }
+        #expect(ordered.map(\.exerciseID) == [Exercise.benchPress.id, row.id, Exercise.deadlift.id])
+        #expect(ordered.map(\.sortOrder) == [0, 1, 2])
+    }
+
+    @Test func 前回の記録が無い種目に入れ替えると元の値は持ち越さない() throws {
+        var workout = try planned([.benchPress])
+        let bench = try #require(workout.exercises.first)
+        let set = try #require(bench.sets.first)
+        workout = try workout.applying(.updateSet(setID: set.id, weightKg: 60, reps: 8), at: at(1))
+
+        let replaced = try workout.replacingExercise(bench.id, with: .deadlift, previous: nil, languageCode: "ja")
+
+        #expect(replaced.exercises.first?.sets.first?.weightKg == nil)
+        #expect(replaced.exercises.first?.sets.first?.reps == nil)
+    }
 }
