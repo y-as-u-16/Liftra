@@ -21,12 +21,12 @@
         }
       }
     },
-    "This is the next set to record.": {
+    "Complete set %@, next set": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次に記録するセットです。"
+            "value": "セット %@ を完了、次に記録するセット"
           }
         }
       }

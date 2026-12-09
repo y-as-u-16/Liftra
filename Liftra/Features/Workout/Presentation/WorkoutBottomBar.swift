@@ -28,7 +28,11 @@ struct WorkoutBottomBar: View {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 if viewModel.suggestsRestTimer && !isRestTimerTipDismissed {
                     RestTimerTip(
-                        onEnable: { Task { await viewModel.enableRestTimer() } },
+                        onEnable: {
+                            // 後で設定から切っても、もう勧めない。
+                            isRestTimerTipDismissed = true
+                            Task { await viewModel.enableRestTimer() }
+                        },
                         onDismiss: { isRestTimerTipDismissed = true }
                     )
                 }
@@ -304,30 +308,49 @@ private struct ValueStepper: View {
 private struct RestTimerTip: View {
     let onEnable: () -> Void
     let onDismiss: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: Spacing.s) {
-            Label("Want a rest timer after each set?", systemImage: "timer")
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Turn On", action: onEnable)
-                .font(.subheadline.weight(.semibold))
-                .buttonStyle(.bordered)
-                .tint(Color.liftraInk)
-                .frame(minHeight: Layout.minTapTarget)
-            Button(action: onDismiss) {
-                Image(systemName: "xmark")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color.liftraSecondaryText)
-                    .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                    .contentShape(Rectangle())
+        // 文字が大きいと横並びでは文言の幅が数文字になるため、ボタンを下の段に回す。
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    message
+                    HStack(spacing: Spacing.s) { buttons }
+                }
+            } else {
+                HStack(alignment: .center, spacing: Spacing.s) {
+                    message.frame(maxWidth: .infinity, alignment: .leading)
+                    buttons
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Not now"))
         }
         .padding(.bottom, Spacing.s)
         .overlay(alignment: .bottom) { Divider() }
+    }
+
+    private var message: some View {
+        Label("Want a rest timer after each set?", systemImage: "timer")
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        Button("Turn On", action: onEnable)
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.bordered)
+            .tint(Color.liftraInk)
+            .frame(minHeight: Layout.minTapTarget)
+        Button(action: onDismiss) {
+            Image(systemName: "xmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Not now"))
     }
 }
 
@@ -393,6 +416,9 @@ private struct RestPanel: View {
                 PreviousLine(set: previous)
             }
         }
+        .accessibilityElement(children: .combine)
+        // 画面から省いた次のセットの案内も、読み上げには残す。
+        .accessibilityValue(dynamicTypeSize.isAccessibilitySize && next != nil ? Text(RestMessages.next(next)) : Text(verbatim: ""))
     }
 
     @ViewBuilder

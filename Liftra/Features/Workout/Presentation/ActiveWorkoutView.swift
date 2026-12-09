@@ -10,6 +10,7 @@ struct ActiveWorkoutView: View {
     @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -27,7 +28,7 @@ struct ActiveWorkoutView: View {
                 // 記録すると次の行へ寄せる。下部バーの裏に今のセットが隠れたままにならないように。
                 .onChange(of: viewModel.nextSetID) { _, id in
                     guard let id, focusedField == nil else { return }
-                    withAnimation { proxy.scrollTo(id, anchor: .center) }
+                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
                 }
             }
             .scrollContentBackground(.hidden)

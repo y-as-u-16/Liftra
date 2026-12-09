@@ -76,7 +76,8 @@ struct SetTableRow: View {
         // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
         .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
         .onChange(of: workoutSet.reps) { _, _ in syncFromSet() }
-        .onChange(of: revision) { _, _ in syncFromSet() }
+        // 別の行の保存失敗でも番号は増えるため、打ち込み中のこの行は書き換えない。
+        .onChange(of: revision) { _, _ in if !isEditing { syncFromSet() } }
         // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
         .onChange(of: isEditing) { wasEditing, editing in
             if wasEditing && !editing { commitIfChanged() }
@@ -175,8 +176,13 @@ struct SetTableRow: View {
                 .frame(width: SetColumn.check, height: Layout.minTapTarget)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isDone ? Text("Set \(label) completed") : Text("Complete set \(label)"))
-        .accessibilityHint(isNext && !isDone ? Text("This is the next set to record.") : Text(verbatim: ""))
+        // 左端の線は見えないため、次のセットであることはヒント（読み上げを切れる）ではなく名前に含める。
+        .accessibilityLabel(checkLabel)
+    }
+
+    private var checkLabel: Text {
+        if isDone { return Text("Set \(label) completed") }
+        return isNext ? Text("Complete set \(label), next set") : Text("Complete set \(label)")
     }
 
     private var weightField: some View {
@@ -212,6 +218,9 @@ struct SetTableRow: View {
     private func syncFromSet() {
         weightText = workoutSet.weightKg.map(SetMessages.weightText) ?? ""
         repsText = workoutSet.reps.map(String.init) ?? ""
+        // 選択範囲は前の文字列の位置を指すため、文字列を差し替えたら捨てる。
+        weightSelection = nil
+        repsSelection = nil
     }
 
     private static func selectingAll(_ text: String) -> TextSelection {
