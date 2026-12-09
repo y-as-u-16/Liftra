@@ -60,6 +60,13 @@ struct SetTableRow: View {
     private func commitIfChanged() {
         let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
         guard (weightText, repsText) != saved else { return }
+        // 「80.」のように表記だけ違う値は保存しても値が変わらず onChange が来ないため、ここで表記を揃える。
+        let sameWeight = Self.matches(weightText, saved: workoutSet.weightKg, parse: ActiveWorkoutViewModel.parseWeight)
+        let sameReps = Self.matches(repsText, saved: workoutSet.reps) { Int($0) }
+        if sameWeight && sameReps {
+            syncFromSet()
+            return
+        }
         onCommit(weightText, repsText)
     }
 
@@ -221,6 +228,16 @@ struct SetTableRow: View {
         // 選択範囲は前の文字列の位置を指すため、文字列を差し替えたら捨てる。
         weightSelection = nil
         repsSelection = nil
+    }
+
+    /// 数値として読めない文字は、保存値が空でも同じとみなさない。保存へ回して誤りを知らせるため。
+    private static func matches<Value: Equatable>(
+        _ text: String, saved: Value?, parse: (String) -> Value?
+    ) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return saved == nil }
+        guard let value = parse(trimmed) else { return false }
+        return value == saved
     }
 
     private static func selectingAll(_ text: String) -> TextSelection {
