@@ -28,12 +28,11 @@ struct MuscleVolumeLevelTests {
     }
 
     /// 9.5セットと10セットがほぼ同じ濃さに塗られ、達成していないのに達成に見えた（Issue #79）。
-    @Test(arguments: [0.3, 4.9, 5.0, 9.5, 9.94, 9.96, 10.0, 25.0])
-    func 一番濃い色は目安に届いた部位だけに使う(setsPerWeek: Double) {
-        let level = MuscleVolumeLevel(setsPerWeek: setsPerWeek, target: 10)
-        let isDarkest = level.fillOpacity == MuscleVolumeLevel.enough.fillOpacity
+    @Test(arguments: [(0.3, false), (4.9, false), (5.0, false), (9.5, false), (9.94, false), (9.96, true), (10.0, true), (25.0, true)])
+    func 一番濃い色は目安に届いた部位だけに使う(setsPerWeek: Double, isOnTarget: Bool) {
+        let opacity = MuscleVolumeLevel(setsPerWeek: setsPerWeek, target: 10).fillOpacity
 
-        #expect(isDarkest == (level == .enough))
+        #expect((opacity == 1) == isOnTarget)
     }
 
     @Test func 塗りは段階ごとに濃くなる() {

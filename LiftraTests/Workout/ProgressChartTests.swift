@@ -21,6 +21,27 @@ struct ProgressChartTests {
         #expect(domain.lowerBound >= 0)
     }
 
+    @Test(arguments: [
+        [53.3, 60, 95],
+        [42, 42, 36.7, 38.7],
+        [80],
+        [0.5, 1],
+        [12, 15, 20],
+        [1000, 1002.5],
+    ])
+    func 目盛りは枠の上下端に引き切りのよい等間隔にする(values: [Double]) throws {
+        let axis = try #require(ProgressChartScale.axis(for: values))
+        let first = try #require(axis.ticks.first)
+        let last = try #require(axis.ticks.last)
+        let steps = zip(axis.ticks.dropFirst(), axis.ticks).map { $0 - $1 }
+        let step = try #require(steps.first)
+
+        #expect(first == axis.domain.lowerBound)
+        #expect(abs(last - axis.domain.upperBound) < step / 1000)
+        #expect(steps.allSatisfy { abs($0 - step) < step / 1000 })
+        #expect((3...8).contains(axis.ticks.count))
+    }
+
     @Test func 値が無ければ縦軸を決めない() {
         #expect(ProgressChartScale.domain(for: []) == nil)
     }

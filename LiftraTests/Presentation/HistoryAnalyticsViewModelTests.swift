@@ -162,6 +162,16 @@ struct HistoryAnalyticsViewModelTests {
         #expect(reopened.selectedExerciseID == Exercise.squat.id)
     }
 
+    @Test func 前に見た種目を記録から消していたら主要種目を選ぶ() async throws {
+        let (dependencies, _, _) = try await makeWeek()
+        await dependencies.analyticsExercisePreference.save(UUID())
+        let viewModel = AnalyticsViewModel(dependencies: dependencies)
+
+        await viewModel.load()
+
+        #expect([Exercise.benchPress.id, Exercise.squat.id].contains(viewModel.selectedExerciseID))
+    }
+
     @Test func 分析の部位別はホームの筋肉マップと同じ細かい部位の値を持つ() async throws {
         let (dependencies, _, _) = try await makeWeek()
         let viewModel = AnalyticsViewModel(dependencies: dependencies)

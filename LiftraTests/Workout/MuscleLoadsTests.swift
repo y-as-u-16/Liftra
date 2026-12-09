@@ -46,6 +46,20 @@ struct MuscleLoadsTests {
         }
     }
 
+    @Test func 複数週の期間は日ごとの記録を足して週の数で割る() throws {
+        let workouts = [
+            workout(daysLater: 0, [(bench, [(60, 10)])]),
+            workout(daysLater: 10, [(bench, [(60, 10), (60, 10), (60, 10)])]),
+        ]
+        let twoWeeksEnd = FixedClock.date.addingTimeInterval(13 * day)
+
+        let loads = MuscleLoads.make(workouts: workouts, exercises: [bench], from: FixedClock.date, to: twoWeeksEnd, calendar: calendar)
+
+        let chest = try #require(loads.first { $0.group == .chest })
+        #expect(chest.setsPerWeek == 2)
+        #expect(chest.muscles.first { $0.muscle == .midChest }?.setsPerWeek == 2)
+    }
+
     @Test func 筋肉が1つしかない区分は開く中身を持たず多い順に並ぶ() {
         let workouts = [workout(daysLater: 0, [(bench, [(60, 10)]), (squat, [(100, 5), (100, 5), (100, 5)])])]
 
