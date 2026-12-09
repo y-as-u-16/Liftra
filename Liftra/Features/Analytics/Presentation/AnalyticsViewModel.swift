@@ -15,6 +15,14 @@ enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
         case .maxReps: point.maxReps.map(Double.init)
         }
     }
+
+    func sourceSet(of point: ExerciseProgressPoint) -> LoggedSetValue? {
+        switch self {
+        case .estimatedOneRepMax: point.bestEstimateSet
+        case .maxWeight: point.topWeightSet
+        case .maxReps: point.topRepsSet
+        }
+    }
 }
 
 enum BodyCompositionState: Equatable {
@@ -99,6 +107,7 @@ final class AnalyticsViewModel {
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
             let exercises = try await dependencies.getExercises.allIncludingArchived()
             let goal = await dependencies.getWeeklyGoal.execute()
+            let lastViewed = await dependencies.analyticsExercisePreference.lastViewed()
             guard loadID == latestLoadID else { return }
             let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
             let inPeriod = all.filter { $0.startedAt >= start }
@@ -115,7 +124,8 @@ final class AnalyticsViewModel {
             recentRecords = Array(allEvents.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
             trainedExercises = ExerciseProgress.mostTrained(in: inPeriod)
             if selectedExerciseID == nil || selectedExercise == nil {
-                selectedExerciseID = trainedExercises.first?.exerciseID
+                let primaryLifts = Set(exercises.filter { $0.masterKey.map(ExerciseProgress.primaryLiftKeys.contains) == true }.map(\.id))
+                selectedExerciseID = ExerciseProgress.defaultExercise(in: trainedExercises, lastViewed: lastViewed, primaryLifts: primaryLifts)
             }
             updatePoints()
             hasLoaded = true
@@ -156,9 +166,10 @@ final class AnalyticsViewModel {
         await load()
     }
 
-    func selectExercise(_ id: UUID) {
+    func selectExercise(_ id: UUID) async {
         selectedExerciseID = id
         updatePoints()
+        await dependencies.analyticsExercisePreference.save(id)
     }
 
     private func updatePoints() {

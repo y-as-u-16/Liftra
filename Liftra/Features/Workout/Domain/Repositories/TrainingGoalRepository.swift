@@ -23,4 +23,7 @@ protocol TrainingGoalRepository: Sendable {
     /// ヘルスケアへの書き出しに失敗し、あとで送り直すトレーニング。ロック中は書けないため。
     func pendingHealthExportIDs() async -> [UUID]
     func savePendingHealthExportIDs(_ ids: [UUID]) async
+    /// 分析で最後に見ていた種目（Issue #79）。未設定なら nil。
+    func analyticsExerciseID() async -> UUID?
+    func saveAnalyticsExerciseID(_ id: UUID) async
 }

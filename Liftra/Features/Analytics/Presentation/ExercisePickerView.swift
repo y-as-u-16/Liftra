@@ -15,7 +15,7 @@ struct ExercisePickerView: View {
     var body: some View {
         List(filtered, id: \.exerciseID) { exercise in
             Button {
-                viewModel.selectExercise(exercise.exerciseID)
+                Task { await viewModel.selectExercise(exercise.exerciseID) }
                 dismiss()
             } label: {
                 HStack {
