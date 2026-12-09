@@ -264,10 +264,7 @@ final class ActiveWorkoutViewModel: Identifiable {
             errorMessage = "Enter the weight and reps as numbers."
             return
         }
-        await enqueueStep { [self] in
-            guard let set = workout?.nextSet?.set else { return }
-            await edit(.updateSet(setID: set.id, weightKg: weight, reps: set.reps))
-        }
+        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: weight, reps: set.reps) }
     }
 
     func setNextReps(_ text: String) async {
@@ -275,9 +272,17 @@ final class ActiveWorkoutViewModel: Identifiable {
             errorMessage = "Enter the weight and reps as numbers."
             return
         }
+        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: set.weightKg, reps: reps) }
+    }
+
+    /// 打ち込んだ値は −／＋ と違って押し直せないため、保存中でも捨てずに待つ。
+    /// 待つ間に次のセットが進んだら、入力した時点のセットではないので書き込まない。
+    private func updateTypedNextSet(_ makeEdit: @escaping (WorkoutSet) -> WorkoutEdit) async {
+        let target = nextSetID
         await enqueueStep { [self] in
-            guard let set = workout?.nextSet?.set else { return }
-            await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: reps))
+            while isBusy { await Task.yield() }
+            guard let set = workout?.nextSet?.set, set.id == target else { return }
+            await edit(makeEdit(set))
         }
     }
 
