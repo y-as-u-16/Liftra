@@ -146,6 +146,23 @@ struct RoutineTests {
         #expect(split.lastPerformed(chest) == latestChest.startedAt)
         #expect(split.lastPerformed(back) == latestBack.startedAt)
         #expect(split.lastPerformed(legs) == nil)
+        #expect(split.isNeverPerformed(legs))
+        #expect(!split.isNeverPerformed(chest))
+    }
+
+    @Test func 読み込んだ記録より前に行ったかもしれないメニューは未実施と言い切らない() async throws {
+        let routines = InMemoryRoutineRepository(routines: [chest, legs])
+        let recent = (0..<GetSplitUseCase.lookback).map { day in
+            var workout = Workout.fixture(startedAt: FixedClock.date.addingTimeInterval(Double(day) * 86_400), finished: true)
+            workout.routineID = chest.id
+            return workout
+        }
+        let workouts = InMemoryWorkoutRepository(workouts: recent)
+
+        let split = try await GetSplitUseCase(routines: routines, workouts: workouts).execute()
+
+        #expect(split.lastPerformed(legs) == nil)
+        #expect(!split.isNeverPerformed(legs))
     }
 
     @Test func ひな形から作ると今のルーティンを置き換え並び順を振る() async throws {

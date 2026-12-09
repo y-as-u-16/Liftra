@@ -109,7 +109,7 @@ struct HomeView: View {
                 Group {
                     if let date = viewModel.split.lastPerformed(next) {
                         Text("Last done: \(date.formatted(.relative(presentation: .named)))")
-                    } else {
+                    } else if viewModel.split.isNeverPerformed(next) {
                         Text("Not done yet")
                     }
                 }

@@ -106,7 +106,7 @@ final class SplitViewModel {
         defer { isSavingRotation = false }
         slots = newSlots
         // 「次」は記録と照らし直すまで分からないので、保存中は出さない。
-        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), isRotationEnabled: split.isRotationEnabled, nextIndex: nil, lastPerformedDates: split.lastPerformedDates)
+        split = Split(routines: split.routines, rotation: newSlots.map(\.routine), isRotationEnabled: split.isRotationEnabled, nextIndex: nil, lastPerformedDates: split.lastPerformedDates, coversAllHistory: split.coversAllHistory)
         do {
             try await dependencies.saveRotation.execute(newSlots.map(\.routine.id))
         } catch {

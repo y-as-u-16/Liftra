@@ -104,7 +104,8 @@ struct GetSplitUseCase: Sendable {
             rotation: rotation,
             isRotationEnabled: isRotationEnabled,
             nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: recent.compactMap(\.routineID)),
-            lastPerformedDates: lastPerformed
+            lastPerformedDates: lastPerformed,
+            coversAllHistory: recent.count < Self.lookback
         )
     }
 }
