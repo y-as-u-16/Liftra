@@ -378,7 +378,7 @@ final class ActiveWorkoutViewModel: Identifiable {
             workout = try await dependencies.planExercise.replace(target, with: exercise.id)
             try await loadPreviousRecord(for: exercise.id)
         }
-        replacingExerciseID = nil
+        if replacingExerciseID == target { replacingExerciseID = nil }
         searchText = ""
     }
 
@@ -409,12 +409,13 @@ final class ActiveWorkoutViewModel: Identifiable {
             // 失敗はフォームの上で伝える。記録画面にも同じアラートを出すと二重になる。
             return takeErrorMessage() ?? ErrorMessages.unexpected
         }
-        // 作成は済んでいるのでフォームは閉じる。選べなかった理由は記録画面のアラートで伝える（再送で重複して作らせない）。
+        // 作成は済んでいるのでフォームは閉じ、再送で同じ種目を重ねて作らせない。
         await choose(created)
         return nil
     }
 
     func finish() async {
+        guard !isBusy else { return }
         var finished: Workout?
         // まとめができるまで isBusy を保ち連打を断る。読み直しは isBusy を見ないので別の印で止める。
         isFinishing = true
