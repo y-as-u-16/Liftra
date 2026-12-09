@@ -9,16 +9,25 @@ struct ActiveWorkoutView: View {
     @State private var isConfirmingFinish = false
     @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(viewModel.exercises) { exercise in
-                    exerciseSection(exercise)
+            ScrollViewReader { proxy in
+                List {
+                    ForEach(viewModel.exercises) { exercise in
+                        exerciseSection(exercise)
+                    }
+                    Section {
+                        Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
+                            .frame(minHeight: Layout.minTapTarget)
+                    }
                 }
-                Section {
-                    Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
-                        .frame(minHeight: Layout.minTapTarget)
+                .scrollDismissesKeyboard(.interactively)
+                // 記録すると次の行へ寄せる。下部バーの裏に今のセットが隠れたままにならないように。
+                .onChange(of: viewModel.nextSetID) { _, id in
+                    guard let id, focusedField == nil else { return }
+                    withAnimation { proxy.scrollTo(id, anchor: .center) }
                 }
             }
             .scrollContentBackground(.hidden)
@@ -26,16 +35,7 @@ struct ActiveWorkoutView: View {
             .navigationTitle(viewModel.workout?.name ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .safeAreaInset(edge: .bottom) {
-                // 数字キーボードを開いている間は、バーがキーボードの上に押し上げられて表を隠すため出さない。
-                if viewModel.workout != nil && focusedField == nil {
-                    WorkoutBottomBar(
-                        viewModel: viewModel,
-                        onAddExercise: { isAddingExercise = true },
-                        onFinish: { isConfirmingFinish = true }
-                    )
-                }
-            }
+            .safeAreaInset(edge: .bottom) { bottomInset }
             .sheet(isPresented: $isAddingExercise) {
                 AddExerciseSheet(viewModel: viewModel)
             }
@@ -75,6 +75,30 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    /// 入力中はキーボードの真上に「完了」の帯を、それ以外は下部バーを出す。
+    /// キーボードのツールバー（.keyboard）は表示されないことがあり、閉じる手段が無くなった。外付けキーボードで
+    /// 画面のキーボードが隠れても焦点は残るため、帯を出し続けて下部バーへ戻る道を残す。
+    @ViewBuilder
+    private var bottomInset: some View {
+        if focusedField != nil {
+            HStack {
+                Spacer()
+                Button("Done") { focusedField = nil }
+                    .buttonStyle(.liftraInk)
+                    .fixedSize()
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .background(.bar)
+        } else if viewModel.workout != nil {
+            WorkoutBottomBar(
+                viewModel: viewModel,
+                onAddExercise: { isAddingExercise = true },
+                onFinish: { isConfirmingFinish = true }
+            )
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -86,11 +110,6 @@ struct ActiveWorkoutView: View {
                     .font(.headline)
                     .lineLimit(1)
             }
-        }
-        // 数字キーボードには閉じるキーが無いため、キーボードの上に「完了」を出す。
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button("Done") { focusedField = nil }
         }
         ToolbarItem(placement: .topBarTrailing) {
             // 独自の面を描くと、ツールバーが付けるガラスの枠と二重になる。標準の目立つボタンに色だけ渡す。
@@ -114,7 +133,9 @@ struct ActiveWorkoutView: View {
 
     private func exerciseSection(_ exercise: WorkoutExercise) -> some View {
         Section {
-            SetTableHeader()
+            if !dynamicTypeSize.isAccessibilitySize {
+                SetTableHeader()
+            }
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { index, set in
                 SetTableRow(
                     workoutSet: set,
@@ -122,6 +143,7 @@ struct ActiveWorkoutView: View {
                     label: label(for: set, at: index, in: exercise),
                     number: workingNumber(at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
+                    isNext: set.id == viewModel.nextSetID,
                     focus: $focusedField,
                     onSetType: { type in Task { await viewModel.setType(type, of: set) } },
                     onDelete: { Task { await viewModel.remove(set) } },
@@ -129,8 +151,11 @@ struct ActiveWorkoutView: View {
                     onUncomplete: { Task { await viewModel.uncomplete(set) } },
                     onCommit: { weight, reps in Task { await viewModel.updateValues(set, weightText: weight, repsText: reps) } }
                 )
+                .id(set.id)
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    // アプリ全体の tint（ダークでは白）が削除ボタンの地に効き、白地に白字になるため赤を明示する。
                     Button("Delete", role: .destructive) { Task { await viewModel.remove(set) } }
+                        .tint(.red)
                 }
             }
             Button("Add Set", systemImage: "plus") { Task { await viewModel.addSet(to: exercise) } }
@@ -162,143 +187,6 @@ struct ActiveWorkoutView: View {
     }
 }
 
-enum SetField: Hashable {
-    case weight(UUID)
-    case reps(UUID)
-}
-
-private enum SetColumn {
-    static let set: CGFloat = 40
-    static let weight: CGFloat = 72
-    static let reps: CGFloat = 56
-    static let check: CGFloat = Layout.minTapTarget
-}
-
-private struct SetTableHeader: View {
-    var body: some View {
-        HStack(spacing: Spacing.s) {
-            Text("Set").lineLimit(1).minimumScaleFactor(0.6).frame(width: SetColumn.set, alignment: .leading)
-            Text("Previous").frame(maxWidth: .infinity, alignment: .leading)
-            Text("kg").frame(width: SetColumn.weight)
-            Text("Reps").frame(width: SetColumn.reps)
-            Image(systemName: "checkmark").frame(width: SetColumn.check)
-        }
-        .font(.caption.weight(.semibold))
-        .textCase(.uppercase)
-        .foregroundStyle(Color.liftraSecondaryText)
-        .accessibilityHidden(true)
-    }
-}
-
-private struct SetTableRow: View {
-    let workoutSet: WorkoutSet
-    let revision: Int
-    let label: String
-    let number: Int
-    let previous: WorkoutSet?
-    var focus: FocusState<SetField?>.Binding
-    let onSetType: (SetType) -> Void
-    let onDelete: () -> Void
-    let onComplete: (String, String) -> Void
-    let onUncomplete: () -> Void
-    let onCommit: (String, String) -> Void
-
-    @State private var weightText = ""
-    @State private var repsText = ""
-
-    private var isDone: Bool { workoutSet.completedAt != nil }
-
-    /// この行の重量か回数の欄を編集中か。
-    private var isEditing: Bool {
-        focus.wrappedValue == .weight(workoutSet.id) || focus.wrappedValue == .reps(workoutSet.id)
-    }
-
-    private func commitIfChanged() {
-        let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
-        guard (weightText, repsText) != saved else { return }
-        onCommit(weightText, repsText)
-    }
-
-    var body: some View {
-        HStack(spacing: Spacing.s) {
-            Menu {
-                Picker("Set Type", selection: Binding(get: { workoutSet.setType }, set: onSetType)) {
-                    ForEach(SetType.menuOrder, id: \.self) { type in
-                        Text(type.menuTitle).tag(type)
-                    }
-                }
-                Button("Delete Set", systemImage: "trash", role: .destructive, action: onDelete)
-            } label: {
-                SetTypeChip(number: number, type: workoutSet.setType)
-                    .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityHint(Text("Choose the set type or delete the set."))
-
-            Text(previous.flatMap(Self.shortText) ?? "—")
-                .font(.liftraNumber(.subheadline, weight: .regular))
-                .foregroundStyle(Color.liftraSecondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-
-            numberField($weightText, keyboard: .decimalPad, field: .weight(workoutSet.id), width: SetColumn.weight, label: "Weight (kg)")
-            numberField($repsText, keyboard: .numberPad, field: .reps(workoutSet.id), width: SetColumn.reps, label: "Reps")
-
-            Button {
-                isDone ? onUncomplete() : onComplete(weightText, repsText)
-            } label: {
-                Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isDone ? Color.liftraInk : Color.liftraSecondaryText)
-                    .frame(width: SetColumn.check, height: Layout.minTapTarget)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isDone ? Text("Set \(label) completed") : Text("Complete set \(label)"))
-        }
-        .listRowBackground(isDone ? Color.liftraInk.opacity(0.12) : Color.liftraSurface)
-        .onAppear { if !isEditing { syncFromSet() } }
-        // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
-        .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
-        .onChange(of: workoutSet.reps) { _, _ in syncFromSet() }
-        .onChange(of: revision) { _, _ in syncFromSet() }
-        // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
-        .onChange(of: isEditing) { wasEditing, editing in
-            if wasEditing && !editing { commitIfChanged() }
-        }
-    }
-
-    private func numberField(
-        _ text: Binding<String>,
-        keyboard: UIKeyboardType,
-        field: SetField,
-        width: CGFloat,
-        label: LocalizedStringResource
-    ) -> some View {
-        TextField(String(localized: label), text: text)
-            .keyboardType(keyboard)
-            .focused(focus, equals: field)
-            .multilineTextAlignment(.center)
-            .font(.liftraNumber(.body, weight: .bold))
-            // 列幅が固定なので、大きい文字では「1…」と切れて重さが読めなくなる。下部バーが大きく出すので上限を設ける。
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .minimumScaleFactor(0.6)
-            .frame(width: width, height: Layout.minTapTarget)
-            .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .accessibilityLabel(Text(label))
-    }
-
-    private func syncFromSet() {
-        weightText = workoutSet.weightKg.map(SetMessages.weightText) ?? ""
-        repsText = workoutSet.reps.map(String.init) ?? ""
-    }
-
-    private static func shortText(_ set: WorkoutSet) -> String? {
-        guard let weight = set.weightKg, let reps = set.reps else { return nil }
-        return "\(SetMessages.weightText(weight)) × \(reps)"
-    }
-}
-
 private struct ExerciseHeader: View {
     let exercise: WorkoutExercise
     let catalogEntry: Exercise?
@@ -310,15 +198,6 @@ private struct ExerciseHeader: View {
     let onRestChange: (Int) -> Void
     @State private var isConfirmingRemove = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// 外すと記録済みのセットも消えるので、記録があるときだけ確かめる。
-    private func requestRemove() {
-        if exercise.completedSets.isEmpty {
-            onRemove()
-        } else {
-            isConfirmingRemove = true
-        }
-    }
 
     var body: some View {
         HStack(alignment: .top) {
@@ -332,6 +211,16 @@ private struct ExerciseHeader: View {
                         Text("\(Text(catalogEntry.primaryMuscle?.displayName ?? catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
                             .font(.footnote)
                             .foregroundStyle(Color.liftraSecondaryText)
+                    }
+                    // 以前は「●」だけで、何の印か分からなかった。言葉で示す。
+                    if isActive {
+                        Text("Current exercise")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Color.liftraOnPrimary)
+                            .padding(.horizontal, Spacing.s)
+                            .padding(.vertical, 2)
+                            .background(Color.liftraInk, in: Capsule())
+                            .padding(.top, Spacing.xs)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -351,17 +240,11 @@ private struct ExerciseHeader: View {
             }
             .textCase(nil)
             Spacer()
-            if isActive {
-                Image(systemName: "circle.fill")
-                    .font(.caption2)
-                    .foregroundStyle(Color.liftraInk)
-                    .padding(.top, Spacing.s)
-                    .accessibilityLabel(Text("Current exercise"))
-            }
             Menu {
                 Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
                 Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
-                Button("Remove Exercise", systemImage: "trash", role: .destructive, action: requestRemove)
+                // 誤って押しても予定のセットごと消えないよう、記録の有無にかかわらず確かめる。
+                Button("Remove Exercise", systemImage: "trash", role: .destructive) { isConfirmingRemove = true }
             } label: {
                 Image(systemName: "ellipsis.circle")
                     .font(.title3)
@@ -369,9 +252,17 @@ private struct ExerciseHeader: View {
             }
             .accessibilityLabel(Text("Exercise options"))
             .confirmationDialog("Remove this exercise?", isPresented: $isConfirmingRemove, titleVisibility: .visible) {
-                Button("Remove with Logged Sets", role: .destructive, action: onRemove)
+                if exercise.completedSets.isEmpty {
+                    Button("Remove Exercise", role: .destructive, action: onRemove)
+                } else {
+                    Button("Remove with Logged Sets", role: .destructive, action: onRemove)
+                }
             } message: {
-                Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
+                if exercise.completedSets.isEmpty {
+                    Text("Its planned sets will be removed too.")
+                } else {
+                    Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
+                }
             }
         }
         .padding(.top, Spacing.s)
@@ -449,19 +340,6 @@ private struct AddExerciseSheet: View {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
             }
-        }
-    }
-}
-
-private extension SetType {
-    static let menuOrder: [SetType] = [.normal, .warmup, .dropSet, .failure]
-
-    var menuTitle: LocalizedStringResource {
-        switch self {
-        case .normal: "Normal"
-        case .warmup: "Warm-up"
-        case .dropSet: "Drop Set"
-        case .failure: "To Failure"
         }
     }
 }
