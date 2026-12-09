@@ -4192,7 +4192,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週2〜3回。はじめての人におすすめ"
+            "value": "週2〜3回。初心者におすすめ"
           }
         }
       }
@@ -4202,7 +4202,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週2〜4回。初心者から"
+            "value": "週2〜4回。初心者から中級者向け"
           }
         }
       }
@@ -4272,7 +4272,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "種目の既定（%@）"
+            "value": "種目の標準（%@）"
           }
         }
       }
