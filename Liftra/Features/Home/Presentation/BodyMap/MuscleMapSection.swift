@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 1面分の全身図。絵は Canvas で描き、その上に部位ごとの透明なボタンを重ねてタップを受ける。
-/// 小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
+/// 1面分の全身図。小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、
+/// 同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
 struct MuscleBodyFigure: View {
     let side: BodySide
     let setsPerWeek: [Muscle: Double]
@@ -11,21 +11,17 @@ struct MuscleBodyFigure: View {
 
     private static let dimmedOpacity = 0.45
 
+    // 部位ごとの透明なボタンを重ねるとタップが届かなかった（Issue #79）。図全体でタップ位置を受けて筋肉を引く。
     var body: some View {
         let figure = BodyMapFigure.of(side)
-        ZStack {
+        GeometryReader { proxy in
             Canvas { context, size in
                 draw(figure, in: &context, size: size)
             }
-            ForEach(figure.layers) { layer in
-                let shape = BodyMapShape(figure: figure, path: layer.path)
-                Button {
-                    selected = selected == layer.muscle ? nil : layer.muscle
-                } label: {
-                    Color.clear
-                }
-                .buttonStyle(.plain)
-                .contentShape(shape)
+            .contentShape(Rectangle())
+            .onTapGesture { location in
+                guard let muscle = figure.muscle(at: location, in: proxy.size) else { return }
+                selected = selected == muscle ? nil : muscle
             }
         }
         .aspectRatio(figure.bounds.width / figure.bounds.height, contentMode: .fit)

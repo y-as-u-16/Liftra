@@ -155,12 +155,3 @@ struct BodyMapFigure {
             .concatenating(CGAffineTransform(translationX: rect.midX, y: rect.midY))
     }
 }
-
-struct BodyMapShape: Shape {
-    let figure: BodyMapFigure
-    let path: Path
-
-    func path(in rect: CGRect) -> Path {
-        path.applying(figure.transform(fitting: rect))
-    }
-}
