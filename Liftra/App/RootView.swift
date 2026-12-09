@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var workoutViewModel: ActiveWorkoutViewModel?
     @State private var hasCheckedActiveWorkout = false
     @State private var selectedTab = RootTab.home
+    @State private var analyticsReselectCount = 0
     @Environment(\.scenePhase) private var scenePhase
 
     init(
@@ -27,7 +28,7 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: tabSelection) {
             Tab("Home", systemImage: "house", value: RootTab.home) {
                 HomeView(
                     viewModel: homeViewModel,
@@ -46,7 +47,12 @@ struct RootView: View {
                     .tint(Color.liftraInk)
             }
             Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis", value: RootTab.analytics) {
-                AnalyticsView(viewModel: analyticsViewModel)
+                AnalyticsView(
+                    viewModel: analyticsViewModel,
+                    makeDetailViewModel: makeDetailViewModel,
+                    reselectCount: analyticsReselectCount,
+                    onChanged: refresh
+                )
                     .tint(Color.liftraInk)
             }
         }
@@ -84,6 +90,17 @@ struct RootView: View {
                 Task { await workoutViewModel.load() }
             }
         }
+    }
+
+    // 選択中のタブをもう一度押したことは selection の変化に現れないため、書き込みのたびに比べる（Issue #84）。
+    private var tabSelection: Binding<RootTab> {
+        Binding(
+            get: { selectedTab },
+            set: { tab in
+                if tab == selectedTab, tab == .analytics { analyticsReselectCount += 1 }
+                selectedTab = tab
+            }
+        )
     }
 
     private func openWorkout() {
