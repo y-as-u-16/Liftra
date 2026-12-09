@@ -81,15 +81,10 @@ struct AnalyticsView: View {
 
     // スクロールしても期間がどこまで効くか分かるよう、切り替えを上に残す（Issue #84）。
     private var periodBar: some View {
-        Picker("Period", selection: Binding(
+        AnalyticsPeriodPicker(selection: Binding(
             get: { viewModel.period },
             set: { period in Task { await viewModel.select(period: period) } }
-        )) {
-            ForEach(AnalyticsPeriod.allCases, id: \.self) { period in
-                Text(period.shortTitle).tag(period)
-            }
-        }
-        .pickerStyle(.segmented)
+        ))
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
     }

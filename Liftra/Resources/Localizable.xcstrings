@@ -4287,16 +4287,6 @@
         }
       }
     },
-    "Total weight is weight × reps, added up. Differences are against the previous period of the same length.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "総重量は、重さ×回数を足し合わせたものです。差は、同じ長さの前の期間と比べています。"
-          }
-        }
-      }
-    },
     "%@ vs previous": {
       "localizations": {
         "ja": {
@@ -4403,6 +4393,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "週ごとの総重量"
+          }
+        }
+      }
+    },
+    "Total weight is weight × reps, added up. Differences are against the same number of months just before.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量は、重さ×回数を足し合わせたものです。差は、その直前の同じ月数の期間と比べています。"
+          }
+        }
+      }
+    },
+    "Pinned to Overview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概観にピン留めしました"
+          }
+        }
+      }
+    },
+    "Unpinned from Overview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概観のピン留めを外しました"
           }
         }
       }

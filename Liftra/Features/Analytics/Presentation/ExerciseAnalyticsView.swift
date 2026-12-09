@@ -9,15 +9,10 @@ struct ExerciseAnalyticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xl) {
-                Picker("Period", selection: Binding(
+                AnalyticsPeriodPicker(selection: Binding(
                     get: { viewModel.period },
                     set: { viewModel.select(period: $0) }
-                )) {
-                    ForEach(AnalyticsPeriod.allCases, id: \.self) { period in
-                        Text(period.shortTitle).tag(period)
-                    }
-                }
-                .pickerStyle(.segmented)
+                ))
 
                 if viewModel.hasLoaded {
                     ExerciseProgressCard(viewModel: viewModel)
@@ -41,6 +36,7 @@ struct ExerciseAnalyticsView: View {
                     Task {
                         await viewModel.togglePin()
                         onPinChanged()
+                        AccessibilityNotification.Announcement(viewModel.isPinned ? String(localized: "Pinned to Overview") : String(localized: "Unpinned from Overview")).post()
                     }
                 } label: {
                     Label(
@@ -48,7 +44,6 @@ struct ExerciseAnalyticsView: View {
                         systemImage: viewModel.isPinned ? "pin.fill" : "pin"
                     )
                 }
-                .accessibilityAddTraits(viewModel.isPinned ? .isSelected : [])
             }
         }
         .errorAlert($viewModel.errorMessage)

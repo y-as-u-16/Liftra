@@ -32,32 +32,45 @@ struct ExerciseProgressCard: View {
     }
 
     private var metricChips: some View {
-        HStack(spacing: Spacing.s) {
-            ForEach(viewModel.availableMetrics) { metric in
-                let isSelected = metric == viewModel.effectiveMetric
-                Button {
-                    viewModel.metric = metric
-                } label: {
-                    Text(metric.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(isSelected ? Color.liftraOnPrimary : Color.primary)
-                        .padding(.horizontal, Spacing.m)
-                        .frame(minHeight: Layout.minTapTarget)
-                        .background(isSelected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+        HStack(alignment: .top, spacing: Spacing.s) {
+            // 大きな文字では横に並べると切れるので縦に積む。
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) { chipButtons }
+                VStack(alignment: .leading, spacing: Spacing.s) { chipButtons }
             }
             Spacer()
-            if viewModel.effectiveMetric == .estimatedOneRepMax {
-                Button {
-                    withAnimation(reduceMotion ? nil : .snappy) { showsExplanation.toggle() }
-                } label: {
-                    Image(systemName: "info.circle")
-                        .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                }
-                .accessibilityLabel(Text("What is Est. 1RM?"))
+            infoButton
+        }
+    }
+
+    private var chipButtons: some View {
+        ForEach(viewModel.availableMetrics) { metric in
+            let isSelected = metric == viewModel.effectiveMetric
+            Button {
+                viewModel.metric = metric
+            } label: {
+                Text(metric.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(isSelected ? Color.liftraOnPrimary : Color.primary)
+                    .padding(.horizontal, Spacing.m)
+                    .frame(minHeight: Layout.minTapTarget)
+                    .background(isSelected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
             }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
+        }
+    }
+
+    @ViewBuilder
+    private var infoButton: some View {
+        if viewModel.effectiveMetric == .estimatedOneRepMax {
+            Button {
+                withAnimation(reduceMotion ? nil : .snappy) { showsExplanation.toggle() }
+            } label: {
+                Image(systemName: "info.circle")
+                    .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+            }
+            .accessibilityLabel(Text("What is Est. 1RM?"))
         }
     }
 

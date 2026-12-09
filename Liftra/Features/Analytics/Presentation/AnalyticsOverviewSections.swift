@@ -251,7 +251,7 @@ struct TotalsSection: View {
             } else {
                 HStack(alignment: .top, spacing: Spacing.m) { ForEach(tiles.indices, id: \.self) { tiles[$0] } }
             }
-            Text(previous == nil ? "Total weight is weight × reps, added up." : "Total weight is weight × reps, added up. Differences are against the previous period of the same length.")
+            Text(previous == nil ? "Total weight is weight × reps, added up." : "Total weight is weight × reps, added up. Differences are against the same number of months just before.")
                 .font(.footnote)
                 .foregroundStyle(Color.liftraSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -287,5 +287,24 @@ struct TotalsSection: View {
             .liftraCard()
             .accessibilityElement(children: .combine)
         )
+    }
+}
+
+/// 概観と種目ページで同じ期間の切り替え。大きな文字では区切りの中に収まらないのでメニューにする。
+struct AnalyticsPeriodPicker: View {
+    @Binding var selection: AnalyticsPeriod
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let picker = Picker("Period", selection: $selection) {
+            ForEach(AnalyticsPeriod.allCases, id: \.self) { period in
+                Text(period.shortTitle).tag(period)
+            }
+        }
+        if dynamicTypeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
+        }
     }
 }
