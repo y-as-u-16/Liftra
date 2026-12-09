@@ -5,6 +5,7 @@ struct WorkoutBottomBar: View {
     let viewModel: ActiveWorkoutViewModel
     let onAddExercise: () -> Void
     let onFinish: () -> Void
+    @AppStorage("restTimerTipDismissed") private var isRestTimerTipDismissed = false
 
     var body: some View {
         // 休憩の残りと終了の切り替えに毎秒の時刻が要る。連打を取りこぼさないよう、保存中も押せるままにする。
@@ -24,25 +25,39 @@ struct WorkoutBottomBar: View {
             Button("Add Exercise", systemImage: "plus", action: onAddExercise)
                 .buttonStyle(.liftraPrimary)
         case .next(let next):
-            NextSetPanel(
-                next: next,
-                previous: viewModel.previousOfNextSet,
-                suggestedWeight: viewModel.suggestedWeightForNextSet,
-                canUndoSuggestion: viewModel.canUndoSuggestedWeight,
-                onApplySuggestion: {
-                    Task {
-                        await viewModel.applySuggestedWeight()
-                        guard let weight = viewModel.workout?.nextSet?.set.weightKg else { return }
-                        AccessibilityNotification.Announcement(
-                            String(localized: "Changed the remaining sets to \(SetMessages.weightText(weight)) kg")
-                        ).post()
-                    }
-                },
-                onUndoSuggestion: { Task { await viewModel.undoSuggestedWeight() } },
-                onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
-                onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
-                onRecord: { Task { await viewModel.recordNext() } }
-            )
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if viewModel.suggestsRestTimer && !isRestTimerTipDismissed {
+                    RestTimerTip(
+                        onEnable: {
+                            // 後で設定から切っても、もう勧めない。
+                            isRestTimerTipDismissed = true
+                            Task { await viewModel.enableRestTimer() }
+                        },
+                        onDismiss: { isRestTimerTipDismissed = true }
+                    )
+                }
+                NextSetPanel(
+                    next: next,
+                    previous: viewModel.previousOfNextSet,
+                    suggestedWeight: viewModel.suggestedWeightForNextSet,
+                    canUndoSuggestion: viewModel.canUndoSuggestedWeight,
+                    onApplySuggestion: {
+                        Task {
+                            await viewModel.applySuggestedWeight()
+                            guard let weight = viewModel.workout?.nextSet?.set.weightKg else { return }
+                            AccessibilityNotification.Announcement(
+                                String(localized: "Changed the remaining sets to \(SetMessages.weightText(weight)) kg")
+                            ).post()
+                        }
+                    },
+                    onUndoSuggestion: { Task { await viewModel.undoSuggestedWeight() } },
+                    onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
+                    onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
+                    onEnterWeight: { text in Task { await viewModel.setNextWeight(text) } },
+                    onEnterReps: { text in Task { await viewModel.setNextReps(text) } },
+                    onRecord: { Task { await viewModel.recordNext() } }
+                )
+            }
         case .rest(let rest):
             RestPanel(
                 rest: rest,
@@ -90,10 +105,38 @@ private struct NextSetPanel: View {
     let onUndoSuggestion: () -> Void
     let onWeight: (Int) -> Void
     let onReps: (Int) -> Void
+    let onEnterWeight: (String) -> Void
+    let onEnterReps: (String) -> Void
     let onRecord: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var editing: EditingValue?
+    @State private var draft = ""
+
+    private enum EditingValue: Identifiable {
+        case weight, reps
+        var id: Self { self }
+    }
+
+    private func beginEditing(_ value: EditingValue) {
+        draft = ""
+        editing = value
+    }
 
     var body: some View {
+        content
+            .alert(
+                editing == .reps ? Text("Reps") : Text("Weight (kg)"),
+                isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }),
+                presenting: editing
+            ) { value in
+                TextField(value == .reps ? String(localized: "Reps") : String(localized: "Weight (kg)"), text: $draft)
+                    .keyboardType(value == .reps ? .numberPad : .decimalPad)
+                Button("Cancel", role: .cancel) {}
+                Button("Done") { value == .reps ? onEnterReps(draft) : onEnterWeight(draft) }
+            }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             header
             ViewThatFits(in: .horizontal) {
@@ -198,31 +241,38 @@ private struct NextSetPanel: View {
             title: "Weight (kg)",
             value: next.set.weightKg.map(WorkoutFormat.weight) ?? "—",
             unit: "kg",
-            onChange: onWeight
+            onChange: onWeight,
+            onEdit: { beginEditing(.weight) }
         )
         ValueStepper(
             title: "Reps",
             value: next.set.reps.map { "\($0)" } ?? "—",
             unit: String(localized: "reps"),
-            onChange: onReps
+            onChange: onReps,
+            onEdit: { beginEditing(.reps) }
         )
     }
 }
 
-/// −／＋ で値を1段ずつ変える。VoiceOver では上下スワイプで変えられる。
+/// −／＋ で値を1段ずつ変える。長押しで続けて変わり、数字を押すと直接入れられる。VoiceOver では上下スワイプで変えられる。
 private struct ValueStepper: View {
     let title: LocalizedStringResource
     let value: String
     let unit: String
     let onChange: (Int) -> Void
+    let onEdit: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             stepButton(systemImage: "minus", delta: -1)
-            MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity)
+            Button(action: onEdit) {
+                MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             stepButton(systemImage: "plus", delta: 1)
         }
         .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
@@ -236,6 +286,7 @@ private struct ValueStepper: View {
             @unknown default: break
             }
         }
+        .accessibilityAction(named: Text("Enter a value"), onEdit)
     }
 
     private func stepButton(systemImage: String, delta: Int) -> some View {
@@ -248,6 +299,58 @@ private struct ValueStepper: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // 前回の値が無いと 2.5 kg から何十回も押すことになるため、押し続けると繰り返す。
+        .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// 休憩タイマーは初期値がオフなので、記録した後に一度だけ存在を知らせる（Issue #78）。
+private struct RestTimerTip: View {
+    let onEnable: () -> Void
+    let onDismiss: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        // 文字が大きいと横並びでは文言の幅が数文字になるため、ボタンを下の段に回す。
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    message
+                    HStack(spacing: Spacing.s) { buttons }
+                }
+            } else {
+                HStack(alignment: .center, spacing: Spacing.s) {
+                    message.frame(maxWidth: .infinity, alignment: .leading)
+                    buttons
+                }
+            }
+        }
+        .padding(.bottom, Spacing.s)
+        .overlay(alignment: .bottom) { Divider() }
+    }
+
+    private var message: some View {
+        Label("Want a rest timer after each set?", systemImage: "timer")
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        Button("Turn On", action: onEnable)
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.bordered)
+            .tint(Color.liftraInk)
+            .frame(minHeight: Layout.minTapTarget)
+        Button(action: onDismiss) {
+            Image(systemName: "xmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Not now"))
     }
 }
 
@@ -303,7 +406,9 @@ private struct RestPanel: View {
                 .font(.liftraNumber(.largeTitle, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            if next != nil {
+            // 文字が大きいと次のセットの案内まで出すと画面の半分近くを覆うため、残り時間とボタンだけにする。
+            // 次のセットは表の強調された行で分かる。
+            if next != nil && !dynamicTypeSize.isAccessibilitySize {
                 Text(RestMessages.next(next))
                     .font(.footnote)
                     .foregroundStyle(Color.liftraSecondaryText)
@@ -311,6 +416,9 @@ private struct RestPanel: View {
                 PreviousLine(set: previous)
             }
         }
+        .accessibilityElement(children: .combine)
+        // 画面から省いた次のセットの案内も、読み上げには残す。
+        .accessibilityValue(dynamicTypeSize.isAccessibilitySize && next != nil ? Text(RestMessages.next(next)) : Text(verbatim: ""))
     }
 
     @ViewBuilder

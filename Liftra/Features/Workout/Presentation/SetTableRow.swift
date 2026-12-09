@@ -1,0 +1,264 @@
+import SwiftUI
+
+enum SetField: Hashable {
+    case weight(UUID)
+    case reps(UUID)
+}
+
+private enum SetColumn {
+    static let set: CGFloat = 40
+    static let weight: CGFloat = 72
+    static let reps: CGFloat = 56
+    static let check: CGFloat = Layout.minTapTarget
+}
+
+/// 表の見出し。文字が大きいと列幅に収まらず「セ…」と切れるため、そのときは行の側に単位を出して見出しを省く。
+struct SetTableHeader: View {
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            Text("Set").frame(width: SetColumn.set, alignment: .leading)
+            Text("Previous").frame(maxWidth: .infinity, alignment: .leading)
+            Text("Weight").frame(width: SetColumn.weight)
+            Text("Reps").frame(width: SetColumn.reps)
+            Image(systemName: "checkmark").frame(width: SetColumn.check)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Color.liftraSecondaryText)
+        .accessibilityHidden(true)
+    }
+}
+
+struct SetTableRow: View {
+    let workoutSet: WorkoutSet
+    let revision: Int
+    let label: String
+    let number: Int
+    let previous: WorkoutSet?
+    let isNext: Bool
+    var focus: FocusState<SetField?>.Binding
+    let onSetType: (SetType) -> Void
+    let onDelete: () -> Void
+    let onComplete: (String, String) -> Void
+    let onUncomplete: () -> Void
+    let onCommit: (String, String) -> Void
+
+    @State private var weightText = ""
+    @State private var repsText = ""
+    @State private var weightSelection: TextSelection?
+    @State private var repsSelection: TextSelection?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var isDone: Bool { workoutSet.completedAt != nil }
+
+    /// この行の重量か回数の欄を編集中か。
+    private var isEditing: Bool {
+        focus.wrappedValue == .weight(workoutSet.id) || focus.wrappedValue == .reps(workoutSet.id)
+    }
+
+    private func commitIfChanged() {
+        let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
+        guard (weightText, repsText) != saved else { return }
+        // 「80.」のように表記だけ違う値は保存しても値が変わらず onChange が来ないため、ここで表記を揃える。
+        let sameWeight = Self.matches(weightText, saved: workoutSet.weightKg, parse: ActiveWorkoutViewModel.parseWeight)
+        let sameReps = Self.matches(repsText, saved: workoutSet.reps) { Int($0) }
+        if sameWeight && sameReps {
+            syncFromSet()
+            return
+        }
+        onCommit(weightText, repsText)
+    }
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                stackedLayout
+            } else {
+                rowLayout
+            }
+        }
+        .listRowBackground(rowBackground)
+        .onAppear { if !isEditing { syncFromSet() } }
+        // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
+        // 打ち込み中の行は、直前の保存が返ってきても、別の行の保存失敗で番号が増えても書き換えない。
+        .onChange(of: workoutSet.weightKg) { _, _ in if !isEditing { syncFromSet() } }
+        .onChange(of: workoutSet.reps) { _, _ in if !isEditing { syncFromSet() } }
+        .onChange(of: revision) { _, _ in if !isEditing { syncFromSet() } }
+        // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
+        .onChange(of: isEditing) { wasEditing, editing in
+            if wasEditing && !editing { commitIfChanged() }
+        }
+        // 「4」の欄に「5」と打つと「45」になるため、入った時点で全体を選び、打った数字で置き換わるようにする。
+        .onChange(of: focus.wrappedValue) { _, field in
+            if field == .weight(workoutSet.id) { weightSelection = Self.selectingAll(weightText) }
+            if field == .reps(workoutSet.id) { repsSelection = Self.selectingAll(repsText) }
+        }
+    }
+
+    private var rowLayout: some View {
+        HStack(spacing: Spacing.s) {
+            typeMenu
+                .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
+            Text(previous.flatMap(Self.shortText) ?? "—")
+                .font(.liftraNumber(.subheadline, weight: .regular))
+                .foregroundStyle(Color.liftraSecondaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            weightField.frame(width: SetColumn.weight)
+            repsField.frame(width: SetColumn.reps)
+            checkButton
+        }
+    }
+
+    /// 文字が大きいとき。1段目に種類と前回、2段目に入力欄を置き、欄の幅を広げて重さを縮めずに出す。
+    private var stackedLayout: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            HStack(spacing: Spacing.s) {
+                typeMenu.frame(minHeight: Layout.minTapTarget)
+                if let previous, let weight = previous.weightKg, let reps = previous.reps {
+                    Text("Last time: \(SetMessages.weightText(weight)) kg × \(reps) reps")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
+            }
+            HStack(spacing: Spacing.xs) {
+                weightField.frame(maxWidth: .infinity)
+                unit("kg")
+                repsField.frame(maxWidth: .infinity)
+                unit(String(localized: "reps"))
+                checkButton
+            }
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
+    private func unit(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(Color.liftraSecondaryText)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var rowBackground: some View {
+        if isDone {
+            Color.liftraInk.opacity(0.12)
+        } else if isNext {
+            // 次に記録する行。色だけに頼らず、左端の太い線でも示す。
+            Color.liftraSurface.overlay(alignment: .leading) {
+                Rectangle().fill(Color.liftraInk).frame(width: 4)
+            }
+        } else {
+            Color.liftraSurface
+        }
+    }
+
+    private var typeMenu: some View {
+        Menu {
+            Picker("Set Type", selection: Binding(get: { workoutSet.setType }, set: onSetType)) {
+                ForEach(SetType.menuOrder, id: \.self) { type in
+                    Text(type.menuTitle).tag(type)
+                }
+            }
+            Button("Delete Set", systemImage: "trash", role: .destructive, action: onDelete)
+        } label: {
+            SetTypeChip(number: number, type: workoutSet.setType)
+                .frame(minHeight: Layout.minTapTarget, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .accessibilityHint(Text("Choose the set type or delete the set."))
+    }
+
+    private var checkButton: some View {
+        Button {
+            isDone ? onUncomplete() : onComplete(weightText, repsText)
+        } label: {
+            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                .font(.title2)
+                .foregroundStyle(isDone ? Color.liftraInk : Color.liftraSecondaryText)
+                .frame(width: SetColumn.check, height: Layout.minTapTarget)
+        }
+        .buttonStyle(.plain)
+        // 左端の線は見えないため、次のセットであることはヒント（読み上げを切れる）ではなく名前に含める。
+        .accessibilityLabel(checkLabel)
+    }
+
+    private var checkLabel: Text {
+        if isDone { return Text("Set \(label) completed") }
+        return isNext ? Text("Complete set \(label), next set") : Text("Complete set \(label)")
+    }
+
+    private var weightField: some View {
+        numberField($weightText, selection: $weightSelection, keyboard: .decimalPad, field: .weight(workoutSet.id), label: "Weight (kg)")
+    }
+
+    private var repsField: some View {
+        numberField($repsText, selection: $repsSelection, keyboard: .numberPad, field: .reps(workoutSet.id), label: "Reps")
+    }
+
+    private func numberField(
+        _ text: Binding<String>,
+        selection: Binding<TextSelection?>,
+        keyboard: UIKeyboardType,
+        field: SetField,
+        label: LocalizedStringResource
+    ) -> some View {
+        TextField(String(localized: label), text: text, selection: selection)
+            .keyboardType(keyboard)
+            .focused(focus, equals: field)
+            .multilineTextAlignment(.center)
+            .font(.liftraNumber(.body, weight: .bold))
+            // 横一列の表では列幅が固定なので上限を設ける。文字が大きいときは2段に組み替えて欄を広げる。
+            .dynamicTypeSize(...(dynamicTypeSize.isAccessibilitySize ? DynamicTypeSize.accessibility2 : .xxxLarge))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(height: Layout.minTapTarget)
+            .frame(maxWidth: .infinity)
+            .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityLabel(Text(label))
+    }
+
+    private func syncFromSet() {
+        weightText = workoutSet.weightKg.map(SetMessages.weightText) ?? ""
+        repsText = workoutSet.reps.map(String.init) ?? ""
+        // 選択範囲は前の文字列の位置を指すため、文字列を差し替えたら捨てる。
+        weightSelection = nil
+        repsSelection = nil
+    }
+
+    /// 数値として読めない文字は、保存値が空でも同じとみなさない。保存へ回して誤りを知らせるため。
+    private static func matches<Value: Equatable>(
+        _ text: String, saved: Value?, parse: (String) -> Value?
+    ) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return saved == nil }
+        guard let value = parse(trimmed) else { return false }
+        return value == saved
+    }
+
+    private static func selectingAll(_ text: String) -> TextSelection {
+        TextSelection(range: text.startIndex..<text.endIndex)
+    }
+
+    private static func shortText(_ set: WorkoutSet) -> String? {
+        guard let weight = set.weightKg, let reps = set.reps else { return nil }
+        return "\(SetMessages.weightText(weight)) × \(reps)"
+    }
+}
+
+private extension SetType {
+    static let menuOrder: [SetType] = [.normal, .warmup, .dropSet, .failure]
+
+    var menuTitle: LocalizedStringResource {
+        switch self {
+        case .normal: "Normal"
+        case .warmup: "Warm-up"
+        case .dropSet: "Drop Set"
+        case .failure: "To Failure"
+        }
+    }
+}
