@@ -143,9 +143,7 @@ private struct RoutineExercisePicker: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(viewModel.displayName(of: exercise)).foregroundStyle(Color.primary)
-                                Text("\(Text(exercise.primaryMuscle?.displayName ?? exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
-                                    .font(.footnote)
-                                    .foregroundStyle(Color.liftraSecondaryText)
+                                ExerciseCaption(exercise: exercise)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

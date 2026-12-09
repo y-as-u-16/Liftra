@@ -89,9 +89,9 @@ struct RestoreDeletedExerciseTests {
         _ = try await deletedCustomExercise(dependencies)
         let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja", onExercisesChanged: {})
         await viewModel.load()
-        viewModel.searchText = "Cable Fly"
+        let failure = await viewModel.createAndChoose(name: "Cable Fly", equipment: .cable, targets: [])
 
-        await viewModel.createAndAddExercise()
+        #expect(failure == nil)
 
         #expect(viewModel.restoredNotice == RestoredExerciseNotice(name: "Cable Fly", isCustom: true))
         #expect(viewModel.exercises.first?.exerciseName == "Cable Fly")

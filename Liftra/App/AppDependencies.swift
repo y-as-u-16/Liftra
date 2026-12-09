@@ -8,6 +8,7 @@ final class AppDependencies: Sendable {
     let finishWorkout: FinishWorkoutUseCase
     let discardWorkout: DiscardWorkoutUseCase
     let addExerciseToWorkout: AddExerciseToWorkoutUseCase
+    let planExercise: PlanWorkoutExerciseUseCase
     let logSet: LogSetUseCase
     let logCurrentExerciseSet: LogCurrentExerciseSetUseCase
     let repeatLastSet: RepeatLastSetUseCase
@@ -91,6 +92,13 @@ final class AppDependencies: Sendable {
         discardWorkout = DiscardWorkoutUseCase(workouts: workouts, now: now)
         let restTimerSetting = RestTimerSetting(goals: goals)
         addExerciseToWorkout = AddExerciseToWorkoutUseCase(
+            workouts: workouts,
+            exercises: exercises,
+            defaultWorkoutName: defaultWorkoutName,
+            languageCode: languageCode,
+            now: now
+        )
+        planExercise = PlanWorkoutExerciseUseCase(
             workouts: workouts,
             exercises: exercises,
             defaultWorkoutName: defaultWorkoutName,

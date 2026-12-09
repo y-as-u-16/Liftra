@@ -16,7 +16,8 @@ struct AddCustomExerciseUseCase: Sendable {
     func execute(
         name rawName: String,
         muscleTargets: [MuscleTarget] = [],
-        muscleGroup: MuscleGroup = .other
+        muscleGroup: MuscleGroup = .other,
+        equipment: Equipment = .other
     ) async throws -> AddedCustomExercise {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ExerciseError.emptyName }
@@ -32,6 +33,7 @@ struct AddCustomExerciseUseCase: Sendable {
             aliases: [],
             muscleGroup: muscleGroup,
             muscleTargets: targets,
+            equipment: equipment,
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。

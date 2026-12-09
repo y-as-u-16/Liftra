@@ -15,6 +15,10 @@ final class ActiveWorkoutViewModel: Identifiable {
     private var appliedSuggestion: AppliedSuggestion?
     private(set) var isBusy = false
     private(set) var isFinished = false
+    /// 保存して終えた直後のまとめ。閉じるまで記録画面に出す（Issue #80）。
+    private(set) var summary: WorkoutSummary?
+    /// 入れ替える種目。nil なら追加シートは種目を足す。
+    var replacingExerciseID: UUID?
     /// 休憩タイマーを使わない人には、種目ごとの休憩時間も出さない（Issue #56）。
     private(set) var isRestTimerEnabled = RestTimerSetting.isEnabledByDefault
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
@@ -94,6 +98,8 @@ final class ActiveWorkoutViewModel: Identifiable {
         guard let workout else { return .empty }
         if let rest = workout.rest, rest.isRunning(at: now) { return .rest(rest) }
         if let next = workout.nextSet { return .next(next) }
+        // セットを全部消した種目が残っていると「すべて終わった」は誤りになるため、そちらを先に案内する。
+        if let empty = exercises.first(where: { $0.sets.isEmpty }) { return .noSets(empty) }
         return workout.completedSetCount > 0 ? .allDone : .empty
     }
 
@@ -348,36 +354,84 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// 種目を加え、まだセットが無ければ予定のセットを1つ置く（前回の1セット目の値が入る）。
     func addExercise(_ exercise: Exercise) async {
         await perform {
-            let updated = try await dependencies.addExerciseToWorkout.execute(exerciseID: exercise.id)
-            workout = updated
+            workout = try await dependencies.planExercise.add(exerciseID: exercise.id)
             try await loadPreviousRecord(for: exercise.id)
-            if let added = updated.exercises.first(where: { $0.exerciseID == exercise.id }), added.sets.isEmpty {
-                workout = try await dependencies.editWorkout.execute(.addSet(workoutExerciseID: added.id))
-            }
         }
         searchText = ""
     }
 
-    func createAndAddExercise() async {
+    /// 追加シートで種目を選んだとき。入れ替え中なら入れ替え、そうでなければ足す。
+    func choose(_ exercise: Exercise) async {
+        guard let target = replacingExerciseID else {
+            await addExercise(exercise)
+            return
+        }
+        await perform {
+            workout = try await dependencies.planExercise.replace(target, with: exercise.id)
+            try await loadPreviousRecord(for: exercise.id)
+        }
+        replacingExerciseID = nil
+        searchText = ""
+    }
+
+    func isInWorkout(_ exercise: Exercise) -> Bool {
+        workout?.exercises.contains { $0.exerciseID == exercise.id } == true
+    }
+
+    /// 入れ替え先に選べない種目。記録中のほかの種目と重なると、同じ種目が2つになるため。
+    func isUnavailableForReplacement(_ exercise: Exercise) -> Bool {
+        guard let target = replacingExerciseID else { return false }
+        return isInWorkout(exercise) && exercises.first { $0.id == target }?.exerciseID != exercise.id
+    }
+
+    /// 追加シートの「新しい種目を作る」。失敗の理由を返し、nil ならフォームを閉じてよい。
+    func createAndChoose(name: String, equipment: Equipment, targets: [MuscleTarget]) async -> LocalizedStringResource? {
         var created: Exercise?
         await perform {
-            let added = try await dependencies.addCustomExercise.execute(name: searchText)
+            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets, equipment: equipment)
             created = added.exercise
             catalog = try await dependencies.getExercises.all()
             onExercisesChanged()
             // 一覧の読み直しに失敗するとエラーのアラートが出るので、知らせは成功してから出す。
             restoredNotice = RestoredExerciseNotice(added, name: added.exercise.displayName(languageCode: languageCode))
         }
-        if let created {
-            await addExercise(created)
+        guard let created else {
+            // 失敗はフォームの上で伝える。記録画面にも同じアラートを出すと二重になる。
+            let message = errorMessage ?? ErrorMessages.unexpected
+            errorMessage = nil
+            return message
         }
+        await choose(created)
+        return nil
     }
 
     func finish() async {
         await perform {
-            workout = try await dependencies.finishWorkout.execute()
-            isFinished = true
+            let finished = try await dependencies.finishWorkout.execute()
+            workout = finished
+            guard finished.status == .completed else {
+                isFinished = true
+                return
+            }
+            summary = try await makeSummary(of: finished)
         }
+    }
+
+    /// まとめを閉じて記録画面を下ろす。
+    func closeSummary() {
+        isFinished = true
+    }
+
+    /// 次のセットに重量と回数が入っているか。空のまま記録ボタンを押して失敗させないため、押す前に分かるようにする。
+    var canRecordNext: Bool {
+        guard let set = workout?.nextSet?.set else { return false }
+        return set.weightKg != nil && set.reps != nil
+    }
+
+    private func makeSummary(of workout: Workout) async throws -> WorkoutSummary {
+        let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
+        let bodyweight = try await WorkoutDetailViewModel.bodyweightExerciseIDs(dependencies: dependencies)
+        return WorkoutSummary(workout: workout, history: earlier) { bodyweight.contains($0) }
     }
 
     func discard() async {
@@ -435,6 +489,8 @@ enum WorkoutBarState: Equatable {
     case rest(RestTimer)
     /// 予定のセットがすべて終わった。
     case allDone
+    /// セットが1つも無い種目が残っている（予定を消した・入れ替えに失敗したなど）。
+    case noSets(WorkoutExercise)
 }
 
 private extension MuscleGroup {

@@ -117,9 +117,9 @@ final class ExerciseLibraryViewModel {
     }
 
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
-    func create(name: String, targets: [MuscleTarget]) async -> LocalizedStringResource? {
+    func create(name: String, equipment: Equipment = .other, targets: [MuscleTarget]) async -> LocalizedStringResource? {
         do {
-            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets)
+            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets, equipment: equipment)
             let created = added.exercise
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             // 非表示から戻した場合もあるので、非表示の一覧ごと読み直す。
