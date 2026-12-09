@@ -59,6 +59,14 @@ struct AnalyticsInsightsTests {
         #expect(KeyExercises.togglingPin(ids[1], in: ids) == [ids[0], ids[2], ids[3]])
     }
 
+    @Test func ピン留めは空から付けて外すと空に戻る() {
+        let id = UUID()
+        let pinned = KeyExercises.togglingPin(id, in: [])
+
+        #expect(pinned == [id])
+        #expect(KeyExercises.togglingPin(id, in: pinned).isEmpty)
+    }
+
     // MARK: 種目の推移
 
     @Test func 種目の推移は期間内の最初と最後の差を出し期間外の記録は最新値にだけ使う() {
@@ -124,6 +132,16 @@ struct AnalyticsInsightsTests {
         #expect(weeks == 2)
     }
 
+    @Test func 停滞の週数は7日たって初めて1週と数える() {
+        let workouts = [workout(daysLater: 0, [(.benchPress, [(60, 10)])])]
+
+        let sixDays = ExerciseStagnation.weeksSinceBest(of: Exercise.benchPress.id, workouts: workouts, events: [], now: FixedClock.date.addingTimeInterval(6 * day), calendar: calendar)
+        let sevenDays = ExerciseStagnation.weeksSinceBest(of: Exercise.benchPress.id, workouts: workouts, events: [], now: FixedClock.date.addingTimeInterval(7 * day), calendar: calendar)
+
+        #expect(sixDays == 0)
+        #expect(sevenDays == 1)
+    }
+
     @Test func 自己ベストの更新がまだ無ければ初めて行った日から数える() {
         let workouts = [workout(daysLater: 0, [(.benchPress, [(60, 10)])])]
         let now = FixedClock.date.addingTimeInterval(21 * day)
@@ -160,11 +178,23 @@ struct AnalyticsInsightsTests {
             TrainingWeeks.Week(start: start.addingTimeInterval(Double(index) * 7 * day), count: [3, 1, 3, 2][index])
         }
 
-        let achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: 3)
+        let achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: 3, periodStart: start)
 
         #expect(achievement == WeeklyGoalAchievement(achieved: 2, total: 3))
         let reached = weeks.dropLast() + [TrainingWeeks.Week(start: weeks[3].start, count: 3)]
-        #expect(WeeklyGoalAchievement.make(weeks: Array(reached), goal: 3) == WeeklyGoalAchievement(achieved: 3, total: 4))
+        #expect(WeeklyGoalAchievement.make(weeks: Array(reached), goal: 3, periodStart: start) == WeeklyGoalAchievement(achieved: 3, total: 4))
+    }
+
+    @Test func 期間が週の途中から始まるなら最初の週は目標に届いたときだけ数える() {
+        let start = TrainingWeeks.start(of: FixedClock.date, calendar: calendar)
+        let weeks = (0..<3).map { index in
+            TrainingWeeks.Week(start: start.addingTimeInterval(Double(index) * 7 * day), count: [2, 3, 3][index])
+        }
+        let midweek = start.addingTimeInterval(3 * day)
+
+        #expect(WeeklyGoalAchievement.make(weeks: weeks, goal: 3, periodStart: midweek) == WeeklyGoalAchievement(achieved: 2, total: 2))
+        #expect(WeeklyGoalAchievement.make(weeks: weeks, goal: 3, periodStart: start) == WeeklyGoalAchievement(achieved: 2, total: 3))
+        #expect(WeeklyGoalAchievement.make(weeks: [], goal: 3, periodStart: start) == WeeklyGoalAchievement(achieved: 0, total: 0))
     }
 
     @Test func ひとことの伸びは重量で見る種目のうち増えた量が一番大きいもの() {
@@ -177,6 +207,12 @@ struct AnalyticsInsightsTests {
 
         #expect(ExerciseTrend.biggestGain(in: trends)?.exerciseName == "ベンチプレス")
         #expect(ExerciseTrend.biggestGain(in: [trends[3]]) == nil)
+    }
+
+    @Test func 表示すると増えていない小さな伸びはひとことに出さない() {
+        let tiny = ExerciseTrend(exerciseID: UUID(), exerciseName: "スクワット", metric: .estimatedOneRepMax, values: [100, 100.04], latest: 100.04, change: 0.04)
+
+        #expect(ExerciseTrend.biggestGain(in: [tiny]) == nil)
     }
 
     // MARK: 前の期間
@@ -202,6 +238,12 @@ struct AnalyticsInsightsTests {
         #expect(rows.first { $0.muscle == .quadriceps }?.level == .moderate)
         #expect(rows.first?.level == .untrained)
         #expect(MuscleBalance.onTargetCount(in: rows) == 1)
+    }
+
+    @Test func 同じセット数の部位は全身図の並び順にする() {
+        let rows = MuscleBalance.rows(setsPerWeek: [:], target: 10)
+
+        #expect(rows.map(\.muscle) == Muscle.allCases)
     }
 
     @Test func 部位の推移は週ごとに効き具合を掛けたセット数を出す() {

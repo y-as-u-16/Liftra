@@ -94,7 +94,7 @@ final class AnalyticsViewModel {
             summary = TrainingSummary.make(workouts: inPeriod) { known[$0]?.groupWeights }
             previousSummary = previous.map { TrainingSummary.make(workouts: $0) { known[$0]?.groupWeights } }
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
-            achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: goal)
+            achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: goal, periodStart: start ?? inPeriod.map(\.startedAt).min() ?? now)
             let muscleSets = TrainingSummary.setsByMuscle(workouts: inPeriod) { known[$0]?.muscleWeights ?? [:] }
             muscleRows = MuscleBalance.rows(
                 setsPerWeek: MuscleVolume.setsPerWeek(sets: muscleSets, from: start, to: now, calendar: calendar),

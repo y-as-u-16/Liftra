@@ -54,9 +54,12 @@ struct ExerciseTrend: Equatable, Sendable {
     }
 
     /// ひとことまとめに出す伸び。回数と重量は比べられないので、重量で見る種目だけから選ぶ。
+    /// 表示は小数1桁まで丸めるので、それより小さい伸びは「伸びた」と見せられない。
+    static let minimumVisibleGain = 0.05
+
     static func biggestGain(in trends: [ExerciseTrend]) -> ExerciseTrend? {
         trends
-            .filter { $0.metric != .maxReps && ($0.change ?? 0) > 0 }
+            .filter { $0.metric != .maxReps && ($0.change ?? 0) >= minimumVisibleGain }
             .max { ($0.change ?? 0) < ($1.change ?? 0) }
     }
 }
@@ -118,11 +121,13 @@ struct WeeklyGoalAchievement: Equatable, Sendable {
     let achieved: Int
     let total: Int
 
-    /// 今週はまだ途中なので、目標に届くまでは分母に入れない。
-    static func make(weeks: [TrainingWeeks.Week], goal: Int) -> WeeklyGoalAchievement {
-        guard let current = weeks.last else { return WeeklyGoalAchievement(achieved: 0, total: 0) }
-        let finished = current.count >= goal ? weeks : Array(weeks.dropLast())
-        return WeeklyGoalAchievement(achieved: finished.count { $0.count >= goal }, total: finished.count)
+    /// 今週と、期間が週の途中から始まった最初の週は丸1週ないので、目標に届くまで分母に入れない。
+    static func make(weeks: [TrainingWeeks.Week], goal: Int, periodStart: Date) -> WeeklyGoalAchievement {
+        let counted = weeks.indices.filter { index in
+            let isPartial = index == weeks.count - 1 || (index == 0 && weeks[0].start < periodStart)
+            return !isPartial || weeks[index].count >= goal
+        }
+        return WeeklyGoalAchievement(achieved: counted.count { weeks[$0].count >= goal }, total: counted.count)
     }
 }
 
