@@ -105,14 +105,14 @@ private struct SummaryGrid: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(spacing: Spacing.m) {
                     tile("Workout Count", "\(summary.workoutCount)", "")
-                    tile("Sets", "\(summary.workingSetCount)", "")
+                    tile("Total Sets", "\(summary.workingSetCount)", "")
                     tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
                 }
             } else {
                 Grid(horizontalSpacing: Spacing.m, verticalSpacing: Spacing.m) {
                     GridRow {
                         tile("Workout Count", "\(summary.workoutCount)", "")
-                        tile("Sets", "\(summary.workingSetCount)", "")
+                        tile("Total Sets", "\(summary.workingSetCount)", "")
                     }
                     GridRow {
                         tile("Total Weight", volume.value, volume.unit, note: "Weight × reps, added up")
@@ -318,65 +318,6 @@ private struct WeeklyCountSection: View {
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
             .frame(height: 140)
             .liftraCard()
-        }
-    }
-}
-
-private struct MuscleGroupSection: View {
-    let loads: [MuscleGroupLoad]
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionLabel(title: "Sets per Week by Muscle")
-                Spacer()
-                Text("Primary muscle only")
-                    .font(.caption)
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                let maxValue = loads.map(\.setsPerWeek).max() ?? 1
-                ForEach(loads) { load in
-                    row(load, maxValue: maxValue)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text("\(load.group.displayName): \(load.setsPerWeek.formatted(.number.precision(.fractionLength(1)))) sets per week"))
-                }
-            }
-            .liftraCard()
-        }
-    }
-
-    @ViewBuilder
-    private func row(_ load: MuscleGroupLoad, maxValue: Double) -> some View {
-        let name = Text(load.group.displayName).font(.subheadline)
-        let value = Text(load.setsPerWeek.formatted(.number.precision(.fractionLength(1))))
-            .font(.subheadline.monospacedDigit())
-        let bar = GeometryReader { proxy in
-            Capsule()
-                .fill(Color.liftraInk)
-                .frame(width: max(6, proxy.size.width * load.setsPerWeek / maxValue))
-        }
-        .frame(height: 10)
-
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack {
-                    name
-                    Spacer()
-                    value
-                }
-                bar
-            }
-        } else {
-            HStack(spacing: Spacing.m) {
-                name
-                    .frame(width: 88, alignment: .leading)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                bar
-                value.frame(width: 40, alignment: .trailing)
-            }
         }
     }
 }

@@ -2222,27 +2222,67 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "部位別の週あたりセット数"
+            "value": "部位別のセット数"
           }
         }
       }
     },
-    "Primary muscle only": {
+    "Weekly average": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "主働筋で集計"
+            "value": "週平均"
           }
         }
       }
     },
-    "%@: %@ sets per week": {
+    "%@ sets per week": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：週%2$@セット"
+            "value": "週%@セット"
+          }
+        }
+      }
+    },
+    "Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1セットを効く部位すべてに数えます（多め=1・普通=0.6・少なめ=0.3）。そのため合計は総セット数より多くなります。"
+          }
+        }
+      }
+    },
+    "Shows the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を表示します"
+          }
+        }
+      }
+    },
+    "Hides the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を閉じます"
+          }
+        }
+      }
+    },
+    "Total Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総セット数"
           }
         }
       }

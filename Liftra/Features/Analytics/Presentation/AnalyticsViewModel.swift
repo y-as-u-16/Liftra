@@ -24,12 +24,6 @@ enum BodyCompositionState: Equatable {
     case loaded(BodyComposition)
 }
 
-struct MuscleGroupLoad: Identifiable, Equatable, Sendable {
-    let group: MuscleGroup
-    let setsPerWeek: Double
-    var id: MuscleGroup { group }
-}
-
 /// 分析画面（docs/ui-spec-phase4.md 3.4）。集計は保存せず、開くたびに完了済みトレーニングから計算する。
 @MainActor
 @Observable
@@ -116,10 +110,7 @@ final class AnalyticsViewModel {
             let made = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
             summary = made
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
-            // ホームの筋肉マップと同じ均し方にし、同じ期間なら同じ数字が出るようにする。
-            muscleLoads = MuscleVolume.setsPerWeek(sets: made.setsByMuscleGroup, from: start, to: now, calendar: calendar)
-                .map { MuscleGroupLoad(group: $0.key, setsPerWeek: $0.value) }
-                .sorted { $0.setsPerWeek > $1.setsPerWeek }
+            muscleLoads = MuscleLoads.make(workouts: inPeriod, exercises: exercises, from: start, to: now, calendar: calendar)
             allEvents = PersonalRecords.events(in: all) { bodyweight.contains($0) }
             recentRecords = Array(allEvents.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
             trainedExercises = ExerciseProgress.mostTrained(in: inPeriod)
