@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Liftra
 
-/// 履歴カレンダー・詳細・分析の ViewModel。月曜と水曜にトレーニングし、金曜に開いた状態を作る。
+/// 履歴カレンダー・詳細・ホームの ViewModel。分析は AnalyticsViewModelTests。月曜と水曜にトレーニングし、金曜に開いた状態を作る。
 @MainActor
 struct HistoryAnalyticsViewModelTests {
     private let day: TimeInterval = 86_400
@@ -118,79 +118,6 @@ struct HistoryAnalyticsViewModelTests {
 
         #expect(viewModel.workout == nil)
         #expect(viewModel.errorMessage != nil)
-    }
-
-    // MARK: 分析
-
-    @Test func 分析は最もセット数の多い種目を選び推定1RMの増減と自己ベストを出す() async throws {
-        let (dependencies, _, wednesdayWorkout) = try await makeWeek()
-        let viewModel = AnalyticsViewModel(dependencies: dependencies)
-
-        await viewModel.load()
-
-        #expect(viewModel.period == .threeMonths)
-        #expect(viewModel.summary?.workoutCount == 2)
-        #expect(viewModel.selectedExerciseID == Exercise.benchPress.id)
-        #expect(viewModel.availableMetrics == [.estimatedOneRepMax, .maxWeight])
-        let change = try #require(viewModel.change)
-        #expect(abs(change - (70 * (1 + 5.0 / 30) - 60 * (1 + 10.0 / 30))) < 0.0001)
-        #expect(viewModel.recentRecords.map(\.workoutID) == [wednesdayWorkout.id])
-        #expect(viewModel.daysSinceLastRecord == 2)
-        #expect(viewModel.muscleLoads.first?.group == .chest)
-    }
-
-    @Test func 指標を最大重量に切り替えると重量で増減を出す() async throws {
-        let (dependencies, _, _) = try await makeWeek()
-        let viewModel = AnalyticsViewModel(dependencies: dependencies)
-        await viewModel.load()
-
-        viewModel.metric = .maxWeight
-
-        #expect(viewModel.chartValues.map(\.value) == [60, 70])
-        #expect(viewModel.change == 10)
-    }
-
-    @Test func 分析で選んだ種目は次に開いたときも選ばれている() async throws {
-        let (dependencies, _, _) = try await makeWeek()
-        let first = AnalyticsViewModel(dependencies: dependencies)
-        await first.load()
-
-        await first.selectExercise(Exercise.squat.id)
-        let reopened = AnalyticsViewModel(dependencies: dependencies)
-        await reopened.load()
-
-        #expect(reopened.selectedExerciseID == Exercise.squat.id)
-    }
-
-    @Test func 前に見た種目を記録から消していたら主要種目を選ぶ() async throws {
-        let (dependencies, _, _) = try await makeWeek()
-        await dependencies.analyticsExercisePreference.save(UUID())
-        let viewModel = AnalyticsViewModel(dependencies: dependencies)
-
-        await viewModel.load()
-
-        #expect([Exercise.benchPress.id, Exercise.squat.id].contains(viewModel.selectedExerciseID))
-    }
-
-    @Test func 分析の部位別はホームの筋肉マップと同じ細かい部位の値を持つ() async throws {
-        let (dependencies, _, _) = try await makeWeek()
-        let viewModel = AnalyticsViewModel(dependencies: dependencies)
-        await viewModel.load()
-
-        let chest = try #require(viewModel.muscleLoads.first { $0.group == .chest })
-
-        #expect(chest.setsPerWeek > 0)
-        #expect(viewModel.muscleLoads.allSatisfy { $0.setsPerWeek >= MuscleLoads.minimumShown })
-    }
-
-    @Test func 記録が無ければ分析は空の状態になる() async throws {
-        let viewModel = AnalyticsViewModel(dependencies: try makeDependencies())
-
-        await viewModel.load()
-
-        #expect(viewModel.hasLoaded)
-        #expect(!viewModel.hasWorkouts)
-        #expect(viewModel.selectedExerciseID == nil)
     }
 
     // MARK: ホーム

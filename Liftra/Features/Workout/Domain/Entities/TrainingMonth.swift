@@ -51,16 +51,25 @@ enum AnalyticsPeriod: String, CaseIterable, Sendable {
     case oneYear
     case all
 
+    /// 全期間なら nil。
+    var months: Int? {
+        switch self {
+        case .oneMonth: 1
+        case .threeMonths: 3
+        case .sixMonths: 6
+        case .oneYear: 12
+        case .all: nil
+        }
+    }
+
     /// 期間の始まり。全期間なら nil。
     func startDate(now: Date, calendar: Calendar) -> Date? {
-        let months: Int
-        switch self {
-        case .oneMonth: months = 1
-        case .threeMonths: months = 3
-        case .sixMonths: months = 6
-        case .oneYear: months = 12
-        case .all: return nil
-        }
-        return calendar.date(byAdding: .month, value: -months, to: calendar.startOfDay(for: now))
+        months.flatMap { calendar.date(byAdding: .month, value: -$0, to: calendar.startOfDay(for: now)) }
+    }
+
+    /// 合計を比べる前の期間の始まり。前の期間は startDate の直前までで、全期間には無い。
+    func previousStartDate(now: Date, calendar: Calendar) -> Date? {
+        guard let months, let start = startDate(now: now, calendar: calendar) else { return nil }
+        return calendar.date(byAdding: .month, value: -months, to: start)
     }
 }
