@@ -162,6 +162,8 @@ private struct ProgressSection: View {
     @State private var tappedPointID: UUID?
     @State private var showsExplanation = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // 選んだ点の日付と元のセット（2行）を枠の上に出すための余白。文字を大きくしたら一緒に広げる。
+    @ScaledMetric(relativeTo: .caption) private var selectionHeadroom: CGFloat = 32
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -314,8 +316,8 @@ private struct ProgressSection: View {
                     }
             }
         }
-        .padding(.top, Spacing.xl)
-        .frame(height: 200 + Spacing.xl)
+        .padding(.top, selectionHeadroom)
+        .frame(height: 200 + selectionHeadroom)
     }
 
     /// 点をタップすると日付と値と元のセットを出し続ける。同じ点をもう一度タップすると閉じる。

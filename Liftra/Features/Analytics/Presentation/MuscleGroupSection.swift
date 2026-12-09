@@ -8,20 +8,25 @@ struct MuscleGroupSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionLabel(title: "Sets per Week by Muscle")
-                Spacer()
-                Text("Weekly average")
-                    .font(.caption)
-                    .foregroundStyle(Color.liftraSecondaryText)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) {
+                    SectionLabel(title: "Sets per Week by Muscle")
+                    Spacer()
+                    weeklyAverageCaption
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    SectionLabel(title: "Sets per Week by Muscle")
+                    weeklyAverageCaption
+                }
             }
-            VStack(alignment: .leading, spacing: Spacing.s) {
+            VStack(alignment: .leading, spacing: 0) {
                 let maxValue = loads.map(\.setsPerWeek).max() ?? 1
                 ForEach(loads) { load in
                     groupRow(load, maxValue: maxValue)
                     if expanded.contains(load.group) {
                         ForEach(load.muscles, id: \.muscle) { muscle in
                             LoadRow(name: Text(muscle.muscle.displayName), value: muscle.setsPerWeek, maxValue: maxValue, isDetail: true)
+                                .padding(.vertical, Spacing.xs)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel(Text(muscle.muscle.displayName))
                                 .accessibilityValue(Text("\(Self.format(muscle.setsPerWeek)) sets per week"))
@@ -29,6 +34,7 @@ struct MuscleGroupSection: View {
                     }
                 }
                 Divider()
+                    .padding(.vertical, Spacing.s)
                 Text("Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.")
                     .font(.footnote)
                     .foregroundStyle(Color.liftraSecondaryText)
@@ -47,6 +53,7 @@ struct MuscleGroupSection: View {
             isDetail: false,
             disclosure: load.muscles.isEmpty ? nil : expanded.contains(load.group)
         )
+        .frame(minHeight: Layout.minTapTarget)
         if load.muscles.isEmpty {
             row
                 .accessibilityElement(children: .ignore)
@@ -64,9 +71,15 @@ struct MuscleGroupSection: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(load.group.displayName))
-            .accessibilityValue(Text("\(Self.format(load.setsPerWeek)) sets per week"))
+            .accessibilityValue(Text("\(Self.format(load.setsPerWeek)) sets per week") + Text(verbatim: ", ") + (isExpanded ? Text("Expanded") : Text("Collapsed")))
             .accessibilityHint(isExpanded ? Text("Hides the muscles in this group") : Text("Shows the muscles in this group"))
         }
+    }
+
+    private var weeklyAverageCaption: some View {
+        Text("Weekly average")
+            .font(.caption)
+            .foregroundStyle(Color.liftraSecondaryText)
     }
 
     static func format(_ sets: Double) -> String {

@@ -2217,12 +2217,32 @@
         }
       }
     },
+    "Expanded": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開中"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ中"
+          }
+        }
+      }
+    },
     "Sets per Week by Muscle": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "部位別のセット数"
+            "value": "部位ごとのセット数"
           }
         }
       }
@@ -3922,7 +3942,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存すると、これまでの記録もこの部位で数え直し、ホームの筋肉マップと分析の集計が変わります。"
+            "value": "保存すると、これまでの記録も新しい設定で数え直し、ホームの筋肉マップと分析の集計が変わります。"
           }
         }
       }

@@ -113,6 +113,11 @@ struct MuscleTargetEditor: View {
                 }
                 MuscleTargetSections(targets: $targets)
             }
+            // 警告は画面の上端に出るので、下の部位を操作中の VoiceOver 利用者には読み上げて知らせる。
+            .onChange(of: targets != initialTargets) { _, isChanged in
+                guard isChanged else { return }
+                AccessibilityNotification.Announcement(String(localized: "Saving also changes past totals on the home muscle map and in Analytics.")).post()
+            }
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
