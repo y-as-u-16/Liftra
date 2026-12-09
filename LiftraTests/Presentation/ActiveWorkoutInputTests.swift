@@ -167,6 +167,22 @@ struct ActiveWorkoutInputTests {
         #expect(try nextSet(viewModel).weightKg == 80)
     }
 
+    @Test func 入力を待つ間に次のセットへ進んだら後のセットには書き込まない() async throws {
+        let (viewModel, _) = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.squat)
+        await viewModel.addSet(to: try #require(viewModel.exercises.first))
+        let sets = try #require(viewModel.exercises.first?.sets)
+
+        async let completing: Void = viewModel.complete(sets[0], weightText: "100", repsText: "5")
+        async let weight: Void = viewModel.setNextWeight("80")
+        _ = await (completing, weight)
+
+        let saved = try #require(viewModel.exercises.first?.sets)
+        #expect(saved[0].weightKg == 100)
+        #expect(saved[1].weightKg != 80)
+    }
+
     @Test func 記録を取り消すと次のセットの行が戻る() async throws {
         let (viewModel, _) = try makeSUT()
         await viewModel.load()
