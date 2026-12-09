@@ -13,12 +13,12 @@ struct BodyCompositionSection: View {
             EmptyView()
         case .needsAccess:
             VStack(alignment: .leading, spacing: Spacing.m) {
-                SectionLabel(title: "Body")
+                header
                 connectPrompt
             }
         case .loaded(let composition):
             VStack(alignment: .leading, spacing: Spacing.m) {
-                SectionLabel(title: "Body")
+                header
                 tiles(for: composition)
                 if composition == .empty {
                     Text("No weight or body fat in the Health app yet. If you have recorded them, check that Liftra can read them: in the Health app, open your profile, then Apps under Privacy > Liftra.")
@@ -26,6 +26,16 @@ struct BodyCompositionSection: View {
                         .foregroundStyle(Color.liftraSecondaryText)
                 }
             }
+        }
+    }
+
+    // 上の期間の切り替えが効かないことを見出しで示す（Issue #84）。
+    private var header: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            SectionLabel(title: "Body")
+            Text("Latest from Apple Health. Not affected by the period above.")
+                .font(.caption)
+                .foregroundStyle(Color.liftraSecondaryText)
         }
     }
 

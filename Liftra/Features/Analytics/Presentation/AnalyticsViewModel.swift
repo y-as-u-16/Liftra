@@ -1,30 +1,6 @@
 import Foundation
 import Observation
 
-enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
-    case estimatedOneRepMax
-    case maxWeight
-    case maxReps
-
-    var id: String { rawValue }
-
-    func value(of point: ExerciseProgressPoint) -> Double? {
-        switch self {
-        case .estimatedOneRepMax: point.bestEstimatedOneRepMaxKg
-        case .maxWeight: point.maxWeightKg
-        case .maxReps: point.maxReps.map(Double.init)
-        }
-    }
-
-    func sourceSet(of point: ExerciseProgressPoint) -> LoggedSetValue? {
-        switch self {
-        case .estimatedOneRepMax: point.bestEstimateSet
-        case .maxWeight: point.topWeightSet
-        case .maxReps: point.topRepsSet
-        }
-    }
-}
-
 enum BodyCompositionState: Equatable {
     /// ヘルスケアが無い端末では枠ごと出さない。
     case hidden
@@ -32,66 +8,56 @@ enum BodyCompositionState: Equatable {
     case loaded(BodyComposition)
 }
 
-/// 分析画面（docs/ui-spec-phase4.md 3.4）。集計は保存せず、開くたびに完了済みトレーニングから計算する。
+/// 概観のカードと「すべての種目」の1行。
+struct AnalyticsExerciseItem: Equatable, Identifiable, Sendable {
+    let trend: ExerciseTrend
+    let weeksSinceBest: Int?
+    let isPinned: Bool
+
+    var id: UUID { trend.exerciseID }
+}
+
+/// 分析の概観（Issue #84）。集計は保存せず、開くたびに完了済みトレーニングから計算する。
 @MainActor
 @Observable
 final class AnalyticsViewModel {
-    private(set) var weeklyGoal = WeeklySummary.defaultGoal
     static let recentRecordLimit = 4
 
     var period: AnalyticsPeriod = .threeMonths
+    private(set) var weeklyGoal = WeeklySummary.defaultGoal
+    private(set) var weeklySetTarget = MuscleVolumeLevel.defaultWeeklyTargetSets
     private(set) var summary: TrainingSummary?
+    /// 同じ長さの前の期間。全期間には無い。
+    private(set) var previousSummary: TrainingSummary?
     private(set) var weeks: [TrainingWeeks.Week] = []
-    private(set) var muscleLoads: [MuscleGroupLoad] = []
-    private(set) var trainedExercises: [TrainedExercise] = []
+    private(set) var achievement = WeeklyGoalAchievement(achieved: 0, total: 0)
+    private(set) var keyExercises: [AnalyticsExerciseItem] = []
+    private(set) var allExercises: [AnalyticsExerciseItem] = []
     private(set) var recentRecords: [PersonalRecordEvent] = []
-    private(set) var selectedExerciseID: UUID?
-    var metric: ProgressMetric = .estimatedOneRepMax
+    private(set) var muscleRows: [MuscleBalanceRow] = []
+    private(set) var hasAnyWorkouts = false
     private(set) var hasLoaded = false
     private(set) var bodyComposition: BodyCompositionState = .hidden
     var errorMessage: LocalizedStringResource?
 
     private var periodWorkouts: [Workout] = []
-    private var allEvents: [PersonalRecordEvent] = []
+    private var muscleWeights: [UUID: [Muscle: Double]] = [:]
+    private var periodStart = Date.distantPast
+    private var periodEnd = Date.distantPast
     private let dependencies: AppDependencies
 
     init(dependencies: AppDependencies) {
         self.dependencies = dependencies
     }
 
-    var hasWorkouts: Bool { (summary?.workoutCount ?? 0) > 0 }
+    var hasWorkoutsInPeriod: Bool { (summary?.workoutCount ?? 0) > 0 }
 
-    var selectedExercise: TrainedExercise? {
-        trainedExercises.first { $0.exerciseID == selectedExerciseID }
+    var biggestGain: ExerciseTrend? {
+        ExerciseTrend.biggestGain(in: keyExercises.map(\.trend))
     }
 
-    /// グラフのドラッグ中は毎フレーム描き直されるので、種目か期間が変わったときだけ計算する。
-    private(set) var points: [ExerciseProgressPoint] = []
-
-    /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを見る。
-    var availableMetrics: [ProgressMetric] {
-        points.contains { $0.maxWeightKg != nil } ? [.estimatedOneRepMax, .maxWeight] : [.maxReps]
-    }
-
-    var effectiveMetric: ProgressMetric {
-        availableMetrics.contains(metric) ? metric : availableMetrics[0]
-    }
-
-    var chartValues: [(point: ExerciseProgressPoint, value: Double)] {
-        points.compactMap { point in effectiveMetric.value(of: point).map { (point, $0) } }
-    }
-
-    /// 期間の最初の点からの増減。点が2つ未満なら出さない。
-    var change: Double? {
-        guard chartValues.count >= 2, let first = chartValues.first, let last = chartValues.last else { return nil }
-        return last.value - first.value
-    }
-
-    var daysSinceLastRecord: Int? {
-        guard let selectedExerciseID,
-              let date = PersonalRecords.lastRecordDate(of: selectedExerciseID, in: allEvents) else { return nil }
-        let calendar = dependencies.calendar
-        return calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: calendar.startOfDay(for: dependencies.now())).day
+    var onTargetMuscleCount: Int {
+        MuscleBalance.onTargetCount(in: muscleRows)
     }
 
     /// 期間を素早く切り替えたとき、先に始めた読み込みが後から終わって別の期間の数字を出さないようにする。
@@ -107,32 +73,78 @@ final class AnalyticsViewModel {
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
             let exercises = try await dependencies.getExercises.allIncludingArchived()
             let goal = await dependencies.getWeeklyGoal.execute()
-            let lastViewed = await dependencies.analyticsExercisePreference.lastViewed()
+            let pinned = await dependencies.analyticsPreferences.pinnedExerciseIDs()
+            let target = await dependencies.analyticsPreferences.weeklySetTarget()
             guard loadID == latestLoadID else { return }
-            let start = period.startDate(now: now, calendar: calendar) ?? all.first?.startedAt ?? now
+
+            let start = period.startDate(now: now, calendar: calendar) ?? all.map(\.startedAt).min() ?? now
             let inPeriod = all.filter { $0.startedAt >= start }
-            let groups = Dictionary(exercises.map { ($0.id, $0.groupWeights) }, uniquingKeysWith: { first, _ in first })
-            let bodyweight = Set(exercises.filter { $0.equipment == .bodyweight }.map(\.id))
+            let previous = period.previousStartDate(now: now, calendar: calendar).map { previousStart in
+                all.filter { $0.startedAt >= previousStart && $0.startedAt < start }
+            }
+            let known = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
             weeklyGoal = goal
+            weeklySetTarget = target
+            hasAnyWorkouts = !all.isEmpty
             periodWorkouts = inPeriod
-            let made = TrainingSummary.make(workouts: inPeriod) { groups[$0] }
-            summary = made
+            periodStart = start
+            periodEnd = now
+            muscleWeights = known.mapValues(\.muscleWeights)
+            summary = TrainingSummary.make(workouts: inPeriod) { known[$0]?.groupWeights }
+            previousSummary = previous.map { TrainingSummary.make(workouts: $0) { known[$0]?.groupWeights } }
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
-            muscleLoads = MuscleLoads.make(workouts: inPeriod, exercises: exercises, from: start, to: now, calendar: calendar)
-            allEvents = PersonalRecords.events(in: all) { bodyweight.contains($0) }
-            recentRecords = Array(allEvents.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
-            trainedExercises = ExerciseProgress.mostTrained(in: inPeriod)
-            if selectedExerciseID == nil || selectedExercise == nil {
-                let primaryLifts = Set(exercises.filter { $0.masterKey.map(ExerciseProgress.primaryLiftKeys.contains) == true }.map(\.id))
-                selectedExerciseID = ExerciseProgress.defaultExercise(in: trainedExercises, lastViewed: lastViewed, primaryLifts: primaryLifts)
+            achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: goal)
+            let muscleSets = TrainingSummary.setsByMuscle(workouts: inPeriod) { known[$0]?.muscleWeights ?? [:] }
+            muscleRows = MuscleBalance.rows(
+                setsPerWeek: MuscleVolume.setsPerWeek(sets: muscleSets, from: start, to: now, calendar: calendar),
+                target: target
+            )
+
+            let events = PersonalRecords.events(in: all) { known[$0]?.equipment == .bodyweight }
+            recentRecords = Array(events.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
+            let trained = ExerciseProgress.mostTrained(in: all)
+            let trendStart = period.startDate(now: now, calendar: calendar)
+            allExercises = trained.map { exercise in
+                AnalyticsExerciseItem(
+                    trend: ExerciseTrend.make(
+                        exerciseID: exercise.exerciseID,
+                        exerciseName: exercise.exerciseName,
+                        points: ExerciseProgress.points(for: exercise.exerciseID, in: all),
+                        from: trendStart
+                    ),
+                    weeksSinceBest: ExerciseStagnation.weeksSinceBest(of: exercise.exerciseID, workouts: all, events: events, now: now, calendar: calendar),
+                    isPinned: pinned.contains(exercise.exerciseID)
+                )
             }
-            updatePoints()
+            let primaryLifts = Set(exercises.filter { $0.masterKey.map(ExerciseProgress.primaryLiftKeys.contains) == true }.map(\.id))
+            let items = Dictionary(allExercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            keyExercises = KeyExercises.select(trained: trained, pinned: pinned, primaryLifts: primaryLifts).compactMap { items[$0] }
             hasLoaded = true
         } catch {
             guard loadID == latestLoadID else { return }
             errorMessage = ErrorMessages.message(for: error)
         }
+    }
+
+    func muscleTrend(for muscle: Muscle) -> [MuscleTrend.Week] {
+        MuscleTrend.weekly(
+            muscle,
+            workouts: periodWorkouts,
+            weights: { [muscleWeights] in muscleWeights[$0] ?? [:] },
+            from: periodStart,
+            to: periodEnd,
+            calendar: dependencies.calendar
+        )
+    }
+
+    func exerciseViewModel(for exerciseID: UUID) -> ExerciseAnalyticsViewModel {
+        ExerciseAnalyticsViewModel(exerciseID: exerciseID, period: period, dependencies: dependencies)
+    }
+
+    func select(period: AnalyticsPeriod) async {
+        self.period = period
+        await load()
     }
 
     func loadBodyComposition() async {
@@ -159,20 +171,5 @@ final class AnalyticsViewModel {
             errorMessage = "Couldn't connect to Apple Health. Please try again."
         }
         await loadBodyComposition()
-    }
-
-    func select(period: AnalyticsPeriod) async {
-        self.period = period
-        await load()
-    }
-
-    func selectExercise(_ id: UUID) async {
-        selectedExerciseID = id
-        updatePoints()
-        await dependencies.analyticsExercisePreference.save(id)
-    }
-
-    private func updatePoints() {
-        points = selectedExerciseID.map { ExerciseProgress.points(for: $0, in: periodWorkouts) } ?? []
     }
 }
