@@ -372,6 +372,7 @@ private struct AddExerciseSheet: View {
                         .foregroundStyle(Color.primary)
                     ExerciseCaption(exercise: exercise)
                 }
+                .opacity(viewModel.isUnavailableForReplacement(exercise) ? 0.4 : 1)
                 Spacer()
                 if isAdded {
                     Label("Added", systemImage: "checkmark")
