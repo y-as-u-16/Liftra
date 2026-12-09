@@ -13,6 +13,44 @@ struct ExerciseProgressPoint: Equatable, Sendable {
     var bestEstimateSet: LoggedSetValue?
     var topWeightSet: LoggedSetValue?
     var topRepsSet: LoggedSetValue?
+    /// 種目ページの「最近の記録」に出す、記録した順の集計対象セット。
+    var sets: [LoggedSetValue] = []
+
+    /// 回数の無いセットは割る数に入れない。
+    var averageRepsPerSet: Double? {
+        let reps = sets.compactMap(\.reps)
+        guard !reps.isEmpty else { return nil }
+        return Double(reps.reduce(0, +)) / Double(reps.count)
+    }
+}
+
+enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
+    case estimatedOneRepMax
+    case maxWeight
+    case maxReps
+
+    var id: String { rawValue }
+
+    func value(of point: ExerciseProgressPoint) -> Double? {
+        switch self {
+        case .estimatedOneRepMax: point.bestEstimatedOneRepMaxKg
+        case .maxWeight: point.maxWeightKg
+        case .maxReps: point.maxReps.map(Double.init)
+        }
+    }
+
+    func sourceSet(of point: ExerciseProgressPoint) -> LoggedSetValue? {
+        switch self {
+        case .estimatedOneRepMax: point.bestEstimateSet
+        case .maxWeight: point.topWeightSet
+        case .maxReps: point.topRepsSet
+        }
+    }
+
+    /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを見る。
+    static func available(for points: [ExerciseProgressPoint]) -> [ProgressMetric] {
+        points.contains { $0.maxWeightKg != nil } ? [.estimatedOneRepMax, .maxWeight] : [.maxReps]
+    }
 }
 
 struct LoggedSetValue: Equatable, Sendable {
@@ -49,22 +87,14 @@ enum ExerciseProgress {
                     topWeightSet: sets.filter { ($0.weightKg ?? 0) > 0 }
                         .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }.map(\.value),
                     topRepsSet: sets.filter { $0.reps != nil }
-                        .max { ($0.reps ?? 0, $0.weightKg ?? 0) < ($1.reps ?? 0, $1.weightKg ?? 0) }.map(\.value)
+                        .max { ($0.reps ?? 0, $0.weightKg ?? 0) < ($1.reps ?? 0, $1.weightKg ?? 0) }.map(\.value),
+                    sets: sets.map(\.value)
                 )
             }
     }
 
     /// 成長を見たい人が多い BIG3。補助種目（セット数は多くなりがち）より先に見せる。
     static let primaryLiftKeys: Set<String> = ["barbell_bench_press", "barbell_squat", "barbell_deadlift"]
-
-    /// 分析で最初に見せる種目（Issue #79）。前回見ていた種目、主要種目、一番多くやった種目の順に選ぶ。
-    /// trained はセット数の多い順に並んでいること。
-    static func defaultExercise(in trained: [TrainedExercise], lastViewed: UUID?, primaryLifts: Set<UUID>) -> UUID? {
-        if let lastViewed, trained.contains(where: { $0.exerciseID == lastViewed }) {
-            return lastViewed
-        }
-        return (trained.first { primaryLifts.contains($0.exerciseID) } ?? trained.first)?.exerciseID
-    }
 
     /// 集計対象のセット数が多い順。同数なら名前順にして並びを一意にする。
     static func mostTrained(in workouts: [Workout]) -> [TrainedExercise] {
