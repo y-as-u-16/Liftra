@@ -15,6 +15,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     private var routineTargetReps: [UUID: Int] = [:]
     private var appliedSuggestion: AppliedSuggestion?
     private(set) var isBusy = false
+    private var isFinishing = false
     private(set) var isFinished = false
     /// 保存して終えた直後のまとめ。閉じるまで記録画面に出す（Issue #80）。
     private(set) var summary: WorkoutSummary?
@@ -109,7 +110,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// Siri など画面の外で記録が変わることがあるため、前面に戻るたびに呼ばれる。
     /// 読み直しは何度呼んでも安全なので、記録中の再入防止（isBusy）とは分けて扱う。
     func load() async {
-        guard summary == nil else { return }
+        guard summary == nil, !isFinishing else { return }
         isRestTimerEnabled = await dependencies.getRestTimerEnabled.execute()
         do {
             workout = try await dependencies.getActiveWorkout.execute()
@@ -134,7 +135,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     // MARK: 表の操作
 
     func complete(_ set: WorkoutSet, weightText: String, repsText: String) async {
-        guard let weight = Self.parseWeight(weightText), let reps = Int(repsText) else {
+        guard let weight = Self.parseWeight(weightText), let reps = Self.parseReps(repsText) else {
             errorMessage = "Enter the weight and reps as numbers."
             return
         }
@@ -198,7 +199,7 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// Siri やロック画面で変わったトレーニングだけを読み直す（種目マスタや前回記録は読み直さない）。
     func reloadWorkout() async {
-        guard summary == nil else { return }
+        guard summary == nil, !isFinishing else { return }
         do {
             workout = try await dependencies.getActiveWorkout.execute()
         } catch {
@@ -365,9 +366,11 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// 追加シートで種目を選んだとき。入れ替え中なら入れ替え、そうでなければ足す。
     func choose(_ exercise: Exercise) async {
+        // 待つ間にシートを閉じても入れ替えが追加に化けないよう、選んだ時点のモードで進める。
+        let target = replacingExerciseID
         // 直前の保存が終わる前に選ぶと perform が黙って捨てるため、終わるまで待つ。
         await waitUntilIdle()
-        guard let target = replacingExerciseID else {
+        guard let target else {
             await addExercise(exercise)
             return
         }
@@ -406,22 +409,27 @@ final class ActiveWorkoutViewModel: Identifiable {
             // 失敗はフォームの上で伝える。記録画面にも同じアラートを出すと二重になる。
             return takeErrorMessage() ?? ErrorMessages.unexpected
         }
+        // 作成は済んでいるのでフォームは閉じる。選べなかった理由は記録画面のアラートで伝える（再送で重複して作らせない）。
         await choose(created)
-        return takeErrorMessage()
+        return nil
     }
 
     func finish() async {
         var finished: Workout?
+        // まとめができるまで isBusy を保ち連打を断る。読み直しは isBusy を見ないので別の印で止める。
+        isFinishing = true
+        defer { isFinishing = false }
         await perform {
-            finished = try await dependencies.finishWorkout.execute()
-            workout = finished
+            let result = try await dependencies.finishWorkout.execute()
+            finished = result
+            if result.status == .completed {
+                summary = await makeSummary(of: result)
+            }
+            workout = result
         }
-        guard let finished else { return }
-        guard finished.status == .completed else {
+        if let finished, finished.status != .completed {
             isFinished = true
-            return
         }
-        summary = await makeSummary(of: finished)
     }
 
     /// まとめを閉じて記録画面を下ろす。
@@ -474,6 +482,10 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     static func parseWeight(_ text: String) -> Double? {
         Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+
+    static func parseReps(_ text: String) -> Int? {
+        Int(text.trimmingCharacters(in: .whitespaces))
     }
 
     private static let logger = Logger(subsystem: "com.egi-engineer.Liftra", category: "Workout")

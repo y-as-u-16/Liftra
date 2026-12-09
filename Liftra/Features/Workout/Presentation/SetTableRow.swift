@@ -199,7 +199,7 @@ struct SetTableRow: View {
 
     private var missingField: SetField? {
         if ActiveWorkoutViewModel.parseWeight(weightText) == nil { return .weight(workoutSet.id) }
-        if Int(repsText.trimmingCharacters(in: .whitespaces)) == nil { return .reps(workoutSet.id) }
+        if ActiveWorkoutViewModel.parseReps(repsText) == nil { return .reps(workoutSet.id) }
         return nil
     }
 

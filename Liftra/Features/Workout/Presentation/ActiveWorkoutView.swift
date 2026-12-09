@@ -48,6 +48,7 @@ struct ActiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { bottomInset }
+            // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
             .sheet(isPresented: $isAddingExercise, onDismiss: { viewModel.replacingExerciseID = nil }) {
                 AddExerciseSheet(viewModel: viewModel)
             }
@@ -355,7 +356,6 @@ private struct AddExerciseSheet: View {
                 }
             }
         }
-        // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
     }
 
     private func row(_ exercise: Exercise) -> some View {
