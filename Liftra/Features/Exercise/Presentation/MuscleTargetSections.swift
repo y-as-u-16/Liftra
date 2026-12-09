@@ -29,7 +29,7 @@ struct MuscleTargetSections: View {
         } header: {
             Text("Choose from a List")
         } footer: {
-            Text("On the home map, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.")
+            Text("On the home map and in Analytics, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.")
         }
     }
 
@@ -87,6 +87,7 @@ struct MuscleTargetEditor: View {
     let name: String
     /// 失敗の理由を返す。nil なら保存できたので閉じる。
     let onSave: ([MuscleTarget]) async -> LocalizedStringResource?
+    private let initialTargets: [MuscleTarget]
     @State private var targets: [MuscleTarget]
     @State private var isSaving = false
     @State private var errorMessage: LocalizedStringResource?
@@ -95,12 +96,21 @@ struct MuscleTargetEditor: View {
     init(name: String, initialTargets: [MuscleTarget], onSave: @escaping ([MuscleTarget]) async -> LocalizedStringResource?) {
         self.name = name
         self.onSave = onSave
+        self.initialTargets = initialTargets
         _targets = State(initialValue: initialTargets)
     }
 
     var body: some View {
         NavigationStack {
             Form {
+                // 集計は保存した部位で過去の記録まで数え直すため、変えたら保存の前に知らせる（Issue #79）。
+                if targets != initialTargets {
+                    Section {
+                        Label("Saving also changes past totals on the home muscle map and in Analytics.", systemImage: "info.circle")
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                    }
+                }
                 MuscleTargetSections(targets: $targets)
             }
             .navigationTitle(name)

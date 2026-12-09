@@ -3907,12 +3907,22 @@
         }
       }
     },
-    "On the home map, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
+    "On the home map and in Analytics, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ホームの筋肉マップでは、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+            "value": "ホームの筋肉マップと分析では、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+          }
+        }
+      }
+    },
+    "Saving also changes past totals on the home muscle map and in Analytics.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存すると、これまでの記録もこの部位で数え直し、ホームの筋肉マップと分析の集計が変わります。"
           }
         }
       }
