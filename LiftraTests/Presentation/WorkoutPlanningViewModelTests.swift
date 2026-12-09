@@ -90,4 +90,28 @@ struct WorkoutPlanningViewModelTests {
         }
         #expect(empty.exerciseName == "スクワット")
     }
+
+    @Test func 新しい種目を作れなければ理由をフォームに返し記録画面にはアラートを出さない() async throws {
+        let viewModel = try makeSUT()
+        await viewModel.load()
+
+        let failure = await viewModel.createAndChoose(name: "  ", equipment: .cable, targets: [])
+
+        #expect(failure != nil)
+        #expect(viewModel.errorMessage == nil)
+        #expect(viewModel.exercises.isEmpty)
+    }
+
+    @Test func 入れ替え中に新しい種目を作るとそれが入れ替え先になる() async throws {
+        let viewModel = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+        viewModel.replacingExerciseID = try #require(viewModel.exercises.first?.id)
+
+        let failure = await viewModel.createAndChoose(name: "ケーブルフライ", equipment: .cable, targets: [])
+
+        #expect(failure == nil)
+        #expect(viewModel.exercises.map(\.exerciseName) == ["ケーブルフライ"])
+        #expect(viewModel.replacingExerciseID == nil)
+    }
 }

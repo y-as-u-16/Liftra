@@ -18,6 +18,7 @@ struct WorkoutSummaryTests {
         #expect(summary.totalVolumeKg == 600 + 480 + 500)
         #expect(summary.setCount == 3)
         #expect(summary.exerciseCount == 2)
+        #expect(summary.name == today.name)
     }
 
     @Test func 前の記録を超えた種目だけを自己ベストとして挙げる() {

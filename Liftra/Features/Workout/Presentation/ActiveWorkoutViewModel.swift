@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 
 @MainActor
 @Observable
@@ -108,6 +109,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// Siri など画面の外で記録が変わることがあるため、前面に戻るたびに呼ばれる。
     /// 読み直しは何度呼んでも安全なので、記録中の再入防止（isBusy）とは分けて扱う。
     func load() async {
+        guard summary == nil else { return }
         isRestTimerEnabled = await dependencies.getRestTimerEnabled.execute()
         do {
             workout = try await dependencies.getActiveWorkout.execute()
@@ -196,6 +198,7 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// Siri やロック画面で変わったトレーニングだけを読み直す（種目マスタや前回記録は読み直さない）。
     func reloadWorkout() async {
+        guard summary == nil else { return }
         do {
             workout = try await dependencies.getActiveWorkout.execute()
         } catch {
@@ -286,7 +289,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     private func updateTypedNextSet(_ makeEdit: @escaping (WorkoutSet) -> WorkoutEdit) async {
         let target = nextSetID
         await enqueueStep { [self] in
-            while isBusy { await Task.yield() }
+            await waitUntilIdle()
             guard let set = workout?.nextSet?.set, set.id == target else { return }
             await edit(makeEdit(set))
         }
@@ -362,6 +365,8 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// 追加シートで種目を選んだとき。入れ替え中なら入れ替え、そうでなければ足す。
     func choose(_ exercise: Exercise) async {
+        // 直前の保存が終わる前に選ぶと perform が黙って捨てるため、終わるまで待つ。
+        await waitUntilIdle()
         guard let target = replacingExerciseID else {
             await addExercise(exercise)
             return
@@ -386,6 +391,8 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// 追加シートの「新しい種目を作る」。失敗の理由を返し、nil ならフォームを閉じてよい。
     func createAndChoose(name: String, equipment: Equipment, targets: [MuscleTarget]) async -> LocalizedStringResource? {
+        await waitUntilIdle()
+        errorMessage = nil
         var created: Exercise?
         await perform {
             let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets, equipment: equipment)
@@ -397,24 +404,24 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
         guard let created else {
             // 失敗はフォームの上で伝える。記録画面にも同じアラートを出すと二重になる。
-            let message = errorMessage ?? ErrorMessages.unexpected
-            errorMessage = nil
-            return message
+            return takeErrorMessage() ?? ErrorMessages.unexpected
         }
         await choose(created)
-        return nil
+        return takeErrorMessage()
     }
 
     func finish() async {
+        var finished: Workout?
         await perform {
-            let finished = try await dependencies.finishWorkout.execute()
+            finished = try await dependencies.finishWorkout.execute()
             workout = finished
-            guard finished.status == .completed else {
-                isFinished = true
-                return
-            }
-            summary = try await makeSummary(of: finished)
         }
+        guard let finished else { return }
+        guard finished.status == .completed else {
+            isFinished = true
+            return
+        }
+        summary = await makeSummary(of: finished)
     }
 
     /// まとめを閉じて記録画面を下ろす。
@@ -428,10 +435,16 @@ final class ActiveWorkoutViewModel: Identifiable {
         return set.weightKg != nil && set.reps != nil
     }
 
-    private func makeSummary(of workout: Workout) async throws -> WorkoutSummary {
-        let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
-        let bodyweight = try await WorkoutDetailViewModel.bodyweightExerciseIDs(dependencies: dependencies)
-        return WorkoutSummary(workout: workout, history: earlier) { bodyweight.contains($0) }
+    /// 記録はもう保存済みなので、履歴が読めなくても自己ベスト抜きのまとめを出し、画面に取り残さない。
+    private func makeSummary(of workout: Workout) async -> WorkoutSummary {
+        do {
+            let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
+            let bodyweight = try await WorkoutDetailViewModel.bodyweightExerciseIDs(dependencies: dependencies)
+            return WorkoutSummary(workout: workout, history: earlier) { bodyweight.contains($0) }
+        } catch {
+            Self.logger.error("まとめの履歴を読めませんでした: \(error.localizedDescription, privacy: .public)")
+            return WorkoutSummary(workout: workout, history: [])
+        }
     }
 
     func discard() async {
@@ -461,6 +474,17 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     static func parseWeight(_ text: String) -> Double? {
         Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
+    }
+
+    private static let logger = Logger(subsystem: "com.egi-engineer.Liftra", category: "Workout")
+
+    private func waitUntilIdle() async {
+        while isBusy { await Task.yield() }
+    }
+
+    private func takeErrorMessage() -> LocalizedStringResource? {
+        defer { errorMessage = nil }
+        return errorMessage
     }
 
     // 処理中の再入を断る。ボタンの連打で同じセットが二重に記録されるのを防ぐ。

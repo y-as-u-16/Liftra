@@ -14,7 +14,7 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         if let summary = viewModel.summary {
-            WorkoutSummaryView(summary: summary, workoutName: viewModel.workout?.name ?? "", onClose: viewModel.closeSummary)
+            WorkoutSummaryView(summary: summary, onClose: viewModel.closeSummary)
                 .onChange(of: viewModel.isFinished) { _, finished in
                     if finished { dismiss() }
                 }
@@ -48,7 +48,7 @@ struct ActiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { bottomInset }
-            .sheet(isPresented: $isAddingExercise) {
+            .sheet(isPresented: $isAddingExercise, onDismiss: { viewModel.replacingExerciseID = nil }) {
                 AddExerciseSheet(viewModel: viewModel)
             }
             .alert("Discard this workout?", isPresented: $isConfirmingDiscard) {
@@ -356,7 +356,6 @@ private struct AddExerciseSheet: View {
             }
         }
         // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
-        .onDisappear { viewModel.replacingExerciseID = nil }
     }
 
     private func row(_ exercise: Exercise) -> some View {

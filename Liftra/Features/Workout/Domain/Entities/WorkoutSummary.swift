@@ -2,6 +2,7 @@ import Foundation
 
 /// 終えたトレーニングのまとめ（Issue #80）。終えた直後に、何をどれだけやったかを一目で返す。
 struct WorkoutSummary: Equatable, Sendable {
+    let name: String
     let duration: TimeInterval
     let setCount: Int
     let exerciseCount: Int
@@ -11,6 +12,7 @@ struct WorkoutSummary: Equatable, Sendable {
 
     /// history には workout 自身や後のトレーニングが含まれていてもよい（それより前の記録とだけ比べる）。
     init(workout: Workout, history: [Workout], isBodyweight: (UUID) -> Bool = { _ in false }) {
+        name = workout.name
         duration = workout.duration(until: workout.finishedAt ?? workout.startedAt)
         setCount = workout.workingSetCount
         exerciseCount = workout.exercises.filter { !$0.completedSets.isEmpty }.count

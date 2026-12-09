@@ -3,7 +3,6 @@ import SwiftUI
 /// 保存して終えた直後の今日のまとめ（Issue #80）。何をどれだけやったかと、前回を超えたところを返す。
 struct WorkoutSummaryView: View {
     let summary: WorkoutSummary
-    let workoutName: String
     let onClose: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -35,7 +34,7 @@ struct WorkoutSummaryView: View {
             Label("Workout saved", systemImage: "checkmark.circle.fill")
                 .font(.headline)
                 .foregroundStyle(Color.liftraSecondaryText)
-            Text(workoutName)
+            Text(summary.name)
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
         }
