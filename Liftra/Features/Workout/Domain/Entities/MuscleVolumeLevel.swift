@@ -23,12 +23,6 @@ enum MuscleVolumeLevel: Int, Comparable, CaseIterable, Sendable {
         }
     }
 
-    /// 目安に対してどれだけやったかを 0〜1 で返す。段階より細かく、多くやった部位ほど濃く塗るのに使う。
-    static func progress(setsPerWeek: Double, target: Int = defaultWeeklyTargetSets) -> Double {
-        guard setsPerWeek.isFinite, target > 0 else { return 0 }
-        return min(max(setsPerWeek / Double(target), 0), 1)
-    }
-
     static func < (lhs: Self, rhs: Self) -> Bool {
         lhs.rawValue < rhs.rawValue
     }
