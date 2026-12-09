@@ -2467,16 +2467,6 @@
         }
       }
     },
-    "Other ways to start": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほかの方法で開始"
-          }
-        }
-      }
-    },
     "Workouts in %@": {
       "localizations": {
         "ja": {
@@ -4373,6 +4363,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "先に重量と回数を入れてください。"
+          }
+        }
+      }
+    },
+    "Already in this workout, so it can’t be the replacement.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングにすでにあるため、入れ替え先に選べません"
+          }
+        }
+      }
+    },
+    "Not entered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未入力"
           }
         }
       }

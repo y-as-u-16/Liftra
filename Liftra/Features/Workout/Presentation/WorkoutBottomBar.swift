@@ -256,14 +256,14 @@ private struct NextSetPanel: View {
     private var steppers: some View {
         ValueStepper(
             title: "Weight (kg)",
-            value: next.set.weightKg.map(WorkoutFormat.weight) ?? "—",
+            value: next.set.weightKg.map(WorkoutFormat.weight) ?? ValueStepper.placeholder,
             unit: "kg",
             onChange: onWeight,
             onEdit: { beginEditing(.weight) }
         )
         ValueStepper(
             title: "Reps",
-            value: next.set.reps.map { "\($0)" } ?? "—",
+            value: next.set.reps.map { "\($0)" } ?? ValueStepper.placeholder,
             unit: String(localized: "reps"),
             onChange: onReps,
             onEdit: { beginEditing(.reps) }
@@ -273,6 +273,8 @@ private struct NextSetPanel: View {
 
 /// −／＋ で値を1段ずつ変える。長押しで続けて変わり、数字を押すと直接入れられる。VoiceOver では上下スワイプで変えられる。
 private struct ValueStepper: View {
+    static let placeholder = "—"
+
     let title: LocalizedStringResource
     let value: String
     let unit: String
@@ -295,7 +297,8 @@ private struct ValueStepper: View {
         .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(Text(verbatim: "\(value) \(unit)"))
+        // 空欄の「—」をそのまま渡すと「ダッシュ kg」と読まれる。
+        .accessibilityValue(value == Self.placeholder ? Text("Not entered") : Text(verbatim: "\(value) \(unit)"))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: onChange(1)
@@ -466,11 +469,8 @@ private struct AllDonePanel: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Label("All planned sets are done.", systemImage: "checkmark.circle.fill")
                 .font(.headline)
-            HStack(spacing: Spacing.s) {
-                SunkenButton(title: "Add Set", systemImage: "plus", action: onAddSet)
-                // 予定を終えた後に続ける人は、同じ種目のセットより次の種目を足すことが多い。
-                SunkenButton(title: "Next Exercise", systemImage: "plus.rectangle.on.rectangle", action: onAddExercise)
-            }
+            // 予定を終えた後に続ける人は、同じ種目のセットより次の種目を足すことが多い。
+            ContinueButtons(onAddSet: onAddSet, onAddExercise: onAddExercise)
             Button(action: onFinish) {
                 Text("Finish").frame(maxWidth: .infinity)
             }
@@ -488,10 +488,24 @@ private struct NoSetsPanel: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Label("\(exerciseName) has no sets yet.", systemImage: "plus.circle")
                 .font(.headline)
-            HStack(spacing: Spacing.s) {
-                SunkenButton(title: "Add Set", systemImage: "plus", action: onAddSet)
-                SunkenButton(title: "Next Exercise", systemImage: "plus.rectangle.on.rectangle", action: onAddExercise)
-            }
+            ContinueButtons(onAddSet: onAddSet, onAddExercise: onAddExercise)
+        }
+    }
+}
+
+/// 大きい文字では横に2つ並べると名前が切れるため縦に積む。下部バーはスクロールしないので省略されると読めない。
+private struct ContinueButtons: View {
+    let onAddSet: () -> Void
+    let onAddExercise: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        layout {
+            SunkenButton(title: "Add Set", systemImage: "plus", action: onAddSet)
+            SunkenButton(title: "Next Exercise", systemImage: "plus.rectangle.on.rectangle", action: onAddExercise)
         }
     }
 }
@@ -500,13 +514,14 @@ private struct SunkenButton: View {
     let title: LocalizedStringResource
     let systemImage: String
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: action) {
             Label { Text(title) } icon: { Image(systemName: systemImage) }
                 .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.8)
                 .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
                 .sunkenControl()
         }

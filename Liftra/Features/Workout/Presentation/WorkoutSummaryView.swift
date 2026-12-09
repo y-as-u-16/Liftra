@@ -26,6 +26,8 @@ struct WorkoutSummaryView: View {
                     .padding(.horizontal, Spacing.l)
                     .padding(.bottom, Spacing.s)
             }
+            // 記録画面から丸ごと差し替わるため、知らせないと VoiceOver の位置が消えた要素に取り残される。
+            .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
         }
     }
 

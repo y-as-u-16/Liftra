@@ -8,6 +8,7 @@ struct HomeView: View {
     let onOpenMenu: () -> Void
     let onOpenWorkout: () -> Void
     @State private var settings: SettingsViewModel?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         NavigationStack {
@@ -90,7 +91,8 @@ struct HomeView: View {
         } else {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 startCardTitle
-                HStack(spacing: Spacing.s) {
+                // 大きい文字で横に並べると主ボタンのメニュー名が切れるため縦に積む。
+                startButtonsLayout {
                     primaryStartButton
                     if viewModel.hasOtherWaysToStart {
                         otherStartMenu
@@ -140,7 +142,7 @@ struct HomeView: View {
                 Task { open(await viewModel.start(next)) }
             } label: {
                 Label("Start \(next.name)", systemImage: "play.fill")
-                    .lineLimit(1)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             }
             .buttonStyle(.liftraPrimary)
         } else {
@@ -151,6 +153,12 @@ struct HomeView: View {
             }
             .buttonStyle(.liftraPrimary)
         }
+    }
+
+    private var startButtonsLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
     }
 
     private var otherStartMenu: some View {
@@ -177,10 +185,9 @@ struct HomeView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.primary)
                 .padding(.horizontal, Spacing.m)
-                .frame(height: Layout.primaryButtonHeight)
+                .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: Layout.primaryButtonHeight)
                 .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
         }
-        .accessibilityLabel(Text("Other ways to start"))
     }
 
     /// 編集はメニュータブに集めた（Issue #32）。まだ無い人にだけ、作る場所を案内する。
@@ -306,6 +313,7 @@ private struct WeekdayDot: View {
 
 struct WorkoutSummaryRow: View {
     let workout: Workout
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack {
@@ -315,7 +323,7 @@ struct WorkoutSummaryRow: View {
                 if let names = WorkoutFormat.exerciseNames(workout) {
                     Text(names)
                         .font(.subheadline)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 }
                 Text(WorkoutFormat.summary(workout))
                     .font(.subheadline.monospacedDigit())

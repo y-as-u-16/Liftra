@@ -383,6 +383,13 @@ private struct AddExerciseSheet: View {
             .contentShape(Rectangle())
         }
         .disabled(viewModel.isUnavailableForReplacement(exercise))
-        .accessibilityHint(isAdded && !isReplacing ? Text("Already in this workout. Opens it.") : Text(verbatim: ""))
+        .accessibilityHint(rowHint(exercise, isAdded: isAdded))
+    }
+
+    private func rowHint(_ exercise: Exercise, isAdded: Bool) -> Text {
+        if viewModel.isUnavailableForReplacement(exercise) {
+            return Text("Already in this workout, so it can’t be the replacement.")
+        }
+        return isAdded && !isReplacing ? Text("Already in this workout. Opens it.") : Text(verbatim: "")
     }
 }
