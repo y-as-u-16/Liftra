@@ -253,6 +253,50 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    /// 表で強調し、下部バーに隠れないよう寄せる行。
+    var nextSetID: UUID? {
+        workout?.nextSet?.set.id
+    }
+
+    /// 下部バーの重量を直接入れる。前回の値が無いと −／＋ では目的の重さまで遠いため。
+    func setNextWeight(_ text: String) async {
+        guard let weight = Self.parseWeight(text), SetInput.weightRange.contains(weight) else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: weight, reps: set.reps) }
+    }
+
+    func setNextReps(_ text: String) async {
+        guard let reps = Int(text.trimmingCharacters(in: .whitespaces)), SetInput.repsRange.contains(reps) else {
+            errorMessage = "Enter the weight and reps as numbers."
+            return
+        }
+        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: set.weightKg, reps: reps) }
+    }
+
+    /// 打ち込んだ値は −／＋ と違って押し直せないため、保存中でも捨てずに待つ。
+    /// 待つ間に次のセットが進んだら、入力した時点のセットではないので書き込まない。
+    private func updateTypedNextSet(_ makeEdit: @escaping (WorkoutSet) -> WorkoutEdit) async {
+        let target = nextSetID
+        await enqueueStep { [self] in
+            while isBusy { await Task.yield() }
+            guard let set = workout?.nextSet?.set, set.id == target else { return }
+            await edit(makeEdit(set))
+        }
+    }
+
+    /// 休憩タイマーは初期値がオフで、設定画面を開かないと存在に気づけない（Issue #78）。記録した後に一度だけ勧める。
+    var suggestsRestTimer: Bool {
+        !isRestTimerEnabled && (workout?.completedSetCount ?? 0) > 0
+    }
+
+    func enableRestTimer() async {
+        await dependencies.setRestTimerEnabled.execute(true)
+        isRestTimerEnabled = true
+        await dependencies.requestNotificationPermission()
+    }
+
     /// 次のセットの回数を変える。1 回未満にはしない。
     func adjustNextReps(by delta: Int) async {
         await enqueueStep { [self] in
