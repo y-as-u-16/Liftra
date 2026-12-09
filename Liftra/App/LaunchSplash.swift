@@ -6,7 +6,7 @@ struct LaunchSplash: Equatable {
     let holdSeconds: Double
     let fadeSeconds: Double
 
-    private static let hold = 1.0
+    private static let hold = 0.35
     private static let fade = 0.3
 
     /// テストやデモデータの起動では出さない。待つ理由が無く、スクリーンショットや検証を遅らせるだけになる。
