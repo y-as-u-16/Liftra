@@ -1842,7 +1842,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "回数"
+            "value": "トレーニング回数"
           }
         }
       }
@@ -2287,32 +2287,92 @@
         }
       }
     },
+    "Expanded": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開中"
+          }
+        }
+      }
+    },
+    "Collapsed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ中"
+          }
+        }
+      }
+    },
     "Sets per Week by Muscle": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "部位別の週あたりセット数"
+            "value": "部位ごとのセット数"
           }
         }
       }
     },
-    "Primary muscle only": {
+    "Weekly average": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "主働筋で集計"
+            "value": "週平均"
           }
         }
       }
     },
-    "%@: %@ sets per week": {
+    "%@ sets per week": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：週%2$@セット"
+            "value": "週%@セット"
+          }
+        }
+      }
+    },
+    "Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1セットを効く部位すべてに数えます（多め=1・普通=0.6・少なめ=0.3）。そのため合計は総セット数より多くなります。"
+          }
+        }
+      }
+    },
+    "Shows the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を表示します"
+          }
+        }
+      }
+    },
+    "Hides the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を閉じます"
+          }
+        }
+      }
+    },
+    "Total Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総セット数"
           }
         }
       }
@@ -2383,6 +2443,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "前回：%@"
+          }
+        }
+      }
+    },
+    "Last done: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューの前回：%@"
+          }
+        }
+      }
+    },
+    "Not done yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ行っていません"
           }
         }
       }
@@ -3917,12 +3997,22 @@
         }
       }
     },
-    "On the home map, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
+    "On the home map and in Analytics, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ホームの筋肉マップでは、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+            "value": "ホームの筋肉マップと分析では、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+          }
+        }
+      }
+    },
+    "Saving also changes past totals on the home muscle map and in Analytics.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存すると、これまでの記録も新しい設定で数え直し、ホームの筋肉マップと分析の集計が変わります。"
           }
         }
       }

@@ -100,3 +100,20 @@ struct GetPreviousRecordUseCase: Sendable {
         return PreviousRecord(workout: workout, exerciseID: exerciseID)
     }
 }
+
+/// 分析で最後に見ていた種目を覚えておく（Issue #79）。開くたびに補助種目へ戻されないように。
+struct AnalyticsExercisePreferenceUseCase: Sendable {
+    private let goals: any TrainingGoalRepository
+
+    init(goals: any TrainingGoalRepository) {
+        self.goals = goals
+    }
+
+    func lastViewed() async -> UUID? {
+        await goals.analyticsExerciseID()
+    }
+
+    func save(_ exerciseID: UUID) async {
+        await goals.saveAnalyticsExerciseID(exerciseID)
+    }
+}

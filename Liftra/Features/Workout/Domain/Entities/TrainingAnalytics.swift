@@ -9,6 +9,15 @@ struct ExerciseProgressPoint: Equatable, Sendable {
     let maxReps: Int?
     let volumeKg: Double
     let workingSetCount: Int
+    /// グラフの点をタップしたときに、値の元になったセット（重量×回数）を見せる（Issue #79）。
+    var bestEstimateSet: LoggedSetValue?
+    var topWeightSet: LoggedSetValue?
+    var topRepsSet: LoggedSetValue?
+}
+
+struct LoggedSetValue: Equatable, Sendable {
+    let weightKg: Double?
+    let reps: Int?
 }
 
 /// 分析画面で選べる種目。名前は記録時点のもの（後から種目名を変えても過去の表示は変えない）。
@@ -34,9 +43,27 @@ enum ExerciseProgress {
                     bestEstimatedOneRepMaxKg: sets.compactMap(\.estimatedOneRepMaxKg).max(),
                     maxReps: sets.compactMap(\.reps).max(),
                     volumeKg: sets.reduce(0) { $0 + ($1.volumeKg ?? 0) },
-                    workingSetCount: exercises.reduce(0) { $0 + $1.workingSetCount }
+                    workingSetCount: exercises.reduce(0) { $0 + $1.workingSetCount },
+                    bestEstimateSet: sets.filter { $0.estimatedOneRepMaxKg != nil }
+                        .max { ($0.estimatedOneRepMaxKg ?? 0) < ($1.estimatedOneRepMaxKg ?? 0) }.map(\.value),
+                    topWeightSet: sets.filter { ($0.weightKg ?? 0) > 0 }
+                        .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }.map(\.value),
+                    topRepsSet: sets.filter { $0.reps != nil }
+                        .max { ($0.reps ?? 0, $0.weightKg ?? 0) < ($1.reps ?? 0, $1.weightKg ?? 0) }.map(\.value)
                 )
             }
+    }
+
+    /// 成長を見たい人が多い BIG3。補助種目（セット数は多くなりがち）より先に見せる。
+    static let primaryLiftKeys: Set<String> = ["barbell_bench_press", "barbell_squat", "barbell_deadlift"]
+
+    /// 分析で最初に見せる種目（Issue #79）。前回見ていた種目、主要種目、一番多くやった種目の順に選ぶ。
+    /// trained はセット数の多い順に並んでいること。
+    static func defaultExercise(in trained: [TrainedExercise], lastViewed: UUID?, primaryLifts: Set<UUID>) -> UUID? {
+        if let lastViewed, trained.contains(where: { $0.exerciseID == lastViewed }) {
+            return lastViewed
+        }
+        return (trained.first { primaryLifts.contains($0.exerciseID) } ?? trained.first)?.exerciseID
     }
 
     /// 集計対象のセット数が多い順。同数なら名前順にして並びを一意にする。
@@ -93,5 +120,11 @@ struct TrainingSummary: Equatable, Sendable {
             }
         }
         return sets
+    }
+}
+
+private extension WorkoutSet {
+    var value: LoggedSetValue {
+        LoggedSetValue(weightKg: weightKg, reps: reps)
     }
 }

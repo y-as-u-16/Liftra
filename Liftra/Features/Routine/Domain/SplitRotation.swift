@@ -44,6 +44,18 @@ struct Split: Equatable, Sendable {
     let isRotationEnabled: Bool
     /// 次に行う、rotation の位置。
     let nextIndex: Int?
+    /// メニューごとに最後に行った日。読み込んだ直近の記録より前に行ったメニューは入らない。
+    var lastPerformedDates: [UUID: Date] = [:]
+    /// 記録をすべて読み込めたなら true。false なら、日付が無いメニューも上限より前に行った可能性がある。
+    var coversAllHistory = true
+
+    func lastPerformed(_ routine: Routine) -> Date? {
+        lastPerformedDates[routine.id]
+    }
+
+    func isNeverPerformed(_ routine: Routine) -> Bool {
+        coversAllHistory && lastPerformedDates[routine.id] == nil
+    }
 
     var next: Routine? {
         guard isRotationEnabled else { return nil }

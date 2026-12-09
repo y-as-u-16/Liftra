@@ -150,6 +150,39 @@ struct HistoryAnalyticsViewModelTests {
         #expect(viewModel.change == 10)
     }
 
+    @Test func 分析で選んだ種目は次に開いたときも選ばれている() async throws {
+        let (dependencies, _, _) = try await makeWeek()
+        let first = AnalyticsViewModel(dependencies: dependencies)
+        await first.load()
+
+        await first.selectExercise(Exercise.squat.id)
+        let reopened = AnalyticsViewModel(dependencies: dependencies)
+        await reopened.load()
+
+        #expect(reopened.selectedExerciseID == Exercise.squat.id)
+    }
+
+    @Test func 前に見た種目を記録から消していたら主要種目を選ぶ() async throws {
+        let (dependencies, _, _) = try await makeWeek()
+        await dependencies.analyticsExercisePreference.save(UUID())
+        let viewModel = AnalyticsViewModel(dependencies: dependencies)
+
+        await viewModel.load()
+
+        #expect([Exercise.benchPress.id, Exercise.squat.id].contains(viewModel.selectedExerciseID))
+    }
+
+    @Test func 分析の部位別はホームの筋肉マップと同じ細かい部位の値を持つ() async throws {
+        let (dependencies, _, _) = try await makeWeek()
+        let viewModel = AnalyticsViewModel(dependencies: dependencies)
+        await viewModel.load()
+
+        let chest = try #require(viewModel.muscleLoads.first { $0.group == .chest })
+
+        #expect(chest.setsPerWeek > 0)
+        #expect(viewModel.muscleLoads.allSatisfy { $0.setsPerWeek >= MuscleLoads.minimumShown })
+    }
+
     @Test func 記録が無ければ分析は空の状態になる() async throws {
         let viewModel = AnalyticsViewModel(dependencies: try makeDependencies())
 

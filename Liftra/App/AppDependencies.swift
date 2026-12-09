@@ -17,6 +17,7 @@ final class AppDependencies: Sendable {
     let getWeeklySummary: GetWeeklySummaryUseCase
     let setWeeklyGoal: SetWeeklyGoalUseCase
     let getWeeklyGoal: GetWeeklyGoalUseCase
+    let analyticsExercisePreference: AnalyticsExercisePreferenceUseCase
     let getMuscleMap: GetMuscleMapUseCase
     let setMuscleMapPreferences: SetMuscleMapPreferencesUseCase
     let getPreviousRecord: GetPreviousRecordUseCase
@@ -112,6 +113,7 @@ final class AppDependencies: Sendable {
         getWeeklySummary = GetWeeklySummaryUseCase(workouts: workouts, goals: goals, calendar: calendar, now: now)
         setWeeklyGoal = SetWeeklyGoalUseCase(goals: goals)
         getWeeklyGoal = GetWeeklyGoalUseCase(goals: goals)
+        analyticsExercisePreference = AnalyticsExercisePreferenceUseCase(goals: goals)
         getMuscleMap = GetMuscleMapUseCase(workouts: workouts, exercises: exercises, goals: goals, calendar: calendar, now: now)
         setMuscleMapPreferences = SetMuscleMapPreferencesUseCase(goals: goals)
         getPreviousRecord = GetPreviousRecordUseCase(workouts: workouts)

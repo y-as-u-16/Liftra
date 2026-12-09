@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 1面分の全身図。絵は Canvas で描き、その上に部位ごとの透明なボタンを重ねてタップを受ける。
-/// 小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
+/// 1面分の全身図。小さい部位は狙いにくく、VoiceOver の枠も部位の形に絞れないため、
+/// 同じ選択は下の部位ボタンからもできるようにし、図は読み上げから外す。
 struct MuscleBodyFigure: View {
     let side: BodySide
     let setsPerWeek: [Muscle: Double]
@@ -11,21 +11,17 @@ struct MuscleBodyFigure: View {
 
     private static let dimmedOpacity = 0.45
 
+    // 部位ごとの透明なボタンを重ねるとタップが届かなかった（Issue #79）。図全体でタップ位置を受けて筋肉を引く。
     var body: some View {
         let figure = BodyMapFigure.of(side)
-        ZStack {
+        GeometryReader { proxy in
             Canvas { context, size in
                 draw(figure, in: &context, size: size)
             }
-            ForEach(figure.layers) { layer in
-                let shape = BodyMapShape(figure: figure, path: layer.path)
-                Button {
-                    selected = selected == layer.muscle ? nil : layer.muscle
-                } label: {
-                    Color.clear
-                }
-                .buttonStyle(.plain)
-                .contentShape(shape)
+            .contentShape(Rectangle())
+            .onTapGesture { location in
+                guard let muscle = figure.muscle(at: location, in: proxy.size) else { return }
+                selected = selected == muscle ? nil : muscle
             }
         }
         .aspectRatio(figure.bounds.width / figure.bounds.height, contentMode: .fit)
@@ -42,7 +38,7 @@ struct MuscleBodyFigure: View {
             if let muscle = part.muscle, let selected, muscle != selected {
                 layer.opacity = Self.dimmedOpacity
             }
-            let style = BodyPartStyle(part.muscle.map { .muscle(setsPerWeek: setsPerWeek[$0] ?? 0, target: target) } ?? .outline)
+            let style = BodyPartStyle(part.muscle.map { .muscle(MuscleVolumeLevel(setsPerWeek: setsPerWeek[$0] ?? 0, target: target)) } ?? .outline)
             layer.fill(path, with: .color(style.fill))
             if style.isShaded {
                 // 左上を明るく右下を暗くして膨らみに見せる。段階の濃淡より目立たない強さに抑える。
@@ -67,7 +63,7 @@ private struct BodyPartStyle {
     enum Kind {
         /// 頭・手など、アプリの部位に当たらないパーツ。
         case outline
-        case muscle(setsPerWeek: Double, target: Int)
+        case muscle(MuscleVolumeLevel)
     }
 
     let fill: Color
@@ -82,28 +78,38 @@ private struct BodyPartStyle {
             stroke = Color.liftraHairline
             lineWidth = 0.75
             isShaded = false
-        case .muscle(let sets, let target) where MuscleVolumeLevel(setsPerWeek: sets, target: target) == .untrained:
+        case .muscle(.untrained):
             // 塗らずに輪郭だけ出す。濃さだけに頼らず「やっていない」と分かるように。
             fill = Color.liftraSurface
             stroke = Color.liftraTertiary
             lineWidth = 1
             isShaded = false
-        case .muscle(let sets, let target):
-            fill = Self.muscleColor(progress: MuscleVolumeLevel.progress(setsPerWeek: sets, target: target))
+        case .muscle(let level):
+            fill = level.fill
             // 一番薄い塗りでも背景と見分けられるよう、輪郭は中間の灰色にする。
             stroke = Color.liftraTertiary
             lineWidth = 0.75
             isShaded = true
         }
     }
+}
 
-    /// 多くやった部位ほど濃い赤にする。黒の濃淡だと灰色ばかりで差が見えにくく、朱は「いまのこと」に取ってあるため別の赤を使う。
-    /// 少しでもやった部位が未実施と見分けられるよう、薄い側の下限を設ける。
-    static func muscleColor(progress: Double) -> Color {
-        Color.liftraMuscle.opacity(minimumOpacity + (1 - minimumOpacity) * progress)
+extension MuscleVolumeLevel {
+    /// 段階ごとに塗り分け、一番濃い色は目安に届いた部位だけにする（Issue #79）。
+    /// 割合で連続的に濃くすると、9割の部位が達成と同じ色に見えて「◯/19 部位が達成」と食い違った。
+    var fillOpacity: Double {
+        switch self {
+        case .untrained: 0
+        case .low: 0.25
+        case .moderate: 0.55
+        case .enough: 1
+        }
     }
 
-    private static let minimumOpacity = 0.15
+    /// 黒の濃淡だと灰色ばかりで差が見えにくく、朱は「いまのこと」に取ってあるため別の赤を使う。
+    var fill: Color {
+        self == .untrained ? Color.liftraSurface : Color.liftraMuscle.opacity(fillOpacity)
+    }
 }
 
 extension MuscleVolumeLevel {
@@ -151,8 +157,6 @@ struct MuscleMapSection: View {
     @State private var isShowingLicense = false
     @State private var isShowingAllMuscles = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric private var legendBarWidth: CGFloat = 72
-    @ScaledMetric private var legendBarHeight: CGFloat = 10
 
     private static let figureMaxHeight: CGFloat = 340
 
@@ -286,21 +290,11 @@ struct MuscleMapSection: View {
 
     @ViewBuilder
     private var legendItems: some View {
-        HStack(spacing: Spacing.xs) {
-            LevelSwatch(setsPerWeek: 0)
-            legendText(MuscleVolumeLevel.untrained.title)
-        }
-        HStack(spacing: Spacing.xs) {
-            legendText(MuscleVolumeLevel.low.title)
-            Capsule()
-                .fill(LinearGradient(
-                    colors: [BodyPartStyle.muscleColor(progress: 0), BodyPartStyle.muscleColor(progress: 1)],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ))
-                .overlay { Capsule().stroke(Color.liftraTertiary, lineWidth: 0.75) }
-                .frame(width: legendBarWidth, height: legendBarHeight)
-            legendText(MuscleVolumeLevel.enough.title)
+        ForEach(MuscleVolumeLevel.allCases, id: \.self) { level in
+            HStack(spacing: Spacing.xs) {
+                LevelSwatch(level: level)
+                legendText(level.title)
+            }
         }
     }
 
@@ -327,12 +321,11 @@ struct MuscleMapSection: View {
 }
 
 private struct LevelSwatch: View {
-    let setsPerWeek: Double
+    let level: MuscleVolumeLevel
     @ScaledMetric private var size: CGFloat = 10
-    @Environment(\.muscleMapWeeklyTarget) private var target
 
     var body: some View {
-        let style = BodyPartStyle(.muscle(setsPerWeek: setsPerWeek, target: target))
+        let style = BodyPartStyle(.muscle(level))
         Circle()
             .fill(style.fill)
             .overlay { Circle().stroke(style.stroke, lineWidth: 1) }
@@ -354,7 +347,7 @@ private struct MuscleButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.s) {
-                LevelSwatch(setsPerWeek: setsPerWeek)
+                LevelSwatch(level: level)
                 Text(muscle.displayName)
                     .font(.subheadline)
                     .foregroundStyle(Color.liftraInk)
