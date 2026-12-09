@@ -4366,6 +4366,16 @@
           }
         }
       }
+    },
+    "Enter the weight and reps first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に重量と回数を入れてください。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

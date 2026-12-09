@@ -183,8 +183,15 @@ struct SetTableRow: View {
                 .frame(width: SetColumn.check, height: Layout.minTapTarget)
         }
         .buttonStyle(.plain)
+        // 空のまま押すとエラーのアラートになり、何が足りないのか分からなかった（Issue #80）。
+        .disabled(!isDone && !hasValues)
         // 左端の線は見えないため、次のセットであることはヒント（読み上げを切れる）ではなく名前に含める。
         .accessibilityLabel(checkLabel)
+        .accessibilityHint(!isDone && !hasValues ? Text("Enter the weight and reps first.") : Text(verbatim: ""))
+    }
+
+    private var hasValues: Bool {
+        !weightText.trimmingCharacters(in: .whitespaces).isEmpty && !repsText.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private var checkLabel: Text {
