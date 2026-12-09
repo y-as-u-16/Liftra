@@ -195,6 +195,10 @@ struct AnalyticsInsightsTests {
         #expect(WeeklyGoalAchievement.make(weeks: weeks, goal: 3, periodStart: midweek) == WeeklyGoalAchievement(achieved: 2, total: 2))
         #expect(WeeklyGoalAchievement.make(weeks: weeks, goal: 3, periodStart: start) == WeeklyGoalAchievement(achieved: 2, total: 3))
         #expect(WeeklyGoalAchievement.make(weeks: [], goal: 3, periodStart: start) == WeeklyGoalAchievement(achieved: 0, total: 0))
+        let only = [TrainingWeeks.Week(start: start, count: 2)]
+        #expect(WeeklyGoalAchievement.make(weeks: only, goal: 3, periodStart: midweek) == WeeklyGoalAchievement(achieved: 0, total: 0))
+        let unfinished = [TrainingWeeks.Week(start: start, count: 2), TrainingWeeks.Week(start: start.addingTimeInterval(7 * day), count: 1)]
+        #expect(WeeklyGoalAchievement.make(weeks: unfinished, goal: 3, periodStart: midweek) == WeeklyGoalAchievement(achieved: 0, total: 0))
     }
 
     @Test func ひとことの伸びは重量で見る種目のうち増えた量が一番大きいもの() {
