@@ -74,9 +74,9 @@ struct SetTableRow: View {
         .listRowBackground(rowBackground)
         .onAppear { if !isEditing { syncFromSet() } }
         // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
-        .onChange(of: workoutSet.weightKg) { _, _ in syncFromSet() }
-        .onChange(of: workoutSet.reps) { _, _ in syncFromSet() }
-        // 別の行の保存失敗でも番号は増えるため、打ち込み中のこの行は書き換えない。
+        // 打ち込み中の行は、直前の保存が返ってきても、別の行の保存失敗で番号が増えても書き換えない。
+        .onChange(of: workoutSet.weightKg) { _, _ in if !isEditing { syncFromSet() } }
+        .onChange(of: workoutSet.reps) { _, _ in if !isEditing { syncFromSet() } }
         .onChange(of: revision) { _, _ in if !isEditing { syncFromSet() } }
         // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
         .onChange(of: isEditing) { wasEditing, editing in
