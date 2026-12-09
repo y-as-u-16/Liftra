@@ -16,6 +16,12 @@ struct WorkoutDetailView: View {
                     ForEach(workout.exercises.filter { !$0.completedSets.isEmpty }) { exercise in
                         exerciseCard(exercise)
                     }
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(TermExplanations.oneRepMax)
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.xl)

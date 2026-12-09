@@ -153,6 +153,12 @@ struct ExerciseDetailView: View {
                     ExerciseMuscleFigure(targets: targets)
                         .frame(maxHeight: 280)
                     ExerciseMuscleLegend(targets: targets)
+                    if !targets.isEmpty {
+                        Text(TermExplanations.muscleEmphasis)
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if onSaveMuscles != nil {
                         Button("Edit Muscles", systemImage: "slider.horizontal.3") { isEditingMuscles = true }
                             .frame(minHeight: Layout.minTapTarget)

@@ -99,6 +99,18 @@ struct MessagesTests {
         #expect(render(WorkoutFormat.summary(finished), language: "en") == "2 sets")
     }
 
+    @Test func 一覧の行には記録した種目を先頭の2つと残りの数で出す() throws {
+        let three = Workout.fixture(plan: [(.benchPress, [(75, 4)]), (.squat, [(100, 5)]), (.deadlift, [(140, 3)])], finished: true)
+        let two = Workout.fixture(plan: [(.benchPress, [(75, 4)]), (.squat, [(100, 5)])], finished: true)
+        let one = Workout.fixture(plan: [(.benchPress, [(75, 4)])], finished: true)
+
+        #expect(render(try #require(WorkoutFormat.exerciseNames(three)), language: "ja") == "ベンチプレス、スクワット ほか1種目")
+        #expect(render(try #require(WorkoutFormat.exerciseNames(three)), language: "en") == "ベンチプレス, スクワット +1 more")
+        #expect(render(try #require(WorkoutFormat.exerciseNames(two)), language: "ja") == "ベンチプレス、スクワット")
+        #expect(render(try #require(WorkoutFormat.exerciseNames(one)), language: "ja") == "ベンチプレス")
+        #expect(WorkoutFormat.exerciseNames(Workout.start(name: "W", at: .now)) == nil)
+    }
+
     @Test func 終了の応答はセット数を伝え中止なら履歴に残らないことを伝える() throws {
         let finished = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])], finished: true)
         let cancelled = try Workout.start(name: "W", at: .now).finished(at: .now)
@@ -120,7 +132,7 @@ struct MessagesTests {
 }
 
 struct RoutineTranslationTests {
-    @Test(arguments: [RoutineError.emptyName, .nameTooLong, .invalidSetCount, .routineNotFound])
+    @Test(arguments: [RoutineError.emptyName, .nameTooLong, .invalidSetCount, .invalidTargetReps, .invalidRestSeconds, .routineNotFound])
     func ルーティンのエラーすべてに日本語の文言がある(error: RoutineError) {
         let resource = error.localizedStringResource
         #expect(render(resource, language: "ja") != render(resource, language: "en"), "\(error) に日本語訳がありません")
@@ -130,6 +142,7 @@ struct RoutineTranslationTests {
     func ひな形の名前と日の名前に日本語訳がある(templateID: String) throws {
         let template = try #require(SplitTemplate.all.first { $0.id == templateID })
         #expect(render(template.name, language: "ja") != render(template.name, language: "en"))
+        #expect(render(template.recommendation, language: "ja") != render(template.recommendation, language: "en"))
         for day in template.days {
             #expect(render(day.name, language: "ja") != render(day.name, language: "en"))
         }

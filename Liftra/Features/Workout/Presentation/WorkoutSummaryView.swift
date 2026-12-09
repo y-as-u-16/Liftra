@@ -50,7 +50,7 @@ struct WorkoutSummaryView: View {
         return LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.m) {
             stat("Total Volume", value: volume.value, unit: volume.unit)
             stat("Sets", value: "\(summary.setCount)", unit: "")
-            stat("Exercises", value: "\(summary.exerciseCount)", unit: "")
+            stat("Exercise Count", value: "\(summary.exerciseCount)", unit: "")
             stat("Time", value: WorkoutFormat.durationText(summary.duration), unit: "")
         }
     }
@@ -89,6 +89,12 @@ struct WorkoutSummaryView: View {
                     }
                 }
                 .liftraCard()
+                if summary.records.contains(where: { $0.kinds.contains(.estimatedOneRepMax) && !$0.kinds.contains(.maxWeight) }) {
+                    Text(TermExplanations.oneRepMax)
+                        .font(.footnote)
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

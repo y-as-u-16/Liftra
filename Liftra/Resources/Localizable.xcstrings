@@ -1107,16 +1107,6 @@
         }
       }
     },
-    "Start without a routine": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーティンなしで開始"
-          }
-        }
-      }
-    },
     "Edit": {
       "localizations": {
         "ja": {
@@ -2473,16 +2463,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "「開始」を押して、最初の種目を追加しましょう。"
-          }
-        }
-      }
-    },
-    "Start a Routine": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーティンで開始"
           }
         }
       }
@@ -4023,6 +4003,366 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld件"
+          }
+        }
+      }
+    },
+    "This exercise has logged sets, so it can't be swapped. Add the other exercise instead.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録済みのセットがある種目は入れ替えられません。別の種目として追加してください。"
+          }
+        }
+      }
+    },
+    "That exercise is already in this workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その種目はすでにこのトレーニングにあります。"
+          }
+        }
+      }
+    },
+    "Target reps must be between 1 and 50.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数は1〜50回で指定してください。"
+          }
+        }
+      }
+    },
+    "Create New Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい種目を作る"
+          }
+        }
+      }
+    },
+    "Swap Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を入れ替え"
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加済み"
+          }
+        }
+      }
+    },
+    "Already in this workout. Opens it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加済みです。選ぶとこの種目に移ります。"
+          }
+        }
+      }
+    },
+    "Enter the weight and reps to record this set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量と回数を入れると記録できます。"
+          }
+        }
+      }
+    },
+    "Next Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の種目を追加"
+          }
+        }
+      }
+    },
+    "%@ has no sets yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ にはまだセットがありません。"
+          }
+        }
+      }
+    },
+    "Today's Summary": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のまとめ"
+          }
+        }
+      }
+    },
+    "Workout saved": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存しました"
+          }
+        }
+      }
+    },
+    "Total Volume": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量"
+          }
+        }
+      }
+    },
+    "Exercise Count": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目数"
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間"
+          }
+        }
+      }
+    },
+    "Personal Records": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト"
+          }
+        }
+      }
+    },
+    "When you beat a previous best, it shows up here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回までの記録を超えると、ここに出ます。"
+          }
+        }
+      }
+    },
+    "Full Body A": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身 A"
+          }
+        }
+      }
+    },
+    "Full Body B": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身 B"
+          }
+        }
+      }
+    },
+    "2–3 days a week. Best for beginners.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週2〜3回。はじめての人におすすめ"
+          }
+        }
+      }
+    },
+    "2–4 days a week. For beginners and up.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週2〜4回。初心者から"
+          }
+        }
+      }
+    },
+    "3–6 days a week. For intermediate lifters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週3〜6回。中級者向け"
+          }
+        }
+      }
+    },
+    "4 days a week. For experienced lifters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週4回。上級者向け"
+          }
+        }
+      }
+    },
+    "Target Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定なし"
+          }
+        }
+      }
+    },
+    "%lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 回"
+          }
+        }
+      }
+    },
+    "Liftra suggests a heavier weight once you hit the target reps on every set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全セットで目標回数に届くと、次回は重量を上げるよう提案します。"
+          }
+        }
+      }
+    },
+    "Exercise default (%@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目の既定（%@）"
+          }
+        }
+      }
+    },
+    "Used by the rest timer after each set of this exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目のセットを記録した後の休憩タイマーに使います。"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ +%lld more": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@ ほか%3$lld種目"
+          }
+        }
+      }
+    },
+    "Start Another Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のメニューで開始"
+          }
+        }
+      }
+    },
+    "Start without a menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューなしで開始"
+          }
+        }
+      }
+    },
+    "Others": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの始め方"
+          }
+        }
+      }
+    },
+    "1RM is the most you could lift for one rep, estimated from your weight and reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM（推定）は、1回だけ挙げられる最大の重さを、重量と回数から見積もった値です。"
+          }
+        }
+      }
+    },
+    "Major: the muscles this exercise mainly trains. Moderate and Minor: muscles that assist.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多め＝この種目で主に鍛える筋肉（主働筋）。普通・少なめ＝動きを助ける筋肉（補助筋）。"
           }
         }
       }
