@@ -101,19 +101,26 @@ struct GetPreviousRecordUseCase: Sendable {
     }
 }
 
-/// 分析で最後に見ていた種目を覚えておく（Issue #79）。開くたびに補助種目へ戻されないように。
-struct AnalyticsExercisePreferenceUseCase: Sendable {
+/// 分析の設定（Issue #84）。ピン留めした種目と、部位のバランスに使うホームと同じ目安。
+struct AnalyticsPreferencesUseCase: Sendable {
     private let goals: any TrainingGoalRepository
 
     init(goals: any TrainingGoalRepository) {
         self.goals = goals
     }
 
-    func lastViewed() async -> UUID? {
-        await goals.analyticsExerciseID()
+    func pinnedExerciseIDs() async -> [UUID] {
+        await goals.pinnedExerciseIDs()
     }
 
-    func save(_ exerciseID: UUID) async {
-        await goals.saveAnalyticsExerciseID(exerciseID)
+    /// ピン留めを切り替え、切り替えた後の並びを返す。
+    func togglePin(_ exerciseID: UUID) async -> [UUID] {
+        let pinned = KeyExercises.togglingPin(exerciseID, in: await goals.pinnedExerciseIDs())
+        await goals.savePinnedExerciseIDs(pinned)
+        return pinned
+    }
+
+    func weeklySetTarget() async -> Int {
+        MuscleMapTarget.clamped(await goals.weeklySetTarget() ?? MuscleVolumeLevel.defaultWeeklyTargetSets)
     }
 }
