@@ -34,8 +34,10 @@ struct ExerciseAnalyticsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     Task {
+                        let wasPinned = viewModel.isPinned
                         await viewModel.togglePin()
                         onPinChanged()
+                        guard viewModel.isPinned != wasPinned else { return }
                         AccessibilityNotification.Announcement(viewModel.isPinned ? String(localized: "Pinned to Overview") : String(localized: "Unpinned from Overview")).post()
                     }
                 } label: {
