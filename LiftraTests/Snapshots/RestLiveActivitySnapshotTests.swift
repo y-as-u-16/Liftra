@@ -39,6 +39,12 @@ struct RestLiveActivitySnapshotTests {
         try write(IslandMock(state: state), named: "phase3-05-dynamic-island")
     }
 
+    @Test func AppleWatchのSmartStack() throws {
+        let (_, state) = try restingWorkout()
+        try write(WatchSmartStackMock(state: state, isStale: false), named: "watch-01-smart-stack")
+        try write(WatchSmartStackMock(state: state, isStale: true), named: "watch-02-smart-stack-over")
+    }
+
     private func write(_ view: some View, named name: String) throws {
         let renderer = ImageRenderer(content: view.environment(\.locale, Locale(identifier: "ja")))
         renderer.scale = 3
@@ -112,5 +118,19 @@ private struct IslandMock: View {
         .padding(.vertical, 24)
         .frame(width: deviceWidth)
         .background(Wallpaper())
+    }
+}
+
+// 45mm の Smart Stack のカードはおよそ 184 × 84pt。
+private struct WatchSmartStackMock: View {
+    let state: RestActivityAttributes.ContentState
+    let isStale: Bool
+
+    var body: some View {
+        RestWatchView(state: state, isStale: isStale)
+            .frame(width: 184, height: 84)
+            .background(Color.black.opacity(0.85), in: .rect(cornerRadius: 20))
+            .padding(16)
+            .background(.black)
     }
 }

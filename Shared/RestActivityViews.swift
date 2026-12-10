@@ -53,6 +53,47 @@ struct RestLockScreenView: View {
     }
 }
 
+/// `ActivityFamily.small`（Apple Watch の Smart Stack など）は狭く、ボタンの挙動も実機で確かめていないため、
+/// 操作は載せず読むことに絞る。
+struct RestWatchView: View {
+    let state: RestActivityAttributes.ContentState
+    let isStale: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: "timer")
+                    .foregroundStyle(RestActivityStyle.lime)
+                    .accessibilityHidden(true)
+                Text(state.progressText)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .font(.caption2.weight(.semibold))
+            if isStale {
+                Text("Rest's over")
+                    .font(.headline)
+                    .foregroundStyle(RestActivityStyle.lime)
+            } else {
+                RestCountdownText(state: state)
+                    .font(.system(.title2, design: .rounded, weight: .bold).monospacedDigit())
+                    .foregroundStyle(RestActivityStyle.lime)
+            }
+            Text(state.nextSetText)
+                .font(.caption2)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .privacySensitive()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(8)
+        .accessibilityElement(children: .combine)
+        .dynamicTypeSize(...RestActivityStyle.maxTypeSize)
+        .environment(\.colorScheme, .dark)
+    }
+}
+
 struct RestIslandLeading: View {
     var body: some View {
         Label("Rest", systemImage: "timer")

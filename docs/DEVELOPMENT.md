@@ -215,3 +215,15 @@ xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 - **セットの完了で自動的に休憩が始まる。** 画面と Siri のどちらで完了しても Domain の同じ関数を通るので、開始の決まりは1か所にある
 - **通知と Live Activity は、保存の後に「実施中トレーニングの最新の値」から合わせる。** 保存口（`updateActive`）を包むデコレーター `NotifyingWorkoutRepository` が、保存した値を `ActiveWorkoutEffects`（actor）に渡し、通知・Live Activity・画面への知らせを1件ずつ処理する。Siri・画面・Live Activity のボタンのどこから変えても、通知と表示が食い違わない
 - **通知の許可は、記録画面を開いたときに求める。** Siri からバックグラウンドで動いているときは許可ダイアログを出せないため
+
+## Apple Watch 対応（#90〜#96）
+
+設計は [watch.md](watch.md)。
+
+### 実機で確かめること（#91）
+
+シミュレーターでは Smart Stack に Live Activity を出せないため、ペアリングした実機（iOS 18 / watchOS 11 以降）で見る。見た目だけは `RestLiveActivitySnapshotTests` で PNG に書き出せる（`watch-01-smart-stack` など）。
+
+- 休憩が始まると、Watch の Smart Stack に残り時間・セット数・次のセットが出る
+- 休憩が終わると「休憩終了」に変わる
+- iPhone のロック画面と Dynamic Island の表示が変わっていない
