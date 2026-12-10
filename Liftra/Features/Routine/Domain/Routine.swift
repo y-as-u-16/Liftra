@@ -4,6 +4,7 @@ import Foundation
 struct Routine: Identifiable, Equatable, Sendable {
     static let maxNameLength = 30
     static let setCountRange: ClosedRange<Int> = 1...20
+    static let targetRepsRange: ClosedRange<Int> = 1...50
 
     let id: UUID
     var name: String
@@ -19,6 +20,12 @@ struct Routine: Identifiable, Equatable, Sendable {
         guard routine.name.count <= Self.maxNameLength else { throw RoutineError.nameTooLong }
         guard exercises.allSatisfy({ Self.setCountRange.contains($0.setCount) }) else {
             throw RoutineError.invalidSetCount
+        }
+        guard exercises.allSatisfy({ $0.targetReps.map(Self.targetRepsRange.contains) ?? true }) else {
+            throw RoutineError.invalidTargetReps
+        }
+        guard exercises.allSatisfy({ $0.restSeconds.map(RestTimer.allowedSeconds.contains) ?? true }) else {
+            throw RoutineError.invalidRestSeconds
         }
         routine.exercises = exercises.enumerated().map { index, exercise in
             var renumbered = exercise
@@ -43,6 +50,8 @@ enum RoutineError: Error, Equatable, Sendable {
     case emptyName
     case nameTooLong
     case invalidSetCount
+    case invalidTargetReps
+    case invalidRestSeconds
     case routineNotFound
 }
 

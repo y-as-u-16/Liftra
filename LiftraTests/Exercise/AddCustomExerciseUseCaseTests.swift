@@ -14,6 +14,18 @@ struct AddCustomExerciseUseCaseTests {
         #expect(await repository.exercises.count == 2)
     }
 
+    @Test func 器具を選んで作れる_選ばなければその他になる() async throws {
+        let repository = InMemoryExerciseRepository(exercises: [])
+        let useCase = AddCustomExerciseUseCase(repository: repository, languageCode: "ja")
+
+        let dumbbell = try await useCase.execute(name: "ダンベルフライ", equipment: .dumbbell).exercise
+        let unspecified = try await useCase.execute(name: "謎の種目").exercise
+
+        #expect(dumbbell.equipment == .dumbbell)
+        #expect(unspecified.equipment == .other)
+        #expect(await repository.exercises.first { $0.id == dumbbell.id }?.equipment == .dumbbell)
+    }
+
     @Test func 非表示の同名の種目があれば新しく作らずにそれを戻して返す() async throws {
         let repository = InMemoryExerciseRepository(exercises: [.benchPress])
         _ = await repository.setArchived(true, id: Exercise.benchPress.id)

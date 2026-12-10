@@ -139,7 +139,10 @@ struct SplitView: View {
         Menu {
             Section("Replace with a template") {
                 ForEach(SplitTemplate.all) { template in
-                    Button(template.name) { pendingTemplate = template }
+                    Button { pendingTemplate = template } label: {
+                        Text(template.name)
+                        Text(template.recommendation)
+                    }
                 }
             }
         } label: {
@@ -155,6 +158,9 @@ struct SplitView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(template.name).foregroundStyle(Color.primary)
+                        Text(template.recommendation)
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Color.primary)
                         Text(template.days.map { String(localized: $0.name) }.joined(separator: " → "))
                             .font(.footnote)
                             .foregroundStyle(Color.liftraSecondaryText)

@@ -59,8 +59,8 @@ struct ExerciseLibraryView: View {
         }
         .searchable(text: $viewModel.searchText, prompt: Text("Search exercises"))
         .sheet(isPresented: $isCreating) {
-            NewExerciseForm(initialName: viewModel.searchText) { name, targets in
-                await viewModel.create(name: name, targets: targets)
+            NewExerciseForm(initialName: viewModel.searchText) { name, equipment, targets in
+                await viewModel.create(name: name, equipment: equipment, targets: targets)
             }
         }
         .sheet(item: $detail) { exercise in
@@ -107,9 +107,7 @@ private struct ExerciseLibraryRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                Text("\(Text(exercise.primaryMuscle?.displayName ?? exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
-                    .font(.footnote)
-                    .foregroundStyle(Color.liftraSecondaryText)
+                ExerciseCaption(exercise: exercise)
             }
             Spacer()
             if exercise.isCustom {
@@ -155,6 +153,12 @@ struct ExerciseDetailView: View {
                     ExerciseMuscleFigure(targets: targets)
                         .frame(maxHeight: 280)
                     ExerciseMuscleLegend(targets: targets)
+                    if !targets.isEmpty {
+                        Text(TermExplanations.muscleEmphasis)
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if onSaveMuscles != nil {
                         Button("Edit Muscles", systemImage: "slider.horizontal.3") { isEditingMuscles = true }
                             .frame(minHeight: Layout.minTapTarget)
@@ -256,11 +260,12 @@ struct ExerciseDetailView: View {
     }
 }
 
-/// 名前と鍛える筋肉だけを聞く。筋肉を選べば効き具合に応じて筋肉マップに数えられる。
+/// 名前・器具・鍛える筋肉を聞く。筋肉を選べば効き具合に応じて筋肉マップに数えられる。
 struct NewExerciseForm: View {
     /// 失敗の理由を返す。nil なら保存できたので閉じる。
-    let onSave: (String, [MuscleTarget]) async -> LocalizedStringResource?
+    let onSave: (String, Equipment, [MuscleTarget]) async -> LocalizedStringResource?
     @State private var name: String
+    @State private var equipment: Equipment = .other
     @State private var targets: [MuscleTarget] = []
     @State private var isSaving = false
     @State private var errorMessage: LocalizedStringResource?
@@ -268,7 +273,7 @@ struct NewExerciseForm: View {
 
     init(
         initialName: String = "",
-        onSave: @escaping (String, [MuscleTarget]) async -> LocalizedStringResource?
+        onSave: @escaping (String, Equipment, [MuscleTarget]) async -> LocalizedStringResource?
     ) {
         self.onSave = onSave
         _name = State(initialValue: initialName)
@@ -285,6 +290,13 @@ struct NewExerciseForm: View {
                     TextField("e.g. Cable Fly", text: $name)
                         .submitLabel(.done)
                 }
+                Section {
+                    Picker("Equipment", selection: $equipment) {
+                        ForEach(Equipment.allCases, id: \.self) { item in
+                            Text(item.displayName).tag(item)
+                        }
+                    }
+                }
                 MuscleTargetSections(targets: $targets)
             }
             .navigationTitle("New Exercise")
@@ -297,7 +309,7 @@ struct NewExerciseForm: View {
                     Button("Save") {
                         Task {
                             isSaving = true
-                            errorMessage = await onSave(trimmedName, targets)
+                            errorMessage = await onSave(trimmedName, equipment, targets)
                             isSaving = false
                             if errorMessage == nil { dismiss() }
                         }

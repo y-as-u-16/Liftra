@@ -20,6 +20,15 @@ struct ActiveWorkoutInputTests {
         try #require(viewModel.workout?.nextSet?.set)
     }
 
+    /// 画面のボタンと同じく、押した順に MainActor へ積んで続けて走らせる。
+    /// async let は子タスクが別の実行場所を経て戻るため順番が入れ替わり、CI でときどき落ちた。
+    private func pressInOrder(_ actions: (@MainActor () async -> Void)...) async {
+        let tasks = actions.map { action in Task { @MainActor in await action() } }
+        for task in tasks {
+            await task.value
+        }
+    }
+
     @Test func 次に記録するセットの行を指す() async throws {
         let (viewModel, _) = try makeSUT()
         await viewModel.load()
@@ -144,9 +153,10 @@ struct ActiveWorkoutInputTests {
         await viewModel.addExercise(.squat)
         await viewModel.setNextReps("5")
 
-        async let weight: Void = viewModel.setNextWeight("120")
-        async let record: Void = viewModel.recordNext()
-        _ = await (weight, record)
+        await pressInOrder(
+            { await viewModel.setNextWeight("120") },
+            { await viewModel.recordNext() }
+        )
 
         let set = try #require(viewModel.exercises.first?.sets.first)
         #expect(set.weightKg == 120)
@@ -159,9 +169,10 @@ struct ActiveWorkoutInputTests {
         await viewModel.addExercise(.squat)
         let exercise = try #require(viewModel.exercises.first)
 
-        async let adding: Void = viewModel.addSet(to: exercise)
-        async let weight: Void = viewModel.setNextWeight("80")
-        _ = await (adding, weight)
+        await pressInOrder(
+            { await viewModel.addSet(to: exercise) },
+            { await viewModel.setNextWeight("80") }
+        )
 
         #expect(viewModel.exercises.first?.sets.count == 2)
         #expect(try nextSet(viewModel).weightKg == 80)
@@ -174,9 +185,10 @@ struct ActiveWorkoutInputTests {
         await viewModel.addSet(to: try #require(viewModel.exercises.first))
         let sets = try #require(viewModel.exercises.first?.sets)
 
-        async let completing: Void = viewModel.complete(sets[0], weightText: "100", repsText: "5")
-        async let weight: Void = viewModel.setNextWeight("80")
-        _ = await (completing, weight)
+        await pressInOrder(
+            { await viewModel.complete(sets[0], weightText: "100", repsText: "5") },
+            { await viewModel.setNextWeight("80") }
+        )
 
         let saved = try #require(viewModel.exercises.first?.sets)
         #expect(saved[0].weightKg == 100)

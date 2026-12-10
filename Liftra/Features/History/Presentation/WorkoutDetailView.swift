@@ -16,6 +16,12 @@ struct WorkoutDetailView: View {
                     ForEach(workout.exercises.filter { !$0.completedSets.isEmpty }) { exercise in
                         exerciseCard(exercise)
                     }
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(TermExplanations.oneRepMax)
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.xl)
@@ -150,13 +156,8 @@ private struct SetDetailRow: View {
         return "1RM \(WorkoutFormat.estimate(estimate))"
     }
 
-    /// 一番伝わりやすい1つだけを出す。重量 > 推定1RM > 回数の順。
     private var badgeTitle: LocalizedStringResource? {
-        if marks.contains(.maxWeight) { return "PR Weight" }
-        if marks.contains(.estimatedOneRepMax) { return "PR 1RM" }
-        if marks.contains(.repsAtWeight) { return "PR Reps" }
-        if marks.contains(.setVolume) { return "PR Volume" }
-        return nil
+        marks.badgeTitle
     }
 }
 

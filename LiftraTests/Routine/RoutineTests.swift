@@ -117,6 +117,28 @@ struct RoutineTests {
         #expect(throws: RoutineError.invalidSetCount) { try Routine.fixture(exercises: [(.benchPress, 21)]).validated() }
     }
 
+    @Test func 目標回数と休憩時間は空か範囲内のときだけ保存する() throws {
+        var routine = Routine.fixture()
+        routine.exercises[0].targetReps = nil
+        routine.exercises[0].restSeconds = nil
+        #expect(throws: Never.self) { try routine.validated() }
+
+        routine.exercises[0].targetReps = 12
+        routine.exercises[0].restSeconds = 90
+        let validated = try routine.validated()
+        #expect(validated.exercises[0].targetReps == 12)
+        #expect(validated.exercises[0].restSeconds == 90)
+
+        routine.exercises[0].targetReps = Routine.targetRepsRange.upperBound + 1
+        #expect(throws: RoutineError.invalidTargetReps) { try routine.validated() }
+        routine.exercises[0].targetReps = 0
+        #expect(throws: RoutineError.invalidTargetReps) { try routine.validated() }
+
+        routine.exercises[0].targetReps = 10
+        routine.exercises[0].restSeconds = 0
+        #expect(throws: RoutineError.invalidRestSeconds) { try routine.validated() }
+    }
+
     @Test func ホームの次の日はルーティン無しや削除済みの日を飛ばして決める() async throws {
         let routines = InMemoryRoutineRepository(routines: [chest, back, legs])
         var withChest = Workout.fixture(startedAt: FixedClock.date, finished: true)
@@ -175,6 +197,11 @@ struct RoutineTests {
         #expect(applied.count == 3)
         #expect(await repository.all().map(\.sortOrder) == [0, 1, 2])
         #expect(await repository.find(id: chest.id) == nil)
+    }
+
+    @Test func 初心者向けの全身のひな形を最初に出す() {
+        #expect(SplitTemplate.all.first?.id == SplitTemplate.fullBody.id)
+        #expect(SplitTemplate.fullBody.days.count == 2)
     }
 
     @Test(arguments: SplitTemplate.all.map(\.id))

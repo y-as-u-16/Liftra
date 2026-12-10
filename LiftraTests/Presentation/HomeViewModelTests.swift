@@ -17,6 +17,18 @@ struct HomeViewModelTests {
         )
     }
 
+    @Test func メニューが無ければほかの始め方を出さずメニューがあれば出す() async throws {
+        let dependencies = try makeDependencies()
+        let viewModel = HomeViewModel(dependencies: dependencies)
+        await viewModel.load()
+        #expect(!viewModel.hasOtherWaysToStart)
+
+        _ = try await dependencies.saveRoutine.execute(.fixture(exercises: [(.benchPress, 3)]))
+        await viewModel.load()
+
+        #expect(viewModel.hasOtherWaysToStart)
+    }
+
     @Test func 読み込むと今週の集計と実施中と最近の結果がそろう() async throws {
         let dependencies = try makeDependencies()
         _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
