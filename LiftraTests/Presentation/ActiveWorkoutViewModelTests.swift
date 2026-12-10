@@ -146,16 +146,18 @@ struct ActiveWorkoutViewModelTests {
         #expect(viewModel.searchResults.map(\.id) == [Exercise.benchPress.id])
     }
 
-    @Test func 検索語から種目を作ってそのまま追加しSiriの語彙を更新する() async throws {
+    @Test func 追加シートで種目を作ってそのまま追加しSiriの語彙を更新する() async throws {
         let counter = CallCounter()
         let (viewModel, _) = try makeSUT(counter: counter)
         await viewModel.load()
         viewModel.searchText = "ケーブルフライ"
         #expect(viewModel.canCreateFromSearch)
 
-        await viewModel.createAndAddExercise()
+        let failure = await viewModel.createAndChoose(name: "ケーブルフライ", equipment: .cable, targets: [])
 
+        #expect(failure == nil)
         #expect(viewModel.exercises.first?.exerciseName == "ケーブルフライ")
+        #expect(viewModel.catalog.first { $0.displayName(languageCode: "ja") == "ケーブルフライ" }?.equipment == .cable)
         #expect(viewModel.catalog.count == 3)
         #expect(viewModel.searchText.isEmpty)
         #expect(counter.count == 1)
@@ -174,7 +176,7 @@ struct ActiveWorkoutViewModelTests {
         #expect(try firstSet(viewModel).source == .siri)
     }
 
-    @Test func 終了すると完了として保存し画面を閉じる合図を出す() async throws {
+    @Test func 終了すると完了として保存しまとめを出してから閉じる合図を出す() async throws {
         let (viewModel, dependencies) = try makeSUT()
         await viewModel.load()
         await viewModel.addExercise(.benchPress)
@@ -182,9 +184,38 @@ struct ActiveWorkoutViewModelTests {
 
         await viewModel.finish()
 
-        #expect(viewModel.isFinished)
         #expect(viewModel.workout?.status == .completed)
         #expect(try await dependencies.getActiveWorkout.execute() == nil)
+        #expect(viewModel.summary?.setCount == 1)
+        #expect(viewModel.summary?.totalVolumeKg == 300)
+        #expect(!viewModel.isFinished)
+
+        viewModel.closeSummary()
+
+        #expect(viewModel.isFinished)
+    }
+
+    @Test func 前回を超えた種目がまとめに自己ベストとして出る() async throws {
+        let (viewModel, dependencies) = try makeSUT()
+        try await recordPreviousWorkout(dependencies)
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+        await viewModel.complete(try firstSet(viewModel), weightText: "80", repsText: "4")
+
+        await viewModel.finish()
+
+        #expect(viewModel.summary?.records.map(\.exerciseID) == [Exercise.benchPress.id])
+    }
+
+    @Test func 何も記録せずに終えるとまとめを出さずに閉じる() async throws {
+        let (viewModel, _) = try makeSUT()
+        await viewModel.load()
+        await viewModel.addExercise(.benchPress)
+
+        await viewModel.finish()
+
+        #expect(viewModel.summary == nil)
+        #expect(viewModel.isFinished)
     }
 }
 

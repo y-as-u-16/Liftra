@@ -43,6 +43,13 @@ extension Exercise {
         muscleGroup: .quadriceps,
         defaultRestSeconds: 240
     )
+
+    static let deadlift = Exercise.fixture(
+        masterKey: "barbell_deadlift",
+        ja: "デッドリフト",
+        en: "Barbell Deadlift",
+        muscleGroup: .back
+    )
 }
 
 extension SetInput {

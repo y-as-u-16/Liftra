@@ -1,72 +1,32 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Weight": {
+    "%@  %@": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "重量"
+            "value": "%1$@  %2$@"
           }
         }
       }
     },
-    "Its planned sets will be removed too.": {
+    "%@  %@ / %lld sets a week": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予定のセットも消えます。"
+            "value": "%1$@  %2$@ / 週%3$lldセット"
           }
         }
       }
     },
-    "Complete set %@, next set": {
+    "%@ has no sets yet.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セット %@ を完了、次に記録するセット"
-          }
-        }
-      }
-    },
-    "Enter a value": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "数値を入力"
-          }
-        }
-      }
-    },
-    "Want a rest timer after each set?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットの後に休憩タイマーを使いますか？"
-          }
-        }
-      }
-    },
-    "Turn On": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オンにする"
-          }
-        }
-      }
-    },
-    "Not now": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今はしない"
+            "value": "%@ にはまだセットがありません。"
           }
         }
       }
@@ -81,8 +41,381 @@
         }
       }
     },
+    "%@ reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@回"
+          }
+        }
+      }
+    },
+    "%@ sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@セット"
+          }
+        }
+      }
+    },
+    "%@ sets a week, %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$@セット、%2$@"
+          }
+        }
+      }
+    },
+    "%@ sets per week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%@セット"
+          }
+        }
+      }
+    },
+    "%@ vs previous": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前の期間より %@"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "shouldTranslate": false
+    },
+    "%@ · %lld exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$lld 種目"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ +%lld more": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@ ほか%3$lld種目"
+          }
+        }
+      }
+    },
+    "%@, measured %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@に測定"
+          }
+        }
+      }
+    },
+    "%@: %lld sets in %@. %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%3$@で%2$lld セット完了。%4$@"
+          }
+        }
+      }
+    },
+    "%@: %lld sets in %@. Rest: %@ left. %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%3$@で%2$lld セット完了。休憩は残り%4$@です。%5$@"
+          }
+        }
+      }
+    },
     "%lld / %lld": {
       "shouldTranslate": false
+    },
+    "%lld chosen": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld件"
+          }
+        }
+      }
+    },
+    "%lld days since your last personal record": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の自己ベスト更新から%lld日"
+          }
+        }
+      }
+    },
+    "%lld left": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと %lld 字"
+          }
+        }
+      }
+    },
+    "%lld of %lld muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld部位中%1$lld部位が目安を達成"
+          }
+        }
+      }
+    },
+    "%lld per week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lld回"
+          }
+        }
+      }
+    },
+    "%lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 回"
+          }
+        }
+      }
+    },
+    "%lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セット"
+          }
+        }
+      }
+    },
+    "%lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lldセット"
+          }
+        }
+      }
+    },
+    "%lld sets done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セット完了"
+          }
+        }
+      }
+    },
+    "%lld sets logged. Sets you didn't complete won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld セットを記録しました。完了していないセットは保存されません。"
+          }
+        }
+      }
+    },
+    "%lld sets/wk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%lldセット"
+          }
+        }
+      }
+    },
+    "%lld workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld回"
+          }
+        }
+      }
+    },
+    "%lld workouts so far this week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週はここまで%lld回"
+          }
+        }
+      }
+    },
+    "+30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒延長"
+          }
+        }
+      }
+    },
+    "+30s": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+30秒"
+          }
+        }
+      }
+    },
+    "1M": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1か月"
+          }
+        }
+      }
+    },
+    "1RM is the most you could lift for one rep, estimated from your weight and reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1RM（推定）は、1回だけ挙げられる最大の重さを、重量と回数から見積もった値です。"
+          }
+        }
+      }
+    },
+    "1W": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週"
+          }
+        }
+      }
+    },
+    "1Y": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1年"
+          }
+        }
+      }
+    },
+    "2–3 days a week. Best for beginners.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週2〜3回。初心者におすすめ"
+          }
+        }
+      }
+    },
+    "2–4 days a week. For beginners and up.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週2〜4回。初心者から中級者向け"
+          }
+        }
+      }
+    },
+    "3M": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3か月"
+          }
+        }
+      }
+    },
+    "3–6 days a week. For intermediate lifters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週3〜6回。中級者向け"
+          }
+        }
+      }
+    },
+    "4 days a week. For experienced lifters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週4回。上級者向け"
+          }
+        }
+      }
+    },
+    "4-Day Split": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4分割"
+          }
+        }
+      }
+    },
+    "6M": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6か月"
+          }
+        }
+      }
     },
     "A workout is already in progress.": {
       "localizations": {
@@ -90,6 +423,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "すでにトレーニング中です。"
+          }
+        }
+      }
+    },
+    "Abs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹直筋"
+          }
+        }
+      }
+    },
+    "Add 30 seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30秒延長"
           }
         }
       }
@@ -104,12 +457,202 @@
         }
       }
     },
+    "Add Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットを追加"
+          }
+        }
+      }
+    },
+    "Add to Rotation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回す順番に追加"
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加済み"
+          }
+        }
+      }
+    },
+    "Adds time to the rest timer.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩時間を延ばします。"
+          }
+        }
+      }
+    },
+    "Adductors": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内転筋"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて"
+          }
+        }
+      }
+    },
+    "All Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての種目"
+          }
+        }
+      }
+    },
+    "All Time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通算"
+          }
+        }
+      }
+    },
+    "All planned sets are done.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定のセットがすべて終わりました。"
+          }
+        }
+      }
+    },
+    "All time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全期間"
+          }
+        }
+      }
+    },
+    "Already in this workout, so it can’t be the replacement.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングにすでにあるため、入れ替え先に選べません"
+          }
+        }
+      }
+    },
+    "Already in this workout. Opens it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加済みです。選ぶとこの種目に移ります。"
+          }
+        }
+      }
+    },
+    "Also used next time for this exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次にこの種目をやるときも、この時間になります。"
+          }
+        }
+      }
+    },
+    "An estimate of the most you could lift once, calculated from sets of 12 reps or fewer.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1回だけなら挙げられる最大の重さの目安です。12回以下のセットから計算します。"
+          }
+        }
+      }
+    },
     "Analytics": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "分析"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表示モード"
+          }
+        }
+      }
+    },
+    "Apple Health": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケア"
+          }
+        }
+      }
+    },
+    "Arms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腕"
+          }
+        }
+      }
+    },
+    "Asks for access to the Health app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアへのアクセスの許可を求めます"
+          }
+        }
+      }
+    },
+    "Average reps per set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1セットあたりの平均回数"
           }
         }
       }
@@ -124,6 +667,26 @@
         }
       }
     },
+    "Back Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背中の日"
+          }
+        }
+      }
+    },
+    "Back View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背面"
+          }
+        }
+      }
+    },
     "Barbell": {
       "localizations": {
         "ja": {
@@ -134,12 +697,62 @@
         }
       }
     },
+    "Beat a past best and it will show up here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去の記録を超えると、ここに表示されます。"
+          }
+        }
+      }
+    },
     "Biceps": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "上腕二頭筋"
+          }
+        }
+      }
+    },
+    "Body": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体"
+          }
+        }
+      }
+    },
+    "Body Fat": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体脂肪率"
+          }
+        }
+      }
+    },
+    "Body Weight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体重"
+          }
+        }
+      }
+    },
+    "Body chart": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身図"
           }
         }
       }
@@ -194,12 +807,102 @@
         }
       }
     },
+    "Change in this period: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の増減：%@"
+          }
+        }
+      }
+    },
+    "Changed the remaining sets to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りのセットを %@ kg にしました"
+          }
+        }
+      }
+    },
+    "Changes how many sets per muscle each week count as on target.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1部位あたり週何セットで目安達成とするかを変えます。"
+          }
+        }
+      }
+    },
+    "Changes how many workouts you aim for each week.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1週間に何回トレーニングするかの目標を変えます。"
+          }
+        }
+      }
+    },
     "Chest": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "胸"
+          }
+        }
+      }
+    },
+    "Chest Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸の日"
+          }
+        }
+      }
+    },
+    "Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリの「アプリ」→「Liftra」→「言語」で選びます。選ぶと Liftra がその言語で起動し直します。"
+          }
+        }
+      }
+    },
+    "Choose another exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の種目を選ぶ"
+          }
+        }
+      }
+    },
+    "Choose from a List": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一覧から選ぶ"
+          }
+        }
+      }
+    },
+    "Choose the set type or delete the set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットの種類を選ぶか、セットを削除します。"
           }
         }
       }
@@ -214,12 +917,52 @@
         }
       }
     },
+    "Collapsed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りたたみ中"
+          }
+        }
+      }
+    },
     "Coming in a later phase.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "今後のアップデートで追加します。"
+          }
+        }
+      }
+    },
+    "Complete set %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@ を完了"
+          }
+        }
+      }
+    },
+    "Complete set %@, next set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@ を完了、次に記録するセット"
+          }
+        }
+      }
+    },
+    "Connect to Apple Health": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアと連携"
           }
         }
       }
@@ -234,12 +977,52 @@
         }
       }
     },
+    "Couldn't connect to Apple Health. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアに接続できませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn't find that day in your split.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法にその日が見つかりませんでした。"
+          }
+        }
+      }
+    },
     "Couldn't find that exercise.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "その種目が見つかりませんでした。"
+          }
+        }
+      }
+    },
+    "Couldn't find that set. It may have been changed elsewhere.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのセットが見つかりませんでした。別の画面で変更された可能性があります。"
+          }
+        }
+      }
+    },
+    "Couldn't find that workout. It may have been deleted.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングが見つかりません。削除された可能性があります。"
           }
         }
       }
@@ -254,12 +1037,202 @@
         }
       }
     },
+    "Couldn't turn on. Liftra isn't allowed to save workouts.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにできませんでした。トレーニングの保存が許可されていません。"
+          }
+        }
+      }
+    },
+    "Create New Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい種目を作る"
+          }
+        }
+      }
+    },
     "Create “%@”": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "「%@」を作成"
+          }
+        }
+      }
+    },
+    "Current exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の種目"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自作"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダーク"
+          }
+        }
+      }
+    },
+    "Day %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld日目"
+          }
+        }
+      }
+    },
+    "Day names can be up to 30 characters.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日の名前は30文字までです。"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        }
+      }
+    },
+    "Delete Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を削除"
+          }
+        }
+      }
+    },
+    "Delete Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットを削除"
+          }
+        }
+      }
+    },
+    "Delete Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを削除"
+          }
+        }
+      }
+    },
+    "Delete this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を削除しますか？"
+          }
+        }
+      }
+    },
+    "Delete this workout?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングを削除しますか？"
+          }
+        }
+      }
+    },
+    "Discard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破棄"
+          }
+        }
+      }
+    },
+    "Discard Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録せずに破棄"
+          }
+        }
+      }
+    },
+    "Discard this workout?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングを破棄しますか？"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        }
+      }
+    },
+    "Drop Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロップセット"
+          }
+        }
+      }
+    },
+    "Drop set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドロップセット"
           }
         }
       }
@@ -274,12 +1247,92 @@
         }
       }
     },
+    "Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1セットを効く部位すべてに数えます（多め=1・普通=0.6・少なめ=0.3）。そのため合計は総セット数より多くなります。"
+          }
+        }
+      }
+    },
+    "Each tap switches Major → Moderate → Minor → Not Used.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップするたびに 多め → 普通 → 少なめ → 使わない の順に切り替わります。"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "編集"
+          }
+        }
+      }
+    },
+    "Edit Muscles": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位を編集"
+          }
+        }
+      }
+    },
+    "Edits the exercises in this menu.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューの種目を編集します。"
+          }
+        }
+      }
+    },
     "Ended the workout. It had no sets, so it won't be saved to your history.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "セットが無かったため、記録せずに終了しました。"
+          }
+        }
+      }
+    },
+    "Ends the rest timer now.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を今すぐ終わらせます。"
+          }
+        }
+      }
+    },
+    "Enter a name for this day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日の名前を入力してください。"
+          }
+        }
+      }
+    },
+    "Enter a value": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数値を入力"
           }
         }
       }
@@ -304,6 +1357,56 @@
         }
       }
     },
+    "Enter the weight and reps first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に重量と回数を入れてください。"
+          }
+        }
+      }
+    },
+    "Enter the weight and reps to record this set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量と回数を入れると記録できます。"
+          }
+        }
+      }
+    },
+    "Equipment": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "器具"
+          }
+        }
+      }
+    },
+    "Est. 1RM": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定1RM"
+          }
+        }
+      }
+    },
+    "Estimated 1RM %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定1RM %@"
+          }
+        }
+      }
+    },
     "Exercise": {
       "localizations": {
         "ja": {
@@ -314,12 +1417,72 @@
         }
       }
     },
+    "Exercise Count": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目数"
+          }
+        }
+      }
+    },
+    "Exercise default (%@)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目の標準（%@）"
+          }
+        }
+      }
+    },
     "Exercise names can be up to 40 characters.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "種目名は40文字までです。"
+          }
+        }
+      }
+    },
+    "Exercise options": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目のメニュー"
+          }
+        }
+      }
+    },
+    "Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目"
+          }
+        }
+      }
+    },
+    "Expanded": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展開中"
+          }
+        }
+      }
+    },
+    "Extend Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を延長"
           }
         }
       }
@@ -340,6 +1503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングを終了"
+          }
+        }
+      }
+    },
+    "Finish a workout and your progress will show up here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを終えると、ここに成長が表示されます。"
           }
         }
       }
@@ -374,12 +1547,72 @@
         }
       }
     },
+    "Forearms": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前腕"
+          }
+        }
+      }
+    },
+    "Front Delts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角筋前部"
+          }
+        }
+      }
+    },
+    "Front View": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前面"
+          }
+        }
+      }
+    },
     "Full Body": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "全身"
+          }
+        }
+      }
+    },
+    "Full Body A": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身 A"
+          }
+        }
+      }
+    },
+    "Full Body B": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身 B"
+          }
+        }
+      }
+    },
+    "Getting there": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと少し"
           }
         }
       }
@@ -394,12 +1627,122 @@
         }
       }
     },
+    "Goal %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標 %lld回"
+          }
+        }
+      }
+    },
+    "Goal %lld · reached %lld of %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標 週%1$lld回・%3$lld週中%2$lld週達成"
+          }
+        }
+      }
+    },
+    "Goal reached": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標達成"
+          }
+        }
+      }
+    },
+    "Goal: %lld a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標 週%lld回"
+          }
+        }
+      }
+    },
     "Hamstrings": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ハムストリングス"
+          }
+        }
+      }
+    },
+    "Hidden Exercises (%lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示の種目（%lld）"
+          }
+        }
+      }
+    },
+    "Hide": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示"
+          }
+        }
+      }
+    },
+    "Hide Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を非表示"
+          }
+        }
+      }
+    },
+    "Hide Keyboard": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードを閉じる"
+          }
+        }
+      }
+    },
+    "Hide this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を非表示にしますか？"
+          }
+        }
+      }
+    },
+    "Hides the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を閉じます"
+          }
+        }
+      }
+    },
+    "Highest in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間内の最高"
           }
         }
       }
@@ -414,12 +1757,32 @@
         }
       }
     },
+    "Hit your goal of %lld a week in %lld of %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週%1$lld回の目標を%3$lld週中%2$lld週で達成"
+          }
+        }
+      }
+    },
     "Home": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ホーム"
+          }
+        }
+      }
+    },
+    "Home suggests the next menu in this order.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームに、この順番で次のメニューを出します。"
           }
         }
       }
@@ -444,12 +1807,232 @@
         }
       }
     },
+    "Illustration license": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図のライセンス"
+          }
+        }
+      }
+    },
+    "In Progress": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実施中"
+          }
+        }
+      }
+    },
+    "Its planned sets will be removed too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定のセットも消えます。"
+          }
+        }
+      }
+    },
+    "Its sets will also be removed from your history and analytics. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録したセットも履歴と分析から消えます。元に戻せません。"
+          }
+        }
+      }
+    },
     "Kettlebell": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ケトルベル"
+          }
+        }
+      }
+    },
+    "Key Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主要種目"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "言語"
+          }
+        }
+      }
+    },
+    "Last 3 months": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近3か月"
+          }
+        }
+      }
+    },
+    "Last Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のトレーニング"
+          }
+        }
+      }
+    },
+    "Last done: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このメニューの前回：%@"
+          }
+        }
+      }
+    },
+    "Last month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1か月"
+          }
+        }
+      }
+    },
+    "Last time on %@ (%@): %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@の前回（%2$@）：%3$@。"
+          }
+        }
+      }
+    },
+    "Last time: %@ kg × %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回 %1$@kg × %2$lld回"
+          }
+        }
+      }
+    },
+    "Last week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1週間"
+          }
+        }
+      }
+    },
+    "Last workout: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回：%@"
+          }
+        }
+      }
+    },
+    "Last year": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直近1年"
+          }
+        }
+      }
+    },
+    "Latest from Apple Health. Not affected by the period above.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアの最新値です。上の期間には関係しません。"
+          }
+        }
+      }
+    },
+    "Lats": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広背筋"
+          }
+        }
+      }
+    },
+    "Leg Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚の日"
+          }
+        }
+      }
+    },
+    "Legs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚"
+          }
+        }
+      }
+    },
+    "Liftra isn't allowed to save workouts. In the Health app, open your profile, then Apps under Privacy > Liftra, turn on Workouts, and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liftra はヘルスケアへの保存を許可されていません。ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で「ワークアウト」をオンにしてから、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Liftra suggests a heavier weight once you hit the target reps on every set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全セットで目標回数に届くと、次回は重量を上げるよう提案します。"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライト"
           }
         }
       }
@@ -544,12 +2127,42 @@
         }
       }
     },
+    "Low": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少ない"
+          }
+        }
+      }
+    },
+    "Lower Back": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脊柱起立筋"
+          }
+        }
+      }
+    },
     "Lower Body": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "下半身"
+          }
+        }
+      }
+    },
+    "Lower Chest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸下部"
           }
         }
       }
@@ -564,1005 +2177,22 @@
         }
       }
     },
-    "No exercise selected yet. Log a set with an exercise name first.": {
+    "Major": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ種目が決まっていません。先に種目名を付けて記録してください。"
+            "value": "多め"
           }
         }
       }
     },
-    "No workout is in progress.": {
+    "Major: the muscles this exercise mainly trains. Moderate and Minor: muscles that assist.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "実施中のトレーニングがありません。"
-          }
-        }
-      }
-    },
-    "No Workouts Yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだトレーニングがありません"
-          }
-        }
-      }
-    },
-    "OK": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        }
-      }
-    },
-    "Other": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "その他"
-          }
-        }
-      }
-    },
-    "Quads": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "大腿四頭筋"
-          }
-        }
-      }
-    },
-    "Recent Workouts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近のトレーニング"
-          }
-        }
-      }
-    },
-    "Removed %@: %@ kg × %lld reps.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@kg × %3$lld回を取り消しました。"
-          }
-        }
-      }
-    },
-    "Removes the set you logged last.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直前に記録したセットを取り消します。"
-          }
-        }
-      }
-    },
-    "Repeat Last Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回と同じセットを記録"
-          }
-        }
-      }
-    },
-    "Reps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回数"
-          }
-        }
-      }
-    },
-    "Reps must be between 1 and 999.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回数は1〜999回で指定してください。"
-          }
-        }
-      }
-    },
-    "Resume Workout · %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングを再開 · %@"
-          }
-        }
-      }
-    },
-    "Search exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を検索"
-          }
-        }
-      }
-    },
-    "Settings": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定"
-          }
-        }
-      }
-    },
-    "Shoulders": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "肩"
-          }
-        }
-      }
-    },
-    "Something went wrong": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "うまくいきませんでした"
-          }
-        }
-      }
-    },
-    "Something went wrong. Please try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "うまくいきませんでした。もう一度お試しください。"
-          }
-        }
-      }
-    },
-    "Start Workout": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングを開始"
-          }
-        }
-      }
-    },
-    "Started your workout.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングを開始しました。"
-          }
-        }
-      }
-    },
-    "Starts a new workout.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しいトレーニングを開始します。"
-          }
-        }
-      }
-    },
-    "There are no sets to repeat yet.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ繰り返せるセットがありません。"
-          }
-        }
-      }
-    },
-    "There's no set to undo in this workout.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このトレーニングに取り消せるセットがありません。"
-          }
-        }
-      }
-    },
-    "This Week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今週"
-          }
-        }
-      }
-    },
-    "This week: %lld of %lld workouts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今週 %1$lld / %2$lld 回"
-          }
-        }
-      }
-    },
-    "Triceps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上腕三頭筋"
-          }
-        }
-      }
-    },
-    "Undo Last Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直前のセットを取り消す"
-          }
-        }
-      }
-    },
-    "Upper Body": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上半身"
-          }
-        }
-      }
-    },
-    "Weight (kg)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重量（kg）"
-          }
-        }
-      }
-    },
-    "Weight must be between 0 and 1,000 kg.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重量は0〜1,000kgで指定してください。"
-          }
-        }
-      }
-    },
-    "Which exercise?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "どの種目ですか？"
-          }
-        }
-      }
-    },
-    "Workout": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニング"
-          }
-        }
-      }
-    },
-    "Workouts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回"
-          }
-        }
-      }
-    },
-    "Your finished workouts will appear here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "終えたトレーニングがここに表示されます。"
-          }
-        }
-      }
-    },
-    "“%@” is already in your exercises.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」はすでに登録されています。"
-          }
-        }
-      }
-    },
-    "No sets yet.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだセットがありません。"
-          }
-        }
-      }
-    },
-    "Current exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今の種目"
-          }
-        }
-      }
-    },
-    "%@ · %@": {
-      "shouldTranslate": false
-    },
-    "Done": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完了"
-          }
-        }
-      }
-    },
-    "Start from a template": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレートから作る"
-          }
-        }
-      }
-    },
-    "Replace with a template": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレートで置き換える"
-          }
-        }
-      }
-    },
-    "My Split": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "マイ分割法"
-          }
-        }
-      }
-    },
-    "Replace your split?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分割法を置き換えますか？"
-          }
-        }
-      }
-    },
-    "Replace": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "置き換える"
-          }
-        }
-      }
-    },
-    "Your current days will be replaced. Past workouts are kept.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今の日はすべて置き換わります。これまでの記録は残ります。"
-          }
-        }
-      }
-    },
-    "Next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次"
-          }
-        }
-      }
-    },
-    "Name": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "名前"
-          }
-        }
-      }
-    },
-    "e.g. Chest Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "例：胸の日"
-          }
-        }
-      }
-    },
-    "Target Muscles": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "対象部位"
-          }
-        }
-      }
-    },
-    "When you add exercises, Liftra shows ones for these muscles first.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を追加するとき、これらの部位の種目を先に表示します。"
-          }
-        }
-      }
-    },
-    "Exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目"
-          }
-        }
-      }
-    },
-    "Save": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存"
-          }
-        }
-      }
-    },
-    "%lld sets": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セット"
-          }
-        }
-      }
-    },
-    "Show all exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての種目を表示"
-          }
-        }
-      }
-    },
-    "Start %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@を開始"
-          }
-        }
-      }
-    },
-    "Start without a routine": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーティンなしで開始"
-          }
-        }
-      }
-    },
-    "Edit": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "編集"
-          }
-        }
-      }
-    },
-    "Register your own split, like Chest Day → Back Day → Leg Day.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胸の日 → 背中の日 → 脚の日 のように、自分の分割法を登録できます。"
-          }
-        }
-      }
-    },
-    "Starts a workout for this day.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この日のトレーニングを開始します。"
-          }
-        }
-      }
-    },
-    "Upper / Lower": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上半身／下半身"
-          }
-        }
-      }
-    },
-    "Push / Pull / Legs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プッシュ／プル／脚"
-          }
-        }
-      }
-    },
-    "4-Day Split": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "4分割"
-          }
-        }
-      }
-    },
-    "Push": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プッシュ"
-          }
-        }
-      }
-    },
-    "Pull": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プル"
-          }
-        }
-      }
-    },
-    "Legs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "脚"
-          }
-        }
-      }
-    },
-    "Chest Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胸の日"
-          }
-        }
-      }
-    },
-    "Back Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "背中の日"
-          }
-        }
-      }
-    },
-    "Shoulders & Arms Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "肩・腕の日"
-          }
-        }
-      }
-    },
-    "Leg Day": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "脚の日"
-          }
-        }
-      }
-    },
-    "Couldn't find that set. It may have been changed elsewhere.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "そのセットが見つかりませんでした。別の画面で変更された可能性があります。"
-          }
-        }
-      }
-    },
-    "Enter a name for this day.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この日の名前を入力してください。"
-          }
-        }
-      }
-    },
-    "Day names can be up to 30 characters.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日の名前は30文字までです。"
-          }
-        }
-      }
-    },
-    "Sets must be between 1 and 20.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット数は1〜20で指定してください。"
-          }
-        }
-      }
-    },
-    "Couldn't find that day in your split.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分割法にその日が見つかりませんでした。"
-          }
-        }
-      }
-    },
-    "%lld sets logged. Sets you didn't complete won't be saved.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セットを記録しました。完了していないセットは保存されません。"
-          }
-        }
-      }
-    },
-    "Delete": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "削除"
-          }
-        }
-      }
-    },
-    "Add Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットを追加"
-          }
-        }
-      }
-    },
-    "Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット"
-          }
-        }
-      }
-    },
-    "Previous": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回"
-          }
-        }
-      }
-    },
-    "kg": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kg"
-          }
-        }
-      }
-    },
-    "Warm-up set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウォームアップ"
-          }
-        }
-      }
-    },
-    "Set %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット %@"
-          }
-        }
-      }
-    },
-    "Switches between warm-up and working set.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウォームアップと通常のセットを切り替えます。"
-          }
-        }
-      }
-    },
-    "Move Up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上へ移動"
-          }
-        }
-      }
-    },
-    "Move Down": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "下へ移動"
-          }
-        }
-      }
-    },
-    "Remove Exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を削除"
-          }
-        }
-      }
-    },
-    "Exercise options": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目のメニュー"
-          }
-        }
-      }
-    },
-    "Set %@ completed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット %@ 完了済み"
-          }
-        }
-      }
-    },
-    "Complete set %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット %@ を完了"
-          }
-        }
-      }
-    },
-    "Extend Rest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩を延長"
-          }
-        }
-      }
-    },
-    "Adds time to the rest timer.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩時間を延ばします。"
-          }
-        }
-      }
-    },
-    "Seconds": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "秒数"
-          }
-        }
-      }
-    },
-    "Skip Rest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩をスキップ"
-          }
-        }
-      }
-    },
-    "Ends the rest timer now.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩を今すぐ終わらせます。"
-          }
-        }
-      }
-    },
-    "Start Rest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩を開始"
-          }
-        }
-      }
-    },
-    "Starts the rest timer for the current exercise.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今の種目の休憩を開始します。"
-          }
-        }
-      }
-    },
-    "Workout Status": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングの状況"
-          }
-        }
-      }
-    },
-    "Tells you how your workout is going: sets done, rest left and your next set.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完了したセット数、休憩の残り時間、次のセットを伝えます。"
-          }
-        }
-      }
-    },
-    "Previous Record": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回の記録"
-          }
-        }
-      }
-    },
-    "Tells you what you lifted last time for an exercise.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目の前回の記録を伝えます。"
-          }
-        }
-      }
-    },
-    "Switch Exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を切り替え"
+            "value": "多め＝この種目で主に鍛える筋肉（主働筋）。普通・少なめ＝動きを助ける筋肉（補助筋）。"
           }
         }
       }
@@ -1577,32 +2207,232 @@
         }
       }
     },
-    "Switched to %@.": {
+    "Match System": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@に切り替えました。"
+            "value": "システムに合わせる"
           }
         }
       }
     },
-    "Rest's over": {
+    "Menu": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "休憩終了"
+            "value": "メニュー"
           }
         }
       }
     },
-    "Time for your next set.": {
+    "Menus": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次のセットの時間です。"
+            "value": "メニュー"
+          }
+        }
+      }
+    },
+    "Mid Chest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸中部"
+          }
+        }
+      }
+    },
+    "Minimize": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小化"
+          }
+        }
+      }
+    },
+    "Minor": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少なめ"
+          }
+        }
+      }
+    },
+    "Moderate": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "普通"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その他"
+          }
+        }
+      }
+    },
+    "Most Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大回数"
+          }
+        }
+      }
+    },
+    "Move Down": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下へ移動"
+          }
+        }
+      }
+    },
+    "Move Up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上へ移動"
+          }
+        }
+      }
+    },
+    "Muscle Balance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位のバランス"
+          }
+        }
+      }
+    },
+    "Muscle Map": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "筋肉マップ"
+          }
+        }
+      }
+    },
+    "Muscles worked by %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で鍛える筋肉"
+          }
+        }
+      }
+    },
+    "My Menus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のメニュー"
+          }
+        }
+      }
+    },
+    "My Split": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイ分割法"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        }
+      }
+    },
+    "New Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しい種目"
+          }
+        }
+      }
+    },
+    "New Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいメニュー"
+          }
+        }
+      }
+    },
+    "New best within the last week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この1週間で自己ベストを更新"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次"
+          }
+        }
+      }
+    },
+    "Next Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の種目を追加"
+          }
+        }
+      }
+    },
+    "Next Month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の月"
           }
         }
       }
@@ -1627,52 +2457,62 @@
         }
       }
     },
-    "Rest extended. %@ left.": {
+    "No Data Yet": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "休憩を延長しました。残り%@です。"
+            "value": "まだデータがありません"
           }
         }
       }
     },
-    "Rest skipped. Go for your next set.": {
+    "No Workouts Yet": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "休憩を終えました。次のセットへどうぞ。"
+            "value": "まだトレーニングがありません"
           }
         }
       }
     },
-    "Rest started: %@.": {
+    "No data": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "休憩を開始しました：%@。"
+            "value": "データなし"
           }
         }
       }
     },
-    "%@: %lld sets in %@. Rest: %@ left. %@": {
+    "No exercise selected yet. Log a set with an exercise name first.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：%3$@で%2$lld セット完了。休憩は残り%4$@です。%5$@"
+            "value": "まだ種目が決まっていません。先に種目名を付けて記録してください。"
           }
         }
       }
     },
-    "%@: %lld sets in %@. %@": {
+    "No muscle set": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@：%3$@で%2$lld セット完了。%4$@"
+            "value": "部位が未設定です"
+          }
+        }
+      }
+    },
+    "No new best for %lld weeks": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld週間、自己ベストの更新なし"
           }
         }
       }
@@ -1687,202 +2527,22 @@
         }
       }
     },
-    "Last time on %@ (%@): %@.": {
+    "No sets yet.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@の前回（%2$@）：%3$@。"
+            "value": "まだセットがありません。"
           }
         }
       }
     },
-    "You're not resting right now.": {
+    "No weight or body fat in the Health app yet. If you have recorded them, check that Liftra can read them: in the Health app, open your profile, then Apps under Privacy > Liftra.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今は休憩中ではありません。"
-          }
-        }
-      }
-    },
-    "Rest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩"
-          }
-        }
-      }
-    },
-    "+30s": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+30秒"
-          }
-        }
-      }
-    },
-    "Skip": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スキップ"
-          }
-        }
-      }
-    },
-    "Skip rest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩をスキップ"
-          }
-        }
-      }
-    },
-    "Set %lld / %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット %1$lld / %2$lld"
-          }
-        }
-      }
-    },
-    "%lld sets done": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セット完了"
-          }
-        }
-      }
-    },
-    "+30 seconds": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+30秒延長"
-          }
-        }
-      }
-    },
-    "Add 30 seconds": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "30秒延長"
-          }
-        }
-      }
-    },
-    "Previous Month": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前の月"
-          }
-        }
-      }
-    },
-    "Next Month": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次の月"
-          }
-        }
-      }
-    },
-    "Today": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日"
-          }
-        }
-      }
-    },
-    "No workouts this month.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今月のトレーニングはまだありません。"
-          }
-        }
-      }
-    },
-    "No workout on this day.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この日はトレーニングしていません。"
-          }
-        }
-      }
-    },
-    "Workout Count": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニング回数"
-          }
-        }
-      }
-    },
-    "Week Streak": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連続週"
-          }
-        }
-      }
-    },
-    "wk": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週"
-          }
-        }
-      }
-    },
-    "All Time": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通算"
-          }
-        }
-      }
-    },
-    "%lld workouts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld回"
+            "value": "ヘルスケアに体重・体脂肪率の記録がありません。記録がある場合は、ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で読み込みが許可されているか確認してください。"
           }
         }
       }
@@ -1897,17 +2557,217 @@
         }
       }
     },
-    "Delete Workout": {
+    "No workout is in progress.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トレーニングを削除"
+            "value": "実施中のトレーニングがありません。"
           }
         }
       }
     },
-    "More": {
+    "No workout on this day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日はトレーニングしていません。"
+          }
+        }
+      }
+    },
+    "No workouts in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の記録なし"
+          }
+        }
+      }
+    },
+    "No workouts in this period. Pick a longer period to see more.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この期間の記録はありません。期間を広げると見られます。"
+          }
+        }
+      }
+    },
+    "No workouts this month.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今月のトレーニングはまだありません。"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通常"
+          }
+        }
+      }
+    },
+    "Not Used": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使わない"
+          }
+        }
+      }
+    },
+    "Not done yet": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ行っていません"
+          }
+        }
+      }
+    },
+    "Not entered": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未入力"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指定なし"
+          }
+        }
+      }
+    },
+    "Not trained": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未実施"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ"
+          }
+        }
+      }
+    },
+    "Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモ：%@"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Obliques": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "腹斜筋"
+          }
+        }
+      }
+    },
+    "On target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安以上"
+          }
+        }
+      }
+    },
+    "On the home map and in Analytics, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームの筋肉マップと分析では、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
+          }
+        }
+      }
+    },
+    "Opens that workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その日の記録を開きます"
+          }
+        }
+      }
+    },
+    "Opens the Settings app": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定アプリを開きます"
+          }
+        }
+      }
+    },
+    "Opens the workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングの画面を開きます。"
+          }
+        }
+      }
+    },
+    "Other": {
       "localizations": {
         "ja": {
           "stringUnit": {
@@ -1917,72 +2777,12 @@
         }
       }
     },
-    "Delete this workout?": {
+    "Others": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このトレーニングを削除しますか？"
-          }
-        }
-      }
-    },
-    "Its sets will also be removed from your history and analytics. This can't be undone.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録したセットも履歴と分析から消えます。元に戻せません。"
-          }
-        }
-      }
-    },
-    "Sets": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セット数"
-          }
-        }
-      }
-    },
-    "Total Weight": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "総重量"
-          }
-        }
-      }
-    },
-    "%@ reps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@回"
-          }
-        }
-      }
-    },
-    "Estimated 1RM %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推定1RM %@"
-          }
-        }
-      }
-    },
-    "PR Weight": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自己ベスト 重量"
+            "value": "ほかの始め方"
           }
         }
       }
@@ -2017,2022 +2817,12 @@
         }
       }
     },
-    "Drop set": {
+    "PR Weight": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ドロップセット"
-          }
-        }
-      }
-    },
-    "Set to failure": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "限界までのセット"
-          }
-        }
-      }
-    },
-    "Set %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lldセット目"
-          }
-        }
-      }
-    },
-    "Couldn't find that workout. It may have been deleted.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングが見つかりません。削除された可能性があります。"
-          }
-        }
-      }
-    },
-    "Period": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期間"
-          }
-        }
-      }
-    },
-    "1M": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1か月"
-          }
-        }
-      }
-    },
-    "3M": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3か月"
-          }
-        }
-      }
-    },
-    "6M": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "6か月"
-          }
-        }
-      }
-    },
-    "1Y": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1年"
-          }
-        }
-      }
-    },
-    "All": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべて"
-          }
-        }
-      }
-    },
-    "No Data Yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだデータがありません"
-          }
-        }
-      }
-    },
-    "Finish a workout and your progress will show up here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングを終えると、ここに成長が表示されます。"
-          }
-        }
-      }
-    },
-    "Est. 1RM": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推定1RM"
-          }
-        }
-      }
-    },
-    "Top Weight": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最大重量"
-          }
-        }
-      }
-    },
-    "Most Reps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最大回数"
-          }
-        }
-      }
-    },
-    "reps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回"
-          }
-        }
-      }
-    },
-    "Weight × reps, added up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "持ち上げた重さの合計"
-          }
-        }
-      }
-    },
-    "Progress": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "成長"
-          }
-        }
-      }
-    },
-    "Choose another exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "別の種目を選ぶ"
-          }
-        }
-      }
-    },
-    "What is Est. 1RM?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推定1RMとは"
-          }
-        }
-      }
-    },
-    "An estimate of the most you could lift once, calculated from sets of 12 reps or fewer.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1回だけなら挙げられる最大の重さの目安です。12回以下のセットから計算します。"
-          }
-        }
-      }
-    },
-    "Change in this period: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この期間の増減：%@"
-          }
-        }
-      }
-    },
-    "You set a personal record today.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日、自己ベストを更新しました。"
-          }
-        }
-      }
-    },
-    "%lld days since your last personal record": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回の自己ベスト更新から%lld日"
-          }
-        }
-      }
-    },
-    "Workouts per Week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週ごとの回数"
-          }
-        }
-      }
-    },
-    "Goal reached": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標達成"
-          }
-        }
-      }
-    },
-    "Goal %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標 %lld回"
-          }
-        }
-      }
-    },
-    "Expanded": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "展開中"
-          }
-        }
-      }
-    },
-    "Collapsed": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "折りたたみ中"
-          }
-        }
-      }
-    },
-    "Sets per Week by Muscle": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位ごとのセット数"
-          }
-        }
-      }
-    },
-    "Weekly average": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週平均"
-          }
-        }
-      }
-    },
-    "%@ sets per week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週%@セット"
-          }
-        }
-      }
-    },
-    "Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1セットを効く部位すべてに数えます（多め=1・普通=0.6・少なめ=0.3）。そのため合計は総セット数より多くなります。"
-          }
-        }
-      }
-    },
-    "Shows the muscles in this group": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "細かい部位を表示します"
-          }
-        }
-      }
-    },
-    "Hides the muscles in this group": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "細かい部位を閉じます"
-          }
-        }
-      }
-    },
-    "Total Sets": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "総セット数"
-          }
-        }
-      }
-    },
-    "Recent Personal Records": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最近の自己ベスト"
-          }
-        }
-      }
-    },
-    "Beat a past best and it will show up here.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "過去の記録を超えると、ここに表示されます。"
-          }
-        }
-      }
-    },
-    "In Progress": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "実施中"
-          }
-        }
-      }
-    },
-    "Resume Workout": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングを再開"
-          }
-        }
-      }
-    },
-    "Up Next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次のメニュー"
-          }
-        }
-      }
-    },
-    "Pick exercises as you go": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を選びながら進める"
-          }
-        }
-      }
-    },
-    "Last workout: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回：%@"
-          }
-        }
-      }
-    },
-    "Last done: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このメニューの前回：%@"
-          }
-        }
-      }
-    },
-    "Not done yet": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ行っていません"
-          }
-        }
-      }
-    },
-    "Tap Start, then add your first exercise.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「開始」を押して、最初の種目を追加しましょう。"
-          }
-        }
-      }
-    },
-    "Start a Routine": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ルーティンで開始"
-          }
-        }
-      }
-    },
-    "Other ways to start": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほかの方法で開始"
-          }
-        }
-      }
-    },
-    "Workouts in %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@のトレーニング"
-          }
-        }
-      }
-    },
-    "Last Workout": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回のトレーニング"
-          }
-        }
-      }
-    },
-    "Highest in this period": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期間内の最高"
-          }
-        }
-      }
-    },
-    "Minimize": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最小化"
-          }
-        }
-      }
-    },
-    "Set %lld of %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld / %2$lld セット目"
-          }
-        }
-      }
-    },
-    "Record Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録"
-          }
-        }
-      }
-    },
-    "All planned sets are done.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "予定のセットがすべて終わりました。"
-          }
-        }
-      }
-    },
-    "Set Type": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットの種類"
-          }
-        }
-      }
-    },
-    "Delete Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットを削除"
-          }
-        }
-      }
-    },
-    "Normal": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通常"
-          }
-        }
-      }
-    },
-    "Warm-up": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ウォームアップ"
-          }
-        }
-      }
-    },
-    "Drop Set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドロップセット"
-          }
-        }
-      }
-    },
-    "To Failure": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "限界まで"
-          }
-        }
-      }
-    },
-    "Choose the set type or delete the set.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "セットの種類を選ぶか、セットを削除します。"
-          }
-        }
-      }
-    },
-    "Workout in progress: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニング中：%@"
-          }
-        }
-      }
-    },
-    "Opens the workout.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングの画面を開きます。"
-          }
-        }
-      }
-    },
-    "Last time: %@ kg × %lld reps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回 %1$@kg × %2$lld回"
-          }
-        }
-      }
-    },
-    "Weekly Goal": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週の目標"
-          }
-        }
-      }
-    },
-    "%lld per week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週%lld回"
-          }
-        }
-      }
-    },
-    "Goal: %lld a week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標 週%lld回"
-          }
-        }
-      }
-    },
-    "Changes how many workouts you aim for each week.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1週間に何回トレーニングするかの目標を変えます。"
-          }
-        }
-      }
-    },
-    "Rotation": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回す順番"
-          }
-        }
-      }
-    },
-    "Add to Rotation": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回す順番に追加"
-          }
-        }
-      }
-    },
-    "New Menu": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しいメニュー"
-          }
-        }
-      }
-    },
-    "Day %lld": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld日目"
-          }
-        }
-      }
-    },
-    "Edits the exercises in this menu.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このメニューの種目を編集します。"
-          }
-        }
-      }
-    },
-    "Up next": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次回のメニュー"
-          }
-        }
-      }
-    },
-    "Front View": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前面"
-          }
-        }
-      }
-    },
-    "Back View": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "背面"
-          }
-        }
-      }
-    },
-    "Muscle Map": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "筋肉マップ"
-          }
-        }
-      }
-    },
-    "Tap a muscle to see its sets.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位をタップするとセット数を表示します。"
-          }
-        }
-      }
-    },
-    "Low": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "少ない"
-          }
-        }
-      }
-    },
-    "Getting there": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あと少し"
-          }
-        }
-      }
-    },
-    "On target": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目安以上"
-          }
-        }
-      }
-    },
-    "Not trained": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未実施"
-          }
-        }
-      }
-    },
-    "Body chart": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全身図"
-          }
-        }
-      }
-    },
-    "%@ sets a week, %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週%1$@セット、%2$@"
-          }
-        }
-      }
-    },
-    "Illustration license": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "図のライセンス"
-          }
-        }
-      }
-    },
-    "Menu": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニュー"
-          }
-        }
-      }
-    },
-    "New Exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい種目"
-          }
-        }
-      }
-    },
-    "Custom": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自作"
-          }
-        }
-      }
-    },
-    "e.g. Cable Fly": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "例：ケーブルフライ"
-          }
-        }
-      }
-    },
-    "Set Up in Menu": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニュータブで設定"
-          }
-        }
-      }
-    },
-    "1W": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1週"
-          }
-        }
-      }
-    },
-    "Last week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直近1週間"
-          }
-        }
-      }
-    },
-    "Last month": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直近1か月"
-          }
-        }
-      }
-    },
-    "Last 3 months": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直近3か月"
-          }
-        }
-      }
-    },
-    "Last year": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "直近1年"
-          }
-        }
-      }
-    },
-    "Weekly Sets Target": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週の目安セット数"
-          }
-        }
-      }
-    },
-    "%lld sets a week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週%lldセット"
-          }
-        }
-      }
-    },
-    "Target: %lld sets a week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目安 週%lldセット"
-          }
-        }
-      }
-    },
-    "Changes how many sets per muscle each week count as on target.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1部位あたり週何セットで目安達成とするかを変えます。"
-          }
-        }
-      }
-    },
-    "muscles on target": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位が目安を達成"
-          }
-        }
-      }
-    },
-    "%lld of %lld muscles on target": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld部位中%1$lld部位が目安を達成"
-          }
-        }
-      }
-    },
-    "Appearance": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示モード"
-          }
-        }
-      }
-    },
-    "Match System": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システムに合わせる"
-          }
-        }
-      }
-    },
-    "Light": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ライト"
-          }
-        }
-      }
-    },
-    "Dark": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ダーク"
-          }
-        }
-      }
-    },
-    "Language": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "言語"
-          }
-        }
-      }
-    },
-    "My Menus": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自分のメニュー"
-          }
-        }
-      }
-    },
-    "Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定アプリの「アプリ」→「Liftra」→「言語」で選びます。選ぶと Liftra がその言語で起動し直します。"
-          }
-        }
-      }
-    },
-    "Opens the Settings app": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "設定アプリを開きます"
-          }
-        }
-      }
-    },
-    "Upper Chest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胸上部"
-          }
-        }
-      }
-    },
-    "Mid Chest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胸中部"
-          }
-        }
-      }
-    },
-    "Lower Chest": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "胸下部"
-          }
-        }
-      }
-    },
-    "Traps": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "僧帽筋"
-          }
-        }
-      }
-    },
-    "Lats": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "広背筋"
-          }
-        }
-      }
-    },
-    "Lower Back": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "脊柱起立筋"
-          }
-        }
-      }
-    },
-    "Front Delts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "三角筋前部"
-          }
-        }
-      }
-    },
-    "Side Delts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "三角筋中部"
-          }
-        }
-      }
-    },
-    "Rear Delts": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "三角筋後部"
-          }
-        }
-      }
-    },
-    "Forearms": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前腕"
-          }
-        }
-      }
-    },
-    "Abs": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "腹直筋"
-          }
-        }
-      }
-    },
-    "Obliques": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "腹斜筋"
-          }
-        }
-      }
-    },
-    "Adductors": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内転筋"
-          }
-        }
-      }
-    },
-    "Sets by Muscle": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位ごとのセット数"
-          }
-        }
-      }
-    },
-    "%lld sets/wk": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "週%lldセット"
-          }
-        }
-      }
-    },
-    "%@  %@ / %lld sets a week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@  %2$@ / 週%3$lldセット"
-          }
-        }
-      }
-    },
-    "Rest %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩 %@"
-          }
-        }
-      }
-    },
-    "Also used next time for this exercise.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "次にこの種目をやるときも、この時間になります。"
-          }
-        }
-      }
-    },
-    "Rest must be between 1 second and 60 minutes.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩時間は1秒から60分の間で選んでください。"
-          }
-        }
-      }
-    },
-    "Hidden Exercises (%lld)": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非表示の種目（%lld）"
-          }
-        }
-      }
-    },
-    "Show": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "表示"
-          }
-        }
-      }
-    },
-    "Hide": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非表示"
-          }
-        }
-      }
-    },
-    "Delete Exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を削除"
-          }
-        }
-      }
-    },
-    "Hide Exercise": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を非表示"
-          }
-        }
-      }
-    },
-    "Delete this exercise?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この種目を削除しますか？"
-          }
-        }
-      }
-    },
-    "Hide this exercise?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この種目を非表示にしますか？"
-          }
-        }
-      }
-    },
-    "Past workouts keep this exercise.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "過去の記録には残ります。"
-          }
-        }
-      }
-    },
-    "Equipment": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "器具"
-          }
-        }
-      }
-    },
-    "%@  %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@  %2$@"
-          }
-        }
-      }
-    },
-    "Menus": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニュー"
-          }
-        }
-      }
-    },
-    "Rotate Menus": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューを順番に回す"
-          }
-        }
-      }
-    },
-    "Home suggests the next menu in this order.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホームに、この順番で次のメニューを出します。"
-          }
-        }
-      }
-    },
-    "Pick any menu on Home.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホームで好きなメニューを選んで始めます。"
-          }
-        }
-      }
-    },
-    "Templates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレート"
-          }
-        }
-      }
-    },
-    "%@ · %lld exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$lld 種目"
-          }
-        }
-      }
-    },
-    "Body": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "体"
-          }
-        }
-      }
-    },
-    "Body Weight": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "体重"
-          }
-        }
-      }
-    },
-    "Body Fat": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "体脂肪率"
-          }
-        }
-      }
-    },
-    "Connect to Apple Health": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケアと連携"
-          }
-        }
-      }
-    },
-    "Shows your latest weight and body fat from the Health app.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケアにある最新の体重と体脂肪率を表示します。"
-          }
-        }
-      }
-    },
-    "Couldn't connect to Apple Health. Please try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケアに接続できませんでした。もう一度お試しください。"
-          }
-        }
-      }
-    },
-    "Apple Health": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケア"
-          }
-        }
-      }
-    },
-    "Save Workouts to Apple Health": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "トレーニングをヘルスケアに保存"
-          }
-        }
-      }
-    },
-    "When on, each finished workout is saved to the Health app as Strength Training.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オンにすると、終えたトレーニングを「筋力トレーニング」としてヘルスケアに保存します。"
-          }
-        }
-      }
-    },
-    "No data": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "データなし"
-          }
-        }
-      }
-    },
-    "Show %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ を表示"
-          }
-        }
-      }
-    },
-    "Muscles worked by %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ で鍛える筋肉"
-          }
-        }
-      }
-    },
-    "No muscle set": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位が未設定です"
-          }
-        }
-      }
-    },
-    "Remove this exercise?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この種目を外しますか？"
-          }
-        }
-      }
-    },
-    "The %lld sets you logged will also be deleted.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録した %lld セットも消えます。"
-          }
-        }
-      }
-    },
-    "Note": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ"
-          }
-        }
-      }
-    },
-    "Seat height, grip width…": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "シートの高さ、グリップ幅など"
-          }
-        }
-      }
-    },
-    "Note: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ：%@"
-          }
-        }
-      }
-    },
-    "Set remaining to %@ kg": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残りを %@ kg に"
-          }
-        }
-      }
-    },
-    "Set the remaining sets to %@ kg": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残りのセットを %@ kg にする"
-          }
-        }
-      }
-    },
-    "Changed the remaining sets to %@ kg": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残りのセットを %@ kg にしました"
-          }
-        }
-      }
-    },
-    "You hit every target last time.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前回はすべてのセットで目標の回数に届きました。"
-          }
-        }
-      }
-    },
-    "Undo": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "元に戻す"
-          }
-        }
-      }
-    },
-    "Undo the weight change": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重さの変更を元に戻す"
-          }
-        }
-      }
-    },
-    "Remove with Logged Sets": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録ごと外す"
-          }
-        }
-      }
-    },
-    "The note is at its limit.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモが上限の文字数に達しました。"
-          }
-        }
-      }
-    },
-    "Saved when you close this screen.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "閉じると自動で保存されます。"
-          }
-        }
-      }
-    },
-    "%lld left": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あと %lld 字"
-          }
-        }
-      }
-    },
-    "Hide Keyboard": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーボードを閉じる"
-          }
-        }
-      }
-    },
-    "Showing %@ again": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「%@」を表示に戻しました"
-          }
-        }
-      }
-    },
-    "Save and Finish": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録して終了"
-          }
-        }
-      }
-    },
-    "Discard Workout": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録せずに破棄"
-          }
-        }
-      }
-    },
-    "Discard this workout?": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このトレーニングを破棄しますか？"
-          }
-        }
-      }
-    },
-    "Discard": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "破棄"
-          }
-        }
-      }
-    },
-    "Rest Timer": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "休憩タイマー"
-          }
-        }
-      }
-    },
-    "The %lld sets you logged will also be deleted. This can't be undone.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録した %lld セットも消えます。元に戻せません。"
-          }
-        }
-      }
-    },
-    "When on, a rest timer starts each time you log a set, and you're notified when it ends.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オンにすると、セットを記録するたびに休憩タイマーが始まり、終わったら通知でお知らせします。"
-          }
-        }
-      }
-    },
-    "No weight or body fat in the Health app yet. If you have recorded them, check that Liftra can read them: in the Health app, open your profile, then Apps under Privacy > Liftra.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケアに体重・体脂肪率の記録がありません。記録がある場合は、ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で読み込みが許可されているか確認してください。"
-          }
-        }
-      }
-    },
-    "Liftra isn't allowed to save workouts. In the Health app, open your profile, then Apps under Privacy > Liftra, turn on Workouts, and try again.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liftra はヘルスケアへの保存を許可されていません。ヘルスケアアプリでプロフィールを開き、「プライバシー」の「アプリ」>「Liftra」で「ワークアウト」をオンにしてから、もう一度お試しください。"
-          }
-        }
-      }
-    },
-    "Couldn't turn on. Liftra isn't allowed to save workouts.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "オンにできませんでした。トレーニングの保存が許可されていません。"
-          }
-        }
-      }
-    },
-    "Asks for access to the Health app": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ヘルスケアへのアクセスの許可を求めます"
-          }
-        }
-      }
-    },
-    "%@, measured %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@、%2$@に測定"
-          }
-        }
-      }
-    },
-    "Major": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "多め"
-          }
-        }
-      }
-    },
-    "Moderate": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "普通"
-          }
-        }
-      }
-    },
-    "Minor": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "少なめ"
-          }
-        }
-      }
-    },
-    "Not Used": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "使わない"
-          }
-        }
-      }
-    },
-    "Arms": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "腕"
-          }
-        }
-      }
-    },
-    "Edit Muscles": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "部位を編集"
-          }
-        }
-      }
-    },
-    "You had deleted an exercise with this name, so it's back instead of a new one. Its past workouts are kept, and any muscles you picked replace the old ones.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "同じ名前の種目を以前削除していたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。部位を選んだときは、その部位に置き換えました。"
-          }
-        }
-      }
-    },
-    "This is a built-in exercise you had hidden, so it's back in your list. Its past workouts are kept.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非表示にしていた標準の種目と同じ名前なので、その種目を一覧に戻しました。これまでの記録もそのまま使えます。"
-          }
-        }
-      }
-    },
-    "Tap the muscles this exercise works": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "効く筋肉をタップ"
-          }
-        }
-      }
-    },
-    "Each tap switches Major → Moderate → Minor → Not Used.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タップするたびに 多め → 普通 → 少なめ → 使わない の順に切り替わります。"
-          }
-        }
-      }
-    },
-    "Choose from a List": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一覧から選ぶ"
-          }
-        }
-      }
-    },
-    "On the home map and in Analytics, Major counts as 1 set, Moderate as 0.6, and Minor as 0.3.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホームの筋肉マップと分析では、多めは1セット、普通は0.6セット、少なめは0.3セットとして数えます。"
-          }
-        }
-      }
-    },
-    "Saving also changes past totals on the home muscle map and in Analytics.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存すると、これまでの記録も新しい設定で数え直し、ホームの筋肉マップと分析の集計が変わります。"
-          }
-        }
-      }
-    },
-    "%lld chosen": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld件"
-          }
-        }
-      }
-    },
-    "Past month": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "過去1か月"
+            "value": "自己ベスト 重量"
           }
         }
       }
@@ -4057,6 +2847,26 @@
         }
       }
     },
+    "Past month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去1か月"
+          }
+        }
+      }
+    },
+    "Past workouts keep this exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去の記録には残ります。"
+          }
+        }
+      }
+    },
     "Past year": {
       "localizations": {
         "ja": {
@@ -4067,92 +2877,12 @@
         }
       }
     },
-    "All time": {
+    "Period": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全期間"
-          }
-        }
-      }
-    },
-    "New best within the last week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この1週間で自己ベストを更新"
-          }
-        }
-      }
-    },
-    "No new best for %lld weeks": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld週間、自己ベストの更新なし"
-          }
-        }
-      }
-    },
-    "since the first workout in this period": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期間の最初の記録から"
-          }
-        }
-      }
-    },
-    "No workouts in this period. Pick a longer period to see more.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この期間の記録はありません。期間を広げると見られます。"
-          }
-        }
-      }
-    },
-    "No workouts in this period": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この期間の記録なし"
-          }
-        }
-      }
-    },
-    "View workout on %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ の記録を見る"
-          }
-        }
-      }
-    },
-    "Pin to Overview": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "概観にピン留め"
-          }
-        }
-      }
-    },
-    "Unpin from Overview": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ピン留めを外す"
+            "value": "期間"
           }
         }
       }
@@ -4167,82 +2897,42 @@
         }
       }
     },
-    "Opens that workout": {
+    "Personal Records": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "その日の記録を開きます"
+            "value": "自己ベスト"
           }
         }
       }
     },
-    "Volume and Reps": {
+    "Pick any menu on Home.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "挙上量と回数"
+            "value": "ホームで好きなメニューを選んで始めます。"
           }
         }
       }
     },
-    "Average reps per set": {
+    "Pick exercises as you go": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1セットあたりの平均回数"
+            "value": "種目を選びながら進める"
           }
         }
       }
     },
-    "Hit your goal of %lld a week in %lld of %lld weeks": {
+    "Pin to Overview": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週%1$lld回の目標を%3$lld週中%2$lld週で達成"
-          }
-        }
-      }
-    },
-    "%lld workouts so far this week": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今週はここまで%lld回"
-          }
-        }
-      }
-    },
-    "Shows this exercise's progress": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この種目の推移を表示します"
-          }
-        }
-      }
-    },
-    "Key Exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主要種目"
-          }
-        }
-      }
-    },
-    "All Exercises": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての種目"
+            "value": "概観にピン留め"
           }
         }
       }
@@ -4257,72 +2947,602 @@
         }
       }
     },
-    "Goal %lld · reached %lld of %lld weeks": {
+    "Pinned to Overview": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "目標 週%1$lld回・%3$lld週中%2$lld週達成"
+            "value": "概観にピン留めしました"
           }
         }
       }
     },
-    "Totals": {
+    "Previous": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "合計"
+            "value": "前回"
           }
         }
       }
     },
-    "Total weight is weight × reps, added up.": {
+    "Previous Month": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "総重量は、重さ×回数を足し合わせたものです。"
+            "value": "前の月"
           }
         }
       }
     },
-    "%@ vs previous": {
+    "Previous Record": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "前の期間より %@"
+            "value": "前回の記録"
           }
         }
       }
     },
-    "Muscle Balance": {
+    "Progress": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "部位のバランス"
+            "value": "成長"
           }
         }
       }
     },
-    "Weekly average · target %lld sets": {
+    "Pull": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週平均・目安 %lldセット"
+            "value": "プル"
           }
         }
       }
     },
-    "Shows weekly sets over time": {
+    "Push": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週ごとのセット数の推移を表示します"
+            "value": "プッシュ"
+          }
+        }
+      }
+    },
+    "Push / Pull / Legs": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プッシュ／プル／脚"
+          }
+        }
+      }
+    },
+    "Quads": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大腿四頭筋"
+          }
+        }
+      }
+    },
+    "Rear Delts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角筋後部"
+          }
+        }
+      }
+    },
+    "Recent Personal Records": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近の自己ベスト"
+          }
+        }
+      }
+    },
+    "Recent Workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近のトレーニング"
+          }
+        }
+      }
+    },
+    "Record Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録"
+          }
+        }
+      }
+    },
+    "Register your own split, like Chest Day → Back Day → Leg Day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸の日 → 背中の日 → 脚の日 のように、自分の分割法を登録できます。"
+          }
+        }
+      }
+    },
+    "Remove Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を削除"
+          }
+        }
+      }
+    },
+    "Remove this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を外しますか？"
+          }
+        }
+      }
+    },
+    "Remove with Logged Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録ごと外す"
+          }
+        }
+      }
+    },
+    "Removed %@: %@ kg × %lld reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@kg × %3$lld回を取り消しました。"
+          }
+        }
+      }
+    },
+    "Removes the set you logged last.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前に記録したセットを取り消します。"
+          }
+        }
+      }
+    },
+    "Repeat Last Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回と同じセットを記録"
+          }
+        }
+      }
+    },
+    "Replace": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "置き換える"
+          }
+        }
+      }
+    },
+    "Replace with a template": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレートで置き換える"
+          }
+        }
+      }
+    },
+    "Replace your split?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法を置き換えますか？"
+          }
+        }
+      }
+    },
+    "Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数"
+          }
+        }
+      }
+    },
+    "Reps must be between 1 and 999.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数は1〜999回で指定してください。"
+          }
+        }
+      }
+    },
+    "Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩"
+          }
+        }
+      }
+    },
+    "Rest %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩 %@"
+          }
+        }
+      }
+    },
+    "Rest Timer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩タイマー"
+          }
+        }
+      }
+    },
+    "Rest extended. %@ left.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を延長しました。残り%@です。"
+          }
+        }
+      }
+    },
+    "Rest must be between 1 second and 60 minutes.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩時間は1秒から60分の間で選んでください。"
+          }
+        }
+      }
+    },
+    "Rest skipped. Go for your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を終えました。次のセットへどうぞ。"
+          }
+        }
+      }
+    },
+    "Rest started: %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を開始しました：%@。"
+          }
+        }
+      }
+    },
+    "Rest's over": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩終了"
+          }
+        }
+      }
+    },
+    "Resume Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを再開"
+          }
+        }
+      }
+    },
+    "Resume Workout · %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを再開 · %@"
+          }
+        }
+      }
+    },
+    "Rotate Menus": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューを順番に回す"
+          }
+        }
+      }
+    },
+    "Rotation": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回す順番"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存"
+          }
+        }
+      }
+    },
+    "Save Workouts to Apple Health": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングをヘルスケアに保存"
+          }
+        }
+      }
+    },
+    "Save and Finish": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録して終了"
+          }
+        }
+      }
+    },
+    "Saved when you close this screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると自動で保存されます。"
+          }
+        }
+      }
+    },
+    "Saving also changes past totals on the home muscle map and in Analytics.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存すると、これまでの記録も新しい設定で数え直し、ホームの筋肉マップと分析の集計が変わります。"
+          }
+        }
+      }
+    },
+    "Search exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を検索"
+          }
+        }
+      }
+    },
+    "Seat height, grip width…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "シートの高さ、グリップ幅など"
+          }
+        }
+      }
+    },
+    "Seconds": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "秒数"
+          }
+        }
+      }
+    },
+    "Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット"
+          }
+        }
+      }
+    },
+    "Set %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@"
+          }
+        }
+      }
+    },
+    "Set %@ completed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %@ 完了済み"
+          }
+        }
+      }
+    },
+    "Set %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldセット目"
+          }
+        }
+      }
+    },
+    "Set %lld / %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Set %lld of %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld / %2$lld セット目"
+          }
+        }
+      }
+    },
+    "Set Type": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットの種類"
+          }
+        }
+      }
+    },
+    "Set Up in Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニュータブで設定"
+          }
+        }
+      }
+    },
+    "Set remaining to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りを %@ kg に"
+          }
+        }
+      }
+    },
+    "Set the remaining sets to %@ kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残りのセットを %@ kg にする"
+          }
+        }
+      }
+    },
+    "Set to failure": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限界までのセット"
+          }
+        }
+      }
+    },
+    "Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット数"
+          }
+        }
+      }
+    },
+    "Sets by Muscle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位ごとのセット数"
+          }
+        }
+      }
+    },
+    "Sets must be between 1 and 20.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セット数は1〜20で指定してください。"
+          }
+        }
+      }
+    },
+    "Sets per Week by Muscle": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位ごとのセット数"
           }
         }
       }
@@ -4337,42 +3557,52 @@
         }
       }
     },
-    "%@ sets": {
+    "Settings": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@セット"
+            "value": "設定"
           }
         }
       }
     },
-    "Target %lld": {
+    "Shoulders": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "目安 %lld"
+            "value": "肩"
           }
         }
       }
     },
-    "Latest from Apple Health. Not affected by the period above.": {
+    "Shoulders & Arms Day": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ヘルスケアの最新値です。上の期間には関係しません。"
+            "value": "肩・腕の日"
           }
         }
       }
     },
-    "Show fewer": {
+    "Show": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "少なく表示"
+            "value": "表示"
+          }
+        }
+      }
+    },
+    "Show %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を表示"
           }
         }
       }
@@ -4387,12 +3617,582 @@
         }
       }
     },
-    "Total weight per week": {
+    "Show all exercises": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "週ごとの総重量"
+            "value": "すべての種目を表示"
+          }
+        }
+      }
+    },
+    "Show fewer": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少なく表示"
+          }
+        }
+      }
+    },
+    "Showing %@ again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」を表示に戻しました"
+          }
+        }
+      }
+    },
+    "Shows the muscles in this group": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "細かい部位を表示します"
+          }
+        }
+      }
+    },
+    "Shows this exercise's progress": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目の推移を表示します"
+          }
+        }
+      }
+    },
+    "Shows weekly sets over time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週ごとのセット数の推移を表示します"
+          }
+        }
+      }
+    },
+    "Shows your latest weight and body fat from the Health app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヘルスケアにある最新の体重と体脂肪率を表示します。"
+          }
+        }
+      }
+    },
+    "Side Delts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三角筋中部"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        }
+      }
+    },
+    "Skip Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をスキップ"
+          }
+        }
+      }
+    },
+    "Skip rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩をスキップ"
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいきませんでした"
+          }
+        }
+      }
+    },
+    "Something went wrong. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいきませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Start %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を開始"
+          }
+        }
+      }
+    },
+    "Start Another Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のメニューで開始"
+          }
+        }
+      }
+    },
+    "Start Rest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休憩を開始"
+          }
+        }
+      }
+    },
+    "Start Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを開始"
+          }
+        }
+      }
+    },
+    "Start from a template": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレートから作る"
+          }
+        }
+      }
+    },
+    "Start without a menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューなしで開始"
+          }
+        }
+      }
+    },
+    "Started your workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングを開始しました。"
+          }
+        }
+      }
+    },
+    "Starts a new workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいトレーニングを開始します。"
+          }
+        }
+      }
+    },
+    "Starts a workout for this day.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日のトレーニングを開始します。"
+          }
+        }
+      }
+    },
+    "Starts the rest timer for the current exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の種目の休憩を開始します。"
+          }
+        }
+      }
+    },
+    "Swap Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を入れ替え"
+          }
+        }
+      }
+    },
+    "Switch Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を切り替え"
+          }
+        }
+      }
+    },
+    "Switched to %@.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に切り替えました。"
+          }
+        }
+      }
+    },
+    "Switches between warm-up and working set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップと通常のセットを切り替えます。"
+          }
+        }
+      }
+    },
+    "Tap Start, then add your first exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「開始」を押して、最初の種目を追加しましょう。"
+          }
+        }
+      }
+    },
+    "Tap a muscle to see its sets.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位をタップするとセット数を表示します。"
+          }
+        }
+      }
+    },
+    "Tap the muscles this exercise works": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "効く筋肉をタップ"
+          }
+        }
+      }
+    },
+    "Target %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 %lld"
+          }
+        }
+      }
+    },
+    "Target Muscles": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "対象部位"
+          }
+        }
+      }
+    },
+    "Target Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数"
+          }
+        }
+      }
+    },
+    "Target reps must be between 1 and 50.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標回数は1〜50回で指定してください。"
+          }
+        }
+      }
+    },
+    "Target: %lld sets a week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目安 週%lldセット"
+          }
+        }
+      }
+    },
+    "Tells you how your workout is going: sets done, rest left and your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了したセット数、休憩の残り時間、次のセットを伝えます。"
+          }
+        }
+      }
+    },
+    "Tells you what you lifted last time for an exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目の前回の記録を伝えます。"
+          }
+        }
+      }
+    },
+    "Templates": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テンプレート"
+          }
+        }
+      }
+    },
+    "That exercise is already in this workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "その種目はすでにこのトレーニングにあります。"
+          }
+        }
+      }
+    },
+    "The %lld sets you logged will also be deleted.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録した %lld セットも消えます。"
+          }
+        }
+      }
+    },
+    "The %lld sets you logged will also be deleted. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録した %lld セットも消えます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "The note is at its limit.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メモが上限の文字数に達しました。"
+          }
+        }
+      }
+    },
+    "There are no sets to repeat yet.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ繰り返せるセットがありません。"
+          }
+        }
+      }
+    },
+    "There's no set to undo in this workout.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このトレーニングに取り消せるセットがありません。"
+          }
+        }
+      }
+    },
+    "This Week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週"
+          }
+        }
+      }
+    },
+    "This exercise has logged sets, so it can't be swapped. Add the other exercise instead.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録済みのセットがある種目は入れ替えられません。別の種目として追加してください。"
+          }
+        }
+      }
+    },
+    "This is a built-in exercise you had hidden, so it's back in your list. Its past workouts are kept.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "非表示にしていた標準の種目と同じ名前なので、その種目を一覧に戻しました。これまでの記録もそのまま使えます。"
+          }
+        }
+      }
+    },
+    "This week: %lld of %lld workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今週 %1$lld / %2$lld 回"
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間"
+          }
+        }
+      }
+    },
+    "Time for your next set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のセットの時間です。"
+          }
+        }
+      }
+    },
+    "To Failure": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "限界まで"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        }
+      }
+    },
+    "Today's Summary": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のまとめ"
+          }
+        }
+      }
+    },
+    "Top Weight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大重量"
+          }
+        }
+      }
+    },
+    "Total Sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総セット数"
+          }
+        }
+      }
+    },
+    "Total Volume": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量"
+          }
+        }
+      }
+    },
+    "Total Weight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量"
+          }
+        }
+      }
+    },
+    "Total weight is weight × reps, added up.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "総重量は、重さ×回数を足し合わせたものです。"
           }
         }
       }
@@ -4407,12 +4207,92 @@
         }
       }
     },
-    "Pinned to Overview": {
+    "Total weight per week": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "概観にピン留めしました"
+            "value": "週ごとの総重量"
+          }
+        }
+      }
+    },
+    "Totals": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合計"
+          }
+        }
+      }
+    },
+    "Traps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僧帽筋"
+          }
+        }
+      }
+    },
+    "Triceps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上腕三頭筋"
+          }
+        }
+      }
+    },
+    "Turn On": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにする"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻す"
+          }
+        }
+      }
+    },
+    "Undo Last Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "直前のセットを取り消す"
+          }
+        }
+      }
+    },
+    "Undo the weight change": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重さの変更を元に戻す"
+          }
+        }
+      }
+    },
+    "Unpin from Overview": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピン留めを外す"
           }
         }
       }
@@ -4423,6 +4303,486 @@
           "stringUnit": {
             "state": "translated",
             "value": "概観のピン留めを外しました"
+          }
+        }
+      }
+    },
+    "Up Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のメニュー"
+          }
+        }
+      }
+    },
+    "Up next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次回のメニュー"
+          }
+        }
+      }
+    },
+    "Upper / Lower": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上半身／下半身"
+          }
+        }
+      }
+    },
+    "Upper Body": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上半身"
+          }
+        }
+      }
+    },
+    "Upper Chest": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胸上部"
+          }
+        }
+      }
+    },
+    "Used by the rest timer after each set of this exercise.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目のセットを記録した後の休憩タイマーに使います。"
+          }
+        }
+      }
+    },
+    "View workout on %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の記録を見る"
+          }
+        }
+      }
+    },
+    "Volume and Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "挙上量と回数"
+          }
+        }
+      }
+    },
+    "Want a rest timer after each set?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットの後に休憩タイマーを使いますか？"
+          }
+        }
+      }
+    },
+    "Warm-up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップ"
+          }
+        }
+      }
+    },
+    "Warm-up set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ウォームアップ"
+          }
+        }
+      }
+    },
+    "Week Streak": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連続週"
+          }
+        }
+      }
+    },
+    "Weekly Goal": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の目標"
+          }
+        }
+      }
+    },
+    "Weekly Sets Target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週の目安セット数"
+          }
+        }
+      }
+    },
+    "Weekly average": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週平均"
+          }
+        }
+      }
+    },
+    "Weekly average · target %lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週平均・目安 %lldセット"
+          }
+        }
+      }
+    },
+    "Weight": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量"
+          }
+        }
+      }
+    },
+    "Weight (kg)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量（kg）"
+          }
+        }
+      }
+    },
+    "Weight must be between 0 and 1,000 kg.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量は0〜1,000kgで指定してください。"
+          }
+        }
+      }
+    },
+    "Weight × reps, added up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち上げた重さの合計"
+          }
+        }
+      }
+    },
+    "What is Est. 1RM?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定1RMとは"
+          }
+        }
+      }
+    },
+    "When on, a rest timer starts each time you log a set, and you're notified when it ends.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにすると、セットを記録するたびに休憩タイマーが始まり、終わったら通知でお知らせします。"
+          }
+        }
+      }
+    },
+    "When on, each finished workout is saved to the Health app as Strength Training.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにすると、終えたトレーニングを「筋力トレーニング」としてヘルスケアに保存します。"
+          }
+        }
+      }
+    },
+    "When you add exercises, Liftra shows ones for these muscles first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を追加するとき、これらの部位の種目を先に表示します。"
+          }
+        }
+      }
+    },
+    "When you beat a previous best, it shows up here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回までの記録を超えると、ここに出ます。"
+          }
+        }
+      }
+    },
+    "Which exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どの種目ですか？"
+          }
+        }
+      }
+    },
+    "Workout": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニング"
+          }
+        }
+      }
+    },
+    "Workout Count": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニング回数"
+          }
+        }
+      }
+    },
+    "Workout Status": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニングの状況"
+          }
+        }
+      }
+    },
+    "Workout in progress: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トレーニング中：%@"
+          }
+        }
+      }
+    },
+    "Workout saved": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存しました"
+          }
+        }
+      }
+    },
+    "Workouts": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回"
+          }
+        }
+      }
+    },
+    "Workouts in %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のトレーニング"
+          }
+        }
+      }
+    },
+    "Workouts per Week": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週ごとの回数"
+          }
+        }
+      }
+    },
+    "You had deleted an exercise with this name, so it's back instead of a new one. Its past workouts are kept, and any muscles you picked replace the old ones.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ名前の種目を以前削除していたので、新しく作らずに元の種目を戻しました。これまでの記録もそのまま使えます。部位を選んだときは、その部位に置き換えました。"
+          }
+        }
+      }
+    },
+    "You hit every target last time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回はすべてのセットで目標の回数に届きました。"
+          }
+        }
+      }
+    },
+    "You set a personal record today.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日、自己ベストを更新しました。"
+          }
+        }
+      }
+    },
+    "You're not resting right now.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今は休憩中ではありません。"
+          }
+        }
+      }
+    },
+    "Your current days will be replaced. Past workouts are kept.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今の日はすべて置き換わります。これまでの記録は残ります。"
+          }
+        }
+      }
+    },
+    "Your finished workouts will appear here.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終えたトレーニングがここに表示されます。"
+          }
+        }
+      }
+    },
+    "e.g. Cable Fly": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：ケーブルフライ"
+          }
+        }
+      }
+    },
+    "e.g. Chest Day": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "例：胸の日"
+          }
+        }
+      }
+    },
+    "kg": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kg"
+          }
+        }
+      }
+    },
+    "muscles on target": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部位が目安を達成"
+          }
+        }
+      }
+    },
+    "reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回"
+          }
+        }
+      }
+    },
+    "since the first workout in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間の最初の記録から"
+          }
+        }
+      }
+    },
+    "wk": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "週"
+          }
+        }
+      }
+    },
+    "“%@” is already in your exercises.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はすでに登録されています。"
           }
         }
       }

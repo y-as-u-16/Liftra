@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の数字と点、選択中の日は黒の輪。
+/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の数字と下線、選択中の日は黒の輪。
 struct MonthCalendarView: View {
     let month: TrainingMonth
     let today: Date
@@ -71,18 +71,19 @@ private struct DayCell: View {
                             .fill(isTrained ? Color.liftraInk : Color.clear)
                             .padding(5)
                     }
+                    // 色だけだと色覚によっては見分けられず、ダークでは塗りの上の朱が薄い。形でも示す。
+                    .overlay(alignment: .bottom) {
+                        if isToday {
+                            Capsule()
+                                .fill(Color.liftraVoice)
+                                .frame(width: 14, height: 3)
+                                .padding(.bottom, 10)
+                        }
+                    }
                     // 選択の輪は塗りの外側に離して描く。塗りと同じ黒でも、トレーニングした日を選んだと分かるように。
                     .overlay {
                         if isSelected {
                             Circle().strokeBorder(Color.liftraInk, lineWidth: 2)
-                        }
-                    }
-                    .overlay(alignment: .bottom) {
-                        if isToday {
-                            Circle()
-                                .fill(isTrained ? Color.liftraVoice : Color.liftraVoiceText)
-                                .frame(width: 5, height: 5)
-                                .padding(.bottom, 7)
                         }
                     }
                 if workoutCount > 1 {
@@ -101,6 +102,8 @@ private struct DayCell: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    // 今日を点で示すと「記録あり」の印と見分けにくかった（Issue #80）。数字の色と下線で示す。
+    // 塗りの上は朱の数字だとダークで読みにくいため、塗りの日の文字色のままにする。
     private var foreground: Color {
         if isTrained { return .liftraOnPrimary }
         if isToday { return .liftraVoiceText }

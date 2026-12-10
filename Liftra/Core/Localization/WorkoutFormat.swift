@@ -10,6 +10,20 @@ enum WorkoutFormat {
         "\(workout.completedSetCount) sets"
     }
 
+    /// 一覧の行で何をした日か分かるよう、記録した種目を先頭の2つと残りの数で出す（Issue #80）。
+    static func exerciseNames(_ workout: Workout) -> LocalizedStringResource? {
+        let names = workout.exercises
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .filter { !$0.completedSets.isEmpty }
+            .map(\.exerciseName)
+        switch names.count {
+        case 0: return nil
+        case 1: return "\(names[0])"
+        case 2: return "\(names[0]), \(names[1])"
+        default: return "\(names[0]), \(names[1]) +\(names.count - 2) more"
+        }
+    }
+
     static func weight(_ kg: Double) -> String {
         kg.formatted(.number.precision(.fractionLength(0...2)))
     }

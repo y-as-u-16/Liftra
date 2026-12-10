@@ -175,16 +175,32 @@ struct SetTableRow: View {
 
     private var checkButton: some View {
         Button {
-            isDone ? onUncomplete() : onComplete(weightText, repsText)
+            if isDone {
+                onUncomplete()
+            } else if let missing = missingField {
+                focus.wrappedValue = missing
+            } else {
+                onComplete(weightText, repsText)
+            }
         } label: {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                 .font(.title2)
                 .foregroundStyle(isDone ? Color.liftraInk : Color.liftraSecondaryText)
+                .opacity(!isDone && missingField != nil ? 0.5 : 1)
                 .frame(width: SetColumn.check, height: Layout.minTapTarget)
         }
         .buttonStyle(.plain)
+        // 空のまま記録するとエラーのアラートになり、何が足りないのか分からなかった（Issue #80）。
+        // 無効にすると押せない理由も見えないため、押したら足りない欄へ案内する。
         // 左端の線は見えないため、次のセットであることはヒント（読み上げを切れる）ではなく名前に含める。
         .accessibilityLabel(checkLabel)
+        .accessibilityHint(!isDone && missingField != nil ? Text("Enter the weight and reps first.") : Text(verbatim: ""))
+    }
+
+    private var missingField: SetField? {
+        if ActiveWorkoutViewModel.parseWeight(weightText) == nil { return .weight(workoutSet.id) }
+        if ActiveWorkoutViewModel.parseReps(repsText) == nil { return .reps(workoutSet.id) }
+        return nil
     }
 
     private var checkLabel: Text {

@@ -132,6 +132,11 @@ struct Exercise: Identifiable, Equatable, Sendable {
         muscleTargets.first?.muscle
     }
 
+    /// 一覧に出す部位。主働筋の属する大まかな部位で、どの画面でも同じ言葉にする（Issue #80）。
+    var mainGroup: MuscleGroup {
+        primaryMuscle?.group ?? muscleGroup
+    }
+
     var secondaryMuscles: [Muscle] {
         muscleTargets.dropFirst().map(\.muscle)
     }

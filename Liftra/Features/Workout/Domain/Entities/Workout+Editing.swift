@@ -124,7 +124,7 @@ extension Workout {
         return workout
     }
 
-    private func addingPlannedSet(to workoutExerciseID: UUID, previous: PreviousRecord?) throws -> Workout {
+    func addingPlannedSet(to workoutExerciseID: UUID, previous: PreviousRecord?) throws -> Workout {
         guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else {
             throw WorkoutError.exerciseNotFound
         }

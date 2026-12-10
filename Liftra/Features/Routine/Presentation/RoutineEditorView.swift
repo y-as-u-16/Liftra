@@ -62,20 +62,90 @@ struct RoutineEditorView: View {
     }
 }
 
+/// 押すと、セット数・目標回数・休憩時間を決める画面に進む（Issue #80）。
 private struct PlannedExerciseRow: View {
     @Binding var planned: RoutineExercise
     let exercise: Exercise?
     let viewModel: RoutineEditorViewModel
 
     var body: some View {
-        Stepper(value: $planned.setCount, in: Routine.setCountRange) {
+        NavigationLink {
+            PlannedExerciseDetail(planned: $planned, name: name, defaultRestSeconds: exercise?.defaultRestSeconds)
+        } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text(exercise.map(viewModel.displayName(of:)) ?? "")
-                Text("\(planned.setCount) sets")
+                Text(name)
+                Text(PlannedExerciseFormat.summary(planned))
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Color.liftraSecondaryText)
             }
         }
+    }
+
+    private var name: String {
+        exercise.map(viewModel.displayName(of:)) ?? ""
+    }
+}
+
+private struct PlannedExerciseDetail: View {
+    @Binding var planned: RoutineExercise
+    let name: String
+    let defaultRestSeconds: Int?
+
+    var body: some View {
+        Form {
+            Section {
+                Stepper(value: $planned.setCount, in: Routine.setCountRange) {
+                    LabeledContent("Sets") { Text("\(planned.setCount)").monospacedDigit() }
+                }
+                Picker("Target Reps", selection: $planned.targetReps) {
+                    Text("Not set").tag(Int?.none)
+                    ForEach(Self.repChoices(including: planned.targetReps), id: \.self) { reps in
+                        Text("\(reps) reps").tag(Int?.some(reps))
+                    }
+                }
+            } footer: {
+                Text("Liftra suggests a heavier weight once you hit the target reps on every set.")
+            }
+            Section {
+                Picker("Rest", selection: $planned.restSeconds) {
+                    Text("Exercise default (\(PlannedExerciseFormat.rest(defaultRestSeconds ?? Workout.defaultRestSeconds)))")
+                        .tag(Int?.none)
+                    ForEach(Self.restChoices(including: planned.restSeconds), id: \.self) { seconds in
+                        Text(PlannedExerciseFormat.rest(seconds)).tag(Int?.some(seconds))
+                    }
+                }
+            } footer: {
+                Text("Used by the rest timer after each set of this exercise.")
+            }
+        }
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 選択肢に無い値（ひな形や以前の値）も、今の値として選べる形で残す。
+    private static func repChoices(including current: Int?) -> [Int] {
+        Array(Set(Array(1...30) + [40, 50] + [current].compactMap { $0 })).sorted()
+    }
+
+    private static func restChoices(including current: Int?) -> [Int] {
+        Array(Set(RestTimer.presetSeconds + [current].compactMap { $0 })).sorted()
+    }
+}
+
+enum PlannedExerciseFormat {
+    static func summary(_ planned: RoutineExercise) -> String {
+        var parts = [String(localized: "\(planned.setCount) sets")]
+        if let reps = planned.targetReps {
+            parts.append(String(localized: "\(reps) reps"))
+        }
+        if let seconds = planned.restSeconds {
+            parts.append(String(localized: "Rest \(rest(seconds))"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    static func rest(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
     }
 }
 
@@ -143,9 +213,7 @@ private struct RoutineExercisePicker: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(viewModel.displayName(of: exercise)).foregroundStyle(Color.primary)
-                                Text("\(Text(exercise.primaryMuscle?.displayName ?? exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
-                                    .font(.footnote)
-                                    .foregroundStyle(Color.liftraSecondaryText)
+                                ExerciseCaption(exercise: exercise)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(Rectangle())

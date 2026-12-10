@@ -30,6 +30,10 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "Couldn't find that workout. It may have been deleted."
         case .invalidRestSeconds:
             "Rest must be between 1 second and 60 minutes."
+        case .exerciseHasLoggedSets:
+            "This exercise has logged sets, so it can't be swapped. Add the other exercise instead."
+        case .exerciseAlreadyAdded:
+            "That exercise is already in this workout."
         }
     }
 }
@@ -56,6 +60,10 @@ extension RoutineError: CustomLocalizedStringResourceConvertible {
             "Day names can be up to 30 characters."
         case .invalidSetCount:
             "Sets must be between 1 and 20."
+        case .invalidTargetReps:
+            "Target reps must be between 1 and 50."
+        case .invalidRestSeconds:
+            "Rest must be between 1 second and 60 minutes."
         case .routineNotFound:
             "Couldn't find that day in your split."
         }

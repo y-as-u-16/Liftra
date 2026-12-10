@@ -13,6 +13,17 @@ struct ActiveWorkoutView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if let summary = viewModel.summary {
+            WorkoutSummaryView(summary: summary, onClose: viewModel.closeSummary)
+                .onChange(of: viewModel.isFinished) { _, finished in
+                    if finished { dismiss() }
+                }
+        } else {
+            recordingView
+        }
+    }
+
+    private var recordingView: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
@@ -37,7 +48,8 @@ struct ActiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { bottomInset }
-            .sheet(isPresented: $isAddingExercise) {
+            // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
+            .sheet(isPresented: $isAddingExercise, onDismiss: { viewModel.replacingExerciseID = nil }) {
                 AddExerciseSheet(viewModel: viewModel)
             }
             .alert("Discard this workout?", isPresented: $isConfirmingDiscard) {
@@ -172,6 +184,10 @@ struct ActiveWorkoutView: View {
                 onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
                 onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
                 onRemove: { Task { await viewModel.remove(exercise) } },
+                onSwap: {
+                    viewModel.replacingExerciseID = exercise.id
+                    isAddingExercise = true
+                },
                 onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } }
             )
         }
@@ -196,6 +212,7 @@ private struct ExerciseHeader: View {
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onRemove: () -> Void
+    let onSwap: () -> Void
     let onRestChange: (Int) -> Void
     @State private var isConfirmingRemove = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -209,9 +226,7 @@ private struct ExerciseHeader: View {
                         .font(.title3.bold())
                         .foregroundStyle(Color.primary)
                     if let catalogEntry {
-                        Text("\(Text(catalogEntry.primaryMuscle?.displayName ?? catalogEntry.muscleGroup.displayName)) · \(Text(catalogEntry.equipment.displayName))")
-                            .font(.footnote)
-                            .foregroundStyle(Color.liftraSecondaryText)
+                        ExerciseCaption(exercise: catalogEntry)
                     }
                     // 以前は「●」だけで、何の印か分からなかった。言葉で示す。
                     if isActive {
@@ -244,6 +259,10 @@ private struct ExerciseHeader: View {
             Menu {
                 Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
                 Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
+                // 記録したセットは元の種目の記録なので、ある間は入れ替えを出さない。
+                if exercise.completedSets.isEmpty {
+                    Button("Swap Exercise", systemImage: "arrow.left.arrow.right", action: onSwap)
+                }
                 // 誤って押しても予定のセットごと消えないよう、記録の有無にかかわらず確かめる。
                 Button("Remove Exercise", systemImage: "trash", role: .destructive) { isConfirmingRemove = true }
             } label: {
@@ -297,6 +316,11 @@ private struct ExerciseHeader: View {
 private struct AddExerciseSheet: View {
     @Bindable var viewModel: ActiveWorkoutViewModel
     @Environment(\.dismiss) private var dismiss
+    @State private var isCreating = false
+
+    private var isReplacing: Bool {
+        viewModel.replacingExerciseID != nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -304,43 +328,69 @@ private struct AddExerciseSheet: View {
                 if !viewModel.targetMuscles.isEmpty && viewModel.searchText.isEmpty {
                     Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
                 }
-                if viewModel.canCreateFromSearch {
-                    Button {
-                        Task {
-                            await viewModel.createAndAddExercise()
-                            dismiss()
-                        }
-                    } label: {
+                // 一覧に無い種目は、検索しなくても作れることが分かるよう常に出す。
+                Button { isCreating = true } label: {
+                    if viewModel.canCreateFromSearch {
                         Label("Create “\(viewModel.searchText)”", systemImage: "plus.circle.fill")
+                    } else {
+                        Label("Create New Exercise", systemImage: "plus.circle.fill")
                     }
                 }
                 ForEach(viewModel.searchResults) { exercise in
-                    Button {
-                        Task {
-                            await viewModel.addExercise(exercise)
-                            dismiss()
-                        }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(viewModel.displayName(of: exercise))
-                                .foregroundStyle(Color.primary)
-                            Text("\(Text(exercise.muscleGroup.displayName)) · \(Text(exercise.equipment.displayName))")
-                                .font(.footnote)
-                                .foregroundStyle(Color.liftraSecondaryText)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
+                    row(exercise)
                 }
             }
             .searchable(text: $viewModel.searchText, prompt: Text("Search exercises"))
-            .navigationTitle("Add Exercise")
+            .navigationTitle(isReplacing ? Text("Swap Exercise") : Text("Add Exercise"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) { dismiss() }
                 }
             }
+            .sheet(isPresented: $isCreating) {
+                NewExerciseForm(initialName: viewModel.searchText) { name, equipment, targets in
+                    let failure = await viewModel.createAndChoose(name: name, equipment: equipment, targets: targets)
+                    if failure == nil { dismiss() }
+                    return failure
+                }
+            }
         }
+    }
+
+    private func row(_ exercise: Exercise) -> some View {
+        let isAdded = viewModel.isInWorkout(exercise)
+        return Button {
+            Task {
+                await viewModel.choose(exercise)
+                dismiss()
+            }
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(viewModel.displayName(of: exercise))
+                        .foregroundStyle(Color.primary)
+                    ExerciseCaption(exercise: exercise)
+                }
+                .opacity(viewModel.isUnavailableForReplacement(exercise) ? 0.4 : 1)
+                Spacer()
+                if isAdded {
+                    Label("Added", systemImage: "checkmark")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .disabled(viewModel.isUnavailableForReplacement(exercise))
+        .accessibilityHint(rowHint(exercise, isAdded: isAdded))
+    }
+
+    private func rowHint(_ exercise: Exercise, isAdded: Bool) -> Text {
+        if viewModel.isUnavailableForReplacement(exercise) {
+            return Text("Already in this workout, so it can’t be the replacement.")
+        }
+        return isAdded && !isReplacing ? Text("Already in this workout. Opens it.") : Text(verbatim: "")
     }
 }
