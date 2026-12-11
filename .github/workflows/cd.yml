@@ -22,6 +22,7 @@ on:
       - '.github/workflows/ci.yml'
       - '.github/workflows/architecture.yml'
       - '.claude/**'
+      - 'fastlane/metadata/**'
 
 # Signing only needs to read the repository.
 # 署名と配信に必要なのはリポジトリの読み取りだけ。

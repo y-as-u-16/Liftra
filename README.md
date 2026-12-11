@@ -1,15 +1,18 @@
 # Liftra
 
-**Log your sets without touching your phone.** An iOS strength-training log you can drive with Siri, widgets, and the Action Button.
+**A strength-training log built around your own split.** An iOS app for logging sets with last time in view, resting with a Lock Screen timer, and seeing your progress.
 
-**スマホを触らずに筋トレを記録する。** Siri・ウィジェット・アクションボタンから記録できる iOS 向け筋トレ記録アプリです。
+**自分の分割法で続ける筋トレ記録。** 前回の記録を見ながらセットを残し、休憩はロック画面で確かめ、成長を分析で振り返れる iOS アプリです。
 
 > Status: Phase 4 — history calendar and analytics. / 現在 Phase 4（履歴カレンダーと分析）です。
 
 ## Features / 特徴
 
-- Log a set by voice: "Log bench press 75 kg for 4 reps in Liftra" / 声でセットを記録
-- Same rules whichever entry point you use — app, Siri, widget / どこから操作しても同じ記録ルール
+- Build your own split, or start from a template (including Full Body for beginners) / 自分の分割法を登録。初心者向けの全身法などのテンプレートからも始められる
+- Last time's weight and reps on the logging screen / 記録画面に前回の重量と回数
+- Rest timer on the Lock Screen and in the Dynamic Island / 休憩タイマーをロック画面と Dynamic Island に表示
+- Analytics: estimated 1RM, personal records, weekly sets by muscle / 分析：推定1RM・自己ベスト・部位ごとの週セット数
+- Log by voice with Siri or the Action Button — same rules as in the app / Siri やアクションボタンでも記録（アプリと同じ記録ルール）
 - Local-first: no account, no server, your data stays on your device / アカウント不要・データは端末内のみ
 
 ## Tech / 技術
