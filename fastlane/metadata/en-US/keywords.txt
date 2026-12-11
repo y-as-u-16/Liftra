@@ -1,1 +1,1 @@
-workout,strength,weightlifting,lifting,bench press,squat,deadlift,split,routine,rest timer,1RM,voice
+gym,tracker,weightlifting,bench press,squat,deadlift,routine,template,beginner,rest timer,1RM,voice
