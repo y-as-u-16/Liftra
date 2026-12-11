@@ -61,28 +61,31 @@ struct RestWatchView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                Image(systemName: "timer")
-                    .foregroundStyle(RestActivityStyle.lime)
-                    .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Group {
+                    if isStale {
+                        Text("Rest's over")
+                            .font(.headline)
+                    } else {
+                        RestCountdownText(state: state)
+                            .font(.system(.title2, design: .rounded, weight: .bold).monospacedDigit())
+                    }
+                }
+                .foregroundStyle(RestActivityStyle.lime)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                Spacer(minLength: 0)
                 Text(state.progressText)
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .fixedSize()
             }
-            .font(.caption2.weight(.semibold))
-            if isStale {
-                Text("Rest's over")
-                    .font(.headline)
-                    .foregroundStyle(RestActivityStyle.lime)
-            } else {
-                RestCountdownText(state: state)
-                    .font(.system(.title2, design: .rounded, weight: .bold).monospacedDigit())
-                    .foregroundStyle(RestActivityStyle.lime)
-            }
+            // 長い種目名でも末尾の重量と回数が切れないように2行まで使う。
             Text(state.nextSetText)
                 .font(.caption2)
                 .foregroundStyle(.white)
-                .lineLimit(1)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .privacySensitive()
         }

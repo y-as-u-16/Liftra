@@ -43,6 +43,18 @@ struct RestLiveActivitySnapshotTests {
         let (_, state) = try restingWorkout()
         try write(WatchSmartStackMock(state: state, isStale: false), named: "watch-01-smart-stack")
         try write(WatchSmartStackMock(state: state, isStale: true), named: "watch-02-smart-stack-over")
+
+        var long = state
+        long.nextSetText = "次は インクラインダンベルベンチプレス 102.5kg × 10回"
+        try write(WatchSmartStackMock(state: long, isStale: false), named: "watch-03-smart-stack-long")
+        try write(
+            WatchSmartStackMock(state: long, isStale: false).environment(\.dynamicTypeSize, .accessibility5),
+            named: "watch-04-smart-stack-long-large-text"
+        )
+        try write(
+            WatchSmartStackMock(state: long, isStale: true).environment(\.dynamicTypeSize, .accessibility5),
+            named: "watch-05-smart-stack-over-large-text"
+        )
     }
 
     private func write(_ view: some View, named name: String) throws {
