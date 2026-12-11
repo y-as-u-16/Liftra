@@ -67,9 +67,9 @@ iOS 18 + watchOS 11 以降、**iPhone の Live Activity（休憩タイマーの�
 
 | 方式 | しくみ | 良い点 | 困る点 |
 |---|---|---|---|
-| **① WatchConnectivity でリモコン化（推奨）** | Watch は「記録して」という命令を送るだけ。iPhone が既存の UseCase で保存し、最新の表示用データを Watch に送り返す | ・データの持ち主が iPhone だけなので**食い違いが起きない**<br>・記録ルール（重量の範囲・保存の直列化）が**画面・Siri・Watch で1か所に揃う**（設計書 6.2 の方針そのまま）<br>・スキーマ変更（データ移行）は iPhone だけで済む | ・iPhone が近くにない（Bluetooth/同じ Wi‑Fi 圏外）と即時には反映できない → 下の「保留キュー」で補う |
+| **① WatchConnectivity でリモコン化（推奨）** | Watch は「記録して」という命令を送るだけ。iPhone が既存の UseCase で保存し、最新の表示用データを Watch に送り返す | ・データの持ち主が iPhone だけなので**食い違いが起きない**<br>・記録ルール（重量の範囲・保存の直列化）が**画面・Siri・Watch で1か所に揃う**（`docs/design.md` の 6.2 の方針そのまま）<br>・スキーマ変更（データ移行）は iPhone だけで済む | ・iPhone が近くにない（Bluetooth/同じ Wi‑Fi 圏外）と即時には反映できない → 圏外の間の命令を預かる「保留キュー」（#96）で補う |
 | ② Watch にも SwiftData を持ち、WatchConnectivity で双方向同期 | 両方にデータベースを置き、差分を送り合う | 単体でも全部見られる | ・**同期と衝突解決を自作**することになり、バグの温床<br>・スキーマ移行を2台分やる |
-| ③ 両方に SwiftData + CloudKit 同期 | iCloud 経由で両端末が同じデータを持つ | 同期処理は Apple 任せ。将来の「iCloud 同期」（設計書 13.2 Phase 2）とまとまる | ・反映に**数秒〜数分**かかることがあり、セット間の操作には遅い<br>・iCloud 未ログインのユーザーでは動かない<br>・iCloud 同期そのものの設計（既存データの移行など）が先に要り、Watch 対応が大きく遅れる |
+| ③ 両方に SwiftData + CloudKit 同期 | iCloud 経由で両端末が同じデータを持つ | 同期処理は Apple 任せ。将来の「iCloud 同期」（`docs/design.md` の 13.2 Phase 2）とまとまる | ・反映に**数秒〜数分**かかることがあり、セット間の操作には遅い<br>・iCloud 未ログインのユーザーでは動かない<br>・iCloud 同期そのものの設計（既存データの移行など）が先に要り、Watch 対応が大きく遅れる |
 | ④ App Group | — | — | 端末をまたげないので**候補外** |
 
 ### 推奨: ① WatchConnectivity でリモコン化
@@ -83,9 +83,9 @@ iOS 18 + watchOS 11 以降、**iPhone の Live Activity（休憩タイマーの�
 
 | 向き | 使う API | 中身 | 性質 |
 |---|---|---|---|
-| Watch → iPhone | `sendMessage`（即時。iPhone アプリが裏で起こされる） | 命令: 記録 / 前回と同じ / 取り消し / 休憩スキップ・延長 | 返事（成功・失敗の理由）を受け取れる |
-| Watch → iPhone（圏外時） | `transferUserInfo`（届くまで OS が預かる） | 同じ命令 + 命令 ID + 実施時刻 | 後で必ず届く。**同じ命令が2回届いても1回分だけ記録**するよう、命令 ID で重複を弾く |
-| iPhone → Watch | `updateApplicationContext`（常に最新1件だけ保持） | 表示用スナップショット: 種目名・次のセット・前回値・休憩の終了時刻 | 古いものは自動で捨てられる |
+| Watch → iPhone | `sendMessage`（即時。iPhone アプリが裏で起こされる） | 命令: 記録 / 前回と同じ / 取り消し / 休憩スキップ・延長。**命令 ID と実施時刻を必ず付ける** | 返事（成功・失敗の理由）を受け取れる。iPhone が保存した後に返事だけ失われることもあるため、送り直しは同じ命令 ID で行う |
+| Watch → iPhone（圏外時） | `transferUserInfo`（届くまで OS が預かる） | 同じ命令（命令 ID と実施時刻も同じもの） | 後で必ず届く。**同じ命令が2回届いても1回分だけ記録**するよう、命令 ID で重複を弾く |
+| iPhone → Watch | `updateApplicationContext`（常に最新1件だけ保持） | 表示用スナップショット（その時点の表示内容をまとめた値）: 種目名・次のセット・前回値・休憩の終了時刻 | 古いものは自動で捨てられる |
 
 文言（「セット 2 / 3」など）は既存の Live Activity と同じく **iPhone 側で組み立てて送る**。Watch に多言語の文言ロジックやドメインを持ち込まないため。
 
@@ -101,11 +101,11 @@ iOS 18 + watchOS 11 以降、**iPhone の Live Activity（休憩タイマーの�
 ### 3.1 ターゲットとフォルダ
 
 ```
-Liftra/                  （変更は Integrations に受け口を足すだけ）
+Liftra/                  （Integrations に受け口を足し、App の ActiveWorkoutEffects から送信を呼ぶ）
   Integrations/
     WatchConnectivity/   ← 新設。Watch からの命令を受けて UseCase を呼ぶ
 Shared/
-  WatchSync/             ← 新設。命令とスナップショットの型（Codable: そのままデータに変換して送受信できる Swift の型）。iPhone と Watch の両方に入る
+  WatchSync/             ← 新設。命令とスナップショットの型（Codable: そのままデータに変換して送受信できる Swift の型）。iPhone と Watch の両方に入る（Shared の既存ファイルは Live Activity 用なので Watch には入れない）
 LiftraWatch/             ← 新設。Watch アプリ本体（SwiftUI の画面 + 送受信）
 ```
 
@@ -151,7 +151,7 @@ LiftraWatch/             ← 新設。Watch アプリ本体（SwiftUI の画面 
 | 作業 | どこで | 注意 |
 |---|---|---|
 | Apple Developer で App ID（アプリの識別名を Apple に登録したもの） `com.egi-engineer.Liftra.watchkitapp` を登録 | ブラウザ（ユーザー） | Bundle ID は変更不可 |
-| `Matchfile` と `Fastfile` の `SIGNED_TARGETS` に Watch の Bundle ID を追加 | PR | 1行ずつ |
+| `Matchfile` の `app_identifier` と `Fastfile` の `SIGNED_TARGETS` に Watch の Bundle ID を追加 | PR | 1行ずつ。`SIGNED_TARGETS` のキーは Xcode のターゲット名と一致させる |
 | Watch 用のプロファイル（署名の許可証）を発行 | **ローカルの Mac で1回だけ** `op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates` | **証明書（共有の鍵）は作り直さない。** 既存の配布証明書を使って、Watch 用プロファイルが1つ証明書リポジトリに足されるだけ。CI は今のまま readonly |
 | CI の `MATCH_DEPLOY_KEY` など Secrets | 変更なし | — |
 
@@ -209,7 +209,7 @@ LiftraWatch/             ← 新設。Watch アプリ本体（SwiftUI の画面 
 
 | Issue | 内容 | 完了条件 |
 |---|---|---|
-| #92 | Watch ターゲットの追加・署名（App ID / match / Fastfile）・CI 対応・アーキテクチャ検査（ルール9・10）・`docs/ARCHITECTURE.md` のルール表と `Shared/` の説明の更新 | 空の Watch アプリが TestFlight 経由で実機に入る。CI と Guards が緑 |
+| #92 | Watch ターゲットの追加・署名（App ID / match / Fastfile）・CI 対応・アーキテクチャ検査（ルール9・10）・`docs/ARCHITECTURE.md` のルール表と `Shared/` の説明の更新 | CI と Guards が緑。空の Watch アプリが TestFlight 経由で実機に入る（PR-2 のマージ後に確認） |
 | #93 | 送受信の土台: `Shared/WatchSync` の型、iPhone 側の受け口（Integrations）、保存後にスナップショットを送る | iPhone で記録すると Watch に届く（ログで確認）。型の変換はテストで保証 |
 | #94 | Watch の「今のトレーニング」表示と休憩の残り時間 | 実施中は種目・次のセット・前回値・休憩リングが出る。実施していないときは「iPhone で開始してください」 |
 
