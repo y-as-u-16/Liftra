@@ -185,7 +185,7 @@ final class DependencyProvider: Sendable {
                 requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
             )
             // Watch の問い合わせでアプリが裏で起こされたときも答えられるよう、起動処理の中で有効にする。
-            watch.start(WatchConnectivityBridge.Source(
+            watch.start(WatchSnapshotProvider(
                 getActiveWorkout: dependencies.getActiveWorkout,
                 getPreviousRecord: dependencies.getPreviousRecord,
                 now: dependencies.now

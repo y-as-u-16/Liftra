@@ -4,18 +4,12 @@ import Synchronization
 import WatchConnectivity
 
 /// Watch アプリとの窓口（docs/watch.md 2章）。保存のたびに最新の表示内容を送り、Watch からの問い合わせに答える。
-/// UseCase が揃う前に保存後の副作用へ渡す必要があるため、作ってから `start` で UseCase を受け取る。
+/// UseCase が揃う前に保存後の副作用へ渡す必要があるため、作ってから `start` で表示内容の作り手を受け取る。
 final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
-    struct Source: Sendable {
-        let getActiveWorkout: GetActiveWorkoutUseCase
-        let getPreviousRecord: GetPreviousRecordUseCase
-        let now: @Sendable () -> Date
-    }
+    private let provider = Mutex<WatchSnapshotProvider?>(nil)
 
-    private let source = Mutex<Source?>(nil)
-
-    func start(_ source: Source) {
-        self.source.withLock { $0 = source }
+    func start(_ provider: WatchSnapshotProvider) {
+        self.provider.withLock { $0 = provider }
         guard WCSession.isSupported() else { return }
         WCSession.default.delegate = self
         WCSession.default.activate()
@@ -23,8 +17,8 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
 
     /// `updateApplicationContext` は最新の1件だけを保持するため、Watch が離れていても古い値は溜まらない。
     func publish(_ workout: Workout?) async {
-        guard let source = source.withLock({ $0 }), Self.canReachWatchApp else { return }
-        send(await Self.snapshot(for: workout, source: source))
+        guard let provider = provider.withLock({ $0 }), Self.canReachWatchApp else { return }
+        send(await provider.snapshot(for: workout))
     }
 
     private func send(_ snapshot: WatchSnapshot) {
@@ -42,29 +36,9 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
         return session.activationState == .activated && session.isPaired && session.isWatchAppInstalled
     }
 
-    private static func snapshot(for workout: Workout?, source: Source) async -> WatchSnapshot {
-        var previous: PreviousRecord?
-        if let exercise = workout.flatMap(WatchSnapshotBuilder.nextExercise) {
-            // 前回値が読めなくても、今のトレーニングの表示は送る。
-            previous = try? await source.getPreviousRecord.execute(exerciseID: exercise.exerciseID)
-        }
-        return WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: source.now())
-    }
-
-    /// 読み込みに失敗したら nil。「実施していない」と送ると、Watch が誤って開始前の表示に戻るため。
-    private func currentSnapshot() async -> WatchSnapshot? {
-        guard let source = source.withLock({ $0 }) else { return nil }
-        do {
-            let workout = try await source.getActiveWorkout.execute()
-            return await Self.snapshot(for: workout, source: source)
-        } catch {
-            Logger.watch.error("Failed to read the active workout for Watch: \(error.localizedDescription, privacy: .public)")
-            return nil
-        }
-    }
-
     private func publishCurrent() async {
-        guard Self.canReachWatchApp, let snapshot = await currentSnapshot() else { return }
+        guard Self.canReachWatchApp,
+              let snapshot = await provider.withLock({ $0 })?.current() else { return }
         send(snapshot)
     }
 
@@ -95,12 +69,10 @@ final class WatchConnectivityBridge: NSObject, WCSessionDelegate, Sendable {
         replyHandler: @escaping ([String: Any]) -> Void
     ) {
         let reply = ReplyHandler(replyHandler)
-        guard WatchSyncPayload.request(from: message) == .snapshot else {
-            reply.send([:])
-            return
-        }
+        let request = WatchSyncPayload.request(from: message)
+        let provider = provider.withLock { $0 }
         Task {
-            guard let snapshot = await currentSnapshot(),
+            guard let snapshot = await provider?.reply(to: request),
                   let dictionary = try? WatchSyncPayload.dictionary(for: snapshot) else {
                 reply.send([:])
                 return
@@ -121,8 +93,4 @@ private struct ReplyHandler: @unchecked Sendable {
     func send(_ dictionary: [String: Any]) {
         handler(dictionary)
     }
-}
-
-private extension Logger {
-    static let watch = Logger(subsystem: "com.egi-engineer.Liftra", category: "Watch")
 }
