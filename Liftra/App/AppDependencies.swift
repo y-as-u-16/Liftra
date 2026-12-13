@@ -175,14 +175,22 @@ final class DependencyProvider: Sendable {
     }
 
     static func live() -> DependencyProvider {
-        let effects = ActiveWorkoutEffects()
+        let watch = WatchConnectivityBridge()
+        let effects = ActiveWorkoutEffects(watch: watch)
         do {
-            return DependencyProvider(result: .success(AppDependencies(
+            let dependencies = AppDependencies(
                 container: try LiftraModelContainer.make(),
                 health: HealthKitDataRepository(),
                 onActiveWorkoutChanged: { await effects.sync($0) },
                 requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
-            )))
+            )
+            // Watch の問い合わせでアプリが裏で起こされたときも答えられるよう、起動処理の中で有効にする。
+            watch.start(WatchConnectivityBridge.Source(
+                getActiveWorkout: dependencies.getActiveWorkout,
+                getPreviousRecord: dependencies.getPreviousRecord,
+                now: dependencies.now
+            ))
+            return DependencyProvider(result: .success(dependencies))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))
         }

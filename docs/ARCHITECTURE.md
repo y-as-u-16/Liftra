@@ -13,7 +13,7 @@ Liftra/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
 │       ├── Data/          SwiftData の Model と Repository 実装（HealthKit などの外部ストアも）
 │       └── Presentation/  View と ViewModel
-├── Integrations/   アプリの外との出入口（入口: App Intents。出口: 通知・Live Activities）
+├── Integrations/   アプリの外との出入口（入口: App Intents・Watch からの問い合わせ。出口: 通知・Live Activities・Watch への表示内容）
 └── Resources/      種目マスタ・文字列カタログ・アセット
 
 Shared/             アプリと、LiftraWidgets（Widget Extension）・LiftraWatch の両方に入るもの。
@@ -21,6 +21,7 @@ Shared/             アプリと、LiftraWidgets（Widget Extension）・LiftraW
                     - 直下: ActivityAttributes・LiveActivityIntent・Live Activity の表示ビュー。
                       ビューは ActivityViewContext に依存させない（アプリ側で画像に書き出すため）。
                       ActivityKit を使うので LiftraWatch には入れない
+                    - WatchSync/: iPhone と Watch がやり取りする命令とスナップショットの型
 
 LiftraWatch/        Watch アプリ。iPhone のリモコン兼モニターで、表示と命令の送信だけを持つ（ルール9。docs/watch.md）
 ```

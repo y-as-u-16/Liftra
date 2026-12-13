@@ -12,6 +12,14 @@ enum RestMessages {
         return "Next: \(next.exerciseName), \(SetMessages.weightText(weight)) kg × \(reps) reps"
     }
 
+    /// 「セット 2 / 3」。予定のセットが残っていなければ「5セット完了」。
+    static func progress(_ workout: Workout) -> LocalizedStringResource {
+        guard let next = workout.nextSet, let number = next.number else {
+            return "\(workout.completedSetCount) sets done"
+        }
+        return "Set \(number) / \(next.plannedCount)"
+    }
+
     static func extended(_ rest: RestTimer, now: Date) -> LocalizedStringResource {
         "Rest extended. \(remainingText(rest.remaining(at: now))) left."
     }
