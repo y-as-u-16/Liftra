@@ -18,9 +18,8 @@ final class SessionStore {
         connector.requestSnapshot()
     }
 
-    /// 問い合わせの返事と applicationContext は届く順番が保証されないため、新しい方だけを残す。
     func apply(_ received: WatchSnapshot) {
-        if let snapshot, snapshot.sentAt > received.sentAt { return }
+        if let snapshot, received.isOlder(than: snapshot) { return }
         snapshot = received
     }
 }

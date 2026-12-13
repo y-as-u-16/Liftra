@@ -92,6 +92,24 @@ struct WatchSnapshotBuilderTests {
     }
 }
 
+struct WatchSnapshotOrderTests {
+    private func snapshot(at seconds: TimeInterval) -> WatchSnapshot {
+        WatchSnapshot(sentAt: Date(timeIntervalSince1970: seconds), session: nil)
+    }
+
+    @Test func 手元より前に送られたものは古いとみなす() {
+        #expect(snapshot(at: 100).isOlder(than: snapshot(at: 101)))
+    }
+
+    @Test func 手元より後に送られたものは古くない() {
+        #expect(!snapshot(at: 101).isOlder(than: snapshot(at: 100)))
+    }
+
+    @Test func 同じ時刻に送られたものは古くない() {
+        #expect(!snapshot(at: 100).isOlder(than: snapshot(at: 100)))
+    }
+}
+
 struct WatchSyncPayloadTests {
     @Test func スナップショットは辞書に包んでも同じ値に戻る() throws {
         let snapshot = WatchSnapshot(

@@ -25,4 +25,9 @@ struct WatchSnapshot: Codable, Equatable, Sendable {
         let startedAt: Date
         let endsAt: Date
     }
+
+    /// 問い合わせの返事と applicationContext は届く順番が保証されない。手元より前に送られたものは捨てるために使う。
+    func isOlder(than other: WatchSnapshot) -> Bool {
+        sentAt < other.sentAt
+    }
 }
