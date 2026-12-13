@@ -107,6 +107,35 @@ while IFS=: read -r file line _; do
   fail "$file" "$line" "CloudKit sync rejects unique constraints (ARCHITECTURE.md #8) / CloudKit 同期に備え unique 制約は付けません"
 done < <(scan '@Attribute\(\.unique|#Unique' "$APP")
 
+# --- Rules 9 and 10: the Watch app and Shared stay out of Domain ------------
+# Watch アプリは SwiftData・Repository・Domain を参照しない（ARCHITECTURE.md #9）
+# Shared は Domain を参照しない（ARCHITECTURE.md #10）
+#
+# Both build into targets without Domain, so the compiler would catch a direct
+# use. Shared also builds into the app, where a Domain reference compiles fine
+# until the Watch target breaks; the Watch app must not grow its own rules.
+# Shared はアプリにも入るため、Domain を参照してもアプリでは通り、Watch で初めて壊れる。
+DOMAIN_TYPES=$(grep -rhoE '^(final class|class|struct|enum|actor|protocol) +[A-Za-z_][A-Za-z0-9_]*' \
+  $DOMAIN_DIRS --include='*.swift' 2>/dev/null \
+  | awk '{print $NF}' | sort -u | paste -sd'|' -)
+
+while IFS=: read -r file line _; do
+  [ -z "$file" ] && continue
+  fail "$file" "$line" "The Watch app shows values and sends commands only; it must not use SwiftData or repositories (ARCHITECTURE.md #9) / Watch アプリから SwiftData・Repository を使わないでください"
+done < <(scan '^import SwiftData$|@Query|ModelContext|[A-Za-z]+Repository\b' LiftraWatch)
+
+if [ -n "$DOMAIN_TYPES" ]; then
+  while IFS=: read -r file line _; do
+    [ -z "$file" ] && continue
+    fail "$file" "$line" "The Watch app must not reference Domain types (ARCHITECTURE.md #9) / Watch アプリは Domain の型を参照できません"
+  done < <(scan "\\b($DOMAIN_TYPES)\\b" LiftraWatch)
+
+  while IFS=: read -r file line _; do
+    [ -z "$file" ] && continue
+    fail "$file" "$line" "Shared must not reference Domain types; pass display values instead (ARCHITECTURE.md #10) / Shared は Domain の型を参照できません。表示用の値を渡してください"
+  done < <(scan "\\b($DOMAIN_TYPES)\\b" Shared)
+fi
+
 # --- Result ----------------------------------------------------------------
 if [ "$violations" -gt 0 ]; then
   echo ""
