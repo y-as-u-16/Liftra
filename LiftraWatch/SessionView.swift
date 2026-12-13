@@ -25,6 +25,7 @@ private struct NotStartedView: View {
                 .multilineTextAlignment(.center)
         }
         .padding()
+        .dynamicTypeSize(...WatchStyle.maxTypeSize)
     }
 }
 
@@ -44,6 +45,7 @@ private struct ActiveSessionView: View {
                     SessionSummary(session: session)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .dynamicTypeSize(...WatchStyle.maxTypeSize)
             }
             .navigationTitle(session.title)
         }
@@ -68,11 +70,12 @@ private struct SessionSummary: View {
                     .fixedSize()
             }
             if let nextSetText = session.nextSetText {
+                // 1行に収めると末尾の回数が「…」で切れるため、2行まで折り返す。
                 Text(nextSetText)
                     .font(.system(.title3, design: .rounded, weight: .bold).monospacedDigit())
                     .foregroundStyle(WatchStyle.lime)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
             if let previousText = session.previousText {
                 Text(previousText)
@@ -103,6 +106,8 @@ enum WatchStyle {
     /// Live Activity と同じ黄緑（Shared/RestActivityViews.swift の RestActivityStyle.lime）。
     /// あちらは ActivityKit を使うファイルにあり、Watch には取り込めない。
     static let lime = Color(red: 0xB7 / 255, green: 0xF7 / 255, blue: 0x6B / 255)
+    /// 横並びの種目名とセット数が切れないよう、Live Activity の Watch 表示と同じ上限で止める。
+    static let maxTypeSize = DynamicTypeSize.xxLarge
 }
 
 #Preview("実施中") {
