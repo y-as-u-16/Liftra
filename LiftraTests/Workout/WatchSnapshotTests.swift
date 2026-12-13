@@ -62,6 +62,100 @@ struct WatchSnapshotBuilderTests {
         #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
     }
 
+    /// 前回: ウォームアップ 40kg×10 のあと、本番 57.5kg×10・60kg×8・62.5kg×6。
+    private func previousWithWarmup() throws -> PreviousRecord {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let sets: [(Double, Int, SetType)] = [(40, 10, .warmup), (57.5, 10, .normal), (60, 8, .normal), (62.5, 6, .normal)]
+        var last = Workout.start(name: "Workout", at: start)
+        for (offset, (weight, reps, type)) in sets.enumerated() {
+            (last, _) = try last.loggingSet(
+                SetInput(weightKg: weight, reps: reps, setType: type, source: .manual),
+                for: .benchPress,
+                languageCode: "ja",
+                at: start.addingTimeInterval(Double(offset + 1) * 60)
+            )
+        }
+        last = try last.finished(at: start.addingTimeInterval(600))
+        return try #require(PreviousRecord(workout: last, exerciseID: Exercise.benchPress.id))
+    }
+
+    /// 今回: 4セットのうち1セット目をウォームアップにしたベンチプレス。
+    private func workoutWithWarmup(previous: PreviousRecord) throws -> Workout {
+        let workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 4)]),
+            exercises: [.benchPress],
+            previousRecords: [Exercise.benchPress.id: previous],
+            languageCode: "ja",
+            at: date
+        )
+        return try workout.applying(.setType(setID: workout.exercises[0].sets[0].id, type: .warmup), at: date)
+    }
+
+    @Test func ウォームアップを除いて数えた同じ順番の本番セットを前回値にする() throws {
+        let previous = try previousWithWarmup()
+        var workout = try workoutWithWarmup(previous: previous)
+        for index in 0..<2 {
+            workout = try workout.applying(
+                .completeSet(setID: workout.exercises[0].sets[index].id, weightKg: 60, reps: 10, source: .manual),
+                at: date
+            )
+        }
+
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+
+        // 次は本番の2セット目。通し番号で数えた3つ目（62.5kg × 6回）ではなく、前回の本番2セット目。
+        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
+    }
+
+    @Test func 次がウォームアップなら前回のウォームアップを前回値にする() throws {
+        let previous = try previousWithWarmup()
+        let workout = try workoutWithWarmup(previous: previous)
+
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+
+        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 40, reps: 10)))
+    }
+
+    @Test func 別の種目に切り替えたらその種目の名前と前回値を送る() throws {
+        let lastSquat = Workout.fixture(plan: [(.squat, [(100, 5)])], finished: true)
+        let squatPrevious = try #require(PreviousRecord(workout: lastSquat, exerciseID: Exercise.squat.id))
+        var workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 2), (.squat, 1)]),
+            exercises: [.benchPress, .squat],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        workout = try workout.applying(.selectExercise(workoutExerciseID: workout.exercises[1].id), at: date)
+
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: squatPrevious, now: date).session)
+
+        // 前回の記録を読む種目もスクワットでないと、ベンチプレスの記録を探しに行く。
+        #expect(WatchSnapshotBuilder.nextExercise(of: workout)?.exerciseID == Exercise.squat.id)
+        #expect(session.exerciseName == "スクワット")
+        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
+    }
+
+    @Test(arguments: [(nil, 10), (60, nil)] as [(Double?, Int?)])
+    func 重量か回数が決まっていなければ次のセットは送らない(weightKg: Double?, reps: Int?) throws {
+        var workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 2)]),
+            exercises: [.benchPress],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        workout = try workout.applying(
+            .updateSet(setID: workout.exercises[0].sets[0].id, weightKg: weightKg, reps: reps),
+            at: date
+        )
+
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: nil, now: date).session)
+
+        #expect(session.exerciseName == "ベンチプレス")
+        #expect(session.nextSetText == nil)
+    }
+
     @Test func 前回の記録が無ければ前回値は送らない() throws {
         let (workout, _) = try benchWorkout()
 
