@@ -5,8 +5,8 @@ storage_mode("git")
 git_branch("main")
 
 type("appstore")
-# ウィジェット拡張も本体に埋め込まれて署名されるため、プロファイルが別に要る。
-app_identifier(["com.egi-engineer.Liftra", "com.egi-engineer.Liftra.Widgets"])
+# ウィジェット拡張と Watch アプリも本体に埋め込まれて署名されるため、プロファイルが別に要る。
+app_identifier(["com.egi-engineer.Liftra", "com.egi-engineer.Liftra.Widgets", "com.egi-engineer.Liftra.watchkitapp"])
 team_id(ENV.fetch("DEVELOPMENT_TEAM"))
 
 # 他のアプリと証明書リポジトリを共有するため、暗号化方式を揃える。

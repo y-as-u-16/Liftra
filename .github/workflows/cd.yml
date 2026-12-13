@@ -85,6 +85,17 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      # The archive embeds the Watch app. Download the watchOS platform only
+      # when the runner image lacks it.
+      # アーカイブには Watch アプリも入る。ランナーに watchOS が無いときだけ入れる。
+      - name: Ensure watchOS platform
+        run: |
+          if xcodebuild -showsdks | grep -qE -- '-sdk watchos[0-9]'; then
+            echo "watchOS SDK is already installed."
+          else
+            xcodebuild -downloadPlatform watchOS
+          fi
+
       # The certificate repository is private, so fetch it over SSH.
       # 証明書リポジトリは private なので SSH 鍵で取得する。
       #
