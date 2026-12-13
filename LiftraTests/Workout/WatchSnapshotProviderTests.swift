@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import Liftra
 
@@ -58,6 +59,69 @@ struct WatchSnapshotProviderTests {
 
         #expect(session.exerciseName == "ベンチプレス")
         #expect(session.previousText == nil)
+    }
+
+    @Test func 同じトレーニングの同じ種目では前回の記録を一度だけ読む() async throws {
+        let (workout, previous) = try benchWorkout()
+        let reads = Mutex(0)
+        let provider = provider(active: { workout }, previous: { _ in
+            reads.withLock { $0 += 1 }
+            return previous
+        })
+
+        let first = await provider.snapshot(for: workout)
+        let second = await provider.snapshot(for: workout)
+
+        #expect(reads.withLock { $0 } == 1)
+        #expect(second.session?.previousText == first.session?.previousText)
+        #expect(second.session?.previousText != nil)
+    }
+
+    @Test func 前回の記録が無いことも覚えて読み直さない() async throws {
+        let (workout, _) = try benchWorkout()
+        let reads = Mutex(0)
+        let provider = provider(active: { workout }, previous: { _ in
+            reads.withLock { $0 += 1 }
+            return nil
+        })
+
+        _ = await provider.snapshot(for: workout)
+        _ = await provider.snapshot(for: workout)
+
+        #expect(reads.withLock { $0 } == 1)
+    }
+
+    @Test func 前回の記録を読めなかったときは覚えずに次で読み直す() async throws {
+        let (workout, previous) = try benchWorkout()
+        let reads = Mutex(0)
+        let provider = provider(active: { workout }, previous: { _ in
+            let count = reads.withLock { $0 += 1; return $0 }
+            if count == 1 { throw ReadError() }
+            return previous
+        })
+
+        let failed = await provider.snapshot(for: workout)
+        let retried = await provider.snapshot(for: workout)
+
+        #expect(failed.session?.previousText == nil)
+        #expect(retried.session?.previousText != nil)
+        #expect(reads.withLock { $0 } == 2)
+    }
+
+    @Test func 別のトレーニングを始めたら前回の記録を読み直す() async throws {
+        let (first, previous) = try benchWorkout()
+        let (second, _) = try benchWorkout()
+        let reads = Mutex(0)
+        let provider = provider(active: { nil }, previous: { _ in
+            reads.withLock { $0 += 1 }
+            return previous
+        })
+
+        _ = await provider.snapshot(for: first)
+        _ = await provider.snapshot(for: nil)
+        _ = await provider.snapshot(for: second)
+
+        #expect(reads.withLock { $0 } == 2)
     }
 
     @Test func 表示内容の問い合わせには今の表示内容で答える() async throws {
