@@ -59,9 +59,10 @@ private struct SessionSummary: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 if let exerciseName = session.exerciseName {
+                    // セット数と横に並ぶため幅が狭い。行数を絞ると長い種目名が切れるので、スクロールに任せて折り返す。
                     Text(exerciseName)
                         .font(.headline)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                 }
                 Text(session.progressText)
@@ -106,7 +107,7 @@ enum WatchStyle {
     /// Live Activity と同じ黄緑（Shared/RestActivityViews.swift の RestActivityStyle.lime）。
     /// あちらは ActivityKit を使うファイルにあり、Watch には取り込めない。
     static let lime = Color(red: 0xB7 / 255, green: 0xF7 / 255, blue: 0x6B / 255)
-    /// 横並びの種目名とセット数が切れないよう、Live Activity の Watch 表示と同じ上限で止める。
+    /// 大きすぎる文字では1行に数文字しか入らず読みにくい。Live Activity の Watch 表示と同じ上限で止める。
     static let maxTypeSize = DynamicTypeSize.xxLarge
 }
 
