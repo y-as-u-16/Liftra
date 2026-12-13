@@ -108,9 +108,25 @@ struct WatchSnapshotProviderTests {
         #expect(reads.withLock { $0 } == 2)
     }
 
-    @Test func 別のトレーニングを始めたら前回の記録を読み直す() async throws {
+    @Test func トレーニングを終えたら覚えた前回の記録を消す() async throws {
+        let (workout, previous) = try benchWorkout()
+        let reads = Mutex(0)
+        let provider = provider(active: { nil }, previous: { _ in
+            reads.withLock { $0 += 1 }
+            return previous
+        })
+
+        _ = await provider.snapshot(for: workout)
+        _ = await provider.snapshot(for: nil)
+        _ = await provider.snapshot(for: workout)
+
+        #expect(reads.withLock { $0 } == 2)
+    }
+
+    @Test func 終えずに別のトレーニングへ替わっても前回の記録を読み直す() async throws {
         let (first, previous) = try benchWorkout()
         let (second, _) = try benchWorkout()
+        #expect(first.id != second.id)
         let reads = Mutex(0)
         let provider = provider(active: { nil }, previous: { _ in
             reads.withLock { $0 += 1 }
@@ -118,10 +134,40 @@ struct WatchSnapshotProviderTests {
         })
 
         _ = await provider.snapshot(for: first)
-        _ = await provider.snapshot(for: nil)
         _ = await provider.snapshot(for: second)
 
         #expect(reads.withLock { $0 } == 2)
+    }
+
+    @Test func 種目を切り替えたらその種目の前回の記録を読む() async throws {
+        let lastBench = Workout.fixture(plan: [(.benchPress, [(60, 8)])], finished: true)
+        let lastSquat = Workout.fixture(plan: [(.squat, [(100, 5)])], finished: true)
+        let records = [
+            Exercise.benchPress.id: try #require(PreviousRecord(workout: lastBench, exerciseID: Exercise.benchPress.id)),
+            Exercise.squat.id: try #require(PreviousRecord(workout: lastSquat, exerciseID: Exercise.squat.id)),
+        ]
+        let requested = Mutex<[UUID]>([])
+        let provider = provider(active: { nil }, previous: { exerciseID in
+            requested.withLock { $0.append(exerciseID) }
+            return records[exerciseID]
+        })
+        let bench = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 2), (.squat, 1)]),
+            exercises: [.benchPress, .squat],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        let squat = try bench.applying(.selectExercise(workoutExerciseID: bench.exercises[1].id), at: date)
+        let backToBench = try squat.applying(.selectExercise(workoutExerciseID: bench.exercises[0].id), at: date)
+
+        _ = await provider.snapshot(for: bench)
+        let squatSnapshot = await provider.snapshot(for: squat)
+        let benchAgain = await provider.snapshot(for: backToBench)
+
+        #expect(requested.withLock { $0 } == [Exercise.benchPress.id, Exercise.squat.id])
+        #expect(squatSnapshot.session?.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
+        #expect(benchAgain.session?.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
     }
 
     @Test func 表示内容の問い合わせには今の表示内容で答える() async throws {
