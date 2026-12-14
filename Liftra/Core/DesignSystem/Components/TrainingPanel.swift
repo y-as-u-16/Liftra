@@ -2,6 +2,12 @@ import SwiftUI
 
 struct TrainingPanel<Content: View>: View {
     @ViewBuilder let content: () -> Content
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    /// 長いメニュー名や大きい文字では白字が写真の明るい右側まで届くため、右端も暗くしておく。
+    private var shadeOpacities: [Double] {
+        contrast == .increased ? [0.92, 0.8, 0.7] : [0.88, 0.62, 0.42]
+    }
 
     var body: some View {
         content()
@@ -16,7 +22,7 @@ struct TrainingPanel<Content: View>: View {
                         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topTrailing)
                         .clipped()
                         .overlay {
-                            LinearGradient(colors: [.black.opacity(0.88), .black.opacity(0.56), .black.opacity(0.14)],
+                            LinearGradient(colors: shadeOpacities.map { .black.opacity($0) },
                                            startPoint: .leading, endPoint: .trailing)
                         }
                         .overlay {

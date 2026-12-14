@@ -34,11 +34,9 @@ struct ExerciseProgressCard: View {
     private var metricChips: some View {
         HStack(alignment: .top, spacing: Spacing.s) {
             // 大きな文字では横に並べると切れるので縦に積む。
-            LiftraGlassContainer(spacing: Spacing.s) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: Spacing.s) { chipButtons }
-                    VStack(alignment: .leading, spacing: Spacing.s) { chipButtons }
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) { chipButtons }
+                VStack(alignment: .leading, spacing: Spacing.s) { chipButtons }
             }
             Spacer()
             infoButton
@@ -56,7 +54,7 @@ struct ExerciseProgressCard: View {
                     .foregroundStyle(isSelected ? Color.liftraOnPrimary : Color.primary)
                     .padding(.horizontal, Spacing.m)
                     .frame(minHeight: Layout.minTapTarget)
-                    .liftraGlass(tint: isSelected ? Color.liftraInk : nil, isInteractive: true)
+                    .background(isSelected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isSelected ? .isSelected : [])

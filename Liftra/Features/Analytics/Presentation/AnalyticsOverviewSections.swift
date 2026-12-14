@@ -27,11 +27,8 @@ struct AnalyticsHeadlineCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(20)
         .foregroundStyle(.white)
-        .background(LinearGradient(colors: [Color(white: 0.17), Color(white: 0.07)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: Radius.card))
+        .liftraInverseCard()
         .accessibilityElement(children: .combine)
     }
 
@@ -56,7 +53,7 @@ struct AnalyticsHeadlineCard: View {
                     .minimumScaleFactor(0.65)
                 }
                 .layoutPriority(1)
-                Sparkline(values: gain.values, color: .liftraVoice)
+                Sparkline(values: gain.values, color: .liftraInk)
                     .frame(minWidth: 76, maxWidth: .infinity)
                     .frame(height: 68)
                     .accessibilityHidden(true)
@@ -105,7 +102,7 @@ struct RecentRecordsSection: View {
                             VStack(alignment: .leading, spacing: Spacing.s) {
                                 HStack(spacing: Spacing.xs) {
                                     Image(systemName: "trophy.fill")
-                                        .foregroundStyle(Color.liftraVoice)
+                                        .foregroundStyle(Color.liftraInk)
                                         .accessibilityHidden(true)
                                     Text(WorkoutFormat.shortDate(record.date))
                                     Spacer(minLength: 0)
@@ -245,7 +242,7 @@ private struct Sparkline: View {
             }
             if let last = values.last {
                 PointMark(x: .value("Index", values.count - 1), y: .value("Value", last))
-                    .foregroundStyle(Color.liftraVoice)
+                    .foregroundStyle(color)
                     .symbolSize(40)
             }
         }
@@ -283,7 +280,7 @@ struct WeeklyCountSection: View {
                             : Text("\(week.count) workouts"))
                 }
                 RuleMark(y: .value("Goal", goal))
-                    .foregroundStyle(Color.liftraVoiceText)
+                    .foregroundStyle(Color.liftraTertiary)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }

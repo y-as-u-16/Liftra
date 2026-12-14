@@ -111,15 +111,11 @@ struct ExerciseLibraryView: View {
 
     private func groupFilter(sections: [ExerciseSection], selected: MuscleGroup?) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            LiftraGlassContainer(spacing: Spacing.s) {
-                HStack(spacing: Spacing.s) {
-                    filterButton("All", group: nil, selected: selected == nil)
-                    ForEach(sections) { section in
-                        filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
-                    }
+            HStack(spacing: Spacing.s) {
+                filterButton("All", group: nil, selected: selected == nil)
+                ForEach(sections) { section in
+                    filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
                 }
-                // ガラスの縁の光が ScrollView に切られないよう、上下に余白を残す。
-                .padding(.vertical, Spacing.xs)
             }
         }
     }
@@ -134,10 +130,11 @@ struct ExerciseLibraryView: View {
                 }
                 Text(title).font(.subheadline.bold())
             }
-            .foregroundStyle(selected ? Color.liftraOnVoice : Color.liftraInk)
+            // 選択中は分析の指標チップと同じ黒。朱の面は主ボタンに取っておく（ui-spec 1章）。
+            .foregroundStyle(selected ? Color.liftraOnPrimary : Color.liftraInk)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.s)
-            .liftraGlass(tint: selected ? Color.liftraVoice : nil, isInteractive: true)
+            .background(selected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
             .frame(minWidth: Layout.minTapTarget, minHeight: Layout.minTapTarget)
             .contentShape(Rectangle())
         }

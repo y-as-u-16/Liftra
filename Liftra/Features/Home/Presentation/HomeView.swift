@@ -69,8 +69,7 @@ struct HomeView: View {
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.circle)
-                .liftraGlass(in: Circle(), isInteractive: true)
+                .contentShape(.rect)
         }
         .padding(.leading, 18)
         .padding(.trailing, 10)
@@ -315,7 +314,7 @@ private struct WeeklySummaryCard: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
-            .liftraGlass(isInteractive: true)
+            .background(Color.liftraSurfaceSunken, in: Capsule())
         }
         .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
@@ -335,11 +334,12 @@ private struct WeekdayStamp: View {
             Text(calendar.veryShortWeekdaySymbols[weekday - 1])
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(today == weekday ? Color.liftraVoiceText : Color.liftraSecondaryText)
+            // 意味はカレンダーとそろえる（黒＝やった日、朱の輪＝今日。ui-spec 3.1）。
             Circle()
                 .fill(isTrained ? Color.liftraInk : Color.clear)
                 .overlay {
                     if today == weekday {
-                        Circle().strokeBorder(Color.liftraVoice, lineWidth: 2)
+                        Circle().strokeBorder(Color.liftraVoiceText, lineWidth: 2)
                     }
                     Text(date, format: .dateTime.day())
                         .font(.liftraNumber(.callout, weight: .bold))
@@ -350,15 +350,6 @@ private struct WeekdayStamp: View {
                 }
                 .frame(maxWidth: 38)
                 .aspectRatio(1, contentMode: .fit)
-                .overlay(alignment: .bottomTrailing) {
-                    if isTrained {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 8, weight: .black))
-                            .foregroundStyle(Color.liftraOnVoice)
-                            .frame(width: 14, height: 14)
-                            .background(Color.liftraVoice, in: Circle())
-                    }
-                }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(date, format: .dateTime.month().day().weekday()))

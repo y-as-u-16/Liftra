@@ -96,9 +96,6 @@ struct WorkoutDetailView: View {
     private func exerciseCard(_ exercise: WorkoutExercise) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
-                Capsule().fill(Color.liftraVoice).frame(width: 4, height: 16)
-                    .rotationEffect(.degrees(14))
-                    .accessibilityHidden(true)
                 Text(exercise.exerciseName)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)

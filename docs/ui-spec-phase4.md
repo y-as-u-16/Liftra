@@ -14,10 +14,10 @@
 
 | 名前 | ライト | ダーク | 用途 |
 |---|---|---|---|
-| Background | #FAF8F4 | #17181C | 画面の地 |
+| Background | #F5F6F7 | #0D0E10 | 画面の地（#102 で生成りから冷たい灰に変更） |
 | Surface | #FFFFFF | #212227 | カード |
-| SurfaceSunken | #F1EDE5 | #2C2D33 | 沈んだ面、自己ベストの行 |
-| Hairline | #E8E3D9 | #34353B | カードの 1px 枠 |
+| SurfaceSunken | #EEEFF2 | #2C2D33 | 沈んだ面、自己ベストの行 |
+| Hairline | #E3E5E9 | #34353B | カードの 1px 枠 |
 | AccentColor (Ink) | #17181C | #FAF8F4 | 文字・黒の塗り・強い副ボタン |
 | OnInk | #FAF8F4 | #17181C | 黒の塗りの上の文字 |
 | SecondaryText | #66625A | #A8A49C | 補足の文字、未来日 |
@@ -29,6 +29,7 @@
 | Danger | #C2183C | #FF6B81 | 削除 |
 
 - 角丸：カード 20、ボタン 14。主ボタンの高さ 56。余白に 32 を追加
+- Liquid Glass（`liftraGlass`）は中身の上に浮かぶ操作だけに使う（写真の上のボタン、記録画面の下部パネル）。カードや一覧の中の部品には使わない
 - 数字：SF Pro Rounded。数字と単位は見た目では分けるが、VoiceOver では「82.5 kg」と1つに読ませる（`.accessibilityElement(children: .combine)`）
 - 「コントラストを上げる」がオンのときは、カードの枠を `SecondaryText` にする
 - グラフの色：`ChartPrimary`（Ink）と、選択中の点（Voice）だけ。2〜4本目の系列色は作らない

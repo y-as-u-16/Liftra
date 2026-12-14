@@ -26,7 +26,8 @@ struct WorkoutBottomBar: View {
 
     private func panelTint(for state: WorkoutBarState) -> Color? {
         if case .rest = state { return Color.black.opacity(0.72) }
-        return nil
+        // 色が無いと表の数字が透けて、パネルの小さい補足の文字と重なる。
+        return Color.liftraSurface.opacity(0.85)
     }
 
     private func panelScheme(for state: WorkoutBarState) -> ColorScheme {
@@ -469,15 +470,10 @@ private struct RestPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("+30 seconds"))
-        Button(action: onSkip) {
-            Image(systemName: "forward.end.fill")
-                .font(.headline)
-                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                .foregroundStyle(Color.liftraOnVoice)
-                .background(Color.liftraVoice, in: Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Skip rest"))
+        // 休憩中の朱は残量の線だけにする。スキップまで朱だと、いま見るべきものが分からない（ui-spec 5章）。
+        Button("Skip", action: onSkip)
+            .buttonStyle(.liftraInk)
+            .accessibilityLabel(Text("Skip rest"))
     }
 }
 

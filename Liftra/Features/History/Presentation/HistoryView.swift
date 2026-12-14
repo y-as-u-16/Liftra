@@ -38,20 +38,14 @@ struct HistoryView: View {
                     .font(.title2.weight(.heavy).width(.condensed))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                LiftraGlassContainer(spacing: Spacing.s) {
-                    HStack(spacing: Spacing.s) {
-                        if !viewModel.isShowingCurrentMonth {
-                            Button("Today") { Task { await viewModel.showToday() } }
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, Spacing.m)
-                                .frame(minHeight: Layout.minTapTarget)
-                                .liftraGlass(isInteractive: true)
-                        }
-                        monthButton(systemImage: "chevron.left", label: "Previous Month", offset: -1)
-                        monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
-                            .disabled(viewModel.isShowingCurrentMonth)
-                    }
+                if !viewModel.isShowingCurrentMonth {
+                    Button("Today") { Task { await viewModel.showToday() } }
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: Layout.minTapTarget)
                 }
+                monthButton(systemImage: "chevron.left", label: "Previous Month", offset: -1)
+                monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
+                    .disabled(viewModel.isShowingCurrentMonth)
             }
             MonthSummaryView(viewModel: viewModel, month: month)
             MonthCalendarView(
@@ -72,8 +66,9 @@ struct HistoryView: View {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .background(Color.liftraSurface, in: Circle())
+                .overlay(Circle().strokeBorder(Color.liftraHairline))
                 .contentShape(.circle)
-                .liftraGlass(in: Circle(), isInteractive: true)
         }
         .accessibilityLabel(Text(label))
     }
@@ -136,12 +131,8 @@ private struct MonthSummaryView: View {
                 stat(title: "All Time", symbol: "calendar", value: "\(viewModel.totalWorkoutCount)", unit: "")
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, Spacing.l)
         .foregroundStyle(.white)
-        .background(LinearGradient(colors: [Color(white: 0.17), Color(white: 0.07)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: Radius.card))
+        .liftraInverseCard()
     }
 
     private func stat(title: LocalizedStringResource, symbol: String, value: String, unit: String) -> some View {

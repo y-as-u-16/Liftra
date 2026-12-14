@@ -119,9 +119,10 @@ struct WorkoutSummaryView: View {
             if !dynamicTypeSize.isAccessibilitySize {
                 Image(systemName: "trophy.fill")
                     .font(.headline)
-                    .foregroundStyle(Color.liftraOnVoice)
+                    // 自己ベストは朱にしない（ui-spec 1章）。主ボタンの朱と競わせない。
+                    .foregroundStyle(Color.liftraInk)
                     .frame(width: 38, height: 38)
-                    .background(Color.liftraVoice, in: Circle())
+                    .background(Color.liftraSurfaceSunken, in: Circle())
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {

@@ -12,6 +12,7 @@ struct CardModifier: ViewModifier {
                 shape.fill(Color.liftraSurface)
                     .shadow(color: .black.opacity(0.045), radius: 8, y: 4)
             }
+            // 地と白のカードは約 1.08:1 で境目が見えないため、細い枠で区切る。
             .overlay(shape.strokeBorder(contrast == .increased ? Color.liftraSecondaryText : Color.liftraHairline, lineWidth: 0.8))
     }
 }
@@ -19,6 +20,11 @@ struct CardModifier: ViewModifier {
 extension View {
     func liftraCard() -> some View {
         modifier(CardModifier())
+    }
+
+    /// 結論を先に見せる黒いカード。色を直書きせず暗いモードのカードを使うと、暗いモードでも枠で地と分かれる。
+    func liftraInverseCard() -> some View {
+        liftraCard().environment(\.colorScheme, .dark)
     }
 }
 
@@ -32,9 +38,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .font(.headline.bold())
             .foregroundStyle(Color.liftraOnVoice)
             .frame(maxWidth: .infinity, minHeight: Layout.primaryButtonHeight)
-            .background(LinearGradient(colors: [Color(red: 1, green: 0.46, blue: 0.2), .liftraVoice],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: Capsule())
+            .background(Color.liftraVoice, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
@@ -70,16 +74,12 @@ struct SectionLabel: View {
     let title: LocalizedStringResource
 
     var body: some View {
-        HStack(spacing: Spacing.s) {
-            Capsule().fill(Color.liftraVoice).frame(width: 4, height: 15)
-                .rotationEffect(.degrees(14))
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.subheadline.bold())
-                .textCase(.uppercase)
-                .foregroundStyle(Color.liftraInk)
-                .accessibilityAddTraits(.isHeader)
-        }
+        // 朱は「いま」に取っておくため、見出しには付けない（docs/ui-spec-phase4.md 1章）。
+        Text(title)
+            .font(.subheadline.bold())
+            .textCase(.uppercase)
+            .foregroundStyle(Color.liftraInk)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
