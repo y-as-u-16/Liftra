@@ -41,18 +41,11 @@ struct RestLiveActivityController: Sendable {
     }
 
     static func state(for workout: Workout, rest: RestTimer) -> RestActivityAttributes.ContentState {
-        let next = workout.nextSet
-        let progress: String
-        if let next, let number = next.number {
-            progress = String(localized: "Set \(number) / \(next.plannedCount)")
-        } else {
-            progress = String(localized: "\(workout.completedSetCount) sets done")
-        }
-        return RestActivityAttributes.ContentState(
+        RestActivityAttributes.ContentState(
             startedAt: rest.startedAt,
             endsAt: rest.endsAt,
-            nextSetText: String(localized: RestMessages.next(next)),
-            progressText: progress
+            nextSetText: String(localized: RestMessages.next(workout.nextSet)),
+            progressText: String(localized: RestMessages.progress(workout))
         )
     }
 

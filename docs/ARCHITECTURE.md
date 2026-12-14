@@ -13,13 +13,17 @@ Liftra/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
 │       ├── Data/          SwiftData の Model と Repository 実装（HealthKit などの外部ストアも）
 │       └── Presentation/  View と ViewModel
-├── Integrations/   アプリの外との出入口（入口: App Intents。出口: 通知・Live Activities）
+├── Integrations/   アプリの外との出入口（入口: App Intents・Watch からの問い合わせ。出口: 通知・Live Activities・Watch への表示内容）
 └── Resources/      種目マスタ・文字列カタログ・アセット
 
-Shared/             アプリと LiftraWidgets（Widget Extension）の両方に入るもの:
-                    ActivityAttributes・LiveActivityIntent・Live Activity の表示ビュー。
-                    Domain を持ち込まず表示用の値だけを受け取る。ビューは ActivityViewContext に
-                    依存させない（アプリ側で画像に書き出すため）
+Shared/             アプリと、LiftraWidgets（Widget Extension）・LiftraWatch の両方に入るもの。
+                    Domain を持ち込まず表示用の値だけを受け取る（ルール10）
+                    - 直下: ActivityAttributes・LiveActivityIntent・Live Activity の表示ビュー。
+                      ビューは ActivityViewContext に依存させない（アプリ側で画像に書き出すため）。
+                      ActivityKit を使うので LiftraWatch には入れない
+                    - WatchSync/: iPhone と Watch がやり取りする命令とスナップショットの型
+
+LiftraWatch/        Watch アプリ。iPhone のリモコン兼モニターで、表示と命令の送信だけを持つ（ルール9。docs/watch.md）
 ```
 
 依存の向きは **外側 → Domain**。Domain は誰も知らない。
@@ -44,6 +48,8 @@ Integrations ─┘
 | 6 | Domain は Data・Presentation・Integrations・App の型を参照しない | 単一ターゲットでは import 不要なため、コンパイラが逆流を検出しない |
 | 7 | Repository は集約単位（`WorkoutSetRepository`）。画面単位（`HistoryRepository`）にしない | 画面ごとに保存経路が増え、ルールが分散する |
 | 8 | SwiftData の Model に unique 制約を付けず、全項目に既定値を置く | 将来の CloudKit 同期（設計書 13.2）が unique 制約と既定値なしの属性を受け付けない |
+| 9 | `LiftraWatch/` は SwiftData・Repository・Domain の型を参照しない | データの正本は iPhone だけに置く。保存や記録のルールを Watch に持たせない（docs/watch.md 2章） |
+| 10 | `Shared/` は Domain の型を参照しない | Shared はアプリにも入るため、Domain を参照してもアプリでは通ってしまい、ウィジェットや Watch のビルドで初めて壊れる |
 
 ## 並行性
 

@@ -42,9 +42,9 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 
 - **lane**: fastlane の作業単位。`beta`（配信）・`next_build_number`（番号の確認）・`setup_certificates`（証明書の作成）がある
 - **match**: 署名用の証明書とプロファイルを private リポジトリで共有する仕組み。`y-as-u-16/ios-certificates` を他アプリと共有している
-- **プロファイル**: 「このアプリをこのチームが配信してよい」という Apple の許可証。本体（`com.egi-engineer.Liftra`）とウィジェット拡張（`com.egi-engineer.Liftra.Widgets`）で2本要る
+- **プロファイル**: 「このアプリをこのチームが配信してよい」という Apple の許可証。本体（`com.egi-engineer.Liftra`）・ウィジェット拡張（`com.egi-engineer.Liftra.Widgets`）・Watch アプリ（`com.egi-engineer.Liftra.watchkitapp`）で3本要る
 
-**バージョン（`MARKETING_VERSION`）は本体とウィジェットの両方にある。** 上げるときは必ず両方を同時に変える。ずれると App Store Connect が弾く。ビルド番号は CD が全ターゲットまとめて書き換える。
+**バージョン（`MARKETING_VERSION`）は本体・ウィジェット・Watch アプリの3か所にある。** 上げるときは必ず3つを同時に変える。ずれると App Store Connect が弾く。ビルド番号は CD が全ターゲットまとめて書き換える。
 
 ### Secrets の登録
 
@@ -215,3 +215,28 @@ xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 - **セットの完了で自動的に休憩が始まる。** 画面と Siri のどちらで完了しても Domain の同じ関数を通るので、開始の決まりは1か所にある
 - **通知と Live Activity は、保存の後に「実施中トレーニングの最新の値」から合わせる。** 保存口（`updateActive`）を包むデコレーター `NotifyingWorkoutRepository` が、保存した値を `ActiveWorkoutEffects`（actor）に渡し、通知・Live Activity・画面への知らせを1件ずつ処理する。Siri・画面・Live Activity のボタンのどこから変えても、通知と表示が食い違わない
 - **通知の許可は、記録画面を開いたときに求める。** Siri からバックグラウンドで動いているときは許可ダイアログを出せないため
+
+## Apple Watch 対応（#90〜#96）
+
+設計は [watch.md](watch.md)。
+
+### 実機で確かめること（#91）
+
+シミュレーターでは Smart Stack に Live Activity を出せないため、ペアリングした実機（iOS 18 / watchOS 11 以降）で見る。見た目だけは `RestLiveActivitySnapshotTests` で PNG に書き出せる（`watch-01-smart-stack` など）。
+
+- 休憩が始まると、Watch の Smart Stack に残り時間・セット数・次のセットが出る
+- 休憩が終わると「休憩終了」に変わる
+- iPhone のロック画面と Dynamic Island の表示が変わっていない
+
+### Watch アプリ（#92〜#94）
+
+`LiftraWatch` ターゲット。iPhone アプリに埋め込まれて一緒に配信される。iPhone の `ActiveWorkoutEffects` が保存のたびに `updateApplicationContext` で表示内容を送り、Watch は開いたときに `sendMessage` で最新の値を問い合わせる。
+
+**シミュレーターでも送受信は確かめられる。** iPhone と Watch のシミュレーターをペアにし（`xcrun simctl pair <Watch> <iPhone>`）、両方にアプリを入れる。Watch アプリは自動では入らないので、ビルド結果の `Debug-watchsimulator/LiftraWatch.app` を `xcrun simctl install <Watch> ...` で入れる。iPhone で記録・休憩の延長・スキップ・終了をすると、数秒で Watch の表示が変わる。
+
+実機で確かめること:
+
+- 実施中は、種目・セット数・次のセット・前回値が出る
+- 休憩中は残り時間のリングが出て、終わるとリングが消える
+- 実施していないときは「iPhone でトレーニングを開始してください」が出る
+- iPhone をロックしたまま記録しても、Watch を開くと最新になる
