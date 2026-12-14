@@ -1,11 +1,17 @@
 # 掲載情報のアップロード設定。deliver（upload_to_app_store）が読む。
-# テキストは fastlane/metadata/ から読む。他の個人アプリ（BaseMatch・Cookory）と同じ形。
+# テキストは fastlane/metadata/、スクショは fastlane/screenshots/ から読む。
+# 他の個人アプリ（BaseMatch・Cookory）と同じ形。
 app_identifier("com.egi-engineer.Liftra")
 
 # 価格・配信国・年齢制限は App Store Connect 側の設定を正とする。
 # ここで上書きすると手動で直した内容が巻き戻るため触らない。
 submit_for_review(false)
 automatic_release(false)
+
+# 今ある lane はどれも deliver でスクショを送らない（upload_text_only は skip_screenshots）。
+# 将来 deliver でスクショも送る lane を足したとき、古い画像が残って並び順が崩れないための保険。
+# スクショの更新は upload_screenshots（sync_screenshots.rb）で行う。
+overwrite_screenshots(true)
 
 # 実行のたびに確認プロンプトが出ると止まるため無効にする。
 force(true)
