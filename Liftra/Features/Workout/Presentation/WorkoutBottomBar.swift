@@ -13,12 +13,20 @@ struct WorkoutBottomBar: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let state = viewModel.barState(at: context.date)
             panel(for: state, now: context.date)
-                .liftraCard()
+                .padding(Spacing.l)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // 表の上に浮くパネルなのでガラスにする。不透明のカードだと暗いモードで背景に溶けて境目が見えなかった。
+                // 休憩中は明るいモードでも暗い面にする。色付けしないと白い表が透けて灰色に濁り、薄い文字が読めなかった。
+                .liftraGlass(in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous), tint: panelTint(for: state))
                 .environment(\.colorScheme, panelScheme(for: state))
-                .shadow(color: .black.opacity(0.09), radius: 14, y: -4)
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.s)
         }
+    }
+
+    private func panelTint(for state: WorkoutBarState) -> Color? {
+        if case .rest = state { return Color.black.opacity(0.72) }
+        return nil
     }
 
     private func panelScheme(for state: WorkoutBarState) -> ColorScheme {

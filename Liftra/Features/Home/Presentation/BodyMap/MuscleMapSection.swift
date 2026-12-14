@@ -220,7 +220,9 @@ struct MuscleMapSection: View {
                     .accessibilityHidden(true)
             }
             .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
+            .liftraGlass(isInteractive: true)
         }
         .accessibilityLabel(Text("Target: \(target) sets a week"))
         .accessibilityHint(Text("Changes how many sets per muscle each week count as on target."))

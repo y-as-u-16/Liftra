@@ -285,7 +285,8 @@ private struct ExerciseHeader: View {
                 Image(systemName: "ellipsis")
                     .font(.headline)
                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                    .background(Color.liftraSurface, in: Circle())
+                    .contentShape(.circle)
+                    .liftraGlass(in: Circle(), isInteractive: true)
             }
             .accessibilityLabel(Text("Exercise options"))
             .confirmationDialog("Remove this exercise?", isPresented: $isConfirmingRemove, titleVisibility: .visible) {

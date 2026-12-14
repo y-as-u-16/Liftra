@@ -43,9 +43,13 @@ struct HistoryView: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(minHeight: Layout.minTapTarget)
                 }
-                monthButton(systemImage: "chevron.left", label: "Previous Month", offset: -1)
-                monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
-                    .disabled(viewModel.isShowingCurrentMonth)
+                LiftraGlassContainer(spacing: Spacing.s) {
+                    HStack(spacing: Spacing.s) {
+                        monthButton(systemImage: "chevron.left", label: "Previous Month", offset: -1)
+                        monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
+                            .disabled(viewModel.isShowingCurrentMonth)
+                    }
+                }
             }
             MonthSummaryView(viewModel: viewModel, month: month)
             MonthCalendarView(
@@ -66,8 +70,8 @@ struct HistoryView: View {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                .background(Color.liftraSurface, in: Circle())
-                .overlay(Circle().strokeBorder(Color.liftraHairline))
+                .contentShape(.circle)
+                .liftraGlass(in: Circle(), isInteractive: true)
         }
         .accessibilityLabel(Text(label))
     }

@@ -254,13 +254,18 @@ struct RotationRow: View {
                     .foregroundStyle(isNext ? Color.white : Color.liftraInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isNext {
-                    Label("Next", systemImage: "arrow.right")
-                        .font(.caption.bold())
-                        .foregroundStyle(Color.liftraOnVoice)
-                        .padding(.horizontal, Spacing.s)
-                        .padding(.vertical, Spacing.xs)
-                        .background(Color.liftraVoice, in: Capsule())
-                        .accessibilityLabel(Text("Up next"))
+                    // List の行では Label のアイコンが固定幅の列に置かれ、矢印と文字の間が空きすぎる。
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "arrow.right")
+                        Text("Next")
+                    }
+                    .font(.caption.bold())
+                    .foregroundStyle(Color.liftraOnVoice)
+                    .padding(.horizontal, Spacing.s)
+                    .padding(.vertical, Spacing.xs)
+                    .background(Color.liftraVoice, in: Capsule())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Up next"))
                 }
             }
         }

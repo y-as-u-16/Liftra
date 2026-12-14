@@ -69,7 +69,8 @@ struct HomeView: View {
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.rect)
+                .contentShape(.circle)
+                .liftraGlass(in: Circle(), isInteractive: true)
         }
         .padding(.leading, 18)
         .padding(.trailing, 10)
@@ -209,8 +210,9 @@ struct HomeView: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.m)
                 .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: Layout.primaryButtonHeight)
-                .background(.white.opacity(0.14), in: Capsule())
-                .overlay(Capsule().strokeBorder(.white.opacity(0.32)))
+                .liftraGlass(isInteractive: true)
+                // 写真の上に置くため、明るいモードでも暗いガラスにして白字を読めるようにする。
+                .environment(\.colorScheme, .dark)
         }
     }
 
@@ -313,7 +315,7 @@ private struct WeeklySummaryCard: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
-            .background(Color.liftraSurfaceSunken, in: Capsule())
+            .liftraGlass(isInteractive: true)
         }
         .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
