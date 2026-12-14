@@ -38,13 +38,15 @@ struct HistoryView: View {
                     .font(.title2.weight(.heavy).width(.condensed))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                if !viewModel.isShowingCurrentMonth {
-                    Button("Today") { Task { await viewModel.showToday() } }
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: Layout.minTapTarget)
-                }
                 LiftraGlassContainer(spacing: Spacing.s) {
                     HStack(spacing: Spacing.s) {
+                        if !viewModel.isShowingCurrentMonth {
+                            Button("Today") { Task { await viewModel.showToday() } }
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, Spacing.m)
+                                .frame(minHeight: Layout.minTapTarget)
+                                .liftraGlass(isInteractive: true)
+                        }
                         monthButton(systemImage: "chevron.left", label: "Previous Month", offset: -1)
                         monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
                             .disabled(viewModel.isShowingCurrentMonth)

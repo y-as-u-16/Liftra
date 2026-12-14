@@ -111,11 +111,15 @@ struct ExerciseLibraryView: View {
 
     private func groupFilter(sections: [ExerciseSection], selected: MuscleGroup?) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.s) {
-                filterButton("All", group: nil, selected: selected == nil)
-                ForEach(sections) { section in
-                    filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
+            LiftraGlassContainer(spacing: Spacing.s) {
+                HStack(spacing: Spacing.s) {
+                    filterButton("All", group: nil, selected: selected == nil)
+                    ForEach(sections) { section in
+                        filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
+                    }
                 }
+                // ガラスの縁の光が ScrollView に切られないよう、上下に余白を残す。
+                .padding(.vertical, Spacing.xs)
             }
         }
     }
@@ -133,7 +137,7 @@ struct ExerciseLibraryView: View {
             .foregroundStyle(selected ? Color.liftraOnVoice : Color.liftraInk)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, Spacing.s)
-            .background(selected ? Color.liftraVoice : Color.liftraSurfaceSunken, in: Capsule())
+            .liftraGlass(tint: selected ? Color.liftraVoice : nil, isInteractive: true)
             .frame(minWidth: Layout.minTapTarget, minHeight: Layout.minTapTarget)
             .contentShape(Rectangle())
         }
