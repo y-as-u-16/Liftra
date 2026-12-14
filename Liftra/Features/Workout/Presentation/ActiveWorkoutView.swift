@@ -27,8 +27,8 @@ struct ActiveWorkoutView: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
-                    ForEach(viewModel.exercises) { exercise in
-                        exerciseSection(exercise)
+                    ForEach(Array(viewModel.exercises.enumerated()), id: \.element.id) { index, exercise in
+                        exerciseSection(exercise, number: index + 1)
                     }
                     Section {
                         Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
@@ -36,9 +36,10 @@ struct ActiveWorkoutView: View {
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
-                // 記録すると次の行へ寄せる。下部バーの裏に今のセットが隠れたままにならないように。
-                .onChange(of: viewModel.nextSetID) { _, id in
+                .onChange(of: viewModel.nextSetID) { previous, id in
                     guard let id, focusedField == nil else { return }
+                    // 初回の中央寄せで画面内に収まっていた種目名まで隠れるため、復帰時は必要な分だけ動かす。
+                    guard previous != nil else { return proxy.scrollTo(id) }
                     withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
                 }
             }
@@ -119,9 +120,23 @@ struct ActiveWorkoutView: View {
         }
         ToolbarItem(placement: .principal) {
             if let workout = viewModel.workout {
-                Text(workout.name)
-                    .font(.headline)
-                    .lineLimit(1)
+                VStack(spacing: 1) {
+                    Text(workout.name)
+                        .font(.headline)
+                        .lineLimit(1)
+                    let total = workout.exercises.reduce(0) { $0 + $1.sets.count }
+                    if total > 0 && !dynamicTypeSize.isAccessibilitySize {
+                        HStack(spacing: Spacing.xs) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundStyle(Color.liftraVoiceText)
+                            Text("Set \(workout.completedSetCount) / \(total)")
+                        }
+                        .font(.caption2.bold().monospacedDigit())
+                        .foregroundStyle(Color.liftraSecondaryText)
+                        .lineLimit(1)
+                    }
+                }
+                .accessibilityElement(children: .combine)
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
@@ -144,7 +159,7 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func exerciseSection(_ exercise: WorkoutExercise) -> some View {
+    private func exerciseSection(_ exercise: WorkoutExercise, number: Int) -> some View {
         Section {
             if !dynamicTypeSize.isAccessibilitySize {
                 SetTableHeader()
@@ -178,6 +193,7 @@ struct ActiveWorkoutView: View {
         } header: {
             ExerciseHeader(
                 exercise: exercise,
+                number: number,
                 catalogEntry: viewModel.catalogEntry(for: exercise),
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
                 showsRest: viewModel.isRestTimerEnabled,
@@ -206,6 +222,7 @@ struct ActiveWorkoutView: View {
 
 private struct ExerciseHeader: View {
     let exercise: WorkoutExercise
+    let number: Int
     let catalogEntry: Exercise?
     let isActive: Bool
     let showsRest: Bool
@@ -220,23 +237,22 @@ private struct ExerciseHeader: View {
     var body: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                VStack(alignment: .leading, spacing: 2) {
-                    // List の見出しは文字色を薄くするため、相対指定の .primary では灰色のままになる。
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    HStack(spacing: Spacing.s) {
+                        Text(verbatim: String(format: "%02d", number))
+                            .font(.headline.weight(.heavy).italic().monospacedDigit())
+                            .foregroundStyle(isActive ? Color.liftraVoiceText : Color.liftraSecondaryText)
+                        if isActive {
+                            Text("Current exercise")
+                                .font(.caption.bold())
+                                .foregroundStyle(Color.liftraVoiceText)
+                        }
+                    }
                     Text(exercise.exerciseName)
-                        .font(.title3.bold())
+                        .font(.title2.weight(.heavy))
                         .foregroundStyle(Color.primary)
                     if let catalogEntry {
                         ExerciseCaption(exercise: catalogEntry)
-                    }
-                    // 以前は「●」だけで、何の印か分からなかった。言葉で示す。
-                    if isActive {
-                        Text("Current exercise")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.liftraOnPrimary)
-                            .padding(.horizontal, Spacing.s)
-                            .padding(.vertical, 2)
-                            .background(Color.liftraInk, in: Capsule())
-                            .padding(.top, Spacing.xs)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -266,9 +282,10 @@ private struct ExerciseHeader: View {
                 // 誤って押しても予定のセットごと消えないよう、記録の有無にかかわらず確かめる。
                 Button("Remove Exercise", systemImage: "trash", role: .destructive) { isConfirmingRemove = true }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.title3)
+                Image(systemName: "ellipsis")
+                    .font(.headline)
                     .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                    .background(Color.liftraSurface, in: Circle())
             }
             .accessibilityLabel(Text("Exercise options"))
             .confirmationDialog("Remove this exercise?", isPresented: $isConfirmingRemove, titleVisibility: .visible) {

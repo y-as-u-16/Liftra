@@ -11,7 +11,6 @@ struct WorkoutSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     header
-                    stats
                     records
                 }
                 .padding(.horizontal, Spacing.l)
@@ -32,41 +31,56 @@ struct WorkoutSummaryView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            Label("Workout saved", systemImage: "checkmark.circle.fill")
-                .font(.headline)
-                .foregroundStyle(Color.liftraSecondaryText)
+        let volume = WorkoutFormat.volume(summary.totalVolumeKg)
+        return VStack(alignment: .leading, spacing: Spacing.m) {
+            Label("Workout saved", systemImage: "checkmark.seal.fill")
+                .font(.subheadline.bold())
+                .foregroundStyle(Color.liftraVoiceText)
             Text(summary.name)
-                .font(.title2.bold())
+                .font(.largeTitle.weight(.heavy))
                 .accessibilityAddTraits(.isHeader)
+            Divider()
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Total Volume")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color.liftraSecondaryText)
+                MetricText(value: volume.value, unit: volume.unit,
+                           valueFont: .liftraNumber(.largeTitle, weight: .heavy).italic().width(.expanded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+            }
+            .accessibilityElement(children: .combine)
+            Divider()
+            stats
         }
+        .padding(Spacing.xs)
+        .liftraCard()
+        .environment(\.colorScheme, .dark)
         .padding(.top, Spacing.l)
     }
 
     private var stats: some View {
-        let volume = WorkoutFormat.volume(summary.totalVolumeKg)
-        let columns = dynamicTypeSize.isAccessibilitySize
-            ? [GridItem(.flexible())]
-            : [GridItem(.flexible(), spacing: Spacing.m), GridItem(.flexible())]
-        return LazyVGrid(columns: columns, alignment: .leading, spacing: Spacing.m) {
-            stat("Total Volume", value: volume.value, unit: volume.unit)
-            stat("Sets", value: "\(summary.setCount)", unit: "")
-            stat("Exercise Count", value: "\(summary.exerciseCount)", unit: "")
-            stat("Time", value: WorkoutFormat.durationText(summary.duration), unit: "")
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.s))
+        return layout {
+            stat("Sets", value: "\(summary.setCount)")
+            stat("Exercise Count", value: "\(summary.exerciseCount)")
+            stat("Time", value: WorkoutFormat.durationText(summary.duration))
         }
     }
 
-    private func stat(_ title: LocalizedStringResource, value: String, unit: String) -> some View {
+    private func stat(_ title: LocalizedStringResource, value: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(verbatim: value)
+                .font(.liftraNumber(.title3, weight: .bold))
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+                .minimumScaleFactor(0.65)
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(Color.liftraSecondaryText)
-            MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .liftraCard()
         .accessibilityElement(children: .combine)
     }
 
@@ -102,6 +116,14 @@ struct WorkoutSummaryView: View {
 
     private func recordRow(_ record: PersonalRecordEvent) -> some View {
         HStack {
+            if !dynamicTypeSize.isAccessibilitySize {
+                Image(systemName: "trophy.fill")
+                    .font(.headline)
+                    .foregroundStyle(Color.liftraOnVoice)
+                    .frame(width: 38, height: 38)
+                    .background(Color.liftraVoice, in: Circle())
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.exerciseName)
                     .font(.body.weight(.semibold))

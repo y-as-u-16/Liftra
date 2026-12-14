@@ -146,12 +146,14 @@ struct SetTableRow: View {
     @ViewBuilder
     private var rowBackground: some View {
         if isDone {
-            Color.liftraInk.opacity(0.12)
+            Color.liftraSurfaceSunken
         } else if isNext {
             // 次に記録する行。色だけに頼らず、左端の太い線でも示す。
-            Color.liftraSurface.overlay(alignment: .leading) {
-                Rectangle().fill(Color.liftraInk).frame(width: 4)
-            }
+            Color.liftraSurface
+                .overlay(Color.liftraVoice.opacity(0.11))
+                .overlay(alignment: .leading) {
+                    Capsule().fill(Color.liftraVoice).frame(width: 4).padding(.vertical, 6)
+                }
         } else {
             Color.liftraSurface
         }
@@ -184,8 +186,8 @@ struct SetTableRow: View {
             }
         } label: {
             Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
-                .foregroundStyle(isDone ? Color.liftraInk : Color.liftraSecondaryText)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(isDone ? Color.liftraInk : (isNext ? Color.liftraVoiceText : Color.liftraSecondaryText))
                 .opacity(!isDone && missingField != nil ? 0.5 : 1)
                 .frame(width: SetColumn.check, height: Layout.minTapTarget)
         }
@@ -234,7 +236,13 @@ struct SetTableRow: View {
             .minimumScaleFactor(0.6)
             .frame(height: Layout.minTapTarget)
             .frame(maxWidth: .infinity)
-            .background(Color.liftraBackground, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(isNext ? Color.liftraSurface : Color.liftraBackground, in: .rect(cornerRadius: 11))
+            .overlay {
+                RoundedRectangle(cornerRadius: 11)
+                    .strokeBorder(focus.wrappedValue == field ? Color.liftraVoiceText : Color.liftraHairline,
+                                  lineWidth: focus.wrappedValue == field ? 2 : 0.7)
+                    .allowsHitTesting(false)
+            }
             .accessibilityLabel(Text(label))
     }
 

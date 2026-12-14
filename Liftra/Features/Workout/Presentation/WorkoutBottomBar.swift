@@ -6,16 +6,24 @@ struct WorkoutBottomBar: View {
     let onAddExercise: () -> Void
     let onFinish: () -> Void
     @AppStorage("restTimerTipDismissed") private var isRestTimerTipDismissed = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         // 休憩の残りと終了の切り替えに毎秒の時刻が要る。連打を取りこぼさないよう、保存中も押せるままにする。
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            panel(for: viewModel.barState(at: context.date), now: context.date)
+            let state = viewModel.barState(at: context.date)
+            panel(for: state, now: context.date)
                 .liftraCard()
-                .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
+                .environment(\.colorScheme, panelScheme(for: state))
+                .shadow(color: .black.opacity(0.09), radius: 14, y: -4)
                 .padding(.horizontal, Spacing.l)
                 .padding(.bottom, Spacing.s)
         }
+    }
+
+    private func panelScheme(for state: WorkoutBarState) -> ColorScheme {
+        if case .rest = state { return .dark }
+        return colorScheme
     }
 
     @ViewBuilder
@@ -238,7 +246,7 @@ private struct NextSetPanel: View {
 
     private var name: some View {
         Text(next.exerciseName)
-            .font(.headline)
+            .font(.title3.bold())
             .lineLimit(2)
     }
 
@@ -246,8 +254,8 @@ private struct NextSetPanel: View {
     private var progress: some View {
         if let number = next.number {
             Text("Set \(number) of \(next.plannedCount)")
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(Color.liftraSecondaryText)
+                .font(.footnote.bold().monospacedDigit())
+                .foregroundStyle(Color.liftraVoiceText)
                 .lineLimit(1)
         }
     }
@@ -374,7 +382,6 @@ private struct RestTimerTip: View {
     }
 }
 
-/// 休憩中。朱は残量の線だけにして、スキップは黒、+30秒は沈んだ面にする。
 private struct RestPanel: View {
     let rest: RestTimer
     let next: NextSet?
@@ -392,48 +399,49 @@ private struct RestPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.liftraHairline)
-                    Capsule().fill(Color.liftraVoice).frame(width: proxy.size.width * remainingFraction)
-                }
-            }
-            .frame(height: 4)
-            .accessibilityHidden(true)
-            // 文字が大きいと、横に並べたボタンに押されて残り時間が折り返すため、ボタンを下の段に回す。
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: Spacing.m) {
-                    info
-                    HStack(spacing: Spacing.s) { buttons }
-                }
+                info
+                HStack(spacing: Spacing.s) { buttons }
             } else {
-                HStack(spacing: Spacing.m) {
+                HStack(spacing: Spacing.s) {
                     info
-                    Spacer()
+                    Spacer(minLength: 0)
                     buttons
+                }
+                if next != nil {
+                    Divider()
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(RestMessages.next(next))
+                            .font(.subheadline.bold().monospacedDigit())
+                            .lineLimit(2)
+                        PreviousLine(set: previous)
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
     }
 
     private var info: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Rest")
-                .font(.caption.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(Color.liftraSecondaryText)
-            Text(timerInterval: now...rest.endsAt, countsDown: true)
-                .font(.liftraNumber(.largeTitle, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            // 文字が大きいと次のセットの案内まで出すと画面の半分近くを覆うため、残り時間とボタンだけにする。
-            // 次のセットは表の強調された行で分かる。
-            if next != nil && !dynamicTypeSize.isAccessibilitySize {
-                Text(RestMessages.next(next))
-                    .font(.footnote)
+        HStack(spacing: Spacing.m) {
+            ZStack {
+                Circle().stroke(Color.liftraHairline, lineWidth: 4)
+                Circle().trim(from: 0, to: remainingFraction)
+                    .stroke(Color.liftraVoice, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: "timer").font(.system(size: 18, weight: .bold))
+            }
+            .frame(width: 38, height: 38)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Rest")
+                    .font(.caption.bold())
+                    .textCase(.uppercase)
                     .foregroundStyle(Color.liftraSecondaryText)
-                    .lineLimit(2)
-                PreviousLine(set: previous)
+                Text(timerInterval: now...rest.endsAt, countsDown: true)
+                    .font(.liftraNumber(.largeTitle, weight: .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.56)
             }
         }
         .accessibilityElement(children: .combine)
@@ -453,10 +461,15 @@ private struct RestPanel: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("+30 seconds"))
-        Button("Skip", action: onSkip)
-            .lineLimit(1)
-            .buttonStyle(.liftraInk)
-            .accessibilityLabel(Text("Skip rest"))
+        Button(action: onSkip) {
+            Image(systemName: "forward.end.fill")
+                .font(.headline)
+                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .foregroundStyle(Color.liftraOnVoice)
+                .background(Color.liftraVoice, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Skip rest"))
     }
 }
 

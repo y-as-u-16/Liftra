@@ -1,28 +1,25 @@
 import Charts
 import SwiftUI
 
-/// ひとことまとめ（Issue #84）。数字の羅列より先に、期間の結論を言葉で出す。
 struct AnalyticsHeadlineCard: View {
     let viewModel: AnalyticsViewModel
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(viewModel.period.title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.liftraSecondaryText)
+        VStack(alignment: .leading, spacing: Spacing.l) {
             if viewModel.hasWorkoutsInPeriod {
-                let achievement = viewModel.achievement
-                if achievement.total > 0 {
-                    Text("Hit your goal of \(viewModel.weeklyGoal) a week in \(achievement.achieved) of \(achievement.total) weeks")
-                        .font(.title3.weight(.bold))
-                } else {
-                    Text("\(viewModel.summary?.workoutCount ?? 0) workouts so far this week")
-                        .font(.title3.weight(.bold))
-                }
                 if let gain = viewModel.biggestGain, let change = gain.change {
-                    Text(verbatim: "\(gain.exerciseName)  \(String(localized: gain.metric.title)) \(gain.metric.formatChange(change)) \(gain.metric.unit)")
-                        .font(.headline)
+                    gainChart(gain, change: change)
+                } else {
+                    Text(viewModel.period.title).font(.subheadline.bold())
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(verbatim: "\(viewModel.summary?.workoutCount ?? 0)")
+                            .font(.largeTitle.weight(.black).monospacedDigit())
+                        Text("Workouts").font(.headline)
+                    }
                 }
+                Rectangle().fill(.white.opacity(0.2)).frame(height: 1)
+                achievementLabel
             } else {
                 Text("No workouts in this period. Pick a longer period to see more.")
                     .font(.headline)
@@ -30,13 +27,67 @@ struct AnalyticsHeadlineCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .liftraCard()
+        .padding(20)
+        .foregroundStyle(.white)
+        .background(LinearGradient(colors: [Color(white: 0.17), Color(white: 0.07)],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: RoundedRectangle(cornerRadius: Radius.card))
         .accessibilityElement(children: .combine)
+    }
+
+    private func gainChart(_ gain: ExerciseTrend, change: Double) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
+            : AnyLayout(HStackLayout(alignment: .bottom, spacing: Spacing.l))
+        return VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(verbatim: gain.exerciseName)
+                .font(.title3.bold())
+            layout {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(verbatim: "\(String(localized: viewModel.period.title)) · \(String(localized: gain.metric.title))")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white.opacity(0.78))
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                        Text(verbatim: gain.metric.formatChange(change))
+                            .font(.largeTitle.weight(.black).width(.condensed).italic())
+                        Text(verbatim: gain.metric.unit).font(.headline)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                }
+                .layoutPriority(1)
+                Sparkline(values: gain.values, color: .liftraVoice)
+                    .frame(minWidth: 76, maxWidth: .infinity)
+                    .frame(height: 68)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var achievementLabel: some View {
+        let achievement = viewModel.achievement
+        return HStack(spacing: Spacing.s) {
+            Image(systemName: "target")
+                .foregroundStyle(Color.liftraVoice)
+                .accessibilityHidden(true)
+            if achievement.total > 0 {
+                Text("Hit your goal of \(viewModel.weeklyGoal) a week in \(achievement.achieved) of \(achievement.total) weeks")
+            } else {
+                Text("\(viewModel.summary?.workoutCount ?? 0) workouts so far this week")
+            }
+        }
+        .font(.subheadline.bold())
     }
 }
 
 struct RecentRecordsSection: View {
     let records: [PersonalRecordEvent]
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var columns: [GridItem] {
+        let count = dynamicTypeSize >= .xxLarge || records.count == 1 ? 1 : 2
+        return Array(repeating: GridItem(.flexible(), spacing: Spacing.m), count: count)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
@@ -47,35 +98,39 @@ struct RecentRecordsSection: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .liftraCard()
             } else {
-                VStack(spacing: 0) {
+                LazyVGrid(columns: columns, spacing: Spacing.m) {
                     ForEach(records.indices, id: \.self) { index in
                         let record = records[index]
                         NavigationLink(value: AnalyticsRoute.exercise(record.exerciseID)) {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(verbatim: record.exerciseName).font(.body.weight(.semibold))
+                            VStack(alignment: .leading, spacing: Spacing.s) {
+                                HStack(spacing: Spacing.xs) {
+                                    Image(systemName: "trophy.fill")
+                                        .foregroundStyle(Color.liftraVoice)
+                                        .accessibilityHidden(true)
                                     Text(WorkoutFormat.shortDate(record.date))
-                                        .font(.subheadline)
-                                        .foregroundStyle(Color.liftraSecondaryText)
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.right")
+                                        .accessibilityHidden(true)
                                 }
-                                Spacer()
+                                .font(.caption.bold())
+                                .foregroundStyle(Color.liftraSecondaryText)
+                                Text(verbatim: record.exerciseName)
+                                    .font(.subheadline.bold())
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Text(verbatim: SetText.make(LoggedSetValue(weightKg: record.weightKg, reps: record.reps)) ?? "—")
-                                    .font(.liftraNumber(.body))
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(Color.liftraTertiary)
-                                    .accessibilityHidden(true)
+                                    .font(.title3.weight(.heavy).width(.condensed).monospacedDigit())
+                                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                                    .minimumScaleFactor(0.7)
                             }
-                            .padding(.vertical, Spacing.s)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .liftraCard()
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                         .accessibilityElement(children: .combine)
                         .accessibilityHint(Text("Shows this exercise's progress"))
-                        if index < records.count - 1 { Divider() }
                     }
                 }
-                .liftraCard()
             }
         }
     }
@@ -171,15 +226,28 @@ struct ExerciseSummaryText: View {
 
 private struct Sparkline: View {
     let values: [Double]
+    var color: Color = .liftraInk
 
     var body: some View {
         let low = values.min() ?? 0
         let high = values.max() ?? 1
         let padding = max((high - low) * 0.1, 0.5)
-        Chart(values.indices, id: \.self) { index in
-            LineMark(x: .value("Index", index), y: .value("Value", values[index]))
-                .foregroundStyle(Color.liftraInk)
-                .interpolationMethod(.linear)
+        Chart {
+            ForEach([low - padding, (high + low) / 2, high + padding], id: \.self) { level in
+                RuleMark(y: .value("Value", level))
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                    .foregroundStyle(Color.gray.opacity(0.35))
+            }
+            ForEach(values.indices, id: \.self) { index in
+                LineMark(x: .value("Index", index), y: .value("Value", values[index]))
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(color)
+            }
+            if let last = values.last {
+                PointMark(x: .value("Index", values.count - 1), y: .value("Value", last))
+                    .foregroundStyle(Color.liftraVoice)
+                    .symbolSize(40)
+            }
         }
         .chartYScale(domain: (low - padding)...(high + padding))
         .chartXAxis(.hidden)
@@ -215,7 +283,7 @@ struct WeeklyCountSection: View {
                             : Text("\(week.count) workouts"))
                 }
                 RuleMark(y: .value("Goal", goal))
-                    .foregroundStyle(Color.liftraTertiary)
+                    .foregroundStyle(Color.liftraVoiceText)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
             }
             .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }

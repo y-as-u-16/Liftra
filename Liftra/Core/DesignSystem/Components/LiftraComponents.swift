@@ -8,9 +8,11 @@ struct CardModifier: ViewModifier {
         content
             .padding(Spacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.liftraSurface, in: shape)
-            // 生成りの地と白のカードは 1.06:1 で境目が見えないため、細い枠で区切る。
-            .overlay(shape.strokeBorder(contrast == .increased ? Color.liftraSecondaryText : Color.liftraHairline, lineWidth: 1))
+            .background {
+                shape.fill(Color.liftraSurface)
+                    .shadow(color: .black.opacity(0.045), radius: 8, y: 4)
+            }
+            .overlay(shape.strokeBorder(contrast == .increased ? Color.liftraSecondaryText : Color.liftraHairline, lineWidth: 0.8))
     }
 }
 
@@ -22,14 +24,19 @@ extension View {
 
 /// 画面で唯一の朱の主ボタン。朱の面に白字は 3.29:1 で読みにくいため、文字は黒にする。
 struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.headline.bold())
             .foregroundStyle(Color.liftraOnVoice)
             .frame(maxWidth: .infinity, minHeight: Layout.primaryButtonHeight)
-            .background(Color.liftraVoice, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .background(LinearGradient(colors: [Color(red: 1, green: 0.46, blue: 0.2), .liftraVoice],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        in: Capsule())
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(Rectangle())
     }
@@ -63,11 +70,16 @@ struct SectionLabel: View {
     let title: LocalizedStringResource
 
     var body: some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .textCase(.uppercase)
-            .foregroundStyle(Color.liftraSecondaryText)
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: Spacing.s) {
+            Capsule().fill(Color.liftraVoice).frame(width: 4, height: 15)
+                .rotationEffect(.degrees(14))
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.subheadline.bold())
+                .textCase(.uppercase)
+                .foregroundStyle(Color.liftraInk)
+                .accessibilityAddTraits(.isHeader)
+        }
     }
 }
 

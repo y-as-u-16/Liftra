@@ -178,10 +178,11 @@ struct MuscleMapSection: View {
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
                 periodPicker
-                progressHeadline
                 figures
                 detail
                 legend
+                Divider()
+                progressHeadline
                 DisclosureGroup("Sets by Muscle", isExpanded: $isShowingAllMuscles) {
                     muscleButtons
                         .padding(.top, Spacing.s)
@@ -239,7 +240,7 @@ struct MuscleMapSection: View {
     private var progressHeadline: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("\(summary.onTargetCount) / \(Muscle.allCases.count)")
-                .font(.liftraNumber(.largeTitle, weight: .bold))
+                .font(.liftraNumber(.title2, weight: .heavy))
             Text("muscles on target")
                 .foregroundStyle(Color.liftraSecondaryText)
         }
