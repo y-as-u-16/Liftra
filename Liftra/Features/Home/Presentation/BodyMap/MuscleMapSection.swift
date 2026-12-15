@@ -178,10 +178,11 @@ struct MuscleMapSection: View {
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
                 periodPicker
-                progressHeadline
                 figures
                 detail
                 legend
+                Divider()
+                progressHeadline
                 DisclosureGroup("Sets by Muscle", isExpanded: $isShowingAllMuscles) {
                     muscleButtons
                         .padding(.top, Spacing.s)
@@ -219,7 +220,10 @@ struct MuscleMapSection: View {
                     .accessibilityHidden(true)
             }
             .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
+            .background(Color.liftraSurface, in: Capsule())
+            .overlay(Capsule().strokeBorder(Color.liftraHairline))
         }
         .accessibilityLabel(Text("Target: \(target) sets a week"))
         .accessibilityHint(Text("Changes how many sets per muscle each week count as on target."))
@@ -239,7 +243,7 @@ struct MuscleMapSection: View {
     private var progressHeadline: some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
             Text("\(summary.onTargetCount) / \(Muscle.allCases.count)")
-                .font(.liftraNumber(.largeTitle, weight: .bold))
+                .font(.liftraNumber(.title2, weight: .heavy))
             Text("muscles on target")
                 .foregroundStyle(Color.liftraSecondaryText)
         }

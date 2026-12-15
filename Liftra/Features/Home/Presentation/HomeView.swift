@@ -13,12 +13,16 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Spacing.xl) {
+                VStack(alignment: .leading, spacing: 0) {
                     header
-                    startCard
+                    TrainingPanel { startCard }
                     if let summary = viewModel.summary {
                         WeeklySummaryCard(summary: summary) { goal in Task { await viewModel.setWeeklyGoal(goal) } }
                     }
+                }
+                .background(Color.liftraSurface)
+                VStack(alignment: .leading, spacing: Spacing.l) {
+                    setUpSplitCard
                     if let muscleMap = viewModel.muscleMap {
                         MuscleMapSection(
                             summary: muscleMap,
@@ -26,7 +30,6 @@ struct HomeView: View {
                             onTargetChange: { target in Task { await viewModel.setWeeklySetTarget(target) } }
                         )
                     }
-                    setUpSplitCard
                     lastWorkoutSection
                 }
                 .padding(.horizontal, Spacing.l)
@@ -47,25 +50,37 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                    .font(.footnote.weight(.semibold))
-                    .textCase(.uppercase)
-                    .foregroundStyle(Color.liftraSecondaryText)
-                Text("Workout")
-                    .font(.largeTitle.bold())
-                    .accessibilityAddTraits(.isHeader)
-            }
+        HStack(spacing: Spacing.s) {
+            Image(.launchMark)
+                .resizable().scaledToFit().frame(width: 39)
+                .accessibilityHidden(true)
+            Text(verbatim: "LIFTRA")
+                .font(.title2.weight(.black).italic().width(.expanded))
+                .tracking(-0.8)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
+            Text(Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(Color.liftraSecondaryText)
             Button("Settings", systemImage: "gearshape") { settings = viewModel.makeSettingsViewModel() }
                 .labelStyle(.iconOnly)
                 .font(.title3)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
         }
-        .padding(.top, Spacing.l)
+        .padding(.leading, 18)
+        .padding(.trailing, 10)
+        .padding(.vertical, Spacing.s)
         .sheet(item: $settings) { SettingsView(viewModel: $0) }
+    }
+
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 46
+
+    private var workoutTitle: Font {
+        .system(size: titleSize, weight: .black).width(.condensed)
     }
 
     @ViewBuilder
@@ -73,11 +88,11 @@ struct HomeView: View {
         if let active = viewModel.activeWorkout {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    SectionLabel(title: "In Progress")
-                    Text(active.name).font(.title3.bold())
+                    panelLabel("In Progress")
+                    Text(active.name).font(workoutTitle)
                     Text("\(active.completedSetCount) sets")
                         .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(Color.liftraSecondaryText)
+                        .foregroundStyle(.white.opacity(0.8))
                 }
                 Button {
                     Task { open(await viewModel.startOrResume()) }
@@ -87,9 +102,8 @@ struct HomeView: View {
                 .buttonStyle(.liftraPrimary)
                 .disabled(viewModel.isBusy)
             }
-            .liftraCard()
         } else {
-            VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
                 startCardTitle
                 // 大きい文字で横に並べると主ボタンのメニュー名が切れるため縦に積む。
                 startButtonsLayout {
@@ -99,17 +113,26 @@ struct HomeView: View {
                     }
                 }
             }
-            .liftraCard()
             .disabled(viewModel.isBusy)
         }
     }
 
-    @ViewBuilder
+    private func panelLabel(_ title: LocalizedStringResource) -> some View {
+        HStack(spacing: Spacing.s) {
+            Image(systemName: "bolt.fill").foregroundStyle(Color.liftraVoice)
+            Text(title).font(.footnote.bold()).textCase(.uppercase)
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+
     private var startCardTitle: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             if !viewModel.prefersFreeStart, let next = viewModel.nextRoutine {
-                SectionLabel(title: "Up Next")
-                Text(next.name).font(.title3.bold())
+                panelLabel("Up Next")
+                Text(next.name).font(workoutTitle)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(MuscleList(next.targetMuscles).text) · \(next.exercises.count) exercises")
+                    .font(.subheadline.weight(.semibold))
                 Group {
                     if let date = viewModel.split.lastPerformed(next) {
                         Text("Last done: \(date.formatted(.relative(presentation: .named)))")
@@ -118,10 +141,10 @@ struct HomeView: View {
                     }
                 }
                 .font(.subheadline)
-                .foregroundStyle(Color.liftraSecondaryText)
+                .foregroundStyle(.white.opacity(0.78))
             } else {
-                SectionLabel(title: "Today")
-                Text("Pick exercises as you go").font(.title3.bold())
+                panelLabel("Today")
+                Text("Pick exercises as you go").font(.title.bold())
                 Group {
                     if let last = viewModel.lastWorkout {
                         Text("Last workout: \(last.startedAt.formatted(.relative(presentation: .named)))")
@@ -130,7 +153,7 @@ struct HomeView: View {
                     }
                 }
                 .font(.subheadline)
-                .foregroundStyle(Color.liftraSecondaryText)
+                .foregroundStyle(.white.opacity(0.78))
             }
         }
     }
@@ -183,10 +206,12 @@ struct HomeView: View {
             Label("Others", systemImage: "chevron.down")
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(Color.primary)
+                .foregroundStyle(.white)
                 .padding(.horizontal, Spacing.m)
                 .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, minHeight: Layout.primaryButtonHeight)
-                .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+                .liftraGlass(isInteractive: true)
+                // 写真の上に置くため、明るいモードでも暗いガラスにして白字を読めるようにする。
+                .environment(\.colorScheme, .dark)
         }
     }
 
@@ -233,36 +258,42 @@ struct HomeView: View {
 private struct WeeklySummaryCard: View {
     let summary: WeeklySummary
     let onGoalChange: (Int) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack {
-                SectionLabel(title: "This Week")
-                Spacer()
-                goalMenu
-            }
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                    Text("\(summary.workoutCount) / \(summary.goal)")
-                        .font(.liftraNumber(.largeTitle, weight: .bold))
-                    Text("Workouts")
-                        .foregroundStyle(Color.liftraSecondaryText)
-                }
-                HStack {
-                    ForEach(summary.weekdays, id: \.self) { weekday in
-                        WeekdayDot(
-                            weekday: weekday,
-                            isTrained: summary.trainedWeekdays.contains(weekday),
-                            isToday: Calendar.autoupdatingCurrent.component(.weekday, from: .now) == weekday
-                        )
-                        .frame(maxWidth: .infinity)
+        let layout = dynamicTypeSize >= .xxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        VStack(spacing: Spacing.l) {
+            layout {
+                HStack(spacing: Spacing.m) {
+                    TrainingRing(count: summary.workoutCount, goal: summary.goal)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("This Week").font(.subheadline.bold())
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                            Text(verbatim: "\(summary.workoutCount)")
+                                .font(.liftraNumber(.largeTitle, weight: .heavy))
+                            Text(verbatim: "/ \(summary.goal)")
+                                .font(.liftraNumber(.title3))
+                                .foregroundStyle(Color.liftraSecondaryText)
+                            Text("Workouts").font(.subheadline)
+                        }
                     }
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
+                if dynamicTypeSize < .xxLarge { Spacer(minLength: 0) }
+                goalMenu
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("This week: \(summary.workoutCount) of \(summary.goal) workouts"))
+            HStack(spacing: Spacing.xs) {
+                ForEach(summary.weekdays, id: \.self) { weekday in
+                    WeekdayStamp(weekday: weekday, isTrained: summary.trainedWeekdays.contains(weekday))
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
-        .liftraCard()
+        .padding(20)
     }
 
     /// 分割の数と週に行く回数は別物（2分割を週4回など）なので、目標は利用者が選ぶ。
@@ -280,34 +311,49 @@ private struct WeeklySummaryCard: View {
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, Spacing.m)
             .frame(minHeight: Layout.minTapTarget)
+            .background(Color.liftraSurfaceSunken, in: Capsule())
         }
         .accessibilityHint(Text("Changes how many workouts you aim for each week."))
     }
 }
 
-/// 意味はカレンダーとそろえる。黒＝やった日、朱の輪＝今日。
-private struct WeekdayDot: View {
+private struct WeekdayStamp: View {
     let weekday: Int
     let isTrained: Bool
-    let isToday: Bool
+    @Environment(\.calendar) private var calendar
 
     var body: some View {
-        VStack(spacing: Spacing.xs) {
-            Text(Calendar.autoupdatingCurrent.veryShortWeekdaySymbols[weekday - 1])
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(isToday ? Color.liftraVoiceText : Color.liftraSecondaryText)
+        let now = Date.now
+        let today = calendar.component(.weekday, from: now)
+        let offset = (weekday - calendar.firstWeekday + 7) % 7 - (today - calendar.firstWeekday + 7) % 7
+        let date = calendar.date(byAdding: .day, value: offset, to: now) ?? now
+        VStack(spacing: 6) {
+            Text(calendar.veryShortWeekdaySymbols[weekday - 1])
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(today == weekday ? Color.liftraVoiceText : Color.liftraSecondaryText)
+            // 意味はカレンダーとそろえる（黒＝やった日、朱の輪＝今日。ui-spec 3.1）。
             Circle()
-                .fill(isTrained ? Color.liftraInk : Color.liftraHairline)
-                .frame(width: 12, height: 12)
-                .padding(3)
+                .fill(isTrained ? Color.liftraInk : Color.clear)
                 .overlay {
-                    if isToday {
+                    if today == weekday {
                         Circle().strokeBorder(Color.liftraVoiceText, lineWidth: 2)
                     }
+                    Text(date, format: .dateTime.day())
+                        .font(.liftraNumber(.callout, weight: .bold))
+                        .foregroundStyle(isTrained ? Color.liftraOnPrimary : Color.liftraInk)
+                        .minimumScaleFactor(0.65)
+                        .lineLimit(1)
+                        .padding(3)
                 }
+                .frame(maxWidth: 38)
+                .aspectRatio(1, contentMode: .fit)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(date, format: .dateTime.month().day().weekday()))
+        .accessibilityValue(isTrained ? Text("Workout saved") : Text(verbatim: ""))
     }
 }
 

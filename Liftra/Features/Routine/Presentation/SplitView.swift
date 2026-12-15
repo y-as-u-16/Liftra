@@ -60,13 +60,12 @@ struct SplitView: View {
             if viewModel.routines.isEmpty {
                 templatesSection
             } else {
-                rotationToggleSection
-                if viewModel.split.isRotationEnabled {
-                    rotationSection
-                }
+                rotationSection
             }
             menusSection
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.liftraBackground)
         .toolbar {
             if !viewModel.routines.isEmpty {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
@@ -75,37 +74,46 @@ struct SplitView: View {
         }
     }
 
-    private var rotationToggleSection: some View {
+    private var rotationSection: some View {
         Section {
             Toggle(
                 "Rotate Menus",
                 isOn: Binding(get: { viewModel.split.isRotationEnabled }, set: { isOn in Task { await viewModel.setRotationEnabled(isOn) } })
             )
+            .font(.headline)
+            .tint(Color.liftraVoice)
+            .listRowBackground(Color.liftraSurface)
+            if viewModel.split.isRotationEnabled {
+                rotationRows
+            }
+        } header: {
+            SectionLabel(title: "Rotation")
         } footer: {
             Text(viewModel.split.isRotationEnabled ? "Home suggests the next menu in this order." : "Pick any menu on Home.")
         }
     }
 
-    private var rotationSection: some View {
+    @ViewBuilder
+    private var rotationRows: some View {
         let slots = Array(viewModel.slots.enumerated())
-        return Section {
-            ForEach(slots, id: \.element.id) { index, slot in
-                RotationRow(index: index, routine: slot.routine, isNext: index == viewModel.split.nextIndex)
-                    .deleteDisabled(slots.count <= 1)
-            }
-            .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
-            .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }
-            Menu {
-                ForEach(viewModel.routines) { routine in
-                    Button(routine.name) { Task { await viewModel.addToRotation(routine) } }
-                }
-            } label: {
-                Label("Add to Rotation", systemImage: "plus")
-            }
-            .disabled(viewModel.isSavingRotation)
-        } header: {
-            Text("Rotation")
+        ForEach(slots, id: \.element.id) { index, slot in
+            let isNext = index == viewModel.split.nextIndex
+            RotationRow(index: index, routine: slot.routine, isNext: isNext)
+                .listRowBackground(isNext ? Color(white: 0.10) : Color.liftraSurface)
+                .deleteDisabled(slots.count <= 1)
         }
+        .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
+        .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }
+        Menu {
+            ForEach(viewModel.routines) { routine in
+                Button(routine.name) { Task { await viewModel.addToRotation(routine) } }
+            }
+        } label: {
+            Label("Add to Rotation", systemImage: "plus.circle.fill")
+                .font(.subheadline.bold())
+        }
+        .listRowBackground(Color.liftraSurface)
+        .disabled(viewModel.isSavingRotation)
     }
 
     private var menusSection: some View {
@@ -121,15 +129,18 @@ struct SplitView: View {
                     }
                 }
                 .foregroundStyle(Color.primary)
+                .listRowBackground(Color.liftraSurface)
                 .accessibilityHint(Text("Edits the exercises in this menu."))
             }
             .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
             .onMove { source, destination in Task { await viewModel.move(from: source, to: destination) } }
-            Button("New Menu", systemImage: "plus") { editor = viewModel.makeEditor(for: nil) }
-                .font(.body.weight(.semibold))
+            Button("New Menu", systemImage: "plus.circle.fill") { editor = viewModel.makeEditor(for: nil) }
+                .font(.headline)
+                .frame(minHeight: Layout.minTapTarget)
+                .listRowBackground(Color.liftraSurface)
         } header: {
             if !viewModel.routines.isEmpty {
-                Text("My Menus")
+                SectionLabel(title: "My Menus")
             }
         }
     }
@@ -156,53 +167,63 @@ struct SplitView: View {
                 Button {
                     Task { await viewModel.apply(template) }
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(template.name).foregroundStyle(Color.primary)
-                        Text(template.recommendation)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.primary)
-                        Text(template.days.map { String(localized: $0.name) }.joined(separator: " → "))
-                            .font(.footnote)
-                            .foregroundStyle(Color.liftraSecondaryText)
+                    HStack(spacing: Spacing.m) {
+                        RoutineFigure(groups: template.days.flatMap(\.muscles))
+                        VStack(alignment: .leading, spacing: Spacing.xs) {
+                            Text(template.name).font(.title3.bold())
+                            Text(template.recommendation).font(.footnote.weight(.semibold))
+                            Text(template.days.map { String(localized: $0.name) }.joined(separator: " → "))
+                                .font(.footnote)
+                                .foregroundStyle(Color.liftraSecondaryText)
+                        }
+                        .foregroundStyle(Color.liftraInk)
+                        .multilineTextAlignment(.leading)
                     }
+                    .padding(.vertical, Spacing.s)
                 }
+                .listRowBackground(Color.liftraSurface)
             }
         } header: {
-            Text("Start from a template")
+            SectionLabel(title: "Start from a template")
         }
+    }
+}
+
+private struct RoutineFigure: View {
+    let groups: [MuscleGroup]
+
+    var body: some View {
+        let targets = Muscle.allCases.filter { groups.contains($0.group) }
+            .map { MuscleTarget(muscle: $0, emphasis: .high) }
+        ExerciseMuscleFigure(targets: targets)
+            .frame(width: 76, height: 72)
+            .padding(Spacing.xs)
+            .background(Color.liftraSurfaceSunken, in: .rect(cornerRadius: Radius.control))
     }
 }
 
 struct RoutineRow: View {
     let routine: Routine
-    var isNext = false
-    /// 回す順番の行では名前だけにする。同じメニューが下の一覧にも出るので、詳しい中身はそちらで足りる。
-    var showsDetail = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(routine.name)
-                    .font(.body.weight(.semibold))
-                if showsDetail {
-                    Text("\(MuscleList(routine.targetMuscles).text) · \(routine.exercises.count) exercises")
-                        .font(.footnote)
-                        .foregroundStyle(Color.liftraSecondaryText)
-                        .lineLimit(1)
-                }
+        HStack(spacing: Spacing.m) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                RoutineFigure(groups: routine.targetMuscles)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(routine.name).font(.title3.bold())
+                Text("\(MuscleList(routine.targetMuscles).text) · \(routine.exercises.count) exercises")
+                    .font(.footnote)
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("\(routine.exercises.reduce(0) { $0 + $1.setCount }) sets")
+                    .font(.liftraNumber(.footnote, weight: .bold))
             }
             Spacer()
-            if isNext {
-                Text("Next")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(Color.liftraOnPrimary)
-                    .padding(.horizontal, Spacing.s)
-                    .padding(.vertical, Spacing.xs)
-                    .background(Color.liftraInk, in: Capsule())
-                    .fixedSize()
-                    .accessibilityLabel(Text("Up next"))
-            }
         }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -214,16 +235,39 @@ struct RotationRow: View {
     let index: Int
     let routine: Routine
     let isNext: Bool
-    @ScaledMetric(relativeTo: .subheadline) private var numberWidth: CGFloat = 20
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.m) {
-            Text("\(index + 1)")
-                .font(.subheadline.weight(.bold).monospacedDigit())
-                .foregroundStyle(Color.liftraSecondaryText)
-                .frame(minWidth: numberWidth)
+            Text(verbatim: String(format: "%02d", index + 1))
+                .font(.title.weight(.black).width(.condensed).italic().monospacedDigit())
+                .foregroundStyle(isNext ? Color.liftraVoice : Color.liftraSecondaryText)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .frame(minWidth: 42, minHeight: Layout.minTapTarget)
                 .accessibilityLabel(Text("Day \(index + 1)"))
-            RoutineRow(routine: routine, isNext: isNext, showsDetail: false)
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.s))
+            layout {
+                Text(routine.name)
+                    .font(.headline)
+                    .foregroundStyle(isNext ? Color.white : Color.liftraInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if isNext {
+                    // List の行では Label のアイコンが固定幅の列に置かれ、矢印と文字の間が空きすぎる。
+                    HStack(spacing: Spacing.xs) {
+                        Image(systemName: "arrow.right")
+                        Text("Next")
+                    }
+                    .font(.caption.bold())
+                    .foregroundStyle(Color.liftraOnVoice)
+                    .padding(.horizontal, Spacing.s)
+                    .padding(.vertical, Spacing.xs)
+                    .background(Color.liftraVoice, in: Capsule())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("Up next"))
+                }
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

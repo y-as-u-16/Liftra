@@ -8,9 +8,12 @@ struct CardModifier: ViewModifier {
         content
             .padding(Spacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.liftraSurface, in: shape)
-            // 生成りの地と白のカードは 1.06:1 で境目が見えないため、細い枠で区切る。
-            .overlay(shape.strokeBorder(contrast == .increased ? Color.liftraSecondaryText : Color.liftraHairline, lineWidth: 1))
+            .background {
+                shape.fill(Color.liftraSurface)
+                    .shadow(color: .black.opacity(0.045), radius: 8, y: 4)
+            }
+            // 地と白のカードは約 1.08:1 で境目が見えないため、細い枠で区切る。
+            .overlay(shape.strokeBorder(contrast == .increased ? Color.liftraSecondaryText : Color.liftraHairline, lineWidth: 0.8))
     }
 }
 
@@ -18,18 +21,26 @@ extension View {
     func liftraCard() -> some View {
         modifier(CardModifier())
     }
+
+    /// 結論を先に見せる黒いカード。色を直書きせず暗いモードのカードを使うと、暗いモードでも枠で地と分かれる。
+    func liftraInverseCard() -> some View {
+        liftraCard().environment(\.colorScheme, .dark)
+    }
 }
 
 /// 画面で唯一の朱の主ボタン。朱の面に白字は 3.29:1 で読みにくいため、文字は黒にする。
 struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.headline.bold())
             .foregroundStyle(Color.liftraOnVoice)
             .frame(maxWidth: .infinity, minHeight: Layout.primaryButtonHeight)
             .background(Color.liftraVoice, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(Rectangle())
     }
@@ -63,10 +74,11 @@ struct SectionLabel: View {
     let title: LocalizedStringResource
 
     var body: some View {
+        // 朱は「いま」に取っておくため、見出しには付けない（docs/ui-spec-phase4.md 1章）。
         Text(title)
-            .font(.footnote.weight(.semibold))
+            .font(.subheadline.bold())
             .textCase(.uppercase)
-            .foregroundStyle(Color.liftraSecondaryText)
+            .foregroundStyle(Color.liftraInk)
             .accessibilityAddTraits(.isHeader)
     }
 }
