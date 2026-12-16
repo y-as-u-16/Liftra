@@ -62,7 +62,7 @@ struct WorkoutDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(workout.name)
-                    .font(.title2.bold())
+                    .font(.largeTitle.weight(.heavy))
                     .accessibilityAddTraits(.isHeader)
                 Text(workout.startedAt.formatted(.dateTime.hour().minute()))
                     .font(.subheadline)
@@ -82,7 +82,7 @@ struct WorkoutDetailView: View {
                         Text(stats[index].0)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.liftraSecondaryText)
-                        MetricText(value: stats[index].1, unit: stats[index].2, valueFont: .liftraNumber(.title3, weight: .bold))
+                        MetricText(value: stats[index].1, unit: stats[index].2, valueFont: .title.weight(.black).width(.condensed).italic())
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
@@ -95,9 +95,11 @@ struct WorkoutDetailView: View {
 
     private func exerciseCard(_ exercise: WorkoutExercise) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(exercise.exerciseName)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: Spacing.s) {
+                Text(exercise.exerciseName)
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(exercise.completedSets.sorted(by: WorkoutSet.recordedOrder).enumerated()), id: \.element.id) { index, set in
                     SetDetailRow(

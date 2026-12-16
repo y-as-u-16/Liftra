@@ -13,7 +13,6 @@ struct HistoryView: View {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     if let month = viewModel.month {
                         calendarCard(month)
-                        MonthSummaryView(viewModel: viewModel, month: month)
                         workoutList(month)
                     }
                 }
@@ -33,10 +32,10 @@ struct HistoryView: View {
     }
 
     private func calendarCard(_ month: TrainingMonth) -> some View {
-        VStack(spacing: Spacing.m) {
+        VStack(spacing: Spacing.l) {
             HStack {
                 Text(month.interval.start.formatted(.dateTime.year().month(.wide)))
-                    .font(.title3.bold())
+                    .font(.title2.weight(.heavy).width(.condensed))
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if !viewModel.isShowingCurrentMonth {
@@ -48,6 +47,7 @@ struct HistoryView: View {
                 monthButton(systemImage: "chevron.right", label: "Next Month", offset: 1)
                     .disabled(viewModel.isShowingCurrentMonth)
             }
+            MonthSummaryView(viewModel: viewModel, month: month)
             MonthCalendarView(
                 month: month,
                 today: viewModel.today,
@@ -57,7 +57,6 @@ struct HistoryView: View {
                 withAnimation(reduceMotion ? nil : .snappy) { viewModel.select(day) }
             }
         }
-        .liftraCard()
     }
 
     private func monthButton(systemImage: String, label: LocalizedStringResource, offset: Int) -> some View {
@@ -67,6 +66,9 @@ struct HistoryView: View {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
+                .background(Color.liftraSurface, in: Circle())
+                .overlay(Circle().strokeBorder(Color.liftraHairline))
+                .contentShape(.circle)
         }
         .accessibilityLabel(Text(label))
     }
@@ -119,28 +121,39 @@ private struct MonthSummaryView: View {
             ? AnyLayout(VStackLayout(spacing: Spacing.m))
             : AnyLayout(HStackLayout(spacing: Spacing.m))
         layout {
-            stat(title: "Workout Count", value: "\(month.workoutCount)", unit: "")
+            stat(title: "Workout Count", symbol: "dumbbell.fill", value: "\(month.workoutCount)", unit: "")
+            if !dynamicTypeSize.isAccessibilitySize {
+                Rectangle().fill(.white.opacity(0.18)).frame(width: 1, height: 46)
+            }
             if viewModel.consecutiveWeeks > 0 {
-                stat(title: "Week Streak", value: "\(viewModel.consecutiveWeeks)", unit: String(localized: "wk"))
+                stat(title: "Week Streak", symbol: "flame.fill", value: "\(viewModel.consecutiveWeeks)", unit: String(localized: "wk"))
             } else {
-                stat(title: "All Time", value: "\(viewModel.totalWorkoutCount)", unit: "")
+                stat(title: "All Time", symbol: "calendar", value: "\(viewModel.totalWorkoutCount)", unit: "")
             }
         }
+        .foregroundStyle(.white)
+        .liftraInverseCard()
     }
 
-    private func stat(title: LocalizedStringResource, value: String, unit: String) -> some View {
+    private func stat(title: LocalizedStringResource, symbol: String, value: String, unit: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.liftraSecondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            MetricText(value: value, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: symbol)
+                    .foregroundStyle(Color.liftraVoice)
+                    .accessibilityHidden(true)
+                Text(title)
+            }
+            .font(.caption.bold())
+            .foregroundStyle(.white.opacity(0.86))
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                Text(verbatim: value)
+                    .font(.largeTitle.weight(.black).width(.condensed).italic())
+                Text(verbatim: unit).font(.subheadline.bold())
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .liftraCard()
         .accessibilityElement(children: .combine)
     }
 }

@@ -8,26 +8,42 @@ struct ExerciseLibraryView: View {
     @State private var detail: Exercise?
     @State private var isShowingHidden = false
     @State private var pendingDeletion: Exercise?
+    @State private var selectedGroup: MuscleGroup?
 
     var body: some View {
+        let sections = viewModel.sections
+        let group = sections.first { $0.group == selectedGroup }?.group
         List {
             Section {
-                Button("New Exercise", systemImage: "plus") { isCreating = true }
-                    .font(.body.weight(.semibold))
+                Button("New Exercise", systemImage: "plus.circle.fill") { isCreating = true }
+                    .font(.headline)
+                    .frame(minHeight: Layout.minTapTarget)
+                    .listRowBackground(Color.liftraSurface)
+                if sections.count > 1 {
+                    groupFilter(sections: sections, selected: group)
+                        .listRowBackground(Color.liftraSurface)
+                }
             }
-            ForEach(viewModel.sections) { section in
+            ForEach(sections.filter { group == nil || $0.group == group }) { section in
                 Section {
                     ForEach(section.exercises) { exercise in
                         Button { detail = exercise } label: {
                             ExerciseLibraryRow(name: viewModel.displayName(of: exercise), exercise: exercise)
                         }
                         .foregroundStyle(Color.primary)
+                        .listRowBackground(Color.liftraSurface)
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             archiveButton(for: exercise)
                         }
                     }
                 } header: {
-                    Text(section.group.displayName)
+                    HStack {
+                        SectionLabel(title: section.group.displayName)
+                        Spacer()
+                        Text(verbatim: "\(section.exercises.count)")
+                            .font(.liftraNumber(.subheadline, weight: .bold))
+                            .foregroundStyle(Color.liftraSecondaryText)
+                    }
                 }
             }
             if !viewModel.hiddenBuiltIns.isEmpty, viewModel.searchText.isEmpty {
@@ -52,8 +68,14 @@ struct ExerciseLibraryView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background(Color.liftraBackground)
+        .onChange(of: viewModel.searchText) { selectedGroup = nil }
+        .onChange(of: sections.map(\.group)) { _, groups in
+            if let selectedGroup, !groups.contains(selectedGroup) { self.selectedGroup = nil }
+        }
         .overlay {
-            if viewModel.sections.isEmpty, !viewModel.searchText.isEmpty {
+            if sections.isEmpty, !viewModel.searchText.isEmpty {
                 ContentUnavailableView.search(text: viewModel.searchText)
             }
         }
@@ -87,6 +109,39 @@ struct ExerciseLibraryView: View {
         .task { await viewModel.load() }
     }
 
+    private func groupFilter(sections: [ExerciseSection], selected: MuscleGroup?) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Spacing.s) {
+                filterButton("All", group: nil, selected: selected == nil)
+                ForEach(sections) { section in
+                    filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
+                }
+            }
+        }
+    }
+
+    private func filterButton(_ title: LocalizedStringResource, group: MuscleGroup?, selected: Bool) -> some View {
+        Button {
+            selectedGroup = selected ? nil : group
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                if selected {
+                    Image(systemName: "checkmark").font(.caption.bold())
+                }
+                Text(title).font(.subheadline.bold())
+            }
+            // 選択中は分析の指標チップと同じ黒。朱の面は主ボタンに取っておく（ui-spec 1章）。
+            .foregroundStyle(selected ? Color.liftraOnPrimary : Color.liftraInk)
+            .padding(.horizontal, Spacing.m)
+            .padding(.vertical, Spacing.s)
+            .background(selected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
+            .frame(minWidth: Layout.minTapTarget, minHeight: Layout.minTapTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     /// 自作の種目は戻す画面が無いので確認を挟む。標準の種目は「非表示の種目」から戻せるので確認しない。
     @ViewBuilder
     private func archiveButton(for exercise: Exercise) -> some View {
@@ -102,24 +157,33 @@ struct ExerciseLibraryView: View {
 private struct ExerciseLibraryRow: View {
     let name: String
     let exercise: Exercise
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name)
+        HStack(spacing: Spacing.m) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                ExerciseMuscleFigure(targets: exercise.muscleTargets)
+                    .frame(width: 62, height: 56)
+                    .padding(Spacing.xs)
+                    .background(Color.liftraSurfaceSunken, in: .rect(cornerRadius: Radius.control))
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(name).font(.headline)
                 ExerciseCaption(exercise: exercise)
+                if exercise.isCustom {
+                    Text("Custom")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.liftraVoiceText)
+                }
             }
             Spacer()
-            if exercise.isCustom {
-                Text("Custom")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.liftraSecondaryText)
-            }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.liftraTertiary)
                 .accessibilityHidden(true)
         }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, Spacing.xs)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -152,6 +216,7 @@ struct ExerciseDetailView: View {
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     ExerciseMuscleFigure(targets: targets)
                         .frame(maxHeight: 280)
+                        .liftraCard()
                     ExerciseMuscleLegend(targets: targets)
                     if !targets.isEmpty {
                         Text(TermExplanations.muscleEmphasis)
@@ -193,6 +258,7 @@ struct ExerciseDetailView: View {
                 }
                 .padding()
             }
+            .background(Color.liftraBackground)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)

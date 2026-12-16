@@ -4,10 +4,11 @@ APP_IDENTIFIER = "com.egi-engineer.Liftra".freeze
 PROJECT = "Liftra.xcodeproj".freeze
 SCHEME = "Liftra".freeze
 
-# ターゲット名 => Bundle ID。ウィジェット拡張も個別のプロファイルで署名する。
+# ターゲット名 => Bundle ID。ウィジェット拡張と Watch アプリも個別のプロファイルで署名する。
 SIGNED_TARGETS = {
   "Liftra" => APP_IDENTIFIER,
   "LiftraWidgets" => "com.egi-engineer.Liftra.Widgets",
+  "LiftraWatch" => "com.egi-engineer.Liftra.watchkitapp",
 }.freeze
 
 # 公開リポジトリのため Team ID はソースへ書かず環境変数から読む。

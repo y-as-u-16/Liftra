@@ -14,6 +14,11 @@ enum SetMessages {
         "\(weightText(set.weightKg ?? 0)) kg × \(set.reps ?? 0) reps"
     }
 
+    /// 「前回 57.5kg × 10回」。表の行・下部バーと同じキーを使う。
+    static func previous(weightKg: Double, reps: Int) -> LocalizedStringResource {
+        "Last time: \(weightText(weightKg)) kg × \(reps) reps"
+    }
+
     static func workoutStarted() -> LocalizedStringResource {
         "Started your workout."
     }

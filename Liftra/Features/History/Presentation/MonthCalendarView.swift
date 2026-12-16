@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// トレーニングした日を黒く塗る月のカレンダー。今日は朱の数字と下線、選択中の日は黒の輪。
 struct MonthCalendarView: View {
     let month: TrainingMonth
     let today: Date
@@ -17,7 +16,7 @@ struct MonthCalendarView: View {
             LazyVGrid(columns: columns, spacing: Spacing.xs) {
                 ForEach(weekdaySymbols.indices, id: \.self) { index in
                     Text(weekdaySymbols[index])
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(Color.liftraSecondaryText)
                         .accessibilityHidden(true)
                 }
@@ -67,9 +66,9 @@ private struct DayCell: View {
                     .foregroundStyle(foreground)
                     .frame(maxWidth: .infinity, minHeight: height)
                     .background {
-                        Circle()
-                            .fill(isTrained ? Color.liftraInk : Color.clear)
-                            .padding(5)
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(isTrained ? Color.liftraInk : Color.liftraSurface)
+                            .padding(3)
                     }
                     // 色だけだと色覚によっては見分けられず、ダークでは塗りの上の朱が薄い。形でも示す。
                     .overlay(alignment: .bottom) {
@@ -77,13 +76,13 @@ private struct DayCell: View {
                             Capsule()
                                 .fill(Color.liftraVoice)
                                 .frame(width: 14, height: 3)
-                                .padding(.bottom, 10)
+                                .padding(.bottom, 7)
                         }
                     }
                     // 選択の輪は塗りの外側に離して描く。塗りと同じ黒でも、トレーニングした日を選んだと分かるように。
                     .overlay {
                         if isSelected {
-                            Circle().strokeBorder(Color.liftraInk, lineWidth: 2)
+                            RoundedRectangle(cornerRadius: 15).strokeBorder(Color.liftraInk, lineWidth: 2)
                         }
                     }
                 if workoutCount > 1 {

@@ -68,6 +68,18 @@ jobs:
           xcrun simctl list devices available
           exit 1
 
+      # The scheme also builds the embedded Watch app. Download the watchOS
+      # platform only when the runner image lacks it: it costs minutes and GBs.
+      # スキームは埋め込みの Watch アプリもビルドする。watchOS のプラットフォームは
+      # 数分と数 GB かかるため、ランナーに無いときだけ入れる（docs/watch.md 4.3）。
+      - name: Ensure watchOS platform
+        run: |
+          if xcodebuild -showsdks | grep -q watchsimulator; then
+            echo "watchOS simulator SDK is already installed."
+          else
+            xcodebuild -downloadPlatform watchOS
+          fi
+
       - name: Build for testing
         run: |
           set -o pipefail

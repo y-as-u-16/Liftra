@@ -24,6 +24,8 @@ struct TranslationCoverageTests {
         ("SetMessages.logged", SetMessages.logged(logged)),
         ("SetMessages.undone", SetMessages.undone(logged)),
         ("SetMessages.summary", SetMessages.summary(logged.set)),
+        ("SetMessages.previous", SetMessages.previous(weightKg: 57.5, reps: 10)),
+        ("RestMessages.progress.done", RestMessages.progress(workout)),
         ("SetMessages.workoutStarted", SetMessages.workoutStarted()),
         ("SetMessages.workoutFinished", SetMessages.workoutFinished(workout)),
         ("SetMessages.workoutCancelled", SetMessages.workoutFinished(try! Workout.start(name: "W", at: .now).finished(at: .now))),
