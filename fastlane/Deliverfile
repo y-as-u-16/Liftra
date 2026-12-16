@@ -8,10 +8,8 @@ app_identifier("com.egi-engineer.Liftra")
 submit_for_review(false)
 automatic_release(false)
 
-# 今ある lane はどれも deliver でスクショを送らない（upload_text_only は skip_screenshots）。
-# 将来 deliver でスクショも送る lane を足したとき、古い画像が残って並び順が崩れないための保険。
-# スクショの更新は upload_screenshots（sync_screenshots.rb）で行う。
-overwrite_screenshots(true)
+# スクショは deliver で送らず upload_screenshots（sync_screenshots.rb）で同期する。
+# overwrite_screenshots は削除の反映を待たずに送り、二重に登録されるため入れない。
 
 # 実行のたびに確認プロンプトが出ると止まるため無効にする。
 force(true)
