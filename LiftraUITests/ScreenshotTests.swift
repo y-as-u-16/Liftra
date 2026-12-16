@@ -51,9 +51,10 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(changedMenu.waitForExistence(timeout: 3), "目安が週6セットに変わっていない")
         Thread.sleep(forTimeInterval: 1.5)
 
-        // 慣性で止まる位置がぶれないよう、押したまま動かして見出しを画面の上端へ寄せる。
+        // 慣性で止まる位置がぶれないよう、押したまま動かす。
+        // 今週の日付がステータスバーの時計に重ならない所まで上げる。
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.24)))
+        start.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.205)))
         Thread.sleep(forTimeInterval: 1.5)
 
         capture(named: "01-musclemap")
