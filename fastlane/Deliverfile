@@ -1,5 +1,5 @@
 # 掲載情報のアップロード設定。deliver（upload_to_app_store）が読む。
-# テキストは fastlane/metadata/、スクショは fastlane/screenshots/ から読む。
+# テキストは fastlane/metadata/ から読む。
 # 他の個人アプリ（BaseMatch・Cookory）と同じ形。
 app_identifier("com.egi-engineer.Liftra")
 
