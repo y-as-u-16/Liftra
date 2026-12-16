@@ -183,6 +183,8 @@ op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
 
 ### スクショの撮り方
 
+App Store 掲載用は `docs/SCREENSHOTS.md`（UI テストで撮ってキャプションを合成する）。以下は設計書や Issue 用に1枚撮るとき。
+
 ```bash
 xcrun simctl status_bar booted override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl launch booted com.egi-engineer.Liftra -LiftraDemoScenario home

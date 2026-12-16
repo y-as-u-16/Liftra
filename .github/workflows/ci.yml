@@ -89,6 +89,17 @@ jobs:
             -destination "$DESTINATION" \
             | xcbeautify
 
+      # The screenshot UI tests live only in their own scheme, so build them here to catch breakage early.
+      # 撮影用の UI テストは専用スキームにしかなく、ここでビルドしないと壊れても次に撮るまで気づけない。
+      - name: Build screenshot tests
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "$PROJECT" \
+            -scheme LiftraScreenshots \
+            -destination "$DESTINATION" \
+            | xcbeautify
+
       - name: Run unit tests
         run: |
           set -o pipefail

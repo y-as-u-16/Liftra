@@ -159,4 +159,11 @@ platform :ios do
       skip_metadata: false,
     )
   end
+
+  desc "スクリーンショットだけを App Store Connect の内容と置き換える（掲載テキストは触らない）"
+  desc "deliver は使わない。overwrite_screenshots は削除の反映を待たずに送り、二重に登録されるため。"
+  lane :upload_screenshots do
+    # lane は fastlane/ を作業ディレクトリにして動くため、一つ上から辿る。
+    sh("ruby", "../tools/appstore/sync_screenshots.rb")
+  end
 end
