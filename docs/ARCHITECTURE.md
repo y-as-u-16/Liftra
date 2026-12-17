@@ -13,7 +13,7 @@ Liftra/
 │       ├── Domain/        Entity・Repository の protocol・UseCase。フレームワーク非依存
 │       ├── Data/          SwiftData の Model と Repository 実装（HealthKit などの外部ストアも）
 │       └── Presentation/  View と ViewModel
-├── Integrations/   アプリの外との出入口（入口: App Intents・Watch からの問い合わせ。出口: 通知・Live Activities・Watch への表示内容）
+├── Integrations/   アプリの外との出入口（入口: App Intents・Watch からの命令と問い合わせ。出口: 通知・Live Activities・Watch への表示内容）
 └── Resources/      種目マスタ・文字列カタログ・アセット
 
 Shared/             アプリと、LiftraWidgets（Widget Extension）・LiftraWatch の両方に入るもの。
