@@ -71,6 +71,7 @@ Integrations ─┘
 
 - **Workout は集約。** WorkoutExercise と WorkoutSet は Workout を通してだけ変える。変更は `Workout+Operations.swift` の純粋な関数（`loggingSet` / `removingLastSet` / `finished` など）が新しい値を返す形で書く。業務ルールはここに集まり、保存と切り離してテストできる
 - **実施中トレーニングへの書き込みは `WorkoutRepository.updateActive` だけ。** 読み取り → transform → 保存を actor の1呼び出しで行う。transform は同期関数なので、途中に他の処理が割り込まない。UseCase に「読んでから別の呼び出しで書く」コードを書かない
+- **遅れて届く操作（圏外の Watch など）は `WorkoutRepository.update(for:)` を通す。** 実施中なら `updateActive`、終了していれば `updateCompleted` に振り分ける。操作した時刻で適用する関数は `RemoteOperation.swift` に置く（docs/watch.md 2章）
 - **Domain の値から SwiftData のモデルへの反映は `WorkoutMapper.apply` に閉じる。** 子は ID で突き合わせ、Domain から消えたものは削除する
 - **スキーマを変えるときは VersionedSchema を足す。** `LiftraSchemaV1` は書き換えず、V2 と移行段を追加する（適用済みのスキーマを変えると既存のストアが開けなくなる）
 
