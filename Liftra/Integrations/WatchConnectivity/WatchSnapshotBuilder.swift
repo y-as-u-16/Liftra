@@ -3,47 +3,76 @@ import Foundation
 /// 実施中のトレーニングから、Watch に送る表示内容を組み立てる。
 /// 文言は iPhone の言語で組み立ててから送る（docs/watch.md 2章）。
 enum WatchSnapshotBuilder {
-    /// - Parameter previous: 次のセットの種目の、前回のトレーニングでの記録。
-    static func snapshot(for workout: Workout?, previous: PreviousRecord?, now: Date) -> WatchSnapshot {
+    /// - Parameter previous: 種目ごとの、前回のトレーニングでの記録。分からない種目は入れなくてよい。
+    static func snapshot(
+        for workout: Workout?,
+        previous: [UUID: PreviousRecord],
+        receipts: [WatchReceipt] = [],
+        now: Date
+    ) -> WatchSnapshot {
         guard let workout, workout.isInProgress else {
-            return WatchSnapshot(sentAt: now, session: nil)
+            return WatchSnapshot(sentAt: now, session: nil, receipts: receipts)
         }
-        let next = workout.nextSet
         let rest = workout.rest.flatMap { rest in
             rest.isRunning(at: now) ? WatchSnapshot.Rest(startedAt: rest.startedAt, endsAt: rest.endsAt) : nil
         }
         return WatchSnapshot(
             sentAt: now,
             session: WatchSnapshot.Session(
+                workoutID: workout.id,
                 title: workout.name,
-                exerciseName: next?.exerciseName,
-                progressText: String(localized: RestMessages.progress(workout)),
-                nextSetText: next.flatMap { setText($0.set) },
-                previousText: previousSet(of: workout, in: previous).flatMap(previousText),
+                upcoming: upcomingExercises(of: workout).flatMap { upcomingSets(of: $0, previous: previous[$0.exerciseID]) },
+                doneText: String(localized: RestMessages.done(workout)),
+                last: workout.lastCompletedSet.map(lastSet),
                 rest: rest
-            )
+            ),
+            receipts: receipts
         )
     }
 
-    /// 次のセットと同じ種類・同じ順番の、前回のセット。表の「前回」列と同じ突き合わせ方をする。
-    static func previousSet(of workout: Workout, in record: PreviousRecord?) -> WorkoutSet? {
-        guard let record, let next = workout.nextSet,
-              let exercise = nextExercise(of: workout) else { return nil }
-        let sets = exercise.sets.sorted { $0.sortOrder < $1.sortOrder }
-        guard let index = sets.firstIndex(where: { $0.id == next.set.id }) else { return nil }
-        let isWarmup = next.set.setType == .warmup
-        let ordinal = sets.prefix(index).filter { ($0.setType == .warmup) == isWarmup }.count
-        return record.matchingSet(type: next.set.setType, ordinal: ordinal)
-    }
-
     static func nextExercise(of workout: Workout) -> WorkoutExercise? {
-        guard let id = workout.nextSet?.set.id else { return nil }
-        return workout.exercises.first { $0.sets.contains { $0.id == id } }
+        upcomingExercises(of: workout).first
     }
 
-    private static func setText(_ set: WorkoutSet) -> String? {
-        guard set.weightKg != nil, set.reps != nil else { return nil }
-        return String(localized: SetMessages.summary(set))
+    /// 予定のセットが残っている種目を、`Workout.nextSet` と同じく今の種目を先にして並べる。
+    private static func upcomingExercises(of workout: Workout) -> [WorkoutExercise] {
+        let ordered = workout.exercises.sorted { $0.sortOrder < $1.sortOrder }
+        let active = ordered.filter { $0.id == workout.activeExerciseID }
+        let others = ordered.filter { $0.id != workout.activeExerciseID }
+        return (active + others).filter { $0.sets.contains { $0.completedAt == nil } }
+    }
+
+    private static func upcomingSets(of exercise: WorkoutExercise, previous: PreviousRecord?) -> [WatchSnapshot.UpcomingSet] {
+        let sets = exercise.sets.sorted { $0.sortOrder < $1.sortOrder }
+        let working = sets.filter { $0.setType != .warmup }
+        return sets.enumerated().filter { $0.element.completedAt == nil }.map { index, set in
+            let isWarmup = set.setType == .warmup
+            // 表の「前回」列と同じく、ウォームアップと本番を分けて同じ順番同士で突き合わせる。
+            let ordinal = sets.prefix(index).filter { ($0.setType == .warmup) == isWarmup }.count
+            let previousSet = previous?.matchingSet(type: set.setType, ordinal: ordinal)
+            return WatchSnapshot.UpcomingSet(
+                exercise: WatchExercise(
+                    workoutExerciseID: exercise.id,
+                    exerciseID: exercise.exerciseID,
+                    name: exercise.exerciseName
+                ),
+                kind: set.setType.rawValue,
+                progressText: String(localized: isWarmup
+                    ? RestMessages.warmup
+                    : RestMessages.setNumber(ordinal + 1, of: working.count)),
+                weightKg: set.weightKg ?? previousSet?.weightKg,
+                reps: set.reps ?? previousSet?.reps,
+                carriesWeight: set.setType.carriesWeightForward,
+                previousText: previousSet.flatMap(previousText)
+            )
+        }
+    }
+
+    private static func lastSet(_ logged: LoggedSet) -> WatchSnapshot.LastSet {
+        WatchSnapshot.LastSet(
+            workoutExerciseID: logged.workoutExerciseID,
+            text: "\(logged.exerciseName) \(String(localized: SetMessages.summary(logged.set)))"
+        )
     }
 
     private static func previousText(_ set: WorkoutSet) -> String? {

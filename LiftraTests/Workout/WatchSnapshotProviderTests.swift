@@ -35,8 +35,8 @@ struct WatchSnapshotProviderTests {
 
         let session = try #require(await provider.current()?.session)
 
-        #expect(session.exerciseName == "ベンチプレス")
-        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 57.5, reps: 10)))
+        #expect(session.upcoming.first?.exercise.name == "ベンチプレス")
+        #expect(session.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 57.5, reps: 10)))
     }
 
     @Test func 実施していなければ開始前の表示内容を返す() async throws {
@@ -57,8 +57,8 @@ struct WatchSnapshotProviderTests {
 
         let session = try #require(await provider.current()?.session)
 
-        #expect(session.exerciseName == "ベンチプレス")
-        #expect(session.previousText == nil)
+        #expect(session.upcoming.first?.exercise.name == "ベンチプレス")
+        #expect(session.upcoming.first?.previousText == nil)
     }
 
     @Test func 同じトレーニングの同じ種目では前回の記録を一度だけ読む() async throws {
@@ -73,8 +73,8 @@ struct WatchSnapshotProviderTests {
         let second = await provider.snapshot(for: workout)
 
         #expect(reads.withLock { $0 } == 1)
-        #expect(second.session?.previousText == first.session?.previousText)
-        #expect(second.session?.previousText != nil)
+        #expect(second.session?.upcoming.first?.previousText == first.session?.upcoming.first?.previousText)
+        #expect(second.session?.upcoming.first?.previousText != nil)
     }
 
     @Test func 前回の記録が無いことも覚えて読み直さない() async throws {
@@ -103,8 +103,8 @@ struct WatchSnapshotProviderTests {
         let failed = await provider.snapshot(for: workout)
         let retried = await provider.snapshot(for: workout)
 
-        #expect(failed.session?.previousText == nil)
-        #expect(retried.session?.previousText != nil)
+        #expect(failed.session?.upcoming.first?.previousText == nil)
+        #expect(retried.session?.upcoming.first?.previousText != nil)
         #expect(reads.withLock { $0 } == 2)
     }
 
@@ -166,21 +166,37 @@ struct WatchSnapshotProviderTests {
         let benchAgain = await provider.snapshot(for: backToBench)
 
         #expect(requested.withLock { $0 } == [Exercise.benchPress.id, Exercise.squat.id])
-        #expect(squatSnapshot.session?.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
-        #expect(benchAgain.session?.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
+        #expect(squatSnapshot.session?.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
+        #expect(benchAgain.session?.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
     }
 
-    @Test func 表示内容の問い合わせには今の表示内容で答える() async throws {
+    @Test func 今処理した命令の受領を最近の受領と重ねずに載せる() async throws {
         let (workout, _) = try benchWorkout()
+        let (old, new) = (WatchReceipt(commandID: UUID(), failure: nil), WatchReceipt(commandID: UUID(), failure: "理由"))
+        let provider = WatchSnapshotProvider(
+            activeWorkout: { workout },
+            previousRecord: { _ in nil },
+            recentReceipts: { [old, new] },
+            now: FixedClock.now
+        )
 
-        let snapshot = await provider(active: { workout }).reply(to: .snapshot)
-
-        #expect(snapshot?.session?.exerciseName == "ベンチプレス")
+        #expect(await provider.current(receipts: [new])?.receipts == [new, old])
+        #expect(await provider.snapshot(for: nil).receipts == [old, new])
     }
 
-    @Test func 読めない問い合わせには答えない() async throws {
-        let (workout, _) = try benchWorkout()
+    @Test func 後の種目は今の種目の後ろに並べて送る() async throws {
+        let workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 2), (.squat, 1)]),
+            exercises: [.benchPress, .squat],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        let squatFirst = try workout.applying(.selectExercise(workoutExerciseID: workout.exercises[1].id), at: date)
 
-        #expect(await provider(active: { workout }).reply(to: nil) == nil)
+        let session = try #require(await provider(active: { squatFirst }).current()?.session)
+
+        #expect(session.workoutID == workout.id)
+        #expect(session.upcoming.map(\.exercise.name) == ["スクワット", "ベンチプレス", "ベンチプレス"])
     }
 }

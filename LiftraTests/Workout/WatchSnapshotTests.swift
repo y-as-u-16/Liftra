@@ -25,7 +25,7 @@ struct WatchSnapshotBuilderTests {
     }
 
     @Test func 実施していなければ開始前の表示内容を送る() {
-        let snapshot = WatchSnapshotBuilder.snapshot(for: nil, previous: nil, now: date)
+        let snapshot = WatchSnapshotBuilder.snapshot(for: nil, previous: [:], now: date)
 
         #expect(snapshot.session == nil)
         #expect(snapshot.sentAt == date)
@@ -34,20 +34,21 @@ struct WatchSnapshotBuilderTests {
     @Test func 終えたトレーニングは実施していないものとして送る() {
         let finished = Workout.fixture(finished: true)
 
-        #expect(WatchSnapshotBuilder.snapshot(for: finished, previous: nil, now: date).session == nil)
+        #expect(WatchSnapshotBuilder.snapshot(for: finished, previous: [:], now: date).session == nil)
     }
 
     @Test func 次のセットの種目と何セット目かと休憩の時刻を送る() throws {
         let (workout, previous) = try benchWorkout()
         let rest = try #require(workout.rest)
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.benchPress.id: previous], now: date).session)
 
         #expect(session.title == workout.name)
-        #expect(session.exerciseName == "ベンチプレス")
-        #expect(session.progressText == String(localized: RestMessages.progress(workout)))
-        #expect(session.progressText.contains("2"))
-        #expect(session.progressText.contains("3"))
+        #expect(session.upcoming.first?.exercise.name == "ベンチプレス")
+        let next = try #require(session.upcoming.first)
+        #expect(next.progressText == String(localized: RestMessages.progress(workout)))
+        #expect(next.progressText.contains("2"))
+        #expect(next.progressText.contains("3"))
         #expect(session.rest == WatchSnapshot.Rest(startedAt: rest.startedAt, endsAt: rest.endsAt))
     }
 
@@ -55,11 +56,14 @@ struct WatchSnapshotBuilderTests {
         let (workout, previous) = try benchWorkout()
         let next = try #require(workout.nextSet?.set)
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.benchPress.id: previous], now: date).session)
 
-        #expect(session.nextSetText == String(localized: SetMessages.summary(next)))
+        #expect(session.upcoming.first?.weightKg == next.weightKg)
+        #expect(session.upcoming.first?.reps == next.reps)
+        #expect(session.upcoming.map(\.exercise.name) == ["ベンチプレス", "ベンチプレス"])
+        #expect(session.last?.text == "ベンチプレス " + String(localized: SetMessages.summary(weightKg: 60, reps: 10)))
         // 2セット目の前回値は、前回の2セット目（60kg × 8回）。
-        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
+        #expect(session.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
     }
 
     /// 前回: ウォームアップ 40kg×10 のあと、本番 57.5kg×10・60kg×8・62.5kg×6。
@@ -101,19 +105,19 @@ struct WatchSnapshotBuilderTests {
             )
         }
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.benchPress.id: previous], now: date).session)
 
         // 次は本番の2セット目。通し番号で数えた3つ目（62.5kg × 6回）ではなく、前回の本番2セット目。
-        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
+        #expect(session.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 60, reps: 8)))
     }
 
     @Test func 次がウォームアップなら前回のウォームアップを前回値にする() throws {
         let previous = try previousWithWarmup()
         let workout = try workoutWithWarmup(previous: previous)
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.benchPress.id: previous], now: date).session)
 
-        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 40, reps: 10)))
+        #expect(session.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 40, reps: 10)))
     }
 
     @Test func 別の種目に切り替えたらその種目の名前と前回値を送る() throws {
@@ -128,16 +132,16 @@ struct WatchSnapshotBuilderTests {
         )
         workout = try workout.applying(.selectExercise(workoutExerciseID: workout.exercises[1].id), at: date)
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: squatPrevious, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.squat.id: squatPrevious], now: date).session)
 
         // 前回の記録を読む種目もスクワットでないと、ベンチプレスの記録を探しに行く。
         #expect(WatchSnapshotBuilder.nextExercise(of: workout)?.exerciseID == Exercise.squat.id)
-        #expect(session.exerciseName == "スクワット")
-        #expect(session.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
+        #expect(session.upcoming.first?.exercise.name == "スクワット")
+        #expect(session.upcoming.first?.previousText == String(localized: SetMessages.previous(weightKg: 100, reps: 5)))
     }
 
     @Test(arguments: [(nil, 10), (60, nil)] as [(Double?, Int?)])
-    func 重量か回数が決まっていなければ次のセットは送らない(weightKg: Double?, reps: Int?) throws {
+    func 重量か回数が決まっておらず前回も無ければ空のまま送る(weightKg: Double?, reps: Int?) throws {
         var workout = Workout.start(
             routine: Routine.fixture(exercises: [(.benchPress, 2)]),
             exercises: [.benchPress],
@@ -150,25 +154,26 @@ struct WatchSnapshotBuilderTests {
             at: date
         )
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: nil, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session)
 
-        #expect(session.exerciseName == "ベンチプレス")
-        #expect(session.nextSetText == nil)
+        #expect(session.upcoming.first?.exercise.name == "ベンチプレス")
+        #expect(session.upcoming.first?.weightKg == weightKg)
+        #expect(session.upcoming.first?.reps == reps)
     }
 
     @Test func 前回の記録が無ければ前回値は送らない() throws {
         let (workout, _) = try benchWorkout()
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: nil, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session)
 
-        #expect(session.previousText == nil)
+        #expect(session.upcoming.first?.previousText == nil)
     }
 
     @Test func 休憩が終わっていれば休憩の時刻は送らない() throws {
         let (workout, previous) = try benchWorkout()
         let rest = try #require(workout.rest)
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: previous, now: rest.endsAt).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [Exercise.benchPress.id: previous], now: rest.endsAt).session)
 
         #expect(session.rest == nil)
     }
@@ -176,13 +181,12 @@ struct WatchSnapshotBuilderTests {
     @Test func 予定のセットが残っていなければ完了したセット数を送る() throws {
         let workout = Workout.fixture(plan: [(.benchPress, [(60, 10), (60, 8)])])
 
-        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: nil, now: date).session)
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session)
 
-        #expect(session.exerciseName == nil)
-        #expect(session.nextSetText == nil)
-        #expect(session.previousText == nil)
-        #expect(session.progressText == String(localized: RestMessages.progress(workout)))
-        #expect(session.progressText.contains("2"))
+        #expect(session.upcoming.isEmpty)
+        #expect(session.upcoming.first?.previousText == nil)
+        #expect(session.doneText == String(localized: RestMessages.progress(workout)))
+        #expect(session.doneText.contains("2"))
     }
 }
 
@@ -205,20 +209,31 @@ struct WatchSnapshotOrderTests {
 }
 
 struct WatchSyncPayloadTests {
+    private static let exercise = WatchExercise(workoutExerciseID: UUID(), exerciseID: UUID(), name: "ベンチプレス")
+
     @Test func スナップショットは辞書に包んでも同じ値に戻る() throws {
         let snapshot = WatchSnapshot(
             sentAt: Date(timeIntervalSince1970: 1_800_000_000),
             session: WatchSnapshot.Session(
+                workoutID: UUID(),
                 title: "Push",
-                exerciseName: "ベンチプレス",
-                progressText: "セット 2 / 3",
-                nextSetText: "60kg × 10回",
-                previousText: "前回 57.5kg × 10回",
+                upcoming: [WatchSnapshot.UpcomingSet(
+                    exercise: Self.exercise,
+                    kind: "normal",
+                    progressText: "セット 2 / 3",
+                    weightKg: 60,
+                    reps: nil,
+                    carriesWeight: true,
+                    previousText: "前回 57.5kg × 10回"
+                )],
+                doneText: "1セット完了",
+                last: WatchSnapshot.LastSet(workoutExerciseID: Self.exercise.workoutExerciseID, text: "ベンチプレス 60kg × 10回"),
                 rest: WatchSnapshot.Rest(
                     startedAt: Date(timeIntervalSince1970: 1_800_000_000),
                     endsAt: Date(timeIntervalSince1970: 1_800_000_090)
                 )
-            )
+            ),
+            receipts: [WatchReceipt(commandID: UUID(), failure: "理由"), WatchReceipt(commandID: UUID(), failure: nil)]
         )
 
         let dictionary = try WatchSyncPayload.dictionary(for: snapshot)
@@ -234,6 +249,7 @@ struct WatchSyncPayloadTests {
 
     @Test func 問い合わせは辞書に包んでも同じ値に戻る() throws {
         #expect(WatchSyncPayload.request(from: try WatchSyncPayload.dictionary(for: .snapshot)) == .snapshot)
+        #expect(WatchRequest.snapshot.commands == nil)
     }
 
     @Test func 形の合わない値は捨てる() {
@@ -244,17 +260,36 @@ struct WatchSyncPayloadTests {
     }
 
     @Test(arguments: [
-        WatchCommand.Action.logSet(weightKg: 62.5, reps: 8),
+        WatchCommand.Action.logSet(exercise, kind: "normal", weightKg: 62.5, reps: 8),
         .repeatLastSet,
         .undoLastSet,
         .skipRest,
         .extendRest,
     ])
     func 命令はIDと時刻ごと同じ値に戻る(action: WatchCommand.Action) throws {
-        let command = WatchCommand(id: UUID(), issuedAt: Date(timeIntervalSince1970: 1_800_000_000), action: action)
+        let command = WatchCommand(
+            id: UUID(), issuedAt: Date(timeIntervalSince1970: 1_800_000_000), workoutID: UUID(), action: action
+        )
 
-        let data = try JSONEncoder().encode(command)
+        let dictionary = try WatchSyncPayload.dictionary(for: .run([command]))
 
-        #expect(try JSONDecoder().decode(WatchCommand.self, from: data) == command)
+        #expect(WatchSyncPayload.request(from: dictionary)?.commands == [command])
+    }
+
+    /// 上限いっぱいでも sendMessage の大きさの制限（約 65KB）に収まらないと、圏外の記録がいつまでも届かない。
+    @Test func 一度に送る命令は送れる大きさに収まる() throws {
+        let long = WatchExercise(
+            workoutExerciseID: UUID(), exerciseID: UUID(), name: String(repeating: "種", count: 40)
+        )
+        let commands = (0..<WatchCommandQueue.batchLimit).map { _ in
+            WatchCommand(
+                id: UUID(), issuedAt: .now, workoutID: UUID(),
+                action: .logSet(long, kind: "normal", weightKg: 102.25, reps: 100)
+            )
+        }
+
+        let data = try #require(WatchSyncPayload.dictionary(for: .run(commands))[WatchSyncPayload.requestKey] as? Data)
+
+        #expect(data.count < 60_000)
     }
 }
