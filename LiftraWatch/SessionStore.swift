@@ -79,9 +79,9 @@ final class SessionStore {
     }
 
     private func handOverRemaining() {
-        let handedOver = queue.waitingForHandOver.prefix { connector.handOver($0) }.map(\.id)
-        guard !handedOver.isEmpty else { return }
-        save(queue.markingHandedOver(Set(handedOver)))
+        let commands = queue.handOverBatch
+        guard !commands.isEmpty, connector.handOver(commands) else { return }
+        save(queue.markingHandedOver(Set(commands.map(\.id))))
     }
 
     private func apply(_ received: WatchSnapshot) {

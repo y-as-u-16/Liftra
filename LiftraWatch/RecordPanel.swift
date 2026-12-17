@@ -13,55 +13,59 @@ struct RecordPanel: View {
     private static let repsRange = 1.0...999.0
 
     let next: WatchSnapshot.UpcomingSet
+    let isResting: Bool
+    let isBusy: Bool
     let perform: (WatchCommand.Action) -> Void
 
-    @State private var weightKg: Double?
-    @State private var reps: Double?
+    /// 調整した値。iPhone で予定が変わっても、触っていない欄だけが新しい初期値になる。
+    @State private var adjustedWeightKg: Double?
+    @State private var adjustedReps: Double?
+    /// 休憩中に欄をタップして、調整を始めた。
+    @State private var isAdjustingInRest = false
     @FocusState private var focus: Field?
 
-    init(next: WatchSnapshot.UpcomingSet, perform: @escaping (WatchCommand.Action) -> Void) {
-        self.next = next
-        self.perform = perform
-        _weightKg = State(initialValue: next.weightKg)
-        _reps = State(initialValue: next.reps.map(Double.init))
-    }
+    private var weightKg: Double? { adjustedWeightKg ?? next.weightKg }
+    private var reps: Double? { adjustedReps ?? next.reps.map(Double.init) }
+
+    /// 休憩中は欄が画面の下に隠れる。Crown を欄に渡したままだと、スクロールのつもりで見えない重量を変えてしまう。
+    private var usesCrown: Bool { !isResting || isAdjustingInRest }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             header
             HStack(spacing: 6) {
                 ValueField(title: "Weight", value: weightText, unit: "kg", isFocused: focus == .weight)
-                    .focusable()
+                    .focusable(usesCrown)
                     .focused($focus, equals: .weight)
                     .digitalCrownRotation(
-                        crown($weightKg, default: Self.weightRange.lowerBound),
+                        crown(weightKg, default: Self.weightRange.lowerBound) { adjustedWeightKg = $0 },
                         from: Self.weightRange.lowerBound,
                         through: Self.weightRange.upperBound,
                         by: Self.weightStepKg,
                         sensitivity: .low
                     )
-                    .onTapGesture { focus = .weight }
+                    .onTapGesture { adjust(.weight) }
                     .accessibilityAdjustableAction { direction in
-                        weightKg = Self.adjusted(weightKg, direction, step: Self.weightStepKg, in: Self.weightRange)
+                        adjustedWeightKg = Self.adjusted(weightKg, direction, step: Self.weightStepKg, in: Self.weightRange)
                     }
                 ValueField(title: "Reps", value: repsText, unit: "reps", isFocused: focus == .reps)
-                    .focusable()
+                    .focusable(usesCrown)
                     .focused($focus, equals: .reps)
                     .digitalCrownRotation(
-                        crown($reps, default: Self.repsRange.lowerBound),
+                        crown(reps, default: Self.repsRange.lowerBound) { adjustedReps = $0 },
                         from: Self.repsRange.lowerBound,
                         through: Self.repsRange.upperBound,
                         by: 1,
                         sensitivity: .low
                     )
-                    .onTapGesture { focus = .reps }
+                    .onTapGesture { adjust(.reps) }
                     .accessibilityAdjustableAction { direction in
-                        reps = Self.adjusted(reps, direction, step: 1, in: Self.repsRange)
+                        adjustedReps = Self.adjusted(reps, direction, step: 1, in: Self.repsRange)
                     }
             }
             Button("Log Set", action: record)
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(weightKg == nil || reps == nil)
+                .disabled(isBusy || weightKg == nil || reps == nil)
             if let previousText = next.previousText {
                 Text(previousText)
                     .font(.footnote)
@@ -69,6 +73,11 @@ struct RecordPanel: View {
             }
         }
         .defaultFocus($focus, .weight)
+        .onAppear { focusWeightIfNeeded() }
+        .onChange(of: isResting) {
+            isAdjustingInRest = false
+            focusWeightIfNeeded()
+        }
     }
 
     private var header: some View {
@@ -94,14 +103,32 @@ struct RecordPanel: View {
         reps.map { Int($0.rounded()).formatted(.number.grouping(.never)) }
     }
 
+    private func adjust(_ field: Field) {
+        guard !usesCrown else {
+            focus = field
+            return
+        }
+        isAdjustingInRest = true
+        // 欄が focus を受け取れるようになるのは、次に描き直した後。
+        Task { focus = field }
+    }
+
+    /// 次のセットに進むと作り直され、defaultFocus はもう効かない。
+    private func focusWeightIfNeeded() {
+        guard usesCrown, focus == nil else { return }
+        Task { focus = .weight }
+    }
+
     private func record() {
         guard let weightKg, let reps else { return }
         perform(.logSet(next.exercise, kind: next.kind, weightKg: weightKg, reps: Int(reps.rounded())))
     }
 
     /// 値が決まっていない間は「–」を出し、回し始めたら下限から数える。
-    private func crown(_ value: Binding<Double?>, default initial: Double) -> Binding<Double> {
-        Binding(get: { value.wrappedValue ?? initial }, set: { value.wrappedValue = $0 })
+    private func crown(_ value: Double?, default initial: Double, set: @escaping (Double) -> Void) -> Binding<Double> {
+        let current = value ?? initial
+        // 欄を選んだだけで同じ値が書き込まれても、調整したことにしない。
+        return Binding(get: { current }, set: { if $0 != current { set($0) } })
     }
 
     private static func adjusted(

@@ -169,6 +169,64 @@ struct WatchSnapshotBuilderTests {
         #expect(session.upcoming.first?.previousText == nil)
     }
 
+    /// 食い違うと、記録した直後に調整し始めた次のセットの表示が、iPhone の返事で変わってしまう。
+    @Test(arguments: [nil, 60] as [Double?])
+    func 記録した直後のWatchの先取りがiPhoneの返事と一致する(plannedKg: Double?) throws {
+        var workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 3)]),
+            exercises: [.benchPress],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        for set in workout.exercises[0].sets {
+            workout = try workout.applying(.updateSet(setID: set.id, weightKg: plannedKg, reps: 8), at: date)
+        }
+        let before = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session)
+        let next = try #require(before.upcoming.first)
+        let command = WatchCommand(
+            id: UUID(), issuedAt: date, workoutID: workout.id,
+            action: .logSet(next.exercise, kind: next.kind, weightKg: 40, reps: 8)
+        )
+        let input = SetInput(weightKg: 40, reps: 8, source: .appleWatch)
+        let (logged, _) = try workout.loggingSetForActiveExercise(input, at: date)
+        let after = try #require(WatchSnapshotBuilder.snapshot(for: logged, previous: [:], now: date).session)
+
+        #expect(before.applying([command]).upcoming == after.upcoming)
+        #expect(after.upcoming.map(\.weightKg) == [plannedKg, plannedKg].map { $0.map { _ in 40 } })
+    }
+
+    @Test func 同じ内容のウォームアップが続いても見分けられる() throws {
+        var workout = Workout.start(
+            routine: Routine.fixture(exercises: [(.benchPress, 3)]),
+            exercises: [.benchPress],
+            previousRecords: [:],
+            languageCode: "ja",
+            at: date
+        )
+        let sets = workout.exercises[0].sets
+        for set in sets.prefix(2) {
+            workout = try workout.applying(.setType(setID: set.id, type: .warmup), at: date)
+        }
+
+        let session = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session)
+
+        #expect(session.upcoming.map(\.setID) == sets.map(\.id))
+    }
+
+    @Test func 直前のセットは前回と同じと取り消しに要る値ごと送る() throws {
+        let (workout, _) = try benchWorkout()
+        let exercise = workout.exercises[0]
+
+        let last = try #require(WatchSnapshotBuilder.snapshot(for: workout, previous: [:], now: date).session?.last)
+
+        #expect(last.recordedAt == date)
+        #expect(last.repeatAction == .logSet(
+            WatchExercise(workoutExerciseID: exercise.id, exerciseID: exercise.exerciseID, name: exercise.exerciseName),
+            kind: "normal", weightKg: 60, reps: 10
+        ))
+    }
+
     @Test func 休憩が終わっていれば休憩の時刻は送らない() throws {
         let (workout, previous) = try benchWorkout()
         let rest = try #require(workout.rest)
@@ -218,6 +276,7 @@ struct WatchSyncPayloadTests {
                 workoutID: UUID(),
                 title: "Push",
                 upcoming: [WatchSnapshot.UpcomingSet(
+                    setID: UUID(),
                     exercise: Self.exercise,
                     kind: "normal",
                     progressText: "セット 2 / 3",
@@ -227,7 +286,10 @@ struct WatchSyncPayloadTests {
                     previousText: "前回 57.5kg × 10回"
                 )],
                 doneText: "1セット完了",
-                last: WatchSnapshot.LastSet(workoutExerciseID: Self.exercise.workoutExerciseID, text: "ベンチプレス 60kg × 10回"),
+                last: WatchSnapshot.LastSet(
+                    exercise: Self.exercise, kind: "normal", weightKg: 60, reps: 10,
+                    recordedAt: Date(timeIntervalSince1970: 1_800_000_000), text: "ベンチプレス 60kg × 10回"
+                ),
                 rest: WatchSnapshot.Rest(
                     startedAt: Date(timeIntervalSince1970: 1_800_000_000),
                     endsAt: Date(timeIntervalSince1970: 1_800_000_090)
@@ -261,8 +323,7 @@ struct WatchSyncPayloadTests {
 
     @Test(arguments: [
         WatchCommand.Action.logSet(exercise, kind: "normal", weightKg: 62.5, reps: 8),
-        .repeatLastSet,
-        .undoLastSet,
+        .undoSet(recordedAt: Date(timeIntervalSince1970: 1_800_000_000)),
         .skipRest,
         .extendRest,
     ])

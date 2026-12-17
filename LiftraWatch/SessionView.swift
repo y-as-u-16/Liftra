@@ -47,24 +47,26 @@ private struct ActiveSessionView: View {
         TimelineView(.explicit(session.rest.map { [$0.startedAt, $0.endsAt] } ?? [])) { context in
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    if let rest = session.rest, rest.endsAt > context.date {
+                    let rest = session.rest.flatMap { $0.endsAt > context.date ? $0 : nil }
+                    if let rest {
                         RestPanel(rest: rest, perform: perform)
+                            .disabled(isBusy)
                     }
                     if let next = session.upcoming.first {
                         // 次のセットに進んだら、調整中の値を捨てて新しい初期値から始める。
-                        RecordPanel(next: next, perform: perform)
-                            .id(next)
+                        RecordPanel(next: next, isResting: rest != nil, isBusy: isBusy, perform: perform)
+                            .id(next.setID)
                     } else {
                         Text(session.doneText)
                             .font(.headline)
                     }
                     if let last = session.last {
                         LastSetPanel(last: last, isPrimary: session.upcoming.isEmpty, perform: perform)
+                            .disabled(isBusy)
                     }
                     PendingLabel(count: pendingCount)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .disabled(isBusy)
                 .dynamicTypeSize(...WatchStyle.maxTypeSize)
             }
             .navigationTitle(session.title)
@@ -99,13 +101,17 @@ private struct LastSetPanel: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            if isPrimary {
-                Button("Same Again") { perform(.repeatLastSet) }
-                    .buttonStyle(PrimaryButtonStyle())
-            } else {
-                Button("Same Again", systemImage: "repeat") { perform(.repeatLastSet) }
+            if let repeatAction = last.repeatAction {
+                if isPrimary {
+                    Button("Same Again") { perform(repeatAction) }
+                        .buttonStyle(PrimaryButtonStyle())
+                } else {
+                    Button("Same Again", systemImage: "repeat") { perform(repeatAction) }
+                }
             }
-            Button("Undo Last Set", systemImage: "arrow.uturn.backward") { perform(.undoLastSet) }
+            Button("Undo Last Set", systemImage: "arrow.uturn.backward") {
+                perform(.undoSet(recordedAt: last.recordedAt))
+            }
         }
         .font(.footnote.weight(.semibold))
     }
@@ -166,6 +172,7 @@ private extension WatchSnapshot.Session {
             workoutID: UUID(),
             title: "Push",
             upcoming: isDone ? [] : [WatchSnapshot.UpcomingSet(
+                setID: UUID(),
                 exercise: exercise,
                 kind: "normal",
                 progressText: "セット 2 / 3",
@@ -175,7 +182,9 @@ private extension WatchSnapshot.Session {
                 previousText: "前回 57.5kg × 10回"
             )],
             doneText: "3セット完了",
-            last: WatchSnapshot.LastSet(workoutExerciseID: exercise.workoutExerciseID, text: "ベンチプレス 60kg × 10回"),
+            last: WatchSnapshot.LastSet(
+                exercise: exercise, kind: "normal", weightKg: 60, reps: 10, recordedAt: .now, text: "ベンチプレス 60kg × 10回"
+            ),
             rest: rest
         )
     }

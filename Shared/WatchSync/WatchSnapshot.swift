@@ -23,7 +23,9 @@ struct WatchSnapshot: Codable, Equatable, Sendable {
         let rest: Rest?
     }
 
-    struct UpcomingSet: Codable, Hashable, Sendable {
+    struct UpcomingSet: Codable, Equatable, Sendable {
+        /// どのセットかを見分ける。中身で見分けると、同じ内容のウォームアップが続くときに区別できない。
+        let setID: UUID
         let exercise: WatchExercise
         /// セットの種類。Watch は中身を解釈せず、記録するときにそのまま送り返す。
         let kind: String
@@ -32,16 +34,32 @@ struct WatchSnapshot: Codable, Equatable, Sendable {
         /// 重量と回数の初期値。決まっていなければ nil。
         let weightKg: Double?
         let reps: Int?
-        /// 重さを変えて記録したとき、同じ重さの残りの予定にも引き継ぐか。
+        /// 重さを変えて記録したとき、同じ重さの残りの予定にも引き継ぐか。重さを決めていない予定には引き継がない。
         let carriesWeight: Bool
         /// 「前回 57.5kg × 10回」。前回の記録が無ければ nil。
         let previousText: String?
     }
 
     struct LastSet: Codable, Equatable, Sendable {
-        let workoutExerciseID: UUID
+        let exercise: WatchExercise
+        let kind: String
+        let weightKg: Double?
+        let reps: Int?
+        /// 記録した時刻。取り消すセットを iPhone に伝えるのに使う。
+        let recordedAt: Date
         /// 「ベンチプレス 60kg × 10回」。圏外で記録した直後など、文言がまだ無いときは nil。
         let text: String?
+
+        /// 「前回と同じ」で送る命令。iPhone で別のセットを記録していても、Watch に出ていたセットを繰り返す。
+        var repeatAction: WatchCommand.Action? {
+            guard let weightKg, let reps else { return nil }
+            return .logSet(exercise, kind: kind, weightKg: weightKg, reps: reps)
+        }
+
+        /// 送受信で時刻の小数が丸まるため、その分の差は同じとみなす。
+        func isRecorded(at date: Date) -> Bool {
+            abs(recordedAt.timeIntervalSince(date)) < 0.001
+        }
     }
 
     struct Rest: Codable, Equatable, Sendable {

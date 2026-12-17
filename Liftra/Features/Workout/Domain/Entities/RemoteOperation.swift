@@ -24,12 +24,24 @@ extension Workout {
         return try withExercise.appendingSet(input, to: added.id, at: date)
     }
 
-    /// すでにこの操作で記録したセット。保存した直後にアプリが止まると、同じ操作がもう一度届くため。
-    func set(recordedBy operation: RemoteOperation, source: RecordSource) -> LoggedSet? {
+    /// 操作した人が見ていたセットだけを取り消す。届くまでに iPhone で記録したセットと、その休憩には触れない。
+    func removingSet(recordedAt: Date, by operation: RemoteOperation) throws -> (Workout, LoggedSet) {
+        guard isInProgress else { throw WorkoutError.noActiveWorkout }
+        guard let target = completedSet(recordedAt: recordedAt) else { throw WorkoutError.noSetToUndo }
+        var updated = uncompleting(target)
+        if let rest, rest.startedAt <= operation.issuedAt,
+           lastCompletedSet(asOf: operation.issuedAt)?.set.id == target.set.id {
+            updated.rest = nil
+        }
+        return (updated, target)
+    }
+
+    /// セットを記録した時刻で探す。Watch で記録した直後のセットは、まだ ID が決まっていないため。
+    func completedSet(recordedAt: Date, source: RecordSource? = nil) -> LoggedSet? {
         for exercise in exercises {
             let match = exercise.sets.first { set in
-                guard set.source == source, let completedAt = set.completedAt else { return false }
-                return abs(completedAt.timeIntervalSince(operation.issuedAt)) < Self.sameOperationTolerance
+                guard source == nil || set.source == source, let completedAt = set.completedAt else { return false }
+                return abs(completedAt.timeIntervalSince(recordedAt)) < Self.sameTimeTolerance
             }
             if let match { return LoggedSet(workout: self, exercise: exercise, set: match) }
         }
@@ -37,7 +49,7 @@ extension Workout {
     }
 
     /// 時刻を送受信するときの小数の丸めだけを許す幅。
-    private static let sameOperationTolerance: TimeInterval = 0.001
+    private static let sameTimeTolerance: TimeInterval = 0.001
 
     /// 遅れて届いた記録が、その後に進めた種目と休憩を巻き戻さないようにする。
     func keepingProgress(of current: Workout, madeAfter date: Date) -> Workout {

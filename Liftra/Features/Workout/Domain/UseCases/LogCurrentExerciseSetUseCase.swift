@@ -27,7 +27,10 @@ struct LogCurrentExerciseSetUseCase: Sendable {
     func execute(input: SetInput, target: ExerciseTarget, operation: RemoteOperation) async throws -> LoggedSet {
         let startsRest = await restTimer.isEnabled()
         return try await workouts.update(for: operation) { workout in
-            if let recorded = workout.set(recordedBy: operation, source: input.source) { return (workout, recorded) }
+            // 保存した直後にアプリが止まると、同じ操作がもう一度届く。
+            if let recorded = workout.completedSet(recordedAt: operation.issuedAt, source: input.source) {
+                return (workout, recorded)
+            }
             let (logged, set) = try workout.loggingSet(input, to: target, at: operation.issuedAt)
             let updated = startsRest ? logged : logged.droppingRest(startedAt: operation.issuedAt)
             return (updated.keepingProgress(of: workout, madeAfter: operation.issuedAt), set)

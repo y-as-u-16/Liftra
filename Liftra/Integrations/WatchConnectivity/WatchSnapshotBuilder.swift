@@ -23,7 +23,7 @@ enum WatchSnapshotBuilder {
                 title: workout.name,
                 upcoming: upcomingExercises(of: workout).flatMap { upcomingSets(of: $0, previous: previous[$0.exerciseID]) },
                 doneText: String(localized: RestMessages.done(workout)),
-                last: workout.lastCompletedSet.map(lastSet),
+                last: workout.lastCompletedSet.flatMap(lastSet),
                 rest: rest
             ),
             receipts: receipts
@@ -51,6 +51,7 @@ enum WatchSnapshotBuilder {
             let ordinal = sets.prefix(index).filter { ($0.setType == .warmup) == isWarmup }.count
             let previousSet = previous?.matchingSet(type: set.setType, ordinal: ordinal)
             return WatchSnapshot.UpcomingSet(
+                setID: set.id,
                 exercise: WatchExercise(
                     workoutExerciseID: exercise.id,
                     exerciseID: exercise.exerciseID,
@@ -62,15 +63,24 @@ enum WatchSnapshotBuilder {
                     : RestMessages.setNumber(ordinal + 1, of: working.count)),
                 weightKg: set.weightKg ?? previousSet?.weightKg,
                 reps: set.reps ?? previousSet?.reps,
-                carriesWeight: set.setType.carriesWeightForward,
+                carriesWeight: set.setType.carriesWeightForward && set.weightKg != nil,
                 previousText: previousSet.flatMap(previousText)
             )
         }
     }
 
-    private static func lastSet(_ logged: LoggedSet) -> WatchSnapshot.LastSet {
-        WatchSnapshot.LastSet(
-            workoutExerciseID: logged.workoutExerciseID,
+    private static func lastSet(_ logged: LoggedSet) -> WatchSnapshot.LastSet? {
+        guard let recordedAt = logged.set.completedAt else { return nil }
+        return WatchSnapshot.LastSet(
+            exercise: WatchExercise(
+                workoutExerciseID: logged.workoutExerciseID,
+                exerciseID: logged.exerciseID,
+                name: logged.exerciseName
+            ),
+            kind: logged.set.setType.rawValue,
+            weightKg: logged.set.weightKg,
+            reps: logged.set.reps,
+            recordedAt: recordedAt,
             text: "\(logged.exerciseName) \(String(localized: SetMessages.summary(logged.set)))"
         )
     }

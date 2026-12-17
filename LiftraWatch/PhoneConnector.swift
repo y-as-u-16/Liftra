@@ -58,15 +58,18 @@ final class PhoneConnector: NSObject, WCSessionDelegate, Sendable {
         }
     }
 
-    /// 届くまで OS に預ける。Watch アプリを閉じても、つながったときに届く。
+    /// 届くまで OS に預ける。前に預けた分は、新しい分に含まれているので取り下げる。Watch アプリを閉じても、つながったときに届く。
     /// - Returns: 預けられたら true。
-    func handOver(_ command: WatchCommand) -> Bool {
-        guard WCSession.default.activationState == .activated else { return false }
+    func handOver(_ commands: [WatchCommand]) -> Bool {
+        let session = WCSession.default
+        guard session.activationState == .activated else { return false }
         do {
-            WCSession.default.transferUserInfo(try WatchSyncPayload.dictionary(for: .run([command])))
+            let superseded = session.outstandingUserInfoTransfers
+            session.transferUserInfo(try WatchSyncPayload.dictionary(for: .run(commands)))
+            superseded.forEach { $0.cancel() }
             return true
         } catch {
-            Logger.phone.error("Failed to encode a command: \(error.localizedDescription, privacy: .public)")
+            Logger.phone.error("Failed to encode commands: \(error.localizedDescription, privacy: .public)")
             return false
         }
     }

@@ -3,20 +3,23 @@ import Foundation
 /// iPhone が処理を終えたと分かるまで Watch に残す命令の列（docs/watch.md 2章）。
 /// 送るときは必ず列の先頭から送る。後の命令だけが先に届くと、取り消しが別のセットを消すため。
 struct WatchCommandQueue: Codable, Equatable, Sendable {
-    /// 1回に送る命令の上限。sendMessage で送れる大きさ（約 65KB）に収める。
+    /// 1回に送る命令の上限。sendMessage と transferUserInfo で送れる大きさ（約 65KB）に収める。
     static let batchLimit = 50
 
     private(set) var entries: [Entry] = []
 
     struct Entry: Codable, Equatable, Sendable {
         let command: WatchCommand
-        /// `transferUserInfo` で OS に預けたか。二重に預けないために持つ。
+        /// `transferUserInfo` で OS に預けたか。同じ内容を預け直さないために持つ。
         let isHandedOver: Bool
     }
 
     var commands: [WatchCommand] { entries.map(\.command) }
     var batch: [WatchCommand] { Array(commands.prefix(Self.batchLimit)) }
-    var waitingForHandOver: [WatchCommand] { entries.filter { !$0.isHandedOver }.map(\.command) }
+    /// OS に預ける命令。新しい分だけを預けると、前の命令の保存に失敗したときに後の命令だけが実行されるため、先頭からまとめて預け直す。
+    var handOverBatch: [WatchCommand] {
+        entries.prefix(Self.batchLimit).contains { !$0.isHandedOver } ? batch : []
+    }
 
     func appending(_ command: WatchCommand) -> Self {
         Self(entries: entries + [Entry(command: command, isHandedOver: false)])

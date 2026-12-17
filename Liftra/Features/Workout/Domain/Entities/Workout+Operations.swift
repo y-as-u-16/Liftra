@@ -87,21 +87,28 @@ extension Workout {
     }
 
     /// 直前に完了したセットの完了を外し、予定のセットに戻す。値は残すので、誤って取り消しても失われない。
-    /// - Parameter date: 操作した時刻。それより後に記録したセットと始めた休憩には触れない。
-    func removingLastSet(asOf date: Date = .distantFuture) throws -> (Workout, LoggedSet) {
+    func removingLastSet() throws -> (Workout, LoggedSet) {
         guard isInProgress else { throw WorkoutError.noActiveWorkout }
-        guard let last = lastCompletedSet(asOf: date),
-              let exerciseIndex = exercises.firstIndex(where: { $0.id == last.workoutExerciseID }),
-              let setIndex = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == last.set.id }) else {
-            throw WorkoutError.noSetToUndo
-        }
-
-        var updated = self
-        updated.exercises[exerciseIndex].sets[setIndex].completedAt = nil
-        if let rest, rest.startedAt <= date {
-            updated.rest = nil
-        }
+        guard let last = lastCompletedSet else { throw WorkoutError.noSetToUndo }
+        var updated = uncompleting(last)
+        updated.rest = nil
         return (updated, last)
+    }
+
+    func uncompleting(_ logged: LoggedSet) -> Workout {
+        var updated = self
+        updated.exercises = exercises.map { exercise in
+            guard exercise.id == logged.workoutExerciseID else { return exercise }
+            var changed = exercise
+            changed.sets = exercise.sets.map { set in
+                guard set.id == logged.set.id else { return set }
+                var planned = set
+                planned.completedAt = nil
+                return planned
+            }
+            return changed
+        }
+        return updated
     }
 
     /// 予定のまま残ったセットと、完了したセットの無い種目は残さない。

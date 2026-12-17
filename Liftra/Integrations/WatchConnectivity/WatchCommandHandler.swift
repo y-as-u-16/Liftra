@@ -3,22 +3,18 @@ import Foundation
 /// Watch の命令を、画面や Siri と同じ UseCase で実行する（ARCHITECTURE.md #5）。
 struct WatchCommandHandler: Sendable {
     private let logSet: LogCurrentExerciseSetUseCase
-    private let repeatLastSet: RepeatLastSetUseCase
     private let undoLastSet: UndoLastSetUseCase
     private let restTimer: RestTimerUseCase
-    private let now: @Sendable () -> Date
 
     init(_ dependencies: AppDependencies) {
         logSet = dependencies.logCurrentExerciseSet
-        repeatLastSet = dependencies.repeatLastSet
         undoLastSet = dependencies.undoLastSet
         restTimer = dependencies.restTimer
-        now = dependencies.now
     }
 
     func execute(_ command: WatchCommand) async throws {
-        // Watch の時計が進んでいても、未来の時刻で記録しない。
-        let operation = RemoteOperation(workoutID: command.workoutID, issuedAt: min(command.issuedAt, now()))
+        // Watch の時計は iPhone と同期している。ここで時刻を直すと、再送のたびに変わって重複や取り消しの対象を見失う。
+        let operation = RemoteOperation(workoutID: command.workoutID, issuedAt: command.issuedAt)
         switch command.action {
         case .logSet(let exercise, let kind, let weightKg, let reps):
             _ = try await logSet.execute(
@@ -35,10 +31,12 @@ struct WatchCommandHandler: Sendable {
                 ),
                 operation: operation
             )
-        case .repeatLastSet:
-            _ = try await repeatLastSet.execute(source: .appleWatch, operation: operation)
-        case .undoLastSet:
-            _ = try await undoLastSet.execute(operation: operation)
+        case .undoSet(let recordedAt):
+            do {
+                _ = try await undoLastSet.execute(recordedAt: recordedAt, operation: operation)
+            } catch WorkoutError.noSetToUndo {
+                // 届く前に iPhone で取り消したか、同じ命令の再送。どちらも望んだ状態になっている。
+            }
         case .skipRest:
             do {
                 _ = try await restTimer.skip(operation: operation)

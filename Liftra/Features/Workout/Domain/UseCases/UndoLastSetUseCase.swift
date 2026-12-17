@@ -1,3 +1,5 @@
+import Foundation
+
 struct UndoLastSetUseCase: Sendable {
     private let workouts: any WorkoutRepository
 
@@ -13,8 +15,8 @@ struct UndoLastSetUseCase: Sendable {
         }
     }
 
-    /// 操作した時点の直前のセットを取り消す。操作の後に記録したセットは消さない。
-    func execute(operation: RemoteOperation) async throws -> LoggedSet {
-        try await workouts.update(for: operation) { try $0.removingLastSet(asOf: operation.issuedAt) }
+    /// 操作した人が見ていた「直前のセット」を取り消す。ほかのセットは消さない。
+    func execute(recordedAt: Date, operation: RemoteOperation) async throws -> LoggedSet {
+        try await workouts.update(for: operation) { try $0.removingSet(recordedAt: recordedAt, by: operation) }
     }
 }

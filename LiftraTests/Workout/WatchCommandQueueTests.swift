@@ -16,7 +16,7 @@ private func log(_ exercise: WatchExercise) -> WatchCommand {
 
 struct WatchCommandQueueTests {
     @Test func 受領が届くまで命令を順番どおりに残す() {
-        let (first, second) = (log(bench), command(.undoLastSet))
+        let (first, second) = (log(bench), command(.undoSet(recordedAt: FixedClock.date)))
         let queue = WatchCommandQueue().appending(first).appending(second)
 
         #expect(queue.batch == [first, second])
@@ -36,12 +36,27 @@ struct WatchCommandQueueTests {
         #expect(resolved.queue.resolving([receipt]).failures.isEmpty)
     }
 
-    @Test func OSに預けた命令は二重に預けないが即時の送信では先頭から送る() {
-        let (first, second) = (log(bench), log(bench))
-        let queue = WatchCommandQueue().appending(first).markingHandedOver([first.id]).appending(second)
+    @Test func 途中の受領だけが届いても残りの順番を保ち知らない受領は無視する() {
+        let commands = (0..<3).map { _ in log(bench) }
+        let queue = commands.reduce(WatchCommandQueue()) { $0.appending($1) }
 
-        #expect(queue.waitingForHandOver == [second])
-        #expect(queue.batch == [first, second])
+        let resolved = queue.resolving([
+            WatchReceipt(commandID: UUID(), failure: "別の命令"),
+            WatchReceipt(commandID: commands[1].id, failure: nil),
+        ])
+
+        #expect(resolved.queue.batch == [commands[0], commands[2]])
+        #expect(resolved.resolvedIDs == [commands[1].id])
+        #expect(resolved.failures.isEmpty)
+    }
+
+    @Test func 新しい命令があれば先頭からまとめて預け無ければ預け直さない() {
+        let (first, second) = (log(bench), log(bench))
+        let handedOver = WatchCommandQueue().appending(first).markingHandedOver([first.id])
+
+        #expect(handedOver.handOverBatch.isEmpty)
+        #expect(handedOver.batch == [first])
+        #expect(handedOver.appending(second).handOverBatch == [first, second])
     }
 
     @Test func 一度に送る数を上限で抑える() {
@@ -62,10 +77,17 @@ struct WatchCommandQueueTests {
 struct WatchSessionProjectionTests {
     private func upcoming(_ exercise: WatchExercise, _ number: Int) -> WatchSnapshot.UpcomingSet {
         WatchSnapshot.UpcomingSet(
+            setID: UUID(uuidString: "00000000-0000-0000-0000-00000000000\(number)") ?? UUID(),
             exercise: exercise, kind: "normal", progressText: "\(number)", weightKg: 60, reps: 10,
             carriesWeight: true, previousText: nil
         )
     }
+
+    private func lastSet(_ exercise: WatchExercise, at date: Date = FixedClock.date, text: String? = nil) -> WatchSnapshot.LastSet {
+        WatchSnapshot.LastSet(exercise: exercise, kind: "normal", weightKg: 60, reps: 10, recordedAt: date, text: text)
+    }
+
+    private let undoLast = command(.undoSet(recordedAt: FixedClock.date))
 
     private func session(last: WatchSnapshot.LastSet? = nil) -> WatchSnapshot.Session {
         WatchSnapshot.Session(
@@ -86,40 +108,46 @@ struct WatchSessionProjectionTests {
         let once = session().applying([log(bench)])
         #expect(once.upcoming.map(\.progressText) == ["2", "1"])
         #expect(once.rest == nil)
-        #expect(once.last?.workoutExerciseID == bench.workoutExerciseID)
+        #expect(once.last?.exercise == bench)
 
         #expect(session().applying([log(bench), log(bench)]).upcoming.map(\.exercise) == [squat])
         #expect(session().applying([log(bench), log(bench), log(squat)]).upcoming.isEmpty)
     }
 
-    @Test func 前回と同じは直前の種目の予定だけを進める() {
+    @Test func 前回と同じは直前の種目の予定だけを進める() throws {
         // 直前がスクワットなら、次に出ているベンチプレスの予定は埋まらない。
-        let last = WatchSnapshot.LastSet(workoutExerciseID: squat.workoutExerciseID, text: nil)
+        let action = try #require(lastSet(squat).repeatAction)
 
-        #expect(session(last: last).applying([command(.repeatLastSet)]).upcoming.map(\.exercise) == [bench, bench])
+        #expect(action == .logSet(squat, kind: "normal", weightKg: 60, reps: 10))
+        #expect(session().applying([command(action)]).upcoming.map(\.exercise) == [bench, bench])
     }
 
     @Test func 重さを変えて記録すると同じ種目の残りの予定にも引き継ぐ() {
         let heavier = command(.logSet(bench, kind: "normal", weightKg: 65, reps: 8))
 
         #expect(session().applying([heavier]).upcoming.map(\.weightKg) == [65, 60])
-        #expect(session().applying([heavier, command(.undoLastSet)]).upcoming == session().upcoming)
+        #expect(session().applying([heavier, undoLast]).upcoming == session().upcoming)
     }
 
     @Test func 取り消すと直前に進めた分だけ戻る() {
-        let undone = session().applying([log(bench), log(bench), command(.undoLastSet)])
+        let undone = session().applying([log(bench), log(bench), undoLast])
 
         #expect(undone.upcoming.map(\.progressText) == ["2", "1"])
-        #expect(undone.last?.workoutExerciseID == bench.workoutExerciseID)
-        #expect(session().applying([log(bench), command(.undoLastSet)]).last == nil)
+        #expect(undone.last?.exercise == bench)
+        #expect(session().applying([log(bench), undoLast]).last == nil)
     }
 
     @Test func 反映済みのセットの取り消しは予定を変えない() {
-        let last = WatchSnapshot.LastSet(workoutExerciseID: bench.workoutExerciseID, text: "x")
-        let undone = session(last: last).applying([command(.undoLastSet)])
+        let undone = session(last: lastSet(bench, text: "x")).applying([undoLast])
 
         #expect(undone.upcoming == session().upcoming)
         #expect(undone.last == nil)
+    }
+
+    @Test func 取り消しを送る間にiPhoneで記録したセットは表示から消さない() {
+        let logged = session(last: lastSet(squat, at: FixedClock.date.addingTimeInterval(60), text: "x"))
+
+        #expect(logged.applying([undoLast]) == logged)
     }
 
     @Test func 休憩のスキップで休憩だけが消える() {

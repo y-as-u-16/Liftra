@@ -50,6 +50,10 @@ final class WatchCommandProcessorTests {
         return command(.logSet(target, kind: SetType.normal.rawValue, weightKg: weightKg, reps: reps), for: workout)
     }
 
+    private func undo(_ logged: WatchCommand, for workout: Workout) -> WatchCommand {
+        command(.undoSet(recordedAt: logged.issuedAt), for: workout)
+    }
+
     @Test func Watchから記録したセットがappleWatch経路で履歴に残る() async throws {
         let dependencies = try makeDependencies()
         let workout = try await startBench(dependencies)
@@ -85,7 +89,8 @@ final class WatchCommandProcessorTests {
         let dependencies = try makeDependencies()
         let workout = try await startBench(dependencies)
         // 取り消した後に再送が届いても、取り消したセットが復活してはいけない。
-        let commands = [log(workout), command(.undoLastSet, for: workout)]
+        let logged = log(workout)
+        let commands = [logged, undo(logged, for: workout)]
         _ = await makeProcessor(dependencies).enqueue(commands).value
 
         let receipts = await makeProcessor(dependencies).enqueue(commands).value
@@ -106,6 +111,38 @@ final class WatchCommandProcessorTests {
         #expect(try await dependencies.getActiveWorkout.execute()?.completedSetCount == 2)
     }
 
+    @Test func 控えを残す前に止まっても再送で別のセットまで取り消さない() async throws {
+        let dependencies = try makeDependencies()
+        let workout = try await startBench(dependencies)
+        let logged = log(workout)
+        let undone = undo(logged, for: workout)
+        for command in [logged, undone] { try await WatchCommandHandler(dependencies).execute(command) }
+
+        let receipts = await makeProcessor(dependencies).enqueue([undone]).value
+
+        // もう取り消されているのは望んだ状態なので、失敗として知らせない。
+        #expect(receipts == [WatchReceipt(commandID: undone.id, failure: nil)])
+        #expect(try await dependencies.getActiveWorkout.execute()?.completedSetCount == 1)
+    }
+
+    /// Watch の時計が少し進んでいて、iPhone の今より後の時刻が届いた場合。
+    @Test func 進んだ時計の記録も再送で二重にせず取り消せる() async throws {
+        let dependencies = try makeDependencies()
+        let workout = try await startBench(dependencies)
+        let current = log(workout)
+        let logged = WatchCommand(
+            id: UUID(), issuedAt: current.issuedAt.addingTimeInterval(3600), workoutID: workout.id, action: current.action
+        )
+        try await WatchCommandHandler(dependencies).execute(logged)
+        let processor = makeProcessor(dependencies)
+
+        _ = await processor.enqueue([logged]).value
+        #expect(try await dependencies.getActiveWorkout.execute()?.completedSetCount == 2)
+
+        _ = await processor.enqueue([undo(logged, for: workout)]).value
+        #expect(try await dependencies.getActiveWorkout.execute()?.completedSetCount == 1)
+    }
+
     @Test func 届いた順に実行する() async throws {
         let workout = Workout.fixture()
         let executed = Mutex<[UUID]>([])
@@ -115,7 +152,7 @@ final class WatchCommandProcessorTests {
             try await Task.sleep(for: .milliseconds(count == 0 ? 50 : 1))
             executed.withLock { $0.append(command.id) }
         }
-        let commands = (0..<5).map { _ in command(.repeatLastSet, for: workout) }
+        let commands = (0..<5).map { _ in command(.skipRest, for: workout) }
 
         for task in commands.map({ processor.enqueue([$0]) }) { _ = await task.value }
 
@@ -125,12 +162,15 @@ final class WatchCommandProcessorTests {
     @Test func 圏外の間の記録と取り消しをまとめて反映する() async throws {
         let dependencies = try makeDependencies()
         let workout = try await startBench(dependencies)
+        let mistaken = log(workout, weightKg: 70, reps: 1)
         let commands = [
             log(workout, weightKg: 60, reps: 9),
-            log(workout, weightKg: 70, reps: 1),
-            command(.undoLastSet, for: workout),
-            command(.repeatLastSet, for: workout),
+            mistaken,
+            undo(mistaken, for: workout),
+            log(workout, weightKg: 60, reps: 9),
         ]
+        // 記録と取り消しの命令は作った順に時刻が進まないといけない。
+        try #require(mistaken.issuedAt < commands[2].issuedAt)
 
         _ = await makeProcessor(dependencies).enqueue(commands).value
 
@@ -184,7 +224,8 @@ final class WatchCommandProcessorTests {
             if shouldFail.withLock({ $0 }) { throw SaveError() }
             executed.withLock { $0.append(command.id) }
         }
-        let commands = [log(workout), command(.undoLastSet, for: workout)]
+        let logged = log(workout)
+        let commands = [logged, undo(logged, for: workout)]
 
         #expect(await processor.enqueue(commands).value.isEmpty)
         #expect(executed.withLock { $0 }.isEmpty)
@@ -192,6 +233,41 @@ final class WatchCommandProcessorTests {
         shouldFail.withLock { $0 = false }
         #expect(await processor.enqueue(commands).value.count == 2)
         #expect(executed.withLock { $0 } == commands.map(\.id))
+    }
+
+    @Test func 途中で保存に失敗したら手前の受領だけを返し続きから再開する() async throws {
+        let workout = Workout.fixture()
+        let commands = (0..<3).map { _ in log(workout) }
+        let failing = Mutex<UUID?>(commands[1].id)
+        let executed = Mutex<[UUID]>([])
+        let processor = WatchCommandProcessor(ledger: WatchCommandLedger(suiteName: suiteName)) { command in
+            if failing.withLock({ $0 }) == command.id { throw SaveError() }
+            executed.withLock { $0.append(command.id) }
+        }
+
+        #expect(await processor.enqueue(commands).value.map(\.commandID) == [commands[0].id])
+
+        failing.withLock { $0 = nil }
+        #expect(await processor.enqueue(commands).value.map(\.commandID) == commands.map(\.id))
+        #expect(executed.withLock { $0 } == commands.map(\.id))
+    }
+
+    /// 圏外で1件ずつ増えるたびに預けた分が、続けて届く。
+    @Test func 預けた記録の保存に失敗したら後の取り消しも実行しない() async {
+        let workout = Workout.fixture()
+        let logged = log(workout)
+        let undone = undo(logged, for: workout)
+        let executed = Mutex<[UUID]>([])
+        let processor = WatchCommandProcessor(ledger: WatchCommandLedger(suiteName: suiteName)) { command in
+            if command.id == logged.id { throw SaveError() }
+            executed.withLock { $0.append(command.id) }
+        }
+        let first = WatchCommandQueue().appending(logged)
+        let second = first.markingHandedOver([logged.id]).appending(undone)
+
+        for batch in [first.handOverBatch, second.handOverBatch] { _ = await processor.enqueue(batch).value }
+
+        #expect(executed.withLock { $0 }.isEmpty)
     }
 
     @Test func 休憩の延長とスキップがiPhoneの休憩に反映される() async throws {
@@ -215,7 +291,7 @@ final class WatchCommandProcessorTests {
         let dependencies = try makeDependencies(restTimerEnabled: false)
         let workout = try await startBench(dependencies)
 
-        _ = await makeProcessor(dependencies).enqueue([log(workout), command(.repeatLastSet, for: workout)]).value
+        _ = await makeProcessor(dependencies).enqueue([log(workout), log(workout)]).value
 
         let active = try #require(await dependencies.getActiveWorkout.execute())
         #expect(active.completedSetCount == 3)

@@ -14,8 +14,8 @@ struct WatchCommand: Codable, Equatable, Identifiable, Sendable {
     enum Action: Codable, Equatable, Sendable {
         /// 画面に出ていた種目に記録する。iPhone の「今の種目」とは違うことがある。
         case logSet(WatchExercise, kind: String, weightKg: Double, reps: Int)
-        case repeatLastSet
-        case undoLastSet
+        /// Watch に出ていた直前のセットを取り消す。「直前」とだけ送ると、届くまでに iPhone で記録したセットが消える。
+        case undoSet(recordedAt: Date)
         case skipRest
         case extendRest
     }
