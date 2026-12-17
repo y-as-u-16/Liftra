@@ -2557,6 +2557,16 @@
         }
       }
     },
+    "That workout has already ended, so it wasn't changed.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのトレーニングは終了しているため、反映できませんでした。"
+          }
+        }
+      }
+    },
     "No workout is in progress.": {
       "localizations": {
         "ja": {

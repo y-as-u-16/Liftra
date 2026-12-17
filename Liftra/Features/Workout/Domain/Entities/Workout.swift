@@ -43,9 +43,14 @@ struct Workout: Identifiable, Equatable, Sendable {
 
     /// 最後に完了したセット。並び順ではなく完了日時で決める（種目を行き来して記録するため）。
     var lastCompletedSet: LoggedSet? {
+        lastCompletedSet(asOf: .distantFuture)
+    }
+
+    func lastCompletedSet(asOf date: Date) -> LoggedSet? {
         var latest: LoggedSet?
         for exercise in exercises.sorted(by: { $0.sortOrder < $1.sortOrder }) {
             for set in exercise.completedSets.sorted(by: { $0.sortOrder < $1.sortOrder }) {
+                if let completedAt = set.completedAt, completedAt > date { continue }
                 // 同時刻なら並び順が後のものを新しいとみなし、結果を一意に決める。
                 if let current = latest?.set.completedAt, let candidate = set.completedAt, candidate < current {
                     continue

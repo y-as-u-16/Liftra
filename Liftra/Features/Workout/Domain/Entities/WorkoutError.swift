@@ -5,6 +5,8 @@ enum WorkoutError: Error, Equatable, Sendable {
     case setNotFound
     case workoutAlreadyInProgress
     case noActiveWorkout
+    /// 遅れて届いた操作の対象が、もう変えられない（操作より前に終了した・破棄した）。
+    case workoutEnded
     case noCurrentExercise
     case noSetToUndo
     case noPreviousSet

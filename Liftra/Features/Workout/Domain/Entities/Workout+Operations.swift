@@ -87,9 +87,10 @@ extension Workout {
     }
 
     /// 直前に完了したセットの完了を外し、予定のセットに戻す。値は残すので、誤って取り消しても失われない。
-    func removingLastSet() throws -> (Workout, LoggedSet) {
+    /// - Parameter date: 操作した時刻。それより後に記録したセットと始めた休憩には触れない。
+    func removingLastSet(asOf date: Date = .distantFuture) throws -> (Workout, LoggedSet) {
         guard isInProgress else { throw WorkoutError.noActiveWorkout }
-        guard let last = lastCompletedSet,
+        guard let last = lastCompletedSet(asOf: date),
               let exerciseIndex = exercises.firstIndex(where: { $0.id == last.workoutExerciseID }),
               let setIndex = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == last.set.id }) else {
             throw WorkoutError.noSetToUndo
@@ -97,7 +98,9 @@ extension Workout {
 
         var updated = self
         updated.exercises[exerciseIndex].sets[setIndex].completedAt = nil
-        updated.rest = nil
+        if let rest, rest.startedAt <= date {
+            updated.rest = nil
+        }
         return (updated, last)
     }
 
@@ -133,7 +136,7 @@ extension Workout {
     }
 
     /// 種目の最初の予定のセットを埋める。予定が無ければ末尾に追加する（Siri からの記録もここを通る）。
-    private func appendingSet(_ input: SetInput, to workoutExerciseID: UUID, at date: Date) throws -> (Workout, LoggedSet) {
+    func appendingSet(_ input: SetInput, to workoutExerciseID: UUID, at date: Date) throws -> (Workout, LoggedSet) {
         guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else {
             throw WorkoutError.exerciseNotFound
         }

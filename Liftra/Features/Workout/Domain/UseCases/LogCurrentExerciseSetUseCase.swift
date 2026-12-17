@@ -22,4 +22,15 @@ struct LogCurrentExerciseSetUseCase: Sendable {
             return (startsRest ? updated : updated.droppingRest(startedAt: date), logged)
         }
     }
+
+    /// 操作した人が見ていた種目に記録する。遅れて届いても、もう一度届いても、操作した時刻の1セットになる。
+    func execute(input: SetInput, target: ExerciseTarget, operation: RemoteOperation) async throws -> LoggedSet {
+        let startsRest = await restTimer.isEnabled()
+        return try await workouts.update(for: operation) { workout in
+            if let recorded = workout.set(recordedBy: operation, source: input.source) { return (workout, recorded) }
+            let (logged, set) = try workout.loggingSet(input, to: target, at: operation.issuedAt)
+            let updated = startsRest ? logged : logged.droppingRest(startedAt: operation.issuedAt)
+            return (updated.keepingProgress(of: workout, madeAfter: operation.issuedAt), set)
+        }
+    }
 }

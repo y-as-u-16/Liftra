@@ -12,4 +12,9 @@ struct UndoLastSetUseCase: Sendable {
             return try active.removingLastSet()
         }
     }
+
+    /// 操作した時点の直前のセットを取り消す。操作の後に記録したセットは消さない。
+    func execute(operation: RemoteOperation) async throws -> LoggedSet {
+        try await workouts.update(for: operation) { try $0.removingLastSet(asOf: operation.issuedAt) }
+    }
 }
