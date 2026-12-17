@@ -252,6 +252,22 @@ final class WatchCommandProcessorTests {
         #expect(executed.withLock { $0 } == commands.map(\.id))
     }
 
+    /// 記録と取り消しは二度実行しても結果が変わらないため、重複を弾けているかは延長で確かめる。
+    @Test func 同じ延長が何度届いても起動し直しても30秒しか延びない() async throws {
+        let dependencies = try makeDependencies()
+        let workout = try await startBench(dependencies)
+        let before = try #require(await dependencies.getActiveWorkout.execute()?.rest)
+        let extend = command(.extendRest, for: workout)
+        let processor = makeProcessor(dependencies)
+
+        let tasks = (0..<2).map { _ in processor.enqueue([extend]) }
+        for task in tasks { _ = await task.value }
+        _ = await makeProcessor(dependencies).enqueue([extend]).value
+
+        let after = try #require(await dependencies.getActiveWorkout.execute()?.rest)
+        #expect(after.endsAt == before.endsAt.addingTimeInterval(30))
+    }
+
     /// 圏外で1件ずつ増えるたびに預けた分が、続けて届く。
     @Test func 預けた記録の保存に失敗したら後の取り消しも実行しない() async {
         let workout = Workout.fixture()

@@ -104,6 +104,12 @@ struct RecordPanel: View {
     }
 
     private func adjust(_ field: Field) {
+        // 未設定の欄は Crown を下に回しても動かないため、下限の値（自重の 0kg など）はタップで選べるようにする。
+        switch field {
+        case .weight where weightKg == nil: adjustedWeightKg = Self.weightRange.lowerBound
+        case .reps where reps == nil: adjustedReps = Self.repsRange.lowerBound
+        default: break
+        }
         guard !usesCrown else {
             focus = field
             return

@@ -244,6 +244,13 @@ struct RemoteOperationTests {
         #expect(await workouts.active()?.rest == nil)
     }
 
+    @Test func 送受信や保存で時刻の小数が丸まっても同じセットとみなす() throws {
+        let workout = try twoSetWorkout()
+
+        #expect(workout.completedSet(recordedAt: at(60.000_001))?.exerciseName == "ベンチプレス")
+        #expect(workout.completedSet(recordedAt: at(60.01)) == nil)
+    }
+
     @Test func 同じ取り消しがもう一度届いても別のセットは消さない() async throws {
         let workout = try twoSetWorkout()
         let workouts = InMemoryWorkoutRepository(workouts: [workout])
