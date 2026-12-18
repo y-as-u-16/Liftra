@@ -8,11 +8,12 @@ struct ExerciseLibraryView: View {
     @State private var detail: Exercise?
     @State private var isShowingHidden = false
     @State private var pendingDeletion: Exercise?
-    @State private var selectedGroup: MuscleGroup?
+    @State private var selectedFilter: ExerciseLibraryFilter?
 
     var body: some View {
         let sections = viewModel.sections
-        let group = sections.first { $0.group == selectedGroup }?.group
+        let options = ExerciseLibraryFilter.options(for: sections)
+        let filter = selectedFilter.flatMap { options.contains($0) ? $0 : nil }
         List {
             Section {
                 Button("New Exercise", systemImage: "plus.circle.fill") { isCreating = true }
@@ -20,11 +21,11 @@ struct ExerciseLibraryView: View {
                     .frame(minHeight: Layout.minTapTarget)
                     .listRowBackground(Color.liftraSurface)
                 if sections.count > 1 {
-                    groupFilter(sections: sections, selected: group)
+                    groupFilter(options: options, selected: filter)
                         .listRowBackground(Color.liftraSurface)
                 }
             }
-            ForEach(sections.filter { group == nil || $0.group == group }) { section in
+            ForEach(sections.filter { filter?.includes($0) ?? true }) { section in
                 Section {
                     ForEach(section.exercises) { exercise in
                         Button { detail = exercise } label: {
@@ -70,9 +71,9 @@ struct ExerciseLibraryView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Color.liftraBackground)
-        .onChange(of: viewModel.searchText) { selectedGroup = nil }
-        .onChange(of: sections.map(\.group)) { _, groups in
-            if let selectedGroup, !groups.contains(selectedGroup) { self.selectedGroup = nil }
+        .onChange(of: viewModel.searchText) { selectedFilter = nil }
+        .onChange(of: options) { _, options in
+            if let selectedFilter, !options.contains(selectedFilter) { self.selectedFilter = nil }
         }
         .overlay {
             if sections.isEmpty, !viewModel.searchText.isEmpty {
@@ -81,8 +82,10 @@ struct ExerciseLibraryView: View {
         }
         .searchable(text: $viewModel.searchText, prompt: Text("Search exercises"))
         .sheet(isPresented: $isCreating) {
-            NewExerciseForm(initialName: viewModel.searchText) { name, equipment, targets in
-                await viewModel.create(name: name, equipment: equipment, targets: targets)
+            NewExerciseForm(initialName: viewModel.searchText) { draft in
+                await viewModel.create(
+                    name: draft.name, equipment: draft.equipment, trackingType: draft.trackingType, targets: draft.targets
+                )
             }
         }
         .sheet(item: $detail) { exercise in
@@ -91,7 +94,8 @@ struct ExerciseLibraryView: View {
                 name: viewModel.displayName(of: exercise),
                 onArchive: { Task { await viewModel.archive(exercise) } },
                 onSaveNote: { text in Task { await viewModel.saveNote(text, for: exercise) } },
-                onSaveMuscles: { targets in await viewModel.saveMuscles(targets, for: exercise) }
+                onSaveMuscles: { targets in await viewModel.saveMuscles(targets, for: exercise) },
+                onSaveTrackingType: { type in await viewModel.saveTrackingType(type, for: exercise) }
             )
         }
         .confirmationDialog(
@@ -109,20 +113,20 @@ struct ExerciseLibraryView: View {
         .task { await viewModel.load() }
     }
 
-    private func groupFilter(sections: [ExerciseSection], selected: MuscleGroup?) -> some View {
+    private func groupFilter(options: [ExerciseLibraryFilter], selected: ExerciseLibraryFilter?) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.s) {
-                filterButton("All", group: nil, selected: selected == nil)
-                ForEach(sections) { section in
-                    filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
+                filterButton("All", filter: nil, selected: selected == nil)
+                ForEach(options, id: \.self) { option in
+                    filterButton(option.displayName, filter: option, selected: selected == option)
                 }
             }
         }
     }
 
-    private func filterButton(_ title: LocalizedStringResource, group: MuscleGroup?, selected: Bool) -> some View {
+    private func filterButton(_ title: LocalizedStringResource, filter: ExerciseLibraryFilter?, selected: Bool) -> some View {
         Button {
-            selectedGroup = selected ? nil : group
+            selectedFilter = selected ? nil : filter
         } label: {
             HStack(spacing: Spacing.xs) {
                 if selected {
@@ -199,15 +203,24 @@ struct ExerciseDetailView: View {
     var onSaveNote: ((String) -> Void)?
     /// nil なら部位を編集するボタンを出さない。失敗の理由を返す（Issue #74）。
     var onSaveMuscles: (([MuscleTarget]) async -> LocalizedStringResource?)?
+    /// nil なら記録方式を切り替えず、表示だけにする。失敗の理由を返す（Issue #111）。
+    var onSaveTrackingType: ((TrackingType) async -> TrackingTypeSaveOutcome)?
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingArchive = false
     @State private var isEditingMuscles = false
     @State private var savedTargets: [MuscleTarget]?
+    @State private var savedTrackingType: TrackingType?
+    @State private var isSavingTrackingType = false
+    @State private var errorMessage: LocalizedStringResource?
     @State private var noteText = ""
     @FocusState private var isEditingNote: Bool
 
     private var targets: [MuscleTarget] {
         savedTargets ?? exercise.muscleTargets
+    }
+
+    private var trackingType: TrackingType {
+        savedTrackingType ?? exercise.trackingType
     }
 
     var body: some View {
@@ -229,6 +242,9 @@ struct ExerciseDetailView: View {
                             .frame(minHeight: Layout.minTapTarget)
                     }
                     LabeledContent("Equipment") { Text(exercise.equipment.displayName) }
+                    if trackingType.isSwitchable {
+                        trackingField
+                    }
                     if onSaveNote != nil {
                         noteField
                     } else if let note = exercise.note {
@@ -274,6 +290,7 @@ struct ExerciseDetailView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .errorAlert($errorMessage)
         .sheet(isPresented: $isEditingMuscles) {
             MuscleTargetEditor(name: name, initialTargets: targets) { edited in
                 let failure = await onSaveMuscles?(edited)
@@ -285,6 +302,50 @@ struct ExerciseDetailView: View {
         // 「完了」だけでなく下へ払って閉じたときも残すため、閉じた時点で渡す。
         .onDisappear {
             if noteText != (exercise.note ?? "") { onSaveNote?(noteText) }
+        }
+    }
+
+    private var trackingField: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            if onSaveTrackingType != nil {
+                LabeledContent("Tracking") {
+                    Picker("Tracking", selection: Binding(get: { trackingType }, set: { saveTrackingType($0) })) {
+                        ForEach(TrackingType.switchable, id: \.self) { type in
+                            Text(type.displayName).tag(type)
+                        }
+                    }
+                    .labelsHidden()
+                    // 続けて切り替えると保存の順が入れ替わり、失敗時に戻す値もずれるため、保存中は止める。
+                    .disabled(isSavingTrackingType)
+                }
+                Text(TrackingType.switchingHint)
+                    .font(.footnote)
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                LabeledContent("Tracking") { Text(trackingType.displayName) }
+            }
+        }
+    }
+
+    /// 選んだ値をすぐ映し、保存されなかったら元に戻す。失敗したときだけ理由を出す。
+    private func saveTrackingType(_ newValue: TrackingType) {
+        let previous = trackingType
+        guard newValue != previous, !isSavingTrackingType, let onSaveTrackingType else { return }
+        savedTrackingType = newValue
+        isSavingTrackingType = true
+        Task {
+            let outcome = await onSaveTrackingType(newValue)
+            isSavingTrackingType = false
+            switch outcome {
+            case .saved:
+                break
+            case .unchanged:
+                savedTrackingType = previous
+            case .failed(let message):
+                savedTrackingType = previous
+                errorMessage = message
+            }
         }
     }
 
@@ -326,12 +387,20 @@ struct ExerciseDetailView: View {
     }
 }
 
-/// 名前・器具・鍛える筋肉を聞く。筋肉を選べば効き具合に応じて筋肉マップに数えられる。
+struct NewExerciseDraft {
+    let name: String
+    let equipment: Equipment
+    let trackingType: TrackingType
+    let targets: [MuscleTarget]
+}
+
+/// 名前・器具・記録方式・鍛える筋肉を聞く。筋肉を選べば効き具合に応じて筋肉マップに数えられる。
 struct NewExerciseForm: View {
     /// 失敗の理由を返す。nil なら保存できたので閉じる。
-    let onSave: (String, Equipment, [MuscleTarget]) async -> LocalizedStringResource?
+    let onSave: (NewExerciseDraft) async -> LocalizedStringResource?
     @State private var name: String
     @State private var equipment: Equipment = .other
+    @State private var trackingType: TrackingType = .weightAndReps
     @State private var targets: [MuscleTarget] = []
     @State private var isSaving = false
     @State private var errorMessage: LocalizedStringResource?
@@ -339,7 +408,7 @@ struct NewExerciseForm: View {
 
     init(
         initialName: String = "",
-        onSave: @escaping (String, Equipment, [MuscleTarget]) async -> LocalizedStringResource?
+        onSave: @escaping (NewExerciseDraft) async -> LocalizedStringResource?
     ) {
         self.onSave = onSave
         _name = State(initialValue: initialName)
@@ -363,6 +432,15 @@ struct NewExerciseForm: View {
                         }
                     }
                 }
+                Section {
+                    Picker("Tracking", selection: $trackingType) {
+                        ForEach(TrackingType.switchable, id: \.self) { type in
+                            Text(type.displayName).tag(type)
+                        }
+                    }
+                } footer: {
+                    Text(TrackingType.switchingHint)
+                }
                 MuscleTargetSections(targets: $targets)
             }
             .navigationTitle("New Exercise")
@@ -375,7 +453,9 @@ struct NewExerciseForm: View {
                     Button("Save") {
                         Task {
                             isSaving = true
-                            errorMessage = await onSave(trimmedName, equipment, targets)
+                            errorMessage = await onSave(NewExerciseDraft(
+                                name: trimmedName, equipment: equipment, trackingType: trackingType, targets: targets
+                            ))
                             isSaving = false
                             if errorMessage == nil { dismiss() }
                         }

@@ -4,7 +4,9 @@ import Foundation
 enum WorkoutEdit: Equatable, Sendable {
     case addSet(workoutExerciseID: UUID)
     case updateSet(setID: UUID, weightKg: Double?, reps: Int?)
-    case completeSet(setID: UUID, weightKg: Double, reps: Int, source: RecordSource)
+    /// 重量を空けて自重にする。updateSet の空欄は打ち直し途中のこともあるため、後ろの予定へ引き継ぐのはこちらだけ（#111）。
+    case useBodyweight(setID: UUID, reps: Int?)
+    case completeSet(setID: UUID, weightKg: Double?, reps: Int, source: RecordSource)
     case uncompleteSet(setID: UUID)
     case setType(setID: UUID, type: SetType)
     case removeSet(setID: UUID)
@@ -23,21 +25,9 @@ extension Workout {
         case .addSet(let workoutExerciseID):
             return try addingPlannedSet(to: workoutExerciseID, previous: previous)
         case .updateSet(let setID, let weightKg, let reps):
-            try Self.validateDraft(weightKg: weightKg, reps: reps)
-            let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
-            // 完了済みのセットを空にすると記録が壊れるため、値の修正だけを受け付ける。
-            if original?.completedAt != nil {
-                guard weightKg != nil else { throw WorkoutError.invalidWeight }
-                guard reps != nil else { throw WorkoutError.invalidReps }
-            }
-            let updated = try updatingSet(setID) { set in
-                set.weightKg = weightKg
-                set.reps = reps
-            }
-            // 記録する前に −／＋ や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
-            // 差が見えなくなるため、変えた時点で後ろのセットにも引き継ぐ。
-            guard let original, original.completedAt == nil, let weightKg else { return updated }
-            return updated.carryingForward(weightKg: weightKg, from: original)
+            return try updatingValues(of: setID, weightKg: weightKg, reps: reps, carriesEmptyWeight: false)
+        case .useBodyweight(let setID, let reps):
+            return try updatingValues(of: setID, weightKg: nil, reps: reps, carriesEmptyWeight: true)
         case .completeSet(let setID, let weightKg, let reps, let source):
             let input = try SetInput(weightKg: weightKg, reps: reps, source: source).validated()
             let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
@@ -132,8 +122,10 @@ extension Workout {
         let working = current.filter { $0.setType != .warmup }
         // 足すのは本番のセット。今日の重さが前回と同じなら前回の同じ順番の値、変えていれば今日の直前の本番セットの値を入れる。
         let lastWorking = working.last
-        let followsPrevious = lastWorking?.weightKg == nil
-            || lastWorking?.weightKg == previous?.matchingSet(type: .normal, ordinal: working.count - 1)?.weightKg
+        // 今日すでに自重で記録していれば、未入力の予定と区別して自重を引き継ぐ。前回の荷重を入れない（#111）。
+        let loggedBodyweight = working.last { $0.completedAt != nil }.map { $0.weightKg == nil } ?? false
+        let followsPrevious = !loggedBodyweight && (lastWorking?.weightKg == nil
+            || lastWorking?.weightKg == previous?.matchingSet(type: .normal, ordinal: working.count - 1)?.weightKg)
         let fromPrevious = followsPrevious ? previous?.matchingSet(type: .normal, ordinal: working.count) : nil
         let suggestion = fromPrevious ?? lastWorking ?? current.last
         var updated = self
@@ -151,6 +143,21 @@ extension Workout {
         )
         updated.activeExerciseID = workoutExerciseID
         return updated
+    }
+
+    private func updatingValues(of setID: UUID, weightKg: Double?, reps: Int?, carriesEmptyWeight: Bool) throws -> Workout {
+        try Self.validateDraft(weightKg: weightKg, reps: reps)
+        let original = locate(setID).map { exercises[$0.exercise].sets[$0.set] }
+        // 回数の無い記録は壊れているため、完了済みのセットの回数は空にさせない。重量の空は自重（#111）。
+        if original?.completedAt != nil, reps == nil { throw WorkoutError.invalidReps }
+        let updated = try updatingSet(setID) { set in
+            set.weightKg = weightKg
+            set.reps = reps
+        }
+        // 記録する前に −／＋ や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
+        // 差が見えなくなるため、変えた時点で後ろのセットにも引き継ぐ。
+        guard let original, original.completedAt == nil, weightKg != nil || carriesEmptyWeight else { return updated }
+        return updated.carryingForward(weightKg: weightKg, from: original)
     }
 
     private func updatingSet(_ setID: UUID, activates: Bool = false, _ change: (inout WorkoutSet) -> Void) throws -> Workout {
@@ -226,9 +233,9 @@ extension Workout {
 }
 
 extension Workout {
-    /// 今日上げた重量を、同じ種目の後ろに残る本番セットへ引き継ぐ。
-    /// 予定が記録したセットと同じ重さのセットだけを変える。ピラミッドのように重さを変えた予定は崩さない。
-    func carryingForward(weightKg: Double, from original: WorkoutSet) -> Workout {
+    /// 今日の重量（nil は自重。#111）を、予定が同じ重さの後ろの本番セットへ引き継ぐ。
+    /// ピラミッドのように重さを変えた予定は崩さず、自重の日に前回の荷重が残って記録されるのも防ぐ。
+    func carryingForward(weightKg: Double?, from original: WorkoutSet) -> Workout {
         guard original.setType.carriesWeightForward,
               let planned = original.weightKg, planned != weightKg,
               let exerciseIndex = exercises.firstIndex(where: { $0.sets.contains { $0.id == original.id } }) else {

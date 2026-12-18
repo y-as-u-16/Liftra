@@ -37,6 +37,7 @@ struct SetTableRow: View {
     let number: Int
     let previous: WorkoutSet?
     let isNext: Bool
+    let allowsBodyweight: Bool
     var focus: FocusState<SetField?>.Binding
     let onSetType: (SetType) -> Void
     let onDelete: () -> Void
@@ -117,8 +118,8 @@ struct SetTableRow: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
                 typeMenu.frame(minHeight: Layout.minTapTarget)
-                if let previous, let weight = previous.weightKg, let reps = previous.reps {
-                    Text("Last time: \(SetMessages.weightText(weight)) kg × \(reps) reps")
+                if let previous, let reps = previous.reps {
+                    Text(SetMessages.previous(weightKg: previous.weightKg, reps: reps))
                         .font(.footnote.monospacedDigit())
                         .foregroundStyle(Color.liftraSecondaryText)
                 }
@@ -196,11 +197,16 @@ struct SetTableRow: View {
         // 無効にすると押せない理由も見えないため、押したら足りない欄へ案内する。
         // 左端の線は見えないため、次のセットであることはヒント（読み上げを切れる）ではなく名前に含める。
         .accessibilityLabel(checkLabel)
-        .accessibilityHint(!isDone && missingField != nil ? Text("Enter the weight and reps first.") : Text(verbatim: ""))
+        .accessibilityHint(!isDone && missingField != nil ? missingHint : Text(verbatim: ""))
+    }
+
+    private var missingHint: Text {
+        allowsBodyweight ? Text("Enter the reps first.") : Text("Enter the weight and reps first.")
     }
 
     private var missingField: SetField? {
-        if ActiveWorkoutViewModel.parseWeight(weightText) == nil { return .weight(workoutSet.id) }
+        let isBodyweight = allowsBodyweight && weightText.trimmingCharacters(in: .whitespaces).isEmpty
+        if !isBodyweight, ActiveWorkoutViewModel.parseWeight(weightText) == nil { return .weight(workoutSet.id) }
         if ActiveWorkoutViewModel.parseReps(repsText) == nil { return .reps(workoutSet.id) }
         return nil
     }
@@ -211,11 +217,18 @@ struct SetTableRow: View {
     }
 
     private var weightField: some View {
-        numberField($weightText, selection: $weightSelection, keyboard: .decimalPad, field: .weight(workoutSet.id), label: "Weight (kg)")
+        numberField(
+            $weightText,
+            selection: $weightSelection,
+            keyboard: .decimalPad,
+            field: .weight(workoutSet.id),
+            label: "Weight (kg)",
+            placeholder: allowsBodyweight ? "Bodyweight" : "Weight (kg)"
+        )
     }
 
     private var repsField: some View {
-        numberField($repsText, selection: $repsSelection, keyboard: .numberPad, field: .reps(workoutSet.id), label: "Reps")
+        numberField($repsText, selection: $repsSelection, keyboard: .numberPad, field: .reps(workoutSet.id), label: "Reps", placeholder: "Reps")
     }
 
     private func numberField(
@@ -223,9 +236,10 @@ struct SetTableRow: View {
         selection: Binding<TextSelection?>,
         keyboard: UIKeyboardType,
         field: SetField,
-        label: LocalizedStringResource
+        label: LocalizedStringResource,
+        placeholder: LocalizedStringResource
     ) -> some View {
-        TextField(String(localized: label), text: text, selection: selection)
+        TextField(String(localized: placeholder), text: text, selection: selection)
             .keyboardType(keyboard)
             .focused(focus, equals: field)
             .multilineTextAlignment(.center)
@@ -269,7 +283,8 @@ struct SetTableRow: View {
     }
 
     private static func shortText(_ set: WorkoutSet) -> String? {
-        guard let weight = set.weightKg, let reps = set.reps else { return nil }
+        guard let reps = set.reps else { return nil }
+        guard let weight = set.weightKg else { return String(localized: "\(reps) reps") }
         return "\(SetMessages.weightText(weight)) × \(reps)"
     }
 }

@@ -37,6 +37,26 @@ struct ExerciseMatcherTests {
         #expect(ExerciseMatcher.search(catalog, query: query).isEmpty)
     }
 
+    @Test(arguments: ["ベンチニーレイズ", "Bench Knee Raise", "ニーレイズ", "ニーアップ", "Seated Knee Raise", "knee"])
+    func 膝を引く腹筋の検索でレッグレイズと取り違えない(query: String) throws {
+        let bundled = try BundledExerciseCatalog().load()
+
+        let keys = ExerciseMatcher.search(bundled, query: query).map(\.masterKey)
+
+        #expect(keys.first == "bench_knee_raise")
+        #expect(!keys.contains("hanging_leg_raise"))
+    }
+
+    @Test(arguments: ["レッグレイズ", "Leg Raise"])
+    func レッグレイズの検索にベンチニーレイズを混ぜない(query: String) throws {
+        let bundled = try BundledExerciseCatalog().load()
+
+        let keys = ExerciseMatcher.search(bundled, query: query).map(\.masterKey)
+
+        #expect(keys.first == "hanging_leg_raise")
+        #expect(!keys.contains("bench_knee_raise"))
+    }
+
     @Test func 表記揺れを無視して同名を検出する() {
         #expect(ExerciseMatcher.exactMatch(in: catalog, name: "すくわっと") == .squat)
         #expect(ExerciseMatcher.exactMatch(in: catalog, name: "スクワット2") == nil)

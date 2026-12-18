@@ -13,6 +13,9 @@ private func render(_ resource: LocalizedStringResource, language: String) -> St
 struct TranslationCoverageTests {
     private static let workout = Workout.fixture(finished: true)
     private static let logged = Workout.fixture().lastCompletedSet!
+    private static let bodyweightLogged = try! Workout.start(name: "W", at: .now).loggingSet(
+        SetInput(weightKg: nil, reps: 12, source: .manual), for: .pushUp, languageCode: "ja", at: .now
+    ).1
 
     static let resources: [(String, LocalizedStringResource)] = [
         ("LogSetIntent.title", LogSetIntent.title),
@@ -25,6 +28,15 @@ struct TranslationCoverageTests {
         ("SetMessages.undone", SetMessages.undone(logged)),
         ("SetMessages.summary", SetMessages.summary(logged.set)),
         ("SetMessages.previous", SetMessages.previous(weightKg: 57.5, reps: 10)),
+        ("SetMessages.logged.bodyweight", SetMessages.logged(bodyweightLogged)),
+        ("SetMessages.undone.bodyweight", SetMessages.undone(bodyweightLogged)),
+        ("SetMessages.summary.bodyweight", SetMessages.summary(bodyweightLogged.set)),
+        ("SetMessages.previous.bodyweight", SetMessages.previous(weightKg: nil, reps: 10)),
+        ("TrackingType.switchingHint", TrackingType.switchingHint),
+        ("Tracking.label", "Tracking"),
+        ("Tracking.bodyweightPlaceholder", "Bodyweight"),
+        ("Tracking.repsFirst", "Enter the reps first."),
+        ("Tracking.repsToRecord", "Enter the reps to record this set."),
         ("RestMessages.progress.done", RestMessages.progress(workout)),
         ("SetMessages.workoutStarted", SetMessages.workoutStarted()),
         ("SetMessages.workoutFinished", SetMessages.workoutFinished(workout)),
@@ -51,6 +63,13 @@ struct TranslationCoverageTests {
         ("MuscleEmphasis.low", MuscleEmphasis.low.displayName),
         ("RestoredExerciseNotice.custom", RestoredExerciseNotice(name: "X", isCustom: true).message),
         ("RestoredExerciseNotice.builtIn", RestoredExerciseNotice(name: "X", isCustom: false).message),
+        ("BodyRegion.upper", BodyRegion.upper.displayName),
+        ("BodyRegion.lower", BodyRegion.lower.displayName),
+        ("Routine.copyLabel", "Copy"),
+        ("Routine.duplicate", "Duplicate"),
+        ("Workout.keepGoing", "Keep Going"),
+        ("Workout.remainingSets", "\(3) planned sets aren't done yet and won't be saved."),
+        ("Workout.nothingLogged", "No sets logged yet. This workout won't be saved."),
     ]
 
     static let workoutErrors: [WorkoutError] = [
@@ -83,6 +102,50 @@ struct TranslationCoverageTests {
     @Test(arguments: Equipment.allCases)
     func 器具名すべてに日本語訳がある(equipment: Equipment) {
         #expect(render(equipment.displayName, language: "ja") != render(equipment.displayName, language: "en"))
+    }
+
+    @Test(arguments: TrackingType.allCases)
+    func 記録方式の名前すべてに日本語訳がある(trackingType: TrackingType) {
+        #expect(render(trackingType.displayName, language: "ja") != render(trackingType.displayName, language: "en"))
+    }
+}
+
+/// 重量の無いセットは自重なので、どの文言にも「0 kg」を出さない（Issue #111）。
+struct BodyweightMessagesTests {
+    private static let date = Date(timeIntervalSince1970: 1_000_000)
+
+    private func bodyweightLogged() throws -> (Workout, LoggedSet) {
+        try Workout.start(name: "W", at: Self.date).loggingSet(
+            SetInput(weightKg: nil, reps: 12, source: .manual), for: .pushUp, languageCode: "ja", at: Self.date
+        )
+    }
+
+    @Test func 自重のセットの記録と取り消しの応答は回数だけを伝える() throws {
+        let (_, logged) = try bodyweightLogged()
+
+        #expect(render(SetMessages.logged(logged), language: "ja") == "腕立て伏せ 12回を記録しました。")
+        #expect(render(SetMessages.logged(logged), language: "en") == "Logged 腕立て伏せ: 12 reps.")
+        #expect(render(SetMessages.undone(logged), language: "ja") == "腕立て伏せ 12回を取り消しました。")
+        #expect(render(SetMessages.summary(logged.set), language: "ja") == "12 回")
+    }
+
+    @Test func 前回が自重なら前回の文言も回数だけ() {
+        #expect(render(SetMessages.previous(weightKg: nil, reps: 10), language: "ja") == "前回 10回")
+        #expect(render(SetMessages.previous(weightKg: nil, reps: 10), language: "en") == "Last time: 10 reps")
+        #expect(render(SetMessages.previous(weightKg: 10, reps: 10), language: "ja") == "前回 10kg × 10回")
+    }
+
+    @Test func 次のセットと前回の案内も自重なら回数だけ() throws {
+        var (workout, logged) = try bodyweightLogged()
+        workout = try workout.applying(.addSet(workoutExerciseID: logged.workoutExerciseID), at: Self.date)
+
+        let next = render(RestMessages.next(workout.nextSet), language: "ja")
+        let record = try #require(PreviousRecord(workout: workout, exerciseID: Exercise.pushUp.id))
+        let previous = render(RestMessages.previous(record, exerciseName: "腕立て伏せ"), language: "en")
+
+        #expect(next == "次は腕立て伏せ 12回")
+        #expect(!previous.contains("kg"))
+        #expect(!previous.contains("0 ×"))
     }
 }
 

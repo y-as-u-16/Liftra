@@ -77,6 +77,39 @@
     "defaultRestSeconds": 90
   },
   {
+    "id": "dumbbell_bench_press",
+    "names": { "ja": "ダンベルベンチプレス", "en": "Dumbbell Bench Press" },
+    "aliases": { "ja": ["ダンベルプレス", "DBベンチプレス"], "en": ["Dumbbell Press", "DB Bench Press"] },
+    "muscleGroup": "chest",
+    "primaryMuscle": "midChest",
+    "secondaryMuscles": ["frontDelts", "triceps"],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "machine_chest_press",
+    "names": { "ja": "チェストプレス", "en": "Machine Chest Press" },
+    "aliases": { "ja": ["マシンチェストプレス"], "en": ["Chest Press"] },
+    "muscleGroup": "chest",
+    "primaryMuscle": "midChest",
+    "secondaryMuscles": ["frontDelts", "triceps"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "pec_deck_fly",
+    "names": { "ja": "ペックフライ", "en": "Pec Deck Fly" },
+    "aliases": { "ja": ["ペックデック", "バタフライ", "マシンフライ"], "en": ["Pec Deck", "Butterfly", "Machine Fly"] },
+    "muscleGroup": "chest",
+    "primaryMuscle": "midChest",
+    "secondaryMuscles": ["frontDelts"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
     "id": "barbell_deadlift",
     "names": { "ja": "デッドリフト", "en": "Deadlift" },
     "aliases": { "ja": ["デッド"], "en": ["Barbell Deadlift"] },
@@ -176,6 +209,50 @@
     "defaultRestSeconds": 90
   },
   {
+    "id": "t_bar_row",
+    "names": { "ja": "Tバーロー", "en": "T-Bar Row" },
+    "aliases": { "ja": ["Tバーローイング"], "en": ["Landmine Row"] },
+    "muscleGroup": "back",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["traps", "rearDelts", "biceps", "lowerBack"],
+    "equipment": "barbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "machine_row",
+    "names": { "ja": "ローイングマシン", "en": "Machine Row" },
+    "aliases": { "ja": ["マシンロー", "シーテッドマシンロー"], "en": ["Seated Machine Row", "Row Machine"] },
+    "muscleGroup": "back",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["traps", "rearDelts", "biceps"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "dumbbell_pullover",
+    "names": { "ja": "ダンベルプルオーバー", "en": "Dumbbell Pullover" },
+    "aliases": { "ja": ["プルオーバー"], "en": ["Pullover"] },
+    "muscleGroup": "back",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["midChest", "triceps"],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "names": { "ja": "ストレートアームプルダウン", "en": "Straight-Arm Pulldown" },
+    "aliases": { "ja": ["ストレートアームラットプル", "ケーブルプルオーバー"], "en": ["Cable Pullover"] },
+    "muscleGroup": "back",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["rearDelts", "triceps"],
+    "equipment": "cable",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
     "id": "face_pull",
     "names": { "ja": "フェイスプル", "en": "Face Pull" },
     "aliases": { "ja": ["ケーブルフェイスプル"], "en": ["Cable Face Pull"] },
@@ -253,6 +330,50 @@
     "defaultRestSeconds": 90
   },
   {
+    "id": "machine_shoulder_press",
+    "names": { "ja": "マシンショルダープレス", "en": "Machine Shoulder Press" },
+    "aliases": { "ja": ["ショルダープレスマシン"], "en": ["Shoulder Press Machine"] },
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "frontDelts",
+    "secondaryMuscles": ["sideDelts", "triceps"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "arnold_press",
+    "names": { "ja": "アーノルドプレス", "en": "Arnold Press" },
+    "aliases": { "ja": ["ダンベルアーノルドプレス"], "en": ["Dumbbell Arnold Press"] },
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "frontDelts",
+    "secondaryMuscles": ["sideDelts", "triceps"],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "cable_lateral_raise",
+    "names": { "ja": "ケーブルサイドレイズ", "en": "Cable Lateral Raise" },
+    "aliases": { "ja": ["ケーブルラテラルレイズ"], "en": ["Cable Side Raise"] },
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "sideDelts",
+    "secondaryMuscles": ["traps"],
+    "equipment": "cable",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "reverse_pec_deck",
+    "names": { "ja": "リアデルトマシン", "en": "Reverse Pec Deck" },
+    "aliases": { "ja": ["リバースペックデック", "リアデルトフライマシン"], "en": ["Rear Delt Machine", "Reverse Machine Fly"] },
+    "muscleGroup": "shoulders",
+    "primaryMuscle": "rearDelts",
+    "secondaryMuscles": ["traps"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
     "id": "barbell_curl",
     "names": { "ja": "バーベルカール", "en": "Barbell Curl" },
     "aliases": { "ja": ["EZバーカール", "カール"], "en": ["EZ-Bar Curl", "Curl"] },
@@ -293,6 +414,28 @@
     "primaryMuscle": "biceps",
     "secondaryMuscles": [],
     "equipment": "barbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "concentration_curl",
+    "names": { "ja": "コンセントレーションカール", "en": "Concentration Curl" },
+    "aliases": { "ja": ["ダンベルコンセントレーションカール"], "en": ["Dumbbell Concentration Curl"] },
+    "muscleGroup": "biceps",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "cable_curl",
+    "names": { "ja": "ケーブルカール", "en": "Cable Curl" },
+    "aliases": { "ja": ["ケーブルバイセップスカール", "ロープカール"], "en": ["Cable Biceps Curl", "Rope Curl"] },
+    "muscleGroup": "biceps",
+    "primaryMuscle": "biceps",
+    "secondaryMuscles": ["forearms"],
+    "equipment": "cable",
     "trackingType": "weightAndReps",
     "defaultRestSeconds": 90
   },
@@ -341,6 +484,17 @@
     "defaultRestSeconds": 120
   },
   {
+    "id": "triceps_kickback",
+    "names": { "ja": "キックバック", "en": "Triceps Kickback" },
+    "aliases": { "ja": ["トライセプスキックバック", "ダンベルキックバック"], "en": ["Kickback", "Dumbbell Kickback"] },
+    "muscleGroup": "triceps",
+    "primaryMuscle": "triceps",
+    "secondaryMuscles": [],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
     "id": "wrist_curl",
     "names": { "ja": "リストカール", "en": "Wrist Curl" },
     "aliases": { "ja": ["ダンベルリストカール"], "en": ["Dumbbell Wrist Curl"] },
@@ -369,6 +523,17 @@
     "muscleGroup": "core",
     "primaryMuscle": "abs",
     "secondaryMuscles": ["obliques", "forearms"],
+    "equipment": "bodyweight",
+    "trackingType": "repsOnly",
+    "defaultRestSeconds": 60
+  },
+  {
+    "id": "bench_knee_raise",
+    "names": { "ja": "ベンチニーレイズ", "en": "Bench Knee Raise" },
+    "aliases": { "ja": ["シーテッドニーレイズ", "ニーアップ"], "en": ["Seated Knee Raise", "Knee Up"] },
+    "muscleGroup": "core",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["obliques"],
     "equipment": "bodyweight",
     "trackingType": "repsOnly",
     "defaultRestSeconds": 60
@@ -413,6 +578,39 @@
     "muscleGroup": "core",
     "primaryMuscle": "obliques",
     "secondaryMuscles": ["abs"],
+    "equipment": "cable",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 60
+  },
+  {
+    "id": "side_plank",
+    "names": { "ja": "サイドプランク", "en": "Side Plank" },
+    "aliases": { "ja": ["サイドブリッジ"], "en": ["Side Bridge"] },
+    "muscleGroup": "core",
+    "primaryMuscle": "obliques",
+    "secondaryMuscles": ["abs"],
+    "equipment": "bodyweight",
+    "trackingType": "duration",
+    "defaultRestSeconds": 60
+  },
+  {
+    "id": "machine_ab_crunch",
+    "names": { "ja": "アブドミナルマシン", "en": "Machine Ab Crunch" },
+    "aliases": { "ja": ["アブクランチ", "マシンクランチ"], "en": ["Ab Crunch Machine", "Abdominal Machine"] },
+    "muscleGroup": "core",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["obliques"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 60
+  },
+  {
+    "id": "cable_crunch",
+    "names": { "ja": "ケーブルクランチ", "en": "Cable Crunch" },
+    "aliases": { "ja": ["ロープクランチ", "ニーリングケーブルクランチ"], "en": ["Kneeling Cable Crunch", "Rope Crunch"] },
+    "muscleGroup": "core",
+    "primaryMuscle": "abs",
+    "secondaryMuscles": ["obliques"],
     "equipment": "cable",
     "trackingType": "weightAndReps",
     "defaultRestSeconds": 60
@@ -484,6 +682,39 @@
     "defaultRestSeconds": 120
   },
   {
+    "id": "hack_squat",
+    "names": { "ja": "ハックスクワット", "en": "Hack Squat" },
+    "aliases": { "ja": ["マシンハックスクワット"], "en": ["Machine Hack Squat"] },
+    "muscleGroup": "quadriceps",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": ["glutes", "adductors"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "goblet_squat",
+    "names": { "ja": "ゴブレットスクワット", "en": "Goblet Squat" },
+    "aliases": { "ja": ["ダンベルスクワット"], "en": ["Dumbbell Goblet Squat"] },
+    "muscleGroup": "quadriceps",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": ["glutes", "adductors", "abs"],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
+    "id": "smith_machine_squat",
+    "names": { "ja": "スミスマシンスクワット", "en": "Smith Machine Squat" },
+    "aliases": { "ja": ["スミススクワット"], "en": ["Smith Squat"] },
+    "muscleGroup": "quadriceps",
+    "primaryMuscle": "quadriceps",
+    "secondaryMuscles": ["glutes", "adductors", "hamstrings"],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
     "id": "romanian_deadlift",
     "names": { "ja": "ルーマニアンデッドリフト", "en": "Romanian Deadlift" },
     "aliases": { "ja": ["RDL", "ルーマニアン", "ルーマニアンデッド"], "en": ["RDL"] },
@@ -515,6 +746,50 @@
     "equipment": "barbell",
     "trackingType": "weightAndReps",
     "defaultRestSeconds": 120
+  },
+  {
+    "id": "sumo_deadlift",
+    "names": { "ja": "スモウデッドリフト", "en": "Sumo Deadlift" },
+    "aliases": { "ja": ["相撲デッドリフト", "ワイドスタンスデッドリフト"], "en": ["Sumo DL", "Wide Stance Deadlift"] },
+    "muscleGroup": "glutes",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["quadriceps", "adductors", "hamstrings", "lowerBack"],
+    "equipment": "barbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 180
+  },
+  {
+    "id": "kettlebell_swing",
+    "names": { "ja": "ケトルベルスイング", "en": "Kettlebell Swing" },
+    "aliases": { "ja": ["ケトルスイング"], "en": ["KB Swing"] },
+    "muscleGroup": "glutes",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings", "lowerBack"],
+    "equipment": "kettlebell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "cable_glute_kickback",
+    "names": { "ja": "ケーブルヒップキックバック", "en": "Cable Glute Kickback" },
+    "aliases": { "ja": ["ヒップキックバック", "グルートキックバック"], "en": ["Glute Kickback"] },
+    "muscleGroup": "glutes",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": ["hamstrings"],
+    "equipment": "cable",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
+  },
+  {
+    "id": "abductor_machine",
+    "names": { "ja": "アブダクション", "en": "Hip Abduction" },
+    "aliases": { "ja": ["アブダクター", "外転筋マシン", "ヒップアブダクション"], "en": ["Abductor Machine", "Abduction"] },
+    "muscleGroup": "glutes",
+    "primaryMuscle": "glutes",
+    "secondaryMuscles": [],
+    "equipment": "machine",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 90
   },
   {
     "id": "adductor_machine",

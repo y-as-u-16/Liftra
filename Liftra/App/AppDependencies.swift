@@ -28,11 +28,13 @@ final class AppDependencies: Sendable {
     let archiveExercise: ArchiveExerciseUseCase
     let setExerciseNote: SetExerciseNoteUseCase
     let setExerciseMuscles: SetExerciseMusclesUseCase
+    let setExerciseTrackingType: SetExerciseTrackingTypeUseCase
     let editWorkout: EditWorkoutUseCase
     let setRestDuration: SetRestDurationUseCase
     let startWorkoutFromRoutine: StartWorkoutFromRoutineUseCase
     let getRoutines: GetRoutinesUseCase
     let saveRoutine: SaveRoutineUseCase
+    let duplicateRoutine: DuplicateRoutineUseCase
     let deleteRoutine: DeleteRoutineUseCase
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
@@ -131,6 +133,7 @@ final class AppDependencies: Sendable {
         archiveExercise = ArchiveExerciseUseCase(repository: exercises)
         setExerciseNote = SetExerciseNoteUseCase(repository: exercises)
         setExerciseMuscles = SetExerciseMusclesUseCase(repository: exercises)
+        setExerciseTrackingType = SetExerciseTrackingTypeUseCase(repository: exercises)
         editWorkout = EditWorkoutUseCase(workouts: workouts, restTimer: restTimerSetting, now: now)
         setRestDuration = SetRestDurationUseCase(edit: editWorkout, exercises: exercises)
         startWorkoutFromRoutine = StartWorkoutFromRoutineUseCase(
@@ -142,6 +145,7 @@ final class AppDependencies: Sendable {
         )
         getRoutines = GetRoutinesUseCase(routines: routines)
         saveRoutine = SaveRoutineUseCase(routines: routines)
+        duplicateRoutine = DuplicateRoutineUseCase(routines: routines)
         deleteRoutine = DeleteRoutineUseCase(routines: routines)
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)

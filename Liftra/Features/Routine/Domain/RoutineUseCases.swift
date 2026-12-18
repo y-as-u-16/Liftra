@@ -26,6 +26,25 @@ struct SaveRoutineUseCase: Sendable {
     }
 }
 
+/// 少しだけ種目を変えた日（胸の日 A／B など）を作れるよう、メニューを複製する（Issue #108）。
+/// 新しいメニューと同じく最後に足す。元の直後に挟むと、順番を決めていない人は並びがそのまま回す順番なので「次」が変わる。
+struct DuplicateRoutineUseCase: Sendable {
+    private let routines: any RoutineRepository
+
+    init(routines: any RoutineRepository) {
+        self.routines = routines
+    }
+
+    func execute(_ original: Routine, copyLabel: String) async throws -> Routine {
+        let all = try await routines.all()
+        guard let source = all.first(where: { $0.id == original.id }) else { throw RoutineError.routineNotFound }
+        let name = Routine.copyName(of: source.name, label: copyLabel, taken: Set(all.map(\.name)))
+        let copy = try source.duplicated(named: name).validated()
+        try await routines.save(copy)
+        return copy
+    }
+}
+
 struct DeleteRoutineUseCase: Sendable {
     private let routines: any RoutineRepository
 

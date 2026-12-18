@@ -86,7 +86,7 @@ enum WatchSnapshotBuilder {
     }
 
     private static func previousText(_ set: WorkoutSet) -> String? {
-        guard let weight = set.weightKg, let reps = set.reps else { return nil }
-        return String(localized: SetMessages.previous(weightKg: weight, reps: reps))
+        guard let reps = set.reps else { return nil }
+        return String(localized: SetMessages.previous(weightKg: set.weightKg, reps: reps))
     }
 }

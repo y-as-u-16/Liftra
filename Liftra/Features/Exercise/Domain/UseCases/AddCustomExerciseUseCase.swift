@@ -13,11 +13,13 @@ struct AddCustomExerciseUseCase: Sendable {
 
     /// 筋肉も部位も選ばずに作った種目は「その他」になり、筋肉マップには出ない。
     /// 筋肉を選ばず部位だけ選んだときは、その部位の代表の筋肉で数える。
+    /// 記録方式を渡さなければ、新しい種目は重量×回数で作り、非表示から戻す種目は元の記録方式を残す（#111）。
     func execute(
         name rawName: String,
         muscleTargets: [MuscleTarget] = [],
         muscleGroup: MuscleGroup = .other,
-        equipment: Equipment = .other
+        equipment: Equipment = .other,
+        trackingType: TrackingType? = nil
     ) async throws -> AddedCustomExercise {
         let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw ExerciseError.emptyName }
@@ -34,10 +36,14 @@ struct AddCustomExerciseUseCase: Sendable {
             muscleGroup: muscleGroup,
             muscleTargets: targets,
             equipment: equipment,
+            trackingType: trackingType ?? .weightAndReps,
             isCustom: true
         )
         // 同名があると Siri が候補を絞れず、毎回どちらかを聞き返すことになる。
-        switch try await repository.insertUnlessDuplicate(exercise, musclesWereChosen: !muscleTargets.isEmpty) {
+        let outcome = try await repository.insertUnlessDuplicate(
+            exercise, musclesWereChosen: !muscleTargets.isEmpty, trackingTypeWasChosen: trackingType != nil
+        )
+        switch outcome {
         case .inserted:
             return AddedCustomExercise(exercise: exercise, wasRestored: false)
         case .restored(let hidden):

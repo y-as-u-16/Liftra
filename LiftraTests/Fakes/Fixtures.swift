@@ -10,6 +10,7 @@ extension Exercise {
         en: String? = nil,
         aliases: [String] = [],
         muscleGroup: MuscleGroup = .other,
+        trackingType: TrackingType = .weightAndReps,
         defaultRestSeconds: Int? = nil,
         isCustom: Bool = false
     ) -> Exercise {
@@ -22,6 +23,7 @@ extension Exercise {
             names: names,
             aliases: aliases,
             muscleGroup: muscleGroup,
+            trackingType: trackingType,
             defaultRestSeconds: defaultRestSeconds,
             isCustom: isCustom
         )
@@ -48,6 +50,21 @@ extension Exercise {
         masterKey: "barbell_deadlift",
         ja: "デッドリフト",
         en: "Barbell Deadlift",
+        muscleGroup: .back
+    )
+
+    static let pushUp = Exercise.fixture(
+        masterKey: "push_up",
+        ja: "腕立て伏せ",
+        en: "Push-Up",
+        muscleGroup: .chest,
+        trackingType: .repsOnly
+    )
+
+    static let pullUp = Exercise.fixture(
+        masterKey: "pull_up",
+        ja: "懸垂",
+        en: "Pull-Up",
         muscleGroup: .back
     )
 }

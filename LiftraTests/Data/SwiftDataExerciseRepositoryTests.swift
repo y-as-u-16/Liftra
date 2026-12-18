@@ -22,6 +22,24 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(squat.defaultRestSeconds == 240)
     }
 
+    @Test func アップデートで同梱に足した標準種目は既存の端末にも入り非表示の種目は戻さない() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let before = SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress])
+        )
+        _ = try await before.all()
+        #expect(try await before.setArchived(true, id: Exercise.benchPress.id))
+
+        let updated = SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, .squat])
+        )
+
+        #expect(try await updated.all().map(\.id) == [Exercise.squat.id])
+        #expect(try await updated.archived().map(\.id) == [Exercise.benchPress.id])
+    }
+
     @Test func 非表示にした標準種目は起動し直しても非表示のままで戻せる() async throws {
         let container = try LiftraModelContainer.make(inMemory: true)
         let builtIns = StubBuiltInExerciseSource(exercises: [.benchPress, .squat])
@@ -172,6 +190,18 @@ struct BundledExerciseCatalogTests {
         #expect(exercises.allSatisfy { $0.muscleGroup != .other })
         let keys = exercises.compactMap(\.masterKey)
         #expect(Set(keys).count == keys.count)
+    }
+
+    @Test func 同梱の種目どうしで名前や別名が重ならない() throws {
+        let exercises = try BundledExerciseCatalog().load()
+        let owners = exercises.flatMap { exercise in
+            Set(exercise.searchTerms.map(ExerciseMatcher.normalize)).map { ($0, exercise.masterKey) }
+        }
+
+        let shared = Dictionary(grouping: owners, by: \.0).filter { $0.value.count > 1 }.keys
+
+        // 「カール」はバーベルとダンベルのどちらで呼ぶ人もいるため、両方に残している。
+        #expect(Set(shared) == [ExerciseMatcher.normalize("カール"), ExerciseMatcher.normalize("Curl")])
     }
 }
 

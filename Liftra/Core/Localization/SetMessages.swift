@@ -2,25 +2,32 @@ import Foundation
 
 enum SetMessages {
     // 文言を入れ子にすると、内側だけ端末の言語で組み立てられて言語が混ざるため、1つのキーにまとめる。
+    // 重量が空のセットは自重なので「0 kg」と出さず回数だけにする（Issue #111）。
     static func logged(_ logged: LoggedSet) -> LocalizedStringResource {
-        "Logged \(logged.exerciseName): \(weightText(logged.set.weightKg ?? 0)) kg × \(logged.set.reps ?? 0) reps."
+        let reps = logged.set.reps ?? 0
+        guard let weight = logged.set.weightKg else { return "Logged \(logged.exerciseName): \(reps) reps." }
+        return "Logged \(logged.exerciseName): \(weightText(weight)) kg × \(reps) reps."
     }
 
     static func undone(_ logged: LoggedSet) -> LocalizedStringResource {
-        "Removed \(logged.exerciseName): \(weightText(logged.set.weightKg ?? 0)) kg × \(logged.set.reps ?? 0) reps."
+        let reps = logged.set.reps ?? 0
+        guard let weight = logged.set.weightKg else { return "Removed \(logged.exerciseName): \(reps) reps." }
+        return "Removed \(logged.exerciseName): \(weightText(weight)) kg × \(reps) reps."
     }
 
     static func summary(_ set: WorkoutSet) -> LocalizedStringResource {
-        summary(weightKg: set.weightKg ?? 0, reps: set.reps ?? 0)
+        summary(weightKg: set.weightKg, reps: set.reps ?? 0)
     }
 
-    static func summary(weightKg: Double, reps: Int) -> LocalizedStringResource {
-        "\(weightText(weightKg)) kg × \(reps) reps"
+    static func summary(weightKg: Double?, reps: Int) -> LocalizedStringResource {
+        guard let weightKg else { return "\(reps) reps" }
+        return "\(weightText(weightKg)) kg × \(reps) reps"
     }
 
     /// 「前回 57.5kg × 10回」。表の行・下部バーと同じキーを使う。
-    static func previous(weightKg: Double, reps: Int) -> LocalizedStringResource {
-        "Last time: \(weightText(weightKg)) kg × \(reps) reps"
+    static func previous(weightKg: Double?, reps: Int) -> LocalizedStringResource {
+        guard let weightKg else { return "Last time: \(reps) reps" }
+        return "Last time: \(weightText(weightKg)) kg × \(reps) reps"
     }
 
     static func workoutStarted() -> LocalizedStringResource {

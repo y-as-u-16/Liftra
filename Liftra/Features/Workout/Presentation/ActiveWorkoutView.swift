@@ -80,6 +80,19 @@ struct ActiveWorkoutView: View {
         viewModel.workout?.completedSetCount ?? 0
     }
 
+    private var remainingSetCount: Int {
+        viewModel.workout?.remainingSetCount ?? 0
+    }
+
+    /// 終える操作は毎回なので1手にする。保存されないセットやトレーニングがあるときだけ確かめる（Issue #109）。
+    private func requestFinish() {
+        if remainingSetCount == 0, loggedSetCount > 0 {
+            Task { await viewModel.finish() }
+        } else {
+            isConfirmingFinish = true
+        }
+    }
+
     /// 消えて困る記録があるときだけ、もう一度確かめる。
     private func requestDiscard() {
         if loggedSetCount == 0 {
@@ -108,7 +121,7 @@ struct ActiveWorkoutView: View {
             WorkoutBottomBar(
                 viewModel: viewModel,
                 onAddExercise: { isAddingExercise = true },
-                onFinish: { isConfirmingFinish = true }
+                onFinish: requestFinish
             )
         }
     }
@@ -117,6 +130,13 @@ struct ActiveWorkoutView: View {
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button("Minimize", systemImage: "chevron.down") { dismiss() }
+        }
+        // 破棄は滅多に使わず取り消せないので、毎回押す「終了」から離してメニューの奥に置く。
+        ToolbarItem(placement: .topBarLeading) {
+            Menu("More", systemImage: "ellipsis") {
+                Button("Discard Workout", systemImage: "trash", role: .destructive, action: requestDiscard)
+            }
+            .disabled(viewModel.isBusy)
         }
         ToolbarItem(placement: .principal) {
             if let workout = viewModel.workout {
@@ -141,20 +161,26 @@ struct ActiveWorkoutView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             // 独自の面を描くと、ツールバーが付けるガラスの枠と二重になる。標準の目立つボタンに色だけ渡す。
-            Button { isConfirmingFinish = true } label: {
+            Button(action: requestFinish) {
                 Text("Finish")
                     .fontWeight(.semibold)
                     .foregroundStyle(Color.liftraOnPrimary)
             }
             .buttonStyle(.borderedProminent)
             .tint(Color.liftraInk)
-            .disabled(viewModel.isBusy)
-            // 吹き出しの矢印が「終了」を指すよう、このボタンに付ける。下部バーの「終了」からもここが開く。
+            // セット行の入力は焦点が外れたときに保存するため、入力中に終えると打ち直した値が残らない。
+            .disabled(viewModel.isBusy || focusedField != nil)
+            // 吹き出しの矢印が「終了」を指すよう、このボタンに付ける。
             .confirmationDialog("Finish this workout?", isPresented: $isConfirmingFinish, titleVisibility: .visible) {
-                Button("Save and Finish") { Task { await viewModel.finish() } }
-                Button("Discard Workout", role: .destructive, action: requestDiscard)
+                Button("Finish") { Task { await viewModel.finish() } }
+                Button("Keep Going", role: .cancel) {}
             } message: {
-                Text("\(loggedSetCount) sets logged. Sets you didn't complete won't be saved.")
+                // 1セットも記録していなければ、終了してもトレーニング自体が履歴に残らない。
+                if loggedSetCount == 0 {
+                    Text("No sets logged yet. This workout won't be saved.")
+                } else {
+                    Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")
+                }
             }
         }
     }
@@ -172,6 +198,7 @@ struct ActiveWorkoutView: View {
                     number: workingNumber(at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
                     isNext: set.id == viewModel.nextSetID,
+                    allowsBodyweight: viewModel.allowsBodyweight(exercise),
                     focus: $focusedField,
                     onSetType: { type in Task { await viewModel.setType(type, of: set) } },
                     onDelete: { Task { await viewModel.remove(set) } },
@@ -204,7 +231,8 @@ struct ActiveWorkoutView: View {
                     viewModel.replacingExerciseID = exercise.id
                     isAddingExercise = true
                 },
-                onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } }
+                onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } },
+                onTrackingTypeChange: { type in Task { await viewModel.setTrackingType(type, for: exercise) } }
             )
         }
     }
@@ -231,6 +259,7 @@ private struct ExerciseHeader: View {
     let onRemove: () -> Void
     let onSwap: () -> Void
     let onRestChange: (Int) -> Void
+    let onTrackingTypeChange: (TrackingType) -> Void
     @State private var isConfirmingRemove = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -278,6 +307,17 @@ private struct ExerciseHeader: View {
                 // 記録したセットは元の種目の記録なので、ある間は入れ替えを出さない。
                 if exercise.completedSets.isEmpty {
                     Button("Swap Exercise", systemImage: "arrow.left.arrow.right", action: onSwap)
+                }
+                // 荷重懸垂のように、同じ種目でも重さを付けるかは人による（Issue #111）。
+                if let trackingType = catalogEntry?.trackingType, trackingType.isSwitchable {
+                    Picker(selection: Binding(get: { trackingType }, set: onTrackingTypeChange)) {
+                        ForEach(TrackingType.switchable, id: \.self) { type in
+                            Text(type.displayName).tag(type)
+                        }
+                    } label: {
+                        Label("Tracking", systemImage: "scalemass")
+                    }
+                    .pickerStyle(.menu)
                 }
                 // 誤って押しても予定のセットごと消えないよう、記録の有無にかかわらず確かめる。
                 Button("Remove Exercise", systemImage: "trash", role: .destructive) { isConfirmingRemove = true }
@@ -367,8 +407,10 @@ private struct AddExerciseSheet: View {
                 }
             }
             .sheet(isPresented: $isCreating) {
-                NewExerciseForm(initialName: viewModel.searchText) { name, equipment, targets in
-                    let failure = await viewModel.createAndChoose(name: name, equipment: equipment, targets: targets)
+                NewExerciseForm(initialName: viewModel.searchText) { draft in
+                    let failure = await viewModel.createAndChoose(
+                        name: draft.name, equipment: draft.equipment, trackingType: draft.trackingType, targets: draft.targets
+                    )
                     if failure == nil { dismiss() }
                     return failure
                 }

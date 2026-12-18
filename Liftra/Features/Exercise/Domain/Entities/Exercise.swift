@@ -98,13 +98,30 @@ struct Exercise: Identifiable, Equatable, Sendable {
         ).with(note: note)
     }
 
+    func with(trackingType: TrackingType) -> Exercise {
+        Exercise(
+            id: id,
+            masterKey: masterKey,
+            names: names,
+            aliases: aliases,
+            muscleGroup: muscleGroup,
+            muscleTargets: muscleTargets,
+            equipment: equipment,
+            trackingType: trackingType,
+            defaultRestSeconds: defaultRestSeconds,
+            isCustom: isCustom
+        ).with(note: note)
+    }
+
     /// 同じ名前で登録し直されたときに戻す姿（Issue #73）。過去の記録とつながるよう ID は変えない。
-    /// 自作の種目は、今回の名前の表記と、選んだ部位があればそれに合わせる。標準の種目はそのまま戻す。
+    /// 自作の種目は、今回の名前と、選んだ部位・記録方式（#111）があればそれに合わせる。標準の種目はそのまま戻す。
     /// 筋肉を選ばず部位だけ選んだときは、同じ部位なら元の細かい筋肉を代表の筋肉で潰さない。
-    func restored(as requested: Exercise, musclesWereChosen: Bool) -> Exercise {
+    func restored(as requested: Exercise, musclesWereChosen: Bool, trackingTypeWasChosen: Bool) -> Exercise {
         guard isCustom else { return self }
         let keepsMuscles = !musclesWereChosen && requested.muscleGroup == muscleGroup
         let muscles = keepsMuscles ? [] : requested.muscleTargets
+        let followsRequestedTracking = trackingTypeWasChosen
+            && trackingType.isSwitchable && requested.trackingType.isSwitchable
         let renamed = Exercise(
             id: id,
             masterKey: masterKey,
@@ -113,7 +130,7 @@ struct Exercise: Identifiable, Equatable, Sendable {
             muscleGroup: muscleGroup,
             muscleTargets: muscleTargets,
             equipment: equipment,
-            trackingType: trackingType,
+            trackingType: followsRequestedTracking ? requested.trackingType : trackingType,
             defaultRestSeconds: defaultRestSeconds,
             isCustom: isCustom
         ).with(note: note)
