@@ -1,9 +1,16 @@
 import Foundation
 
-/// Watch から iPhone への問い合わせ。
+/// Watch から iPhone への依頼。返事はどちらも最新のスナップショット。
 enum WatchRequest: Codable, Equatable, Sendable {
     /// 最新のスナップショットを返してもらう。Watch アプリを開いたときに使う。
     case snapshot
+    /// 命令を先頭から順に実行してもらう。
+    case run([WatchCommand])
+
+    var commands: [WatchCommand]? {
+        guard case .run(let commands) = self else { return nil }
+        return commands
+    }
 }
 
 /// WatchConnectivity の辞書と、命令・スナップショットの型を相互に変換する。

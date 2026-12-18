@@ -185,11 +185,16 @@ final class DependencyProvider: Sendable {
                 requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
             )
             // Watch の問い合わせでアプリが裏で起こされたときも答えられるよう、起動処理の中で有効にする。
-            watch.start(WatchSnapshotProvider(
-                getActiveWorkout: dependencies.getActiveWorkout,
-                getPreviousRecord: dependencies.getPreviousRecord,
-                now: dependencies.now
-            ))
+            let ledger = WatchCommandLedger()
+            watch.start(
+                provider: WatchSnapshotProvider(
+                    getActiveWorkout: dependencies.getActiveWorkout,
+                    getPreviousRecord: dependencies.getPreviousRecord,
+                    ledger: ledger,
+                    now: dependencies.now
+                ),
+                processor: WatchCommandProcessor(ledger: ledger, execute: WatchCommandHandler(dependencies).execute)
+            )
             return DependencyProvider(result: .success(dependencies))
         } catch {
             return DependencyProvider(result: .failure(StoreUnavailableError(underlying: error)))

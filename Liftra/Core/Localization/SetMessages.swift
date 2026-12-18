@@ -11,7 +11,11 @@ enum SetMessages {
     }
 
     static func summary(_ set: WorkoutSet) -> LocalizedStringResource {
-        "\(weightText(set.weightKg ?? 0)) kg × \(set.reps ?? 0) reps"
+        summary(weightKg: set.weightKg ?? 0, reps: set.reps ?? 0)
+    }
+
+    static func summary(weightKg: Double, reps: Int) -> LocalizedStringResource {
+        "\(weightText(weightKg)) kg × \(reps) reps"
     }
 
     /// 「前回 57.5kg × 10回」。表の行・下部バーと同じキーを使う。

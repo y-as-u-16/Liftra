@@ -23,6 +23,27 @@ struct RestTimerUseCase: Sendable {
         try await update { try $0.skippingRest(at: $1) }
     }
 
+    func extend(by seconds: Int = RestTimer.extensionSeconds, operation: RemoteOperation) async throws -> Workout {
+        try await update(for: operation) { try $0.extendingRest(by: seconds, at: $1) }
+    }
+
+    func skip(operation: RemoteOperation) async throws -> Workout {
+        try await update(for: operation) { try $0.skippingRest(at: $1) }
+    }
+
+    /// 操作の後に始まった休憩は、操作した人が見ていた休憩ではないので変えない。
+    private func update(
+        for operation: RemoteOperation,
+        _ change: @escaping @Sendable (Workout, Date) throws -> Workout
+    ) async throws -> Workout {
+        try await workouts.updateActive { active in
+            guard let active, active.id == operation.workoutID else { throw WorkoutError.workoutEnded }
+            guard let rest = active.rest, rest.startedAt <= operation.issuedAt else { throw WorkoutError.noRestTimer }
+            let updated = try change(active, operation.issuedAt)
+            return (updated, updated)
+        }
+    }
+
     private func update(_ change: @escaping @Sendable (Workout, Date) throws -> Workout) async throws -> Workout {
         let date = now()
         return try await workouts.updateActive { active in

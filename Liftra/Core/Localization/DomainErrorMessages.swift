@@ -18,6 +18,8 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "A workout is already in progress."
         case .noActiveWorkout:
             "No workout is in progress."
+        case .workoutEnded:
+            "That workout has already ended, so it wasn't changed."
         case .noCurrentExercise:
             "No exercise selected yet. Log a set with an exercise name first."
         case .noSetToUndo:

@@ -1,25 +1,50 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld not on iPhone yet" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "iPhone に未反映 %lld 件" } } }
+    },
+    "+30 sec" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "+30秒" } } }
+    },
+    "kg" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "kg" } } }
+    },
+    "Log Set" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "記録" } } }
+    },
+    "Not Saved on iPhone" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "反映できませんでした" } } }
+    },
+    "Not set" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "未設定" } } }
+    },
+    "OK" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "OK" } } }
+    },
+    "Reps" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "回数" } } }
+    },
+    "reps" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "回" } } }
+    },
     "Rest" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "休憩"
-          }
-        }
-      }
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩" } } }
+    },
+    "Same Again" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "前回と同じ" } } }
+    },
+    "Skip" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップ" } } }
     },
     "Start a workout on your iPhone." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone でトレーニングを開始してください"
-          }
-        }
-      }
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "iPhone でトレーニングを開始してください" } } }
+    },
+    "Undo Last Set" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "取り消す" } } }
+    },
+    "Weight" : {
+      "localizations" : { "ja" : { "stringUnit" : { "state" : "translated", "value" : "重量" } } }
     }
   },
   "version" : "1.0"
