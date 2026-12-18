@@ -541,6 +541,23 @@ struct Phase2ReviewFixTests {
         #expect(updated.lastCompletedSet?.set.reps == 6)
     }
 
+    @Test func 複製は最後に並び複製を編集しても元の種目は変わらない() async throws {
+        let repository = SwiftDataRoutineRepository(modelContainer: try LiftraModelContainer.make(inMemory: true))
+        let chest = Routine.fixture(name: "胸", exercises: [(.benchPress, 3), (.squat, 2)], sortOrder: 0)
+        let legs = Routine.fixture(name: "脚", sortOrder: 1)
+        try await repository.save(chest)
+        try await repository.save(legs)
+        try await repository.saveRotation([legs.id, chest.id])
+
+        var copy = try await DuplicateRoutineUseCase(routines: repository).execute(chest, copyLabel: "コピー")
+        copy.exercises.removeLast()
+        try await repository.save(copy)
+
+        #expect(try await repository.all().map(\.name) == ["胸", "脚", "胸 コピー"])
+        #expect(try await repository.rotation() == [legs.id, chest.id, copy.id])
+        #expect(try await repository.find(id: chest.id)?.exercises.map(\.id) == chest.exercises.map(\.id))
+    }
+
     @Test func ルーティンの種目は保存や削除で取り残されない() async throws {
         let container = try LiftraModelContainer.make(inMemory: true)
         let repository = SwiftDataRoutineRepository(modelContainer: container)

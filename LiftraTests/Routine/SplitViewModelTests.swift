@@ -23,6 +23,28 @@ struct SplitViewModelTests {
         return viewModel
     }
 
+    @Test func 順番を決めていなくても複製で次のメニューは変わらず複製は最後に出る() async throws {
+        let viewModel = try await makeViewModel()
+        let upperA = try #require(viewModel.routines.first)
+        let next = viewModel.split.nextIndex.map { viewModel.split.rotation[$0].id }
+
+        await viewModel.duplicate(upperA)
+
+        let copyName = "上半身A \(String(localized: "Copy"))"
+        #expect(viewModel.routines.map(\.name) == ["上半身A", "下半身", "上半身B", copyName])
+        #expect(viewModel.split.nextIndex.map { viewModel.split.rotation[$0].id } == next)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func 消えたメニューを複製しようとするとエラーを出し一覧は変えない() async throws {
+        let viewModel = try await makeViewModel()
+
+        await viewModel.duplicate(.fixture(name: "消えたメニュー"))
+
+        #expect(viewModel.errorMessage != nil)
+        #expect(viewModel.routines.map(\.name) == ["上半身A", "下半身", "上半身B"])
+    }
+
     @Test func メニューに入った種目を非表示にしても編集画面で引けるが候補には出ない() async throws {
         let dependencies = try makeDependencies()
         _ = try await dependencies.archiveExercise.archive(id: Exercise.benchPress.id)

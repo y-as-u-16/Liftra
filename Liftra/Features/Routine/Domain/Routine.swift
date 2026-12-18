@@ -36,6 +36,42 @@ struct Routine: Identifiable, Equatable, Sendable {
     }
 }
 
+extension Routine {
+    /// 種目の行も ID を振り直す。同じ ID を共有すると、複製を編集したときに元のメニューの行まで書き換わる。
+    func duplicated(named name: String) -> Routine {
+        Routine(
+            id: UUID(),
+            name: name,
+            targetMuscles: targetMuscles,
+            exercises: exercises.map { exercise in
+                RoutineExercise(
+                    id: UUID(),
+                    exerciseID: exercise.exerciseID,
+                    setCount: exercise.setCount,
+                    targetWeightKg: exercise.targetWeightKg,
+                    targetReps: exercise.targetReps,
+                    restSeconds: exercise.restSeconds,
+                    sortOrder: exercise.sortOrder
+                )
+            },
+            sortOrder: sortOrder
+        )
+    }
+
+    /// 「胸の日 コピー」、使われていれば「胸の日 コピー 2」…。名前の上限を超える分は元の名前を詰める。
+    static func copyName(of name: String, label: String, taken: Set<String>) -> String {
+        var number = 1
+        while true {
+            let suffix = number == 1 ? " \(label)" : " \(label) \(number)"
+            let base = name.prefix(max(0, maxNameLength - suffix.count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let candidate = base + suffix
+            if !taken.contains(candidate) { return candidate }
+            number += 1
+        }
+    }
+}
+
 struct RoutineExercise: Identifiable, Equatable, Sendable {
     let id: UUID
     let exerciseID: UUID

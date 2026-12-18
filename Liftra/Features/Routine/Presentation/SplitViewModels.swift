@@ -56,6 +56,13 @@ final class SplitViewModel {
         }
     }
 
+    func duplicate(_ routine: Routine) async {
+        await perform {
+            _ = try await dependencies.duplicateRoutine.execute(routine, copyLabel: String(localized: "Copy"))
+            show(try await dependencies.getSplit.execute())
+        }
+    }
+
     func delete(at offsets: IndexSet) async {
         let ids = offsets.map { routines[$0].id }
         await perform {

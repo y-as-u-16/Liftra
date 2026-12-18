@@ -131,6 +131,15 @@ struct SplitView: View {
                 .foregroundStyle(Color.primary)
                 .listRowBackground(Color.liftraSurface)
                 .accessibilityHint(Text("Edits the exercises in this menu."))
+                .contextMenu {
+                    Button("Duplicate", systemImage: "plus.square.on.square") {
+                        Task { await viewModel.duplicate(routine) }
+                    }
+                }
+                // 長押しのメニューは VoiceOver では見つけにくいため、操作の一覧にも出す。
+                .accessibilityAction(named: Text("Duplicate")) {
+                    Task { await viewModel.duplicate(routine) }
+                }
             }
             .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
             .onMove { source, destination in Task { await viewModel.move(from: source, to: destination) } }
