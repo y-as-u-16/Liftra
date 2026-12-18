@@ -64,8 +64,9 @@ sips -g pixelWidth -g pixelHeight -g hasAlpha \
 ## Launch screen mark / 起動画面のマーク
 
 `LaunchMark.svg`（ライト）と `LaunchMark-dark.svg`（ダーク）は、AppIcon.svg から地を除いたもの。
-ダークの地 `#17181C` にプレートの黒が沈むため、ダーク版はプレートを `#FAF8F4` にしている。
+ダークの地にプレートの黒が沈むため、ダーク版はプレートを `#FAF8F4` にしている。
 **マークの形を変えるときは3つの SVG をそろえる。**
+**`LiftraBackground` の色を変えたら、PNG を書き出し直す。** 地を焼き込んでいるため、古いままだと起動画面にマークの四角が出る（#117。`LaunchSplashTests` で検出する）。
 
 ```bash
 swift design/export-launch-mark.swift   # リポジトリ直下から
@@ -74,7 +75,8 @@ swift design/export-launch-mark.swift   # リポジトリ直下から
 | 決めたこと | 理由 |
 |---|---|
 | 218x116pt の PNG（@2x/@3x） | 起動画面の画像は拡大縮小されず点サイズのまま出る |
-| 地に `LiftraBackground` と同じ色を塗る | 起動画面は透過部分を白で塗るため、透過 PNG だと白い四角が出る |
+| 地に `LiftraBackground` と同じ色を塗る（色はスクリプトが colorset から読む） | 起動画面は透過部分を白で塗るため、透過 PNG だと白い四角が出る |
+| シミュレーターで確かめるときは新しい端末を作る | 起動画面のキャッシュはアプリを消して入れ直しても残り、古い画像のまま出ることがある |
 | qlmanage ではなく Swift（NSImage）で書き出す | qlmanage は地を白で塗り、色も sRGB からずれる |
 
 起動画面は Info.plist の `UILaunchScreen`（`UIImageName` / `UIColorName`）で設定している。
