@@ -32,4 +32,47 @@ struct LaunchSplashTests {
         #expect(reinterpreted.dataProvider?.data == originalImage.dataProvider?.data)
         #expect(image.scale == original.scale)
     }
+
+    // 地を焼き込んだ PNG なので、LiftraBackground だけ変えると起動画面に四角が出る（#117）
+    // ビルドには端末の倍率の PNG しか入らないため、@2x も見られるようリポジトリの PNG を直接読む
+    @Test(arguments: [UIUserInterfaceStyle.light, .dark], [2, 3])
+    func 起動マークの地はLiftraBackgroundと同じ色(style: UIUserInterfaceStyle, scale: Int) throws {
+        let name = "LaunchMark\(style == .dark ? "-dark" : "")@\(scale)x.png"
+        let url = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Liftra/Resources/Assets.xcassets/LaunchMark.imageset/\(name)")
+        let mark = try #require(UIImage(contentsOfFile: url.path())?.cgImage, "\(name) を読めない")
+        let background = UIColor(resource: .liftraBackground).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+
+        let corner = try #require(srgbComponents(ofTopLeftPixelOf: mark))
+        let expected = try #require(srgbComponents(of: background))
+
+        for (actual, want) in zip(corner, expected) {
+            #expect(abs(Int(actual) - Int(want)) <= 1, "\(name): \(corner) と \(expected)")
+        }
+    }
+
+    private func srgbComponents(ofTopLeftPixelOf image: CGImage) -> [UInt8]? {
+        guard let corner = image.cropping(to: CGRect(x: 0, y: 0, width: 1, height: 1)) else { return nil }
+        return drawOnePixel { $0.draw(corner, in: CGRect(x: 0, y: 0, width: 1, height: 1)) }
+    }
+
+    private func srgbComponents(of color: UIColor) -> [UInt8]? {
+        drawOnePixel { context in
+            context.setFillColor(color.cgColor)
+            context.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+    }
+
+    private func drawOnePixel(_ draw: (CGContext) -> Void) -> [UInt8]? {
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: srgb,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              ) else { return nil }
+        draw(context)
+        guard let data = context.data else { return nil }
+        let pixel = data.bindMemory(to: UInt8.self, capacity: 4)
+        return [pixel[0], pixel[1], pixel[2]]
+    }
 }
