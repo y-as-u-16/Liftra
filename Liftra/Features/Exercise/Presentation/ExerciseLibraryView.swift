@@ -8,11 +8,12 @@ struct ExerciseLibraryView: View {
     @State private var detail: Exercise?
     @State private var isShowingHidden = false
     @State private var pendingDeletion: Exercise?
-    @State private var selectedGroup: MuscleGroup?
+    @State private var selectedFilter: ExerciseLibraryFilter?
 
     var body: some View {
         let sections = viewModel.sections
-        let group = sections.first { $0.group == selectedGroup }?.group
+        let options = ExerciseLibraryFilter.options(for: sections)
+        let filter = selectedFilter.flatMap { options.contains($0) ? $0 : nil }
         List {
             Section {
                 Button("New Exercise", systemImage: "plus.circle.fill") { isCreating = true }
@@ -20,11 +21,11 @@ struct ExerciseLibraryView: View {
                     .frame(minHeight: Layout.minTapTarget)
                     .listRowBackground(Color.liftraSurface)
                 if sections.count > 1 {
-                    groupFilter(sections: sections, selected: group)
+                    groupFilter(options: options, selected: filter)
                         .listRowBackground(Color.liftraSurface)
                 }
             }
-            ForEach(sections.filter { group == nil || $0.group == group }) { section in
+            ForEach(sections.filter { filter?.includes($0) ?? true }) { section in
                 Section {
                     ForEach(section.exercises) { exercise in
                         Button { detail = exercise } label: {
@@ -70,9 +71,9 @@ struct ExerciseLibraryView: View {
         }
         .scrollContentBackground(.hidden)
         .background(Color.liftraBackground)
-        .onChange(of: viewModel.searchText) { selectedGroup = nil }
-        .onChange(of: sections.map(\.group)) { _, groups in
-            if let selectedGroup, !groups.contains(selectedGroup) { self.selectedGroup = nil }
+        .onChange(of: viewModel.searchText) { selectedFilter = nil }
+        .onChange(of: options) { _, options in
+            if let selectedFilter, !options.contains(selectedFilter) { self.selectedFilter = nil }
         }
         .overlay {
             if sections.isEmpty, !viewModel.searchText.isEmpty {
@@ -109,20 +110,20 @@ struct ExerciseLibraryView: View {
         .task { await viewModel.load() }
     }
 
-    private func groupFilter(sections: [ExerciseSection], selected: MuscleGroup?) -> some View {
+    private func groupFilter(options: [ExerciseLibraryFilter], selected: ExerciseLibraryFilter?) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.s) {
-                filterButton("All", group: nil, selected: selected == nil)
-                ForEach(sections) { section in
-                    filterButton(section.group.displayName, group: section.group, selected: selected == section.group)
+                filterButton("All", filter: nil, selected: selected == nil)
+                ForEach(options, id: \.self) { option in
+                    filterButton(option.displayName, filter: option, selected: selected == option)
                 }
             }
         }
     }
 
-    private func filterButton(_ title: LocalizedStringResource, group: MuscleGroup?, selected: Bool) -> some View {
+    private func filterButton(_ title: LocalizedStringResource, filter: ExerciseLibraryFilter?, selected: Bool) -> some View {
         Button {
-            selectedGroup = selected ? nil : group
+            selectedFilter = selected ? nil : filter
         } label: {
             HStack(spacing: Spacing.xs) {
                 if selected {

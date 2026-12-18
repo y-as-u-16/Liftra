@@ -49,7 +49,21 @@ enum Muscle: String, Codable, CaseIterable, Sendable {
     }
 }
 
+enum BodyRegion: CaseIterable, Sendable {
+    case upper
+    case lower
+}
+
 extension MuscleGroup {
+    /// 上半身の日・下半身の日に分ける組み方に合わせ、体幹は上半身に入れる（Issue #107）。
+    var bodyRegion: BodyRegion? {
+        switch self {
+        case .chest, .back, .shoulders, .biceps, .triceps, .forearms, .core: .upper
+        case .quadriceps, .hamstrings, .glutes, .adductors, .calves: .lower
+        case .fullBody, .other: nil
+        }
+    }
+
     var muscles: [Muscle] {
         Muscle.allCases.filter { $0.group == self }
     }

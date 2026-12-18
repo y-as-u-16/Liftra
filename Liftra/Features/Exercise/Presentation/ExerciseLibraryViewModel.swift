@@ -7,6 +7,35 @@ struct ExerciseSection: Identifiable, Equatable {
     var id: MuscleGroup { group }
 }
 
+enum ExerciseLibraryFilter: Hashable {
+    case region(BodyRegion)
+    case group(MuscleGroup)
+
+    func includes(_ section: ExerciseSection) -> Bool {
+        switch self {
+        case .region(let region): section.group.bodyRegion == region
+        case .group(let group): section.group == group
+        }
+    }
+
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .region(let region): region.displayName
+        case .group(let group): group.displayName
+        }
+    }
+
+    /// 上半身・下半身は、選んでも「すべて」と同じか空になるときは出さない。
+    static func options(for sections: [ExerciseSection]) -> [ExerciseLibraryFilter] {
+        let regions = BodyRegion.allCases
+            .map(ExerciseLibraryFilter.region)
+            .filter { filter in
+                sections.contains(where: filter.includes) && !sections.allSatisfy(filter.includes)
+            }
+        return regions + sections.map { .group($0.group) }
+    }
+}
+
 /// 種目の一覧と自作種目の作成（Issue #32）。トレーニング中でなくても種目を足せるようにする。
 @MainActor
 @Observable

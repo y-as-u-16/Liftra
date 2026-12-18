@@ -21,6 +21,15 @@ extension MuscleGroup {
     }
 }
 
+extension BodyRegion {
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .upper: "Upper Body"
+        case .lower: "Lower Body"
+        }
+    }
+}
+
 extension Muscle {
     var displayName: LocalizedStringResource {
         switch self {
