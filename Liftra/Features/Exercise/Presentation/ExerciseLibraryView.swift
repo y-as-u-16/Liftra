@@ -309,7 +309,7 @@ struct ExerciseDetailView: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             if onSaveTrackingType != nil {
                 LabeledContent("Tracking") {
-                    Picker("Tracking", selection: Binding(get: { trackingType }, set: saveTrackingType)) {
+                    Picker("Tracking", selection: Binding(get: { trackingType }, set: { saveTrackingType($0) })) {
                         ForEach(TrackingType.switchable, id: \.self) { type in
                             Text(type.displayName).tag(type)
                         }
