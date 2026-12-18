@@ -15,6 +15,17 @@ struct WorkoutTests {
         #expect(added.sortOrder == 0)
     }
 
+    @Test func 予定のまま完了していないセットだけを残りとして数える() throws {
+        let logged = Workout.fixture(plan: [(.benchPress, [(75, 4), (75, 4)])])
+        let bench = try #require(logged.exercises.first)
+
+        let planned = try logged.addingPlannedSet(to: bench.id, previous: nil)
+
+        #expect(logged.remainingSetCount == 0)
+        #expect(planned.remainingSetCount == 1)
+        #expect(planned.completedSetCount == 2)
+    }
+
     @Test func 休憩時間の指定が無い種目は180秒になる() throws {
         let (_, added) = try Workout.start(name: "W", at: start).addingExercise(.benchPress, languageCode: "ja")
 

@@ -41,6 +41,11 @@ struct Workout: Identifiable, Equatable, Sendable {
         exercises.reduce(0) { $0 + $1.completedSets.count }
     }
 
+    /// 予定に入れたまま、まだ完了していないセット。終了すると保存されない。
+    var remainingSetCount: Int {
+        exercises.reduce(0) { $0 + $1.sets.count - $1.completedSets.count }
+    }
+
     /// 最後に完了したセット。並び順ではなく完了日時で決める（種目を行き来して記録するため）。
     var lastCompletedSet: LoggedSet? {
         lastCompletedSet(asOf: .distantFuture)
