@@ -54,15 +54,40 @@ func export(svg: String, suffix: String, background: NSColor) throws {
     }
 }
 
-func srgb(_ hex: Int) -> NSColor {
-    NSColor(
-        srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
-        green: CGFloat((hex >> 8) & 0xFF) / 255,
-        blue: CGFloat(hex & 0xFF) / 255,
-        alpha: 1
-    )
+// 地の色を直書きすると、LiftraBackground を変えたときに起動画面だけ古い色の四角が残る（#117）
+struct ColorSet: Decodable {
+    struct Entry: Decodable {
+        struct Appearance: Decodable { let value: String }
+        struct Color: Decodable { let components: [String: String] }
+        let appearances: [Appearance]?
+        let color: Color
+    }
+    let colors: [Entry]
 }
 
-// LiftraBackground.colorset のライト・ダーク値
-try export(svg: "LaunchMark", suffix: "", background: srgb(0xFAF8F4))
-try export(svg: "LaunchMark-dark", suffix: "-dark", background: srgb(0x17181C))
+func background(dark: Bool) throws -> NSColor {
+    let path = "Liftra/Resources/Assets.xcassets/LiftraBackground.colorset/Contents.json"
+    let colorSet = try JSONDecoder().decode(ColorSet.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+    guard let entry = colorSet.colors.first(where: { ($0.appearances?.contains { $0.value == "dark" } ?? false) == dark }) else {
+        throw NSError(domain: "export", code: 4, userInfo: [NSLocalizedDescriptionKey: "LiftraBackground に\(dark ? "ダーク" : "ライト")の値がない"])
+    }
+    // Xcode は入力形式に応じて "0xF5"・"245"・"0.961" のどれかで保存する
+    func component(_ key: String) throws -> CGFloat {
+        let text = entry.color.components[key] ?? ""
+        let value: CGFloat? = if text.hasPrefix("0x") {
+            Int(text.dropFirst(2), radix: 16).map { CGFloat($0) / 255 }
+        } else if text.contains(".") {
+            Double(text).map { CGFloat($0) }
+        } else {
+            Int(text).map { CGFloat($0) / 255 }
+        }
+        guard let value, (0...1).contains(value) else {
+            throw NSError(domain: "export", code: 5, userInfo: [NSLocalizedDescriptionKey: "LiftraBackground の \(key) を読めない: \(text)"])
+        }
+        return value
+    }
+    return NSColor(srgbRed: try component("red"), green: try component("green"), blue: try component("blue"), alpha: 1)
+}
+
+try export(svg: "LaunchMark", suffix: "", background: background(dark: false))
+try export(svg: "LaunchMark-dark", suffix: "-dark", background: background(dark: true))
