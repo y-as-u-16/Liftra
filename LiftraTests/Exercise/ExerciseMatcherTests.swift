@@ -47,6 +47,30 @@ struct ExerciseMatcherTests {
         #expect(!keys.contains("hanging_leg_raise"))
     }
 
+    @Test(arguments: [
+        "チェストサポーテッドロウ", "チェストサポーテッドロー", "インクラインダンベルロウ", "インクラインダンベルロー",
+        "Chest-Supported Dumbbell Row", "Chest-Supported Row", "Incline Dumbbell Row",
+    ])
+    func 胸を支えるロウの検索でインクラインプレスやワンハンドローと取り違えない(query: String) throws {
+        let bundled = try BundledExerciseCatalog().load()
+
+        let keys = ExerciseMatcher.search(bundled, query: query).map(\.masterKey)
+
+        #expect(keys.first == "chest_supported_dumbbell_row")
+        #expect(!keys.contains("incline_dumbbell_press"))
+        #expect(!keys.contains("one_arm_dumbbell_row"))
+    }
+
+    @Test func チェストサポーテッドロウは腰を使わない背中の種目として入る() throws {
+        let row = try #require(try BundledExerciseCatalog().load().first { $0.masterKey == "chest_supported_dumbbell_row" })
+
+        #expect(row.mainGroup == .back)
+        #expect(row.primaryMuscle == .lats)
+        #expect(row.secondaryMuscles == [.traps, .rearDelts, .biceps])
+        #expect(row.equipment == .dumbbell)
+        #expect(row.trackingType == .weightAndReps)
+    }
+
     @Test(arguments: ["レッグレイズ", "Leg Raise"])
     func レッグレイズの検索にベンチニーレイズを混ぜない(query: String) throws {
         let bundled = try BundledExerciseCatalog().load()
