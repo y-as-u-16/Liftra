@@ -51,6 +51,13 @@ struct TranslationCoverageTests {
         ("MuscleEmphasis.low", MuscleEmphasis.low.displayName),
         ("RestoredExerciseNotice.custom", RestoredExerciseNotice(name: "X", isCustom: true).message),
         ("RestoredExerciseNotice.builtIn", RestoredExerciseNotice(name: "X", isCustom: false).message),
+        ("BodyRegion.upper", BodyRegion.upper.displayName),
+        ("BodyRegion.lower", BodyRegion.lower.displayName),
+        ("Routine.copyLabel", "Copy"),
+        ("Routine.duplicate", "Duplicate"),
+        ("Workout.keepGoing", "Keep Going"),
+        ("Workout.remainingSets", "\(3) planned sets aren't done yet and won't be saved."),
+        ("Workout.nothingLogged", "No sets logged yet. This workout won't be saved."),
     ]
 
     static let workoutErrors: [WorkoutError] = [

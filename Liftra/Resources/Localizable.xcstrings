@@ -207,6 +207,16 @@
         }
       }
     },
+    "%lld planned sets aren't done yet and won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ %lld セット残っています。終了すると、残りのセットは保存されません。"
+          }
+        }
+      }
+    },
     "%lld reps": {
       "localizations": {
         "ja": {
@@ -243,16 +253,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld セット完了"
-          }
-        }
-      }
-    },
-    "%lld sets logged. Sets you didn't complete won't be saved.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セットを記録しました。完了していないセットは保存されません。"
           }
         }
       }
@@ -967,6 +967,16 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピー"
+          }
+        }
+      }
+    },
     "Core": {
       "localizations": {
         "ja": {
@@ -1243,6 +1253,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ダンベル"
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "複製"
           }
         }
       }
@@ -1843,6 +1863,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "記録したセットも履歴と分析から消えます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "Keep Going": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
           }
         }
       }
@@ -2523,6 +2553,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@の記録はまだありません。"
+          }
+        }
+      }
+    },
+    "No sets logged yet. This workout won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ1セットも記録していないため、このトレーニングは保存されません。"
           }
         }
       }
@@ -3343,16 +3383,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングをヘルスケアに保存"
-          }
-        }
-      }
-    },
-    "Save and Finish": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "記録して終了"
           }
         }
       }
