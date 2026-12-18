@@ -187,6 +187,17 @@
     "defaultRestSeconds": 120
   },
   {
+    "id": "chest_supported_dumbbell_row",
+    "names": { "ja": "チェストサポーテッドロウ", "en": "Chest-Supported Dumbbell Row" },
+    "aliases": { "ja": ["チェストサポーテッドロー", "インクラインダンベルロウ", "インクラインダンベルロー"], "en": ["Chest-Supported Row", "Incline Dumbbell Row"] },
+    "muscleGroup": "back",
+    "primaryMuscle": "lats",
+    "secondaryMuscles": ["traps", "rearDelts", "biceps"],
+    "equipment": "dumbbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
     "id": "seated_cable_row",
     "names": { "ja": "シーテッドロー", "en": "Seated Cable Row" },
     "aliases": { "ja": ["シーテッドケーブルロー", "ケーブルロー"], "en": ["Cable Row", "Seated Row"] },

@@ -144,6 +144,77 @@ struct SplitViewModelTests {
         #expect(changes == 1)
     }
 
+    @Test func メニューに種目を足すとその主な部位が対象部位に入り補助の部位は入らない() async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+        let row = Exercise(
+            id: UUID(),
+            masterKey: nil,
+            names: ["ja": "ベントオーバーロウ"],
+            aliases: [],
+            muscleGroup: .back,
+            primaryMuscle: .lats,
+            secondaryMuscles: [.biceps],
+            trackingType: .weightAndReps,
+            defaultRestSeconds: nil,
+            isCustom: false
+        )
+
+        editor.add(row)
+
+        #expect(editor.draft.targetMuscles == [.back])
+    }
+
+    @Test func 対象部位に既にある部位の種目を足しても対象部位は変わらない() async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+        editor.toggle(.quadriceps)
+        editor.toggle(.chest)
+
+        editor.add(.benchPress)
+
+        #expect(editor.draft.targetMuscles == [.quadriceps, .chest])
+    }
+
+    @Test func 手で外した部位もその部位の種目を新しく足せばまた入る() async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+        editor.add(.benchPress)
+        editor.toggle(.chest)
+
+        editor.add(.pushUp)
+
+        #expect(editor.draft.targetMuscles == [.chest])
+    }
+
+    @Test func 種目を外しても対象部位は残る() async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+        editor.add(.benchPress)
+
+        editor.removeExercises(at: [0])
+
+        #expect(editor.draft.exercises.isEmpty)
+        #expect(editor.draft.targetMuscles == [.chest])
+    }
+
+    @Test func 部位がその他の種目を足しても対象部位には入れない() async throws {
+        let editor = try await makeViewModel().makeEditor(for: nil)
+
+        editor.add(.fixture(ja: "ファーマーズウォーク", muscleGroup: .other))
+
+        #expect(editor.draft.targetMuscles.isEmpty)
+    }
+
+    @Test func 自動で入った対象部位は保存して開き直しても残る() async throws {
+        let viewModel = try await makeViewModel()
+        let editor = viewModel.makeEditor(for: nil)
+        editor.draft.name = "胸の日"
+        editor.add(.benchPress)
+
+        await editor.save()
+        await viewModel.load()
+
+        let saved = try #require(viewModel.routines.first { $0.name == "胸の日" })
+        #expect(viewModel.makeEditor(for: saved).draft.targetMuscles == [.chest])
+    }
+
     @Test(arguments: ["", "   "])
     func 空の検索では作る候補を出さない(query: String) async throws {
         let editor = try await makeViewModel().makeEditor(for: nil)
