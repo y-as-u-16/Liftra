@@ -160,8 +160,15 @@ final class SplitViewModel {
 final class RoutineEditorViewModel: Identifiable {
     let id = UUID()
     var draft: Routine
-    var searchText = ""
-    var showsAllExercises = false
+    /// 種目一覧と同じく、検索し直したらチップは「すべて」に戻す。
+    var searchText = "" {
+        didSet { if searchText != oldValue { exerciseFilter = nil } }
+    }
+    /// 切り替えで選んだチップが消えたら外す。戻したときに前の絞り込みが勝手に復活しないようにする。
+    var showsAllExercises = false {
+        didSet { exerciseFilter = pickerContent.activeFilter }
+    }
+    var exerciseFilter: ExerciseLibraryFilter?
     private(set) var isSaved = false
     var errorMessage: LocalizedStringResource?
     var restoredNotice: RestoredExerciseNotice?
@@ -229,8 +236,21 @@ final class RoutineEditorViewModel: Identifiable {
         }
     }
 
-    /// 対象部位で絞った種目の候補。部位を選んでいない、または「すべて表示」なら全種目。
-    var candidates: [Exercise] {
+    /// 選択肢・有効なチップ・種目を別々に計算すると検索を何度も回すため、まとめて返し body で1回だけ読む。
+    var pickerContent: ExercisePickerContent {
+        let pool = scopedCandidates
+        let present = Set(pool.map(\.muscleGroup))
+        let groups = MuscleGroup.allCases.filter(present.contains)
+        // 部位が1つしか無ければ絞る意味が無い。
+        let options = groups.count > 1 ? ExerciseLibraryFilter.options(forGroups: groups) : []
+        // スイッチや対象部位の変更で選んだチップが無くなったら「すべて」として扱う。
+        let active = exerciseFilter.flatMap { options.contains($0) ? $0 : nil }
+        let exercises = active.map { filter in pool.filter { filter.includes($0.muscleGroup) } } ?? pool
+        return ExercisePickerContent(options: options, activeFilter: active, exercises: exercises)
+    }
+
+    /// 検索中は、対象部位に入れていない種目も探せるよう全種目から選ぶ。
+    private var scopedCandidates: [Exercise] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let pool = query.isEmpty ? catalog : ExerciseMatcher.search(catalog, query: query)
         guard !showsAllExercises, !draft.targetMuscles.isEmpty, query.isEmpty else { return pool }
@@ -279,4 +299,10 @@ final class RoutineEditorViewModel: Identifiable {
             errorMessage = ErrorMessages.message(for: error)
         }
     }
+}
+
+struct ExercisePickerContent {
+    let options: [ExerciseLibraryFilter]
+    let activeFilter: ExerciseLibraryFilter?
+    let exercises: [Exercise]
 }

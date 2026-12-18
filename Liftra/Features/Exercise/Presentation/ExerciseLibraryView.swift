@@ -21,8 +21,11 @@ struct ExerciseLibraryView: View {
                     .frame(minHeight: Layout.minTapTarget)
                     .listRowBackground(Color.liftraSurface)
                 if sections.count > 1 {
-                    groupFilter(options: options, selected: filter)
-                        .listRowBackground(Color.liftraSurface)
+                    ExerciseFilterChips(
+                        options: options,
+                        selection: Binding(get: { filter }, set: { selectedFilter = $0 })
+                    )
+                    .listRowBackground(Color.liftraSurface)
                 }
             }
             ForEach(sections.filter { filter?.includes($0) ?? true }) { section in
@@ -111,39 +114,6 @@ struct ExerciseLibraryView: View {
         .errorAlert($viewModel.errorMessage)
         .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isCreating)
         .task { await viewModel.load() }
-    }
-
-    private func groupFilter(options: [ExerciseLibraryFilter], selected: ExerciseLibraryFilter?) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Spacing.s) {
-                filterButton("All", filter: nil, selected: selected == nil)
-                ForEach(options, id: \.self) { option in
-                    filterButton(option.displayName, filter: option, selected: selected == option)
-                }
-            }
-        }
-    }
-
-    private func filterButton(_ title: LocalizedStringResource, filter: ExerciseLibraryFilter?, selected: Bool) -> some View {
-        Button {
-            selectedFilter = selected ? nil : filter
-        } label: {
-            HStack(spacing: Spacing.xs) {
-                if selected {
-                    Image(systemName: "checkmark").font(.caption.bold())
-                }
-                Text(title).font(.subheadline.bold())
-            }
-            // 選択中は分析の指標チップと同じ黒。朱の面は主ボタンに取っておく（ui-spec 1章）。
-            .foregroundStyle(selected ? Color.liftraOnPrimary : Color.liftraInk)
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.s)
-            .background(selected ? Color.liftraInk : Color.liftraSurfaceSunken, in: Capsule())
-            .frame(minWidth: Layout.minTapTarget, minHeight: Layout.minTapTarget)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     /// 自作の種目は戻す画面が無いので確認を挟む。標準の種目は「非表示の種目」から戻せるので確認しない。

@@ -47,4 +47,22 @@ struct ExerciseLibraryFilterTests {
 
         #expect(options == [.region(.upper), .group(.chest), .group(.other)])
     }
+
+    @Test func 下半身と全身なら全身は上半身にも下半身にも入れず下半身を出す() {
+        let options = ExerciseLibraryFilter.options(forGroups: [.quadriceps, .fullBody])
+
+        #expect(options == [.region(.lower), .group(.quadriceps), .group(.fullBody)])
+        #expect(!ExerciseLibraryFilter.region(.upper).includes(.fullBody))
+        #expect(!ExerciseLibraryFilter.region(.lower).includes(.fullBody))
+    }
+
+    @Test func 部位が無ければチップも無い() {
+        #expect(ExerciseLibraryFilter.options(forGroups: []).isEmpty)
+    }
+
+    @Test func 部位は渡した順のまま並べる() {
+        let options = ExerciseLibraryFilter.options(forGroups: [.calves, .back])
+
+        #expect(options == [.region(.upper), .region(.lower), .group(.calves), .group(.back)])
+    }
 }

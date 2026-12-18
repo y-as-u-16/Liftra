@@ -11,11 +11,15 @@ enum ExerciseLibraryFilter: Hashable {
     case region(BodyRegion)
     case group(MuscleGroup)
 
-    func includes(_ section: ExerciseSection) -> Bool {
+    func includes(_ group: MuscleGroup) -> Bool {
         switch self {
-        case .region(let region): section.group.bodyRegion == region
-        case .group(let group): section.group == group
+        case .region(let region): group.bodyRegion == region
+        case .group(let selected): group == selected
         }
+    }
+
+    func includes(_ section: ExerciseSection) -> Bool {
+        includes(section.group)
     }
 
     var displayName: LocalizedStringResource {
@@ -25,14 +29,18 @@ enum ExerciseLibraryFilter: Hashable {
         }
     }
 
-    /// 上半身・下半身は、選んでも「すべて」と同じか空になるときは出さない。
     static func options(for sections: [ExerciseSection]) -> [ExerciseLibraryFilter] {
+        options(forGroups: sections.map(\.group))
+    }
+
+    /// 上半身・下半身は、選んでも「すべて」と同じか空になるときは出さない。
+    static func options(forGroups groups: [MuscleGroup]) -> [ExerciseLibraryFilter] {
         let regions = BodyRegion.allCases
             .map(ExerciseLibraryFilter.region)
             .filter { filter in
-                sections.contains(where: filter.includes) && !sections.allSatisfy(filter.includes)
+                groups.contains(where: filter.includes) && !groups.allSatisfy(filter.includes)
             }
-        return regions + sections.map { .group($0.group) }
+        return regions + groups.map(ExerciseLibraryFilter.group)
     }
 }
 

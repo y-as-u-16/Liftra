@@ -187,10 +187,17 @@ private struct RoutineExercisePicker: View {
     @State private var detail: Exercise?
 
     var body: some View {
+        let content = viewModel.pickerContent
         NavigationStack {
             List {
                 if !viewModel.draft.targetMuscles.isEmpty {
                     Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
+                }
+                if !content.options.isEmpty {
+                    ExerciseFilterChips(
+                        options: content.options,
+                        selection: Binding(get: { content.activeFilter }, set: { viewModel.exerciseFilter = $0 })
+                    )
                 }
                 if viewModel.canCreateFromSearch {
                     Button {
@@ -205,7 +212,7 @@ private struct RoutineExercisePicker: View {
                     }
                     .disabled(isCreating)
                 }
-                ForEach(viewModel.candidates) { exercise in
+                ForEach(content.exercises) { exercise in
                     HStack {
                         Button {
                             viewModel.add(exercise)
