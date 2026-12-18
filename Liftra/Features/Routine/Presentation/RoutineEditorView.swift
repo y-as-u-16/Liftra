@@ -18,7 +18,7 @@ struct RoutineEditorView: View {
                 } header: {
                     Text("Target Muscles")
                 } footer: {
-                    Text("When you add exercises, Liftra shows ones for these muscles first.")
+                    Text("Adding an exercise selects its main muscle here. The exercise list shows only these muscles unless you turn on Show all exercises.")
                 }
                 Section {
                     ForEach($viewModel.draft.exercises) { $planned in

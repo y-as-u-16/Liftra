@@ -487,6 +487,16 @@
         }
       }
     },
+    "Adding an exercise selects its main muscle here. The exercise list shows only these muscles unless you turn on Show all exercises.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を追加すると、その主な部位がここで選ばれます。種目の追加画面では、「すべての種目を表示」をオンにしない限り、ここで選んだ部位の種目だけを表示します。"
+          }
+        }
+      }
+    },
     "Adds time to the rest timer.": {
       "localizations": {
         "ja": {
@@ -4683,16 +4693,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "オンにすると、終えたトレーニングを「筋力トレーニング」としてヘルスケアに保存します。"
-          }
-        }
-      }
-    },
-    "When you add exercises, Liftra shows ones for these muscles first.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "種目を追加するとき、これらの部位の種目を先に表示します。"
           }
         }
       }
