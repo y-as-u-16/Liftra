@@ -198,6 +198,7 @@ struct ActiveWorkoutView: View {
                     number: workingNumber(at: index, in: exercise),
                     previous: viewModel.previousSet(for: exercise, at: index),
                     isNext: set.id == viewModel.nextSetID,
+                    allowsBodyweight: viewModel.allowsBodyweight(exercise),
                     focus: $focusedField,
                     onSetType: { type in Task { await viewModel.setType(type, of: set) } },
                     onDelete: { Task { await viewModel.remove(set) } },
@@ -230,7 +231,8 @@ struct ActiveWorkoutView: View {
                     viewModel.replacingExerciseID = exercise.id
                     isAddingExercise = true
                 },
-                onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } }
+                onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } },
+                onTrackingTypeChange: { type in Task { await viewModel.setTrackingType(type, for: exercise) } }
             )
         }
     }
@@ -257,6 +259,7 @@ private struct ExerciseHeader: View {
     let onRemove: () -> Void
     let onSwap: () -> Void
     let onRestChange: (Int) -> Void
+    let onTrackingTypeChange: (TrackingType) -> Void
     @State private var isConfirmingRemove = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -304,6 +307,17 @@ private struct ExerciseHeader: View {
                 // 記録したセットは元の種目の記録なので、ある間は入れ替えを出さない。
                 if exercise.completedSets.isEmpty {
                     Button("Swap Exercise", systemImage: "arrow.left.arrow.right", action: onSwap)
+                }
+                // 荷重懸垂のように、同じ種目でも重さを付けるかは人による（Issue #111）。
+                if let trackingType = catalogEntry?.trackingType, trackingType.isSwitchable {
+                    Picker(selection: Binding(get: { trackingType }, set: onTrackingTypeChange)) {
+                        ForEach(TrackingType.switchable, id: \.self) { type in
+                            Text(type.displayName).tag(type)
+                        }
+                    } label: {
+                        Label("Tracking", systemImage: "scalemass")
+                    }
+                    .pickerStyle(.menu)
                 }
                 // 誤って押しても予定のセットごと消えないよう、記録の有無にかかわらず確かめる。
                 Button("Remove Exercise", systemImage: "trash", role: .destructive) { isConfirmingRemove = true }
@@ -393,8 +407,10 @@ private struct AddExerciseSheet: View {
                 }
             }
             .sheet(isPresented: $isCreating) {
-                NewExerciseForm(initialName: viewModel.searchText) { name, equipment, targets in
-                    let failure = await viewModel.createAndChoose(name: name, equipment: equipment, targets: targets)
+                NewExerciseForm(initialName: viewModel.searchText) { draft in
+                    let failure = await viewModel.createAndChoose(
+                        name: draft.name, equipment: draft.equipment, trackingType: draft.trackingType, targets: draft.targets
+                    )
                     if failure == nil { dismiss() }
                     return failure
                 }

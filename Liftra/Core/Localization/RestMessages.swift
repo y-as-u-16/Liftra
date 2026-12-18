@@ -6,9 +6,8 @@ enum RestMessages {
 
     static func next(_ next: NextSet?) -> LocalizedStringResource {
         guard let next else { return "Time for your next set." }
-        guard let weight = next.set.weightKg, let reps = next.set.reps else {
-            return "Next: \(next.exerciseName)"
-        }
+        guard let reps = next.set.reps else { return "Next: \(next.exerciseName)" }
+        guard let weight = next.set.weightKg else { return "Next: \(next.exerciseName), \(reps) reps" }
         return "Next: \(next.exerciseName), \(SetMessages.weightText(weight)) kg × \(reps) reps"
     }
 
@@ -52,7 +51,8 @@ enum RestMessages {
     static func previous(_ record: PreviousRecord?, exerciseName: String) -> LocalizedStringResource {
         guard let record else { return "No record yet for \(exerciseName)." }
         let sets = record.sets.compactMap { set -> String? in
-            guard let weight = set.weightKg, let reps = set.reps else { return nil }
+            guard let reps = set.reps else { return nil }
+            guard let weight = set.weightKg else { return String(localized: "\(reps) reps") }
             return "\(SetMessages.weightText(weight)) × \(reps)"
         }
         return "Last time on \(exerciseName) (\(WorkoutFormat.shortDate(record.workoutDate))): \(sets.joined(separator: ", "))."

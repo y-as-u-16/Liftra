@@ -102,6 +102,17 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return true
     }
 
+    func setTrackingType(_ trackingType: TrackingType, id: UUID) throws -> Bool {
+        try ensureBuiltIns()
+        let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
+        guard let model = try modelContext.fetch(descriptor).first,
+              model.trackingTypeRaw != trackingType.rawValue else { return false }
+        model.trackingTypeRaw = trackingType.rawValue
+        model.updatedAt = Date()
+        try modelContext.saveOrRollback()
+        return true
+    }
+
     private func withNotes(_ exercises: [Exercise]) throws -> [Exercise] {
         let notes = try modelContext.fetch(
             FetchDescriptor<ExerciseNoteModel>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
@@ -111,25 +122,34 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         return exercises.map { $0.with(note: textByID[$0.id]) }
     }
 
-    func insertUnlessDuplicate(_ exercise: Exercise, musclesWereChosen: Bool) throws -> ExerciseInsertOutcome {
+    func insertUnlessDuplicate(
+        _ exercise: Exercise, musclesWereChosen: Bool, trackingTypeWasChosen: Bool
+    ) throws -> ExerciseInsertOutcome {
         if let visible = ExerciseMatcher.firstMatch(in: try all(), names: exercise.searchTerms) {
             return .duplicate(visible)
         }
         if let hidden = ExerciseMatcher.firstMatch(in: try archived(), names: exercise.searchTerms) {
-            return .restored(try restore(hidden, as: exercise, musclesWereChosen: musclesWereChosen))
+            return .restored(try restore(
+                hidden, as: exercise, musclesWereChosen: musclesWereChosen, trackingTypeWasChosen: trackingTypeWasChosen
+            ))
         }
         modelContext.insert(ExerciseModel(exercise: exercise, now: Date()))
         try modelContext.saveOrRollback()
         return .inserted
     }
 
-    private func restore(_ hidden: Exercise, as requested: Exercise, musclesWereChosen: Bool) throws -> Exercise {
-        let restored = hidden.restored(as: requested, musclesWereChosen: musclesWereChosen)
+    private func restore(
+        _ hidden: Exercise, as requested: Exercise, musclesWereChosen: Bool, trackingTypeWasChosen: Bool
+    ) throws -> Exercise {
+        let restored = hidden.restored(
+            as: requested, musclesWereChosen: musclesWereChosen, trackingTypeWasChosen: trackingTypeWasChosen
+        )
         let id = hidden.id
         let descriptor = FetchDescriptor<ExerciseModel>(predicate: #Predicate { $0.id == id })
         guard let model = try modelContext.fetch(descriptor).first else { return hidden }
         model.isArchived = false
         model.names = restored.names
+        model.trackingTypeRaw = restored.trackingType.rawValue
         if restored.muscleTargets != hidden.muscleTargets {
             model.apply(muscles: restored)
         }

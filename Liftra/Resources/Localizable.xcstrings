@@ -647,6 +647,16 @@
         }
       }
     },
+    "Assisted": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アシスト"
+          }
+        }
+      }
+    },
     "Average reps per set": {
       "localizations": {
         "ja": {
@@ -1267,6 +1277,16 @@
         }
       }
     },
+    "Duration": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "時間"
+          }
+        }
+      }
+    },
     "Each set counts toward every muscle it works — Major as 1, Moderate as 0.6, Minor as 0.3 — so these add up to more than your total sets.": {
       "localizations": {
         "ja": {
@@ -1363,6 +1383,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "種目名を入力してください。"
+          }
+        }
+      }
+    },
+    "Enter the reps first.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に回数を入れてください。"
+          }
+        }
+      }
+    },
+    "Enter the reps to record this set.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数を入れると記録できます。"
           }
         }
       }
@@ -1967,6 +2007,16 @@
         }
       }
     },
+    "Last time: %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回 %lld回"
+          }
+        }
+      }
+    },
     "Last week": {
       "localizations": {
         "ja": {
@@ -2113,6 +2163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$@kg × %3$lld回を記録しました。"
+          }
+        }
+      }
+    },
+    "Logged %@: %lld reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld回を記録しました。"
           }
         }
       }
@@ -2487,6 +2547,16 @@
         }
       }
     },
+    "Next: %@, %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次は%1$@ %2$lld回"
+          }
+        }
+      }
+    },
     "No Data Yet": {
       "localizations": {
         "ja": {
@@ -2593,6 +2663,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングなし"
+          }
+        }
+      }
+    },
+    "Removed %@: %lld reps.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld回を取り消しました。"
+          }
+        }
+      }
+    },
+    "Reps Only": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数のみ"
           }
         }
       }
@@ -4267,6 +4357,16 @@
         }
       }
     },
+    "Tracking": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録方式"
+          }
+        }
+      }
+    },
     "Traps": {
       "localizations": {
         "ja": {
@@ -4537,6 +4637,16 @@
         }
       }
     },
+    "Weight × Reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重量×回数"
+          }
+        }
+      }
+    },
     "Weight × reps, added up": {
       "localizations": {
         "ja": {
@@ -4603,6 +4713,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "どの種目ですか？"
+          }
+        }
+      }
+    },
+    "With Reps Only, leave the weight blank for bodyweight, or enter kg to add weight.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回数のみでは、重量を空けると自重、kg を入れると荷重として記録します。"
           }
         }
       }

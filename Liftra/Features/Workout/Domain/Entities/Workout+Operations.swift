@@ -4,13 +4,14 @@ struct SetInput: Equatable, Sendable {
     static let weightRange: ClosedRange<Double> = 0...1000
     static let repsRange: ClosedRange<Int> = 1...999
 
-    let weightKg: Double
+    /// nil は自重。重量を必須にするかは記録方式を知る画面側で決める（Watch・Siri の入力は常に重量付き）。
+    let weightKg: Double?
     let reps: Int
     var setType: SetType = .normal
     let source: RecordSource
 
     func validated() throws -> SetInput {
-        guard Self.weightRange.contains(weightKg) else { throw WorkoutError.invalidWeight }
+        if let weightKg, !Self.weightRange.contains(weightKg) { throw WorkoutError.invalidWeight }
         guard Self.repsRange.contains(reps) else { throw WorkoutError.invalidReps }
         return self
     }
@@ -73,10 +74,10 @@ extension Workout {
 
     /// 以前のセットと同じ種目・重量・回数をもう1セット記録する。前回のトレーニングのセットでもよい。
     func repeating(_ previous: LoggedSet, source: RecordSource, at date: Date) throws -> (Workout, LoggedSet) {
-        guard let weightKg = previous.set.weightKg, let reps = previous.set.reps else {
+        guard let reps = previous.set.reps else {
             throw WorkoutError.noPreviousSet
         }
-        let input = try SetInput(weightKg: weightKg, reps: reps, setType: previous.set.setType, source: source)
+        let input = try SetInput(weightKg: previous.set.weightKg, reps: reps, setType: previous.set.setType, source: source)
             .validated()
         let (withExercise, target) = try addingExercise(
             exerciseID: previous.exerciseID,

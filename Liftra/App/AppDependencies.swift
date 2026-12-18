@@ -28,6 +28,7 @@ final class AppDependencies: Sendable {
     let archiveExercise: ArchiveExerciseUseCase
     let setExerciseNote: SetExerciseNoteUseCase
     let setExerciseMuscles: SetExerciseMusclesUseCase
+    let setExerciseTrackingType: SetExerciseTrackingTypeUseCase
     let editWorkout: EditWorkoutUseCase
     let setRestDuration: SetRestDurationUseCase
     let startWorkoutFromRoutine: StartWorkoutFromRoutineUseCase
@@ -132,6 +133,7 @@ final class AppDependencies: Sendable {
         archiveExercise = ArchiveExerciseUseCase(repository: exercises)
         setExerciseNote = SetExerciseNoteUseCase(repository: exercises)
         setExerciseMuscles = SetExerciseMusclesUseCase(repository: exercises)
+        setExerciseTrackingType = SetExerciseTrackingTypeUseCase(repository: exercises)
         editWorkout = EditWorkoutUseCase(workouts: workouts, restTimer: restTimerSetting, now: now)
         setRestDuration = SetRestDurationUseCase(edit: editWorkout, exercises: exercises)
         startWorkoutFromRoutine = StartWorkoutFromRoutineUseCase(

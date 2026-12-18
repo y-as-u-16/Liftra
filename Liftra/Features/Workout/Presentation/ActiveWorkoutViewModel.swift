@@ -134,28 +134,82 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     // MARK: 表の操作
 
+    /// 回数のみの種目は重量欄を空けると自重として記録する（Issue #111）。読めない文字は種目によらず断る。
     func complete(_ set: WorkoutSet, weightText: String, repsText: String) async {
-        guard let weight = Self.parseWeight(weightText), let reps = Self.parseReps(repsText) else {
+        let weightInput = weightText.trimmingCharacters(in: .whitespaces)
+        let parsed = Self.parseWeight(weightInput)
+        let isBodyweight = weightInput.isEmpty && allowsBodyweight(forSetID: set.id)
+        guard parsed != nil || isBodyweight, let reps = Self.parseReps(repsText) else {
             errorMessage = "Enter the weight and reps as numbers."
             return
         }
+        let weight = bodyweightAdjusted(parsed, forSetID: set.id)
         await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
     }
 
-    /// 表で直した値を保存する。空欄は「未入力」として保存する（完了済みのセットは空にできない）。
+    // − で下げきったときと同じく、回数のみの種目の 0 kg は自重として残す。「0 kg × 10」と出さないため（#111）。
+    private func bodyweightAdjusted(_ weight: Double?, forSetID setID: UUID) -> Double? {
+        weight == 0 && allowsBodyweight(forSetID: setID) ? nil : weight
+    }
+
+    /// 重量を空けて自重として記録できる種目か。カタログに無い種目は今までどおり重量を求める。
+    func allowsBodyweight(_ workoutExercise: WorkoutExercise) -> Bool {
+        catalogEntry(for: workoutExercise)?.trackingType.allowsBodyweight == true
+    }
+
+    private func allowsBodyweight(forSetID setID: UUID) -> Bool {
+        let owner = exercises.first { $0.sets.contains { $0.id == setID } }
+        return owner.map { allowsBodyweight($0) } ?? false
+    }
+
+    var nextSetAllowsBodyweight: Bool {
+        guard let id = workout?.nextSet?.set.id else { return false }
+        return allowsBodyweight(forSetID: id)
+    }
+
+    /// 種目の記録方式を切り替える（Issue #111）。種目タブにも同じ値が出るよう、変えたら知らせる。
+    func setTrackingType(_ trackingType: TrackingType, for workoutExercise: WorkoutExercise) async {
+        // 直前の保存が終わる前に選ぶと perform が黙って捨てるため、終わるまで待つ。
+        await waitUntilIdle()
+        var changed = false
+        await perform {
+            changed = try await dependencies.setExerciseTrackingType.execute(
+                trackingType, exerciseID: workoutExercise.exerciseID
+            )
+        }
+        guard changed else { return }
+        // 保存は済んでいる。読み直しに失敗しても次に開いたときに読めるので、エラーにしない。
+        if let visible = try? await dependencies.getExercises.all() { catalog = visible }
+        if let hidden = try? await dependencies.getExercises.archived() { archived = hidden }
+        onExercisesChanged()
+    }
+
+    /// 表で直した値を保存する。空欄は「未入力」として保存する（完了済みのセットは回数を空にできない）。
     func updateValues(_ set: WorkoutSet, weightText: String, repsText: String) async {
         let weightInput = weightText.trimmingCharacters(in: .whitespaces)
         let repsInput = repsText.trimmingCharacters(in: .whitespaces)
-        let weight = weightInput.isEmpty ? nil : Self.parseWeight(weightInput)
+        let parsed = weightInput.isEmpty ? nil : Self.parseWeight(weightInput)
         let reps = repsInput.isEmpty ? nil : Int(repsInput)
-        guard weightInput.isEmpty || weight != nil, repsInput.isEmpty || reps != nil else {
+        guard weightInput.isEmpty || parsed != nil, repsInput.isEmpty || reps != nil else {
             errorMessage = "Enter the weight and reps as numbers."
             revision += 1
             return
         }
-        await edit(.updateSet(setID: set.id, weightKg: weight, reps: reps))
-        if errorMessage != nil {
-            // 保存できなかった値が表に残ると、記録されたと誤解されるため保存値に戻す。
+        let weight = bodyweightAdjusted(parsed, forSetID: set.id)
+        // 自重を許さない種目では、記録済みのセットの重量を新たに空にさせない。
+        // 回数のみで自重として記録した後に切り替えたセットは、空のまま回数を直せるようにする。
+        if set.completedAt != nil, weight == nil, set.weightKg != nil, !allowsBodyweight(forSetID: set.id) {
+            errorMessage = ErrorMessages.message(for: WorkoutError.invalidWeight)
+            revision += 1
+            return
+        }
+        let becomesBodyweight = weight == nil && set.weightKg != nil && allowsBodyweight(forSetID: set.id)
+        await edit(becomesBodyweight
+            ? .useBodyweight(setID: set.id, reps: reps)
+            : .updateSet(setID: set.id, weightKg: weight, reps: reps))
+        // 保存できなかった値が表に残ると、記録されたと誤解されるため保存値に戻す。
+        // 打った 0 を自重にしたときも、保存値が空のままだと表が「0」を出し続けるため合わせ直す。
+        if errorMessage != nil || weight != parsed {
             revision += 1
         }
     }
@@ -218,6 +272,11 @@ final class ActiveWorkoutViewModel: Identifiable {
             // 空欄で − を押しても 0 kg を入れない。未入力のまま記録できないことを保つため。
             guard set.weightKg != nil || steps > 0 else { return }
             let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
+            // 回数のみの種目は荷重を下げきったら自重に戻す。「0 kg」の記録を残さないため（#111）。
+            if weight <= 0, allowsBodyweight(forSetID: set.id) {
+                await edit(.useBodyweight(setID: set.id, reps: set.reps))
+                return
+            }
             let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
             await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
         }
@@ -270,6 +329,12 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// 下部バーの重量を直接入れる。前回の値が無いと −／＋ では目的の重さまで遠いため。
     func setNextWeight(_ text: String) async {
+        // 回数のみの種目で一度入れた荷重を、空や 0 にして自重へ戻せるようにする。
+        let input = text.trimmingCharacters(in: .whitespaces)
+        if input.isEmpty || Self.parseWeight(input) == 0, nextSetAllowsBodyweight {
+            await updateTypedNextSet { set in .useBodyweight(setID: set.id, reps: set.reps) }
+            return
+        }
         guard let weight = Self.parseWeight(text), SetInput.weightRange.contains(weight) else {
             errorMessage = "Enter the weight and reps as numbers."
             return
@@ -333,11 +398,13 @@ final class ActiveWorkoutViewModel: Identifiable {
         // 直前の −／＋ が保存し終わってから記録する。変えた重さが記録に入らないことを防ぐ。
         await pendingStep?.value
         guard let set = workout?.nextSet?.set else { return }
-        guard let weight = set.weightKg, let reps = set.reps else {
+        guard let reps = set.reps, set.weightKg != nil || allowsBodyweight(forSetID: set.id) else {
             errorMessage = "Enter the weight and reps as numbers."
             return
         }
-        await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
+        await edit(.completeSet(
+            setID: set.id, weightKg: bodyweightAdjusted(set.weightKg, forSetID: set.id), reps: reps, source: .manual
+        ))
     }
 
     func addSetToActiveExercise() async {
@@ -393,12 +460,19 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     /// 追加シートの「新しい種目を作る」。失敗の理由を返し、nil ならフォームを閉じてよい。
-    func createAndChoose(name: String, equipment: Equipment, targets: [MuscleTarget]) async -> LocalizedStringResource? {
+    func createAndChoose(
+        name: String,
+        equipment: Equipment,
+        trackingType: TrackingType = .weightAndReps,
+        targets: [MuscleTarget]
+    ) async -> LocalizedStringResource? {
         await waitUntilIdle()
         errorMessage = nil
         var created: Exercise?
         await perform {
-            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets, equipment: equipment)
+            let added = try await dependencies.addCustomExercise.execute(
+                name: name, muscleTargets: targets, equipment: equipment, trackingType: trackingType
+            )
             created = added.exercise
             catalog = try await dependencies.getExercises.all()
             onExercisesChanged()
@@ -438,10 +512,11 @@ final class ActiveWorkoutViewModel: Identifiable {
         isFinished = true
     }
 
-    /// 次のセットに重量と回数が入っているか。空のまま記録ボタンを押して失敗させないため、押す前に分かるようにする。
+    /// 次のセットに重量と回数が入っているか（回数のみの種目は回数だけでよい）。
+    /// 空のまま記録ボタンを押して失敗させないため、押す前に分かるようにする。
     var canRecordNext: Bool {
-        guard let set = workout?.nextSet?.set else { return false }
-        return set.weightKg != nil && set.reps != nil
+        guard let set = workout?.nextSet?.set, set.reps != nil else { return false }
+        return set.weightKg != nil || allowsBodyweight(forSetID: set.id)
     }
 
     /// 記録はもう保存済みなので、履歴が読めなくても自己ベスト抜きのまとめを出し、画面に取り残さない。

@@ -31,3 +31,16 @@ enum TrackingType: String, Codable, CaseIterable, Sendable {
     case assistedWeightAndReps
     case duration
 }
+
+extension TrackingType {
+    /// 利用者が切り替えられる記録方式（Issue #111）。アシストと時間は記録の形が違うので対象外。
+    static let switchable: [TrackingType] = [.weightAndReps, .repsOnly]
+
+    var isSwitchable: Bool {
+        Self.switchable.contains(self)
+    }
+
+    var allowsBodyweight: Bool {
+        self == .repsOnly
+    }
+}

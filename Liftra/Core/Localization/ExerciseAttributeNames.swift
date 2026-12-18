@@ -79,3 +79,17 @@ extension MuscleEmphasis {
         }
     }
 }
+
+extension TrackingType {
+    var displayName: LocalizedStringResource {
+        switch self {
+        case .weightAndReps: "Weight × Reps"
+        case .repsOnly: "Reps Only"
+        case .assistedWeightAndReps: "Assisted"
+        case .duration: "Duration"
+        }
+    }
+
+    static let switchingHint: LocalizedStringResource =
+        "With Reps Only, leave the weight blank for bodyweight, or enter kg to add weight."
+}

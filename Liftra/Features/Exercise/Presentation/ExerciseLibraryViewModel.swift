@@ -36,6 +36,13 @@ enum ExerciseLibraryFilter: Hashable {
     }
 }
 
+/// 種目が消えていたなどで変わらなかったときも、詳細画面の表示を元に戻せるよう、失敗と分けて返す。
+enum TrackingTypeSaveOutcome: Equatable {
+    case saved
+    case unchanged
+    case failed(LocalizedStringResource)
+}
+
 /// 種目の一覧と自作種目の作成（Issue #32）。トレーニング中でなくても種目を足せるようにする。
 @MainActor
 @Observable
@@ -112,6 +119,21 @@ final class ExerciseLibraryViewModel {
         return nil
     }
 
+    /// 失敗の理由は詳細シートの上で出すため、errorMessage には入れない（Issue #111）。
+    func saveTrackingType(_ trackingType: TrackingType, for exercise: Exercise) async -> TrackingTypeSaveOutcome {
+        do {
+            guard try await dependencies.setExerciseTrackingType.execute(trackingType, exerciseID: exercise.id) else {
+                return .unchanged
+            }
+        } catch {
+            return .failed(ErrorMessages.message(for: error))
+        }
+        // 保存は済んでいる。読み直しに失敗しても、次に開いたときに読める。
+        try? await reload()
+        onExercisesChanged()
+        return .saved
+    }
+
     private func change(_ operation: () async throws -> Bool) async {
         do {
             guard try await operation() else { return }
@@ -146,9 +168,16 @@ final class ExerciseLibraryViewModel {
     }
 
     /// 失敗の理由を返す。作成シートの上で出すため、errorMessage には入れない。
-    func create(name: String, equipment: Equipment = .other, targets: [MuscleTarget]) async -> LocalizedStringResource? {
+    func create(
+        name: String,
+        equipment: Equipment = .other,
+        trackingType: TrackingType = .weightAndReps,
+        targets: [MuscleTarget]
+    ) async -> LocalizedStringResource? {
         do {
-            let added = try await dependencies.addCustomExercise.execute(name: name, muscleTargets: targets, equipment: equipment)
+            let added = try await dependencies.addCustomExercise.execute(
+                name: name, muscleTargets: targets, equipment: equipment, trackingType: trackingType
+            )
             let created = added.exercise
             // 作成は済んでいる。ここで失敗を返すと、押し直したときに同名エラーになる。
             // 非表示から戻した場合もあるので、非表示の一覧ごと読み直す。

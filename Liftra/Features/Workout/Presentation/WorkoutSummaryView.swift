@@ -128,8 +128,8 @@ struct WorkoutSummaryView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.exerciseName)
                     .font(.body.weight(.semibold))
-                if let weight = record.weightKg, let reps = record.reps {
-                    Text("\(SetMessages.weightText(weight)) kg × \(reps) reps")
+                if let reps = record.reps {
+                    Text(SetMessages.summary(weightKg: record.weightKg, reps: reps))
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(Color.liftraSecondaryText)
                 }

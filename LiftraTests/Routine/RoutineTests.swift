@@ -475,7 +475,7 @@ struct Phase2ReviewFixTests {
         )
     }
 
-    @Test func 完了済みのセットの値を直せるが空や範囲外にはできない() throws {
+    @Test func 完了済みのセットの値を直せるが回数の空や範囲外にはできない() throws {
         var workout = started()
         let setID = workout.exercises[0].sets[0].id
         workout = try workout.applying(.completeSet(setID: setID, weightKg: 80, reps: 5, source: .manual), at: date)
@@ -484,8 +484,15 @@ struct Phase2ReviewFixTests {
         #expect(fixed.exercises[0].sets[0].weightKg == 82.5)
         #expect(fixed.exercises[0].sets[0].completedAt != nil)
 
+        // 重量の空は自重として Domain では受け付け、必須かどうかは画面側で種目の記録方式から決める（#111）。
+        let bodyweight = try workout.applying(.updateSet(setID: setID, weightKg: nil, reps: 5), at: date)
+        #expect(bodyweight.exercises[0].sets[0].weightKg == nil)
+        #expect(bodyweight.exercises[0].sets[0].completedAt != nil)
+        #expect(throws: WorkoutError.invalidReps) {
+            try workout.applying(.updateSet(setID: setID, weightKg: 80, reps: nil), at: date)
+        }
         #expect(throws: WorkoutError.invalidWeight) {
-            try workout.applying(.updateSet(setID: setID, weightKg: nil, reps: 5), at: date)
+            try workout.applying(.updateSet(setID: setID, weightKg: -1, reps: 5), at: date)
         }
         #expect(throws: WorkoutError.invalidReps) {
             try workout.applying(.updateSet(setID: setID, weightKg: 80, reps: 0), at: date)
