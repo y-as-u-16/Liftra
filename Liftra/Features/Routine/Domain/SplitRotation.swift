@@ -22,16 +22,27 @@ enum SplitRotation {
     }
 
     /// 利用者が「次」を選んだあとの次の位置（Issue #121）。
-    /// 選んだ位置の手前までを順番どおりに行ったものとみなし、選んだあとの記録をその上に重ねて照らし合わせる。
     /// - Parameter historySinceChoice: 選んだあとに行ったトレーニングの、メニューの ID（新しい順）。
     static func nextIndex(in rotation: [UUID], historySinceChoice: [UUID], chosenIndex: Int) -> Int? {
         guard rotation.indices.contains(chosenIndex) else { return nextIndex(in: rotation, history: historySinceChoice) }
         let known = historySinceChoice.filter(rotation.contains)
-        // 同じメニューが2回ある順番でも、選んだ行そのものを返す。照らし合わせると前の方の行になりうる。
-        guard !known.isEmpty else { return chosenIndex }
+        // 順番どおりに進んでいれば、照らし合わせずに選んだ行から数える。
+        // 上・下・上・下のように同じ並びがくり返す順番では、照らし合わせると前の方の行と区別できない。
+        if let position = advance(from: chosenIndex, in: rotation, by: known.reversed()) { return position }
+        // 外れたら、選んだ位置の手前までを順番どおりに行ったものとみなして照らし合わせる。
         let count = rotation.count
         let assumed = (1...count).map { rotation[((chosenIndex - $0) % count + count) % count] }
         return nextIndex(in: rotation, history: known + assumed)
+    }
+
+    /// start から performed（古い順）を順番どおりにたどった先の位置。順番と違うメニューを行っていれば nil。
+    private static func advance(from start: Int, in rotation: [UUID], by performed: some Sequence<UUID>) -> Int? {
+        var position = start
+        for routineID in performed {
+            guard rotation[position] == routineID else { return nil }
+            position = (position + 1) % rotation.count
+        }
+        return position
     }
 
     /// position から順番を後ろへたどり、記録と何件続けて一致するか。

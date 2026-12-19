@@ -132,8 +132,8 @@ struct GetSplitUseCase: Sendable {
         guard let choice = await goals?.rotationNextChoice(), choice.rotation == rotation else {
             return SplitRotation.nextIndex(in: rotation, history: recent.compactMap(\.routineID))
         }
-        // 終えた時刻で比べる。選んだときに途中だったトレーニングも、選んだあとに行ったものとして進める。
-        let sinceChoice = recent.filter { ($0.finishedAt ?? $0.startedAt) > choice.chosenAt }
+        // 始めた時刻で比べる。トレーニング中に選んだ「次」は、そのトレーニングを終えたあとも残す。
+        let sinceChoice = recent.filter { $0.startedAt > choice.chosenAt }
         return SplitRotation.nextIndex(in: rotation, historySinceChoice: sinceChoice.compactMap(\.routineID), chosenIndex: choice.index)
     }
 }

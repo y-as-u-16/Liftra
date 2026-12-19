@@ -10,10 +10,10 @@ struct RotationNextChoiceTests {
 
     private var rotationIDs: [UUID] { [upperA.id, lower.id, upperB.id, lower.id] }
 
-    private func workout(_ routine: Routine, finishedAt: Date) -> Workout {
-        var workout = Workout.fixture(startedAt: finishedAt.addingTimeInterval(-3_600), finished: true)
+    private func workout(_ routine: Routine, startedAt: Date) -> Workout {
+        var workout = Workout.fixture(startedAt: startedAt, finished: true)
         workout.routineID = routine.id
-        workout.finishedAt = finishedAt
+        workout.finishedAt = startedAt.addingTimeInterval(3_600)
         return workout
     }
 
@@ -27,6 +27,21 @@ struct RotationNextChoiceTests {
         #expect(SplitRotation.nextIndex(in: rotationIDs, historySinceChoice: [lower.id], chosenIndex: 3) == 0)
         #expect(SplitRotation.nextIndex(in: rotationIDs, historySinceChoice: [lower.id], chosenIndex: 1) == 2)
         #expect(SplitRotation.nextIndex(in: rotationIDs, historySinceChoice: [upperA.id, lower.id], chosenIndex: 3) == 1)
+        #expect(SplitRotation.nextIndex(in: rotationIDs, historySinceChoice: [lower.id, upperB.id, lower.id], chosenIndex: 1) == 0)
+    }
+
+    @Test func 同じ並びがくり返す順番でも選んだ行から数えて進む() {
+        let upper = UUID(), lowerID = UUID()
+        let repeating = [upper, lowerID, upper, lowerID]
+
+        #expect(SplitRotation.nextIndex(in: repeating, historySinceChoice: [upper], chosenIndex: 2) == 3)
+        #expect(SplitRotation.nextIndex(in: repeating, historySinceChoice: [lowerID, upper], chosenIndex: 2) == 0)
+        #expect(SplitRotation.nextIndex(in: repeating, historySinceChoice: [upper], chosenIndex: 0) == 1)
+    }
+
+    @Test func 選んだ行と違うメニューを行ったら記録と照らし合わせて決める() {
+        // 03 の上半身Bを選んだが、上半身Aを行った。上半身Aの次は 01 の下半身。
+        #expect(SplitRotation.nextIndex(in: rotationIDs, historySinceChoice: [upperA.id], chosenIndex: 2) == 1)
     }
 
     @Test func 順番が1件だけや範囲外の位置でもおかしな位置を返さない() {
@@ -43,7 +58,7 @@ struct RotationNextChoiceTests {
         try await SaveRotationUseCase(routines: routines).execute(rotationIDs)
         let chosenAt = FixedClock.date
         // 記録だけなら上半身A → 次は 01 の下半身。
-        let workouts = InMemoryWorkoutRepository(workouts: [workout(upperA, finishedAt: chosenAt.addingTimeInterval(-86_400))])
+        let workouts = InMemoryWorkoutRepository(workouts: [workout(upperA, startedAt: chosenAt.addingTimeInterval(-86_400))])
         let goals = InMemoryTrainingGoalRepository()
         try #require(try await GetSplitUseCase(routines: routines, workouts: workouts, goals: goals).execute().nextIndex == 1)
 
@@ -61,13 +76,30 @@ struct RotationNextChoiceTests {
         let goals = InMemoryTrainingGoalRepository()
         await ChooseNextInRotationUseCase(goals: goals, now: { chosenAt }).execute(index: 3, in: rotationIDs)
         let workouts = InMemoryWorkoutRepository(workouts: [
-            workout(upperA, finishedAt: chosenAt.addingTimeInterval(-86_400)),
-            workout(lower, finishedAt: chosenAt.addingTimeInterval(3_600)),
+            workout(upperA, startedAt: chosenAt.addingTimeInterval(-86_400)),
+            workout(lower, startedAt: chosenAt.addingTimeInterval(3_600)),
         ])
 
         let split = try await GetSplitUseCase(routines: routines, workouts: workouts, goals: goals).execute()
 
         #expect(split.nextIndex == 0)
+    }
+
+    @Test func トレーニング中に選んだ次はそのトレーニングを終えても残る() async throws {
+        let routines = InMemoryRoutineRepository(routines: [upperA, lower, upperB])
+        try await SaveRotationUseCase(routines: routines).execute(rotationIDs)
+        let chosenAt = FixedClock.date
+        let goals = InMemoryTrainingGoalRepository()
+        await ChooseNextInRotationUseCase(goals: goals, now: { chosenAt }).execute(index: 2, in: rotationIDs)
+        // 選ぶ30分前に始め、選んだあとに終えた。同時刻に始めたものも選ぶ前の扱い。
+        let workouts = InMemoryWorkoutRepository(workouts: [
+            workout(upperA, startedAt: chosenAt.addingTimeInterval(-1_800)),
+            workout(upperA, startedAt: chosenAt),
+        ])
+
+        let split = try await GetSplitUseCase(routines: routines, workouts: workouts, goals: goals).execute()
+
+        #expect(split.nextIndex == 2)
     }
 
     @Test func 回す順番を変えたら選んだ次は使わず記録から決める() async throws {
@@ -76,7 +108,7 @@ struct RotationNextChoiceTests {
         let goals = InMemoryTrainingGoalRepository()
         await ChooseNextInRotationUseCase(goals: goals, now: { FixedClock.date }).execute(index: 3, in: rotationIDs)
         try await SaveRotationUseCase(routines: routines).execute([upperA.id, lower.id, upperB.id])
-        let workouts = InMemoryWorkoutRepository(workouts: [workout(upperA, finishedAt: FixedClock.date.addingTimeInterval(-60))])
+        let workouts = InMemoryWorkoutRepository(workouts: [workout(upperA, startedAt: FixedClock.date.addingTimeInterval(-60))])
 
         let split = try await GetSplitUseCase(routines: routines, workouts: workouts, goals: goals).execute()
 
