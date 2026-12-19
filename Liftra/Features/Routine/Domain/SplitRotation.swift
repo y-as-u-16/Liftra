@@ -21,6 +21,19 @@ enum SplitRotation {
         return (position + 1) % count
     }
 
+    /// 利用者が「次」を選んだあとの次の位置（Issue #121）。
+    /// 選んだ位置の手前までを順番どおりに行ったものとみなし、選んだあとの記録をその上に重ねて照らし合わせる。
+    /// - Parameter historySinceChoice: 選んだあとに行ったトレーニングの、メニューの ID（新しい順）。
+    static func nextIndex(in rotation: [UUID], historySinceChoice: [UUID], chosenIndex: Int) -> Int? {
+        guard rotation.indices.contains(chosenIndex) else { return nextIndex(in: rotation, history: historySinceChoice) }
+        let known = historySinceChoice.filter(rotation.contains)
+        // 同じメニューが2回ある順番でも、選んだ行そのものを返す。照らし合わせると前の方の行になりうる。
+        guard !known.isEmpty else { return chosenIndex }
+        let count = rotation.count
+        let assumed = (1...count).map { rotation[((chosenIndex - $0) % count + count) % count] }
+        return nextIndex(in: rotation, history: known + assumed)
+    }
+
     /// position から順番を後ろへたどり、記録と何件続けて一致するか。
     private static func matchLength(at position: Int, rotation: [UUID], history: [UUID]) -> Int {
         let count = rotation.count
@@ -63,4 +76,13 @@ struct Split: Equatable, Sendable {
     }
 
     static let empty = Split(routines: [], rotation: [], isRotationEnabled: true, nextIndex: nil)
+}
+
+/// 利用者が選んだ「次」（Issue #121）。予定がずれた日に、記録からの計算より優先する。
+struct RotationNextChoice: Codable, Equatable, Sendable {
+    /// 選んだ回す順番の位置。
+    let index: Int
+    /// 選んだときの回す順番。順番を変えたら位置の意味が変わるので、一致するときだけ使う。
+    let rotation: [UUID]
+    let chosenAt: Date
 }

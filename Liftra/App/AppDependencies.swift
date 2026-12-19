@@ -41,6 +41,7 @@ final class AppDependencies: Sendable {
     let getSplit: GetSplitUseCase
     let setRotationEnabled: SetRotationEnabledUseCase
     let saveRotation: SaveRotationUseCase
+    let chooseNextInRotation: ChooseNextInRotationUseCase
     let restTimer: RestTimerUseCase
     let getRestTimerEnabled: GetRestTimerEnabledUseCase
     let setRestTimerEnabled: SetRestTimerEnabledUseCase
@@ -152,6 +153,7 @@ final class AppDependencies: Sendable {
         getSplit = GetSplitUseCase(routines: routines, workouts: workouts, goals: goals)
         setRotationEnabled = SetRotationEnabledUseCase(goals: goals)
         saveRotation = SaveRotationUseCase(routines: routines)
+        chooseNextInRotation = ChooseNextInRotationUseCase(goals: goals, now: now)
         restTimer = RestTimerUseCase(workouts: workouts, now: now)
         getRestTimerEnabled = GetRestTimerEnabledUseCase(goals: goals)
         setRestTimerEnabled = SetRestTimerEnabledUseCase(goals: goals)

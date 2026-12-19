@@ -73,6 +73,37 @@ struct SplitViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
+    @Test func 長押しで選んだ行が次になり同じメニューの別の行とは区別する() async throws {
+        let viewModel = try await makeViewModel()
+        let lower = try #require(viewModel.routines.first { $0.name == "下半身" })
+        await viewModel.addToRotation(lower)
+
+        await viewModel.chooseNext(at: 3)
+
+        #expect(viewModel.split.nextIndex == 3)
+        #expect(viewModel.split.next == lower)
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test func 回すのがOFFのときは次を選び直さない() async throws {
+        let viewModel = try await makeViewModel()
+        await viewModel.setRotationEnabled(false)
+
+        await viewModel.chooseNext(at: 2)
+        await viewModel.setRotationEnabled(true)
+
+        #expect(viewModel.split.nextIndex == 0)
+    }
+
+    @Test func 順番の外の位置を選んでも次は変わらない() async throws {
+        let viewModel = try await makeViewModel()
+
+        await viewModel.chooseNext(at: 5)
+
+        #expect(viewModel.split.nextIndex == 0)
+        #expect(viewModel.errorMessage == nil)
+    }
+
     @Test func 順番から外してもメニューは残り最後の1つは外せない() async throws {
         let viewModel = try await makeViewModel()
 

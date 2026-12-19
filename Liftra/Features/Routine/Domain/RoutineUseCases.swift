@@ -122,10 +122,36 @@ struct GetSplitUseCase: Sendable {
             routines: all,
             rotation: rotation,
             isRotationEnabled: isRotationEnabled,
-            nextIndex: SplitRotation.nextIndex(in: rotation.map(\.id), history: recent.compactMap(\.routineID)),
+            nextIndex: await nextIndex(in: rotation.map(\.id), recent: recent),
             lastPerformedDates: lastPerformed,
             coversAllHistory: recent.count < Self.lookback
         )
+    }
+
+    private func nextIndex(in rotation: [UUID], recent: [Workout]) async -> Int? {
+        guard let choice = await goals?.rotationNextChoice(), choice.rotation == rotation else {
+            return SplitRotation.nextIndex(in: rotation, history: recent.compactMap(\.routineID))
+        }
+        // 終えた時刻で比べる。選んだときに途中だったトレーニングも、選んだあとに行ったものとして進める。
+        let sinceChoice = recent.filter { ($0.finishedAt ?? $0.startedAt) > choice.chosenAt }
+        return SplitRotation.nextIndex(in: rotation, historySinceChoice: sinceChoice.compactMap(\.routineID), chosenIndex: choice.index)
+    }
+}
+
+/// 回す順番の「次」を選び直す（Issue #121）。予定がずれた日に、ホームの提案も合わせて変えるため。
+struct ChooseNextInRotationUseCase: Sendable {
+    private let goals: any TrainingGoalRepository
+    private let now: @Sendable () -> Date
+
+    init(goals: any TrainingGoalRepository, now: @escaping @Sendable () -> Date = Date.init) {
+        self.goals = goals
+        self.now = now
+    }
+
+    /// - Parameter rotation: 画面に出している回す順番。保存先と食い違えば、次に読むときに選んだ位置を使わない。
+    func execute(index: Int, in rotation: [UUID]) async {
+        guard rotation.indices.contains(index) else { return }
+        await goals.saveRotationNextChoice(RotationNextChoice(index: index, rotation: rotation, chosenAt: now()))
     }
 }
 
