@@ -89,7 +89,7 @@ struct SplitView: View {
         } header: {
             SectionLabel(title: "Rotation")
         } footer: {
-            Text(viewModel.split.isRotationEnabled ? "Home suggests the next menu in this order." : "Pick any menu on Home.")
+            Text(viewModel.split.isRotationEnabled ? "Home suggests the next menu in this order. Touch and hold a day to make it next." : "Pick any menu on Home.")
         }
     }
 
@@ -101,6 +101,18 @@ struct SplitView: View {
             RotationRow(index: index, routine: slot.routine, isNext: isNext)
                 .listRowBackground(isNext ? Color(white: 0.10) : Color.liftraSurface)
                 .deleteDisabled(slots.count <= 1)
+                .contextMenu {
+                    if !isNext {
+                        Button("Make Next", systemImage: "arrow.right.circle") {
+                            Task { await viewModel.chooseNext(at: index) }
+                        }
+                    }
+                }
+                .accessibilityActions {
+                    if !isNext {
+                        Button("Make Next") { Task { await viewModel.chooseNext(at: index) } }
+                    }
+                }
         }
         .onDelete { offsets in Task { await viewModel.removeFromRotation(at: offsets) } }
         .onMove { source, destination in Task { await viewModel.moveRotation(from: source, to: destination) } }

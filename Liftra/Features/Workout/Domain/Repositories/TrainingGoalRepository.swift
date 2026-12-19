@@ -14,6 +14,9 @@ protocol TrainingGoalRepository: Sendable {
     /// メニューを順番に回すか（Issue #39）。未設定なら nil。
     func isRotationEnabled() async -> Bool?
     func saveRotationEnabled(_ isEnabled: Bool) async
+    /// 利用者が選んだ回す順番の「次」（Issue #121）。選んでいなければ nil。
+    func rotationNextChoice() async -> RotationNextChoice?
+    func saveRotationNextChoice(_ choice: RotationNextChoice) async
     /// セットを記録したら休憩タイマーを始めるか（Issue #56）。未設定なら nil。
     func isRestTimerEnabled() async -> Bool?
     func saveRestTimerEnabled(_ isEnabled: Bool) async
