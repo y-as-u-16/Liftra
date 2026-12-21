@@ -30,7 +30,6 @@ struct ResumeWorkoutViewModelTests {
         #expect(viewModel.summary?.setCount == 1)
 
         await viewModel.resumeFinished()
-        await viewModel.load()
 
         #expect(viewModel.summary == nil)
         #expect(viewModel.isFinished == false)
@@ -41,6 +40,40 @@ struct ResumeWorkoutViewModelTests {
         await viewModel.recordNext()
         await viewModel.finish()
         #expect(viewModel.summary?.setCount == 2)
+    }
+
+    @Test func 完了を押したあとは続きに戻らない() async throws {
+        let dependencies = try makeDependencies()
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture())
+        await viewModel.load()
+        await viewModel.finish()
+        viewModel.closeSummary()
+
+        await viewModel.resumeFinished()
+
+        #expect(viewModel.summary != nil)
+        #expect(viewModel.workout?.status == .completed)
+        #expect(try await dependencies.getActiveWorkout.execute() == nil)
+    }
+
+    @Test func 続きから始めた記録はセットを全部外しても破棄の前に確かめる() async throws {
+        let dependencies = try makeDependencies()
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        _ = try await dependencies.startWorkout.execute()
+        await viewModel.load()
+        #expect(viewModel.discardLosesRecords == false)
+
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.squat.id, input: .fixture())
+        await viewModel.load()
+        #expect(viewModel.discardLosesRecords)
+
+        await viewModel.finish()
+        await viewModel.resumeFinished()
+        let set = try #require(viewModel.exercises.first?.sets.first)
+        await viewModel.uncomplete(set)
+        #expect(viewModel.workout?.completedSetCount == 0)
+        #expect(viewModel.discardLosesRecords)
     }
 
     @Test func まとめの間に別のトレーニングが始まっていたらまとめのまま理由を出す() async throws {

@@ -18,7 +18,7 @@ struct ActiveWorkoutView: View {
                 summary: summary,
                 isBusy: viewModel.isBusy,
                 onClose: viewModel.closeSummary,
-                onResume: { Task { await viewModel.resumeFinished() } }
+                onResume: resumeFinished
             )
                 .errorAlert($viewModel.errorMessage)
                 .onChange(of: viewModel.isFinished) { _, finished in
@@ -63,7 +63,9 @@ struct ActiveWorkoutView: View {
                 Button("Discard", role: .destructive) { Task { await viewModel.discard() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                if viewModel.workout?.isResumed == true {
+                if loggedSetCount == 0 {
+                    Text("No sets are left, so this workout will be removed from your history.")
+                } else if viewModel.workout?.isResumed == true {
                     Text("All \(loggedSetCount) sets will be deleted, including the ones you had already saved. This can't be undone.")
                 } else {
                     Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
@@ -86,6 +88,14 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    private func resumeFinished() {
+        Task {
+            await viewModel.resumeFinished()
+            // まとめが丸ごと記録画面に戻るため、VoiceOver の位置が消えたボタンに取り残されないように知らせる。
+            if viewModel.summary == nil { AccessibilityNotification.ScreenChanged(nil).post() }
+        }
+    }
+
     private var loggedSetCount: Int {
         viewModel.workout?.completedSetCount ?? 0
     }
@@ -105,10 +115,10 @@ struct ActiveWorkoutView: View {
 
     /// 消えて困る記録があるときだけ、もう一度確かめる。
     private func requestDiscard() {
-        if loggedSetCount == 0 {
-            Task { await viewModel.discard() }
-        } else {
+        if viewModel.discardLosesRecords {
             isConfirmingDiscard = true
+        } else {
+            Task { await viewModel.discard() }
         }
     }
 

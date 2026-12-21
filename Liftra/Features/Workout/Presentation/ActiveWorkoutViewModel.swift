@@ -507,6 +507,12 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    /// 続きから始めた記録は、セットのチェックをすべて外したあとでも、破棄すると履歴から消える（Issue #124）。
+    var discardLosesRecords: Bool {
+        guard let workout else { return false }
+        return workout.completedSetCount > 0 || workout.isResumed
+    }
+
     /// まとめを閉じて記録画面を下ろす。
     func closeSummary() {
         isFinished = true
@@ -514,7 +520,7 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     /// まとめから、終えたばかりのトレーニングの続きに戻る（Issue #124）。
     func resumeFinished() async {
-        guard summary != nil, let id = workout?.id else { return }
+        guard summary != nil, !isFinished, let id = workout?.id else { return }
         await perform {
             workout = try await dependencies.resumeWorkout.execute(id: id)
             summary = nil

@@ -162,6 +162,45 @@ struct SwiftDataWorkoutRepositoryTests {
         #expect(try await repository.latestCompleted(containing: UUID()) == nil)
     }
 
+    @Test func 再開は完了済みだけを実施中に戻し断るときは何も変えない() async throws {
+        let (repository, _) = try makeRepository()
+        let finished = Workout.fixture(finished: true)
+        let date = try #require(finished.finishedAt).addingTimeInterval(60)
+        try await save(finished, to: repository)
+
+        await #expect(throws: WorkoutError.workoutNotFound) {
+            _ = try await repository.resumeCompleted(id: UUID()) { try $0.resumed(at: date) }
+        }
+        await #expect(throws: WorkoutRepositoryError.activeWorkoutReplaced) {
+            _ = try await repository.resumeCompleted(id: finished.id) { $0 }
+        }
+        #expect(try await repository.workout(id: finished.id) == finished)
+
+        let resumed = try await repository.resumeCompleted(id: finished.id) { try $0.resumed(at: date) }
+        #expect(try await repository.active() == resumed)
+        await #expect(throws: WorkoutError.anotherWorkoutInProgress) {
+            _ = try await repository.resumeCompleted(id: finished.id) { try $0.resumed(at: date) }
+        }
+        #expect(try await repository.active() == resumed)
+    }
+
+    @Test func 空き時間はどの読み出し方でも返る() async throws {
+        let (repository, _) = try makeRepository()
+        let start = FixedClock.date
+        let finished = try Workout.fixture(startedAt: start, finished: true)
+            .resumed(at: start.addingTimeInterval(3_600))
+            .finished(at: start.addingTimeInterval(4_000))
+        try await save(finished, to: repository)
+        let day = DateInterval(start: start, duration: 86_400)
+
+        #expect(finished.breaks.count == 1)
+        #expect(try await repository.workout(id: finished.id) == finished)
+        #expect(try await repository.recentCompleted(limit: 1) == [finished])
+        #expect(try await repository.completed(since: start) == [finished])
+        #expect(try await repository.completed(in: day) == [finished])
+        #expect(try await repository.latestCompleted(containing: Exercise.benchPress.id) == finished)
+    }
+
     @Test func 空き時間も保存して読み出せて記録を消すと一緒に消える() async throws {
         let (repository, container) = try makeRepository()
         let start = FixedClock.date

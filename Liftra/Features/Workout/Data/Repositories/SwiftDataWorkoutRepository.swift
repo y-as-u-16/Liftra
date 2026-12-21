@@ -119,16 +119,12 @@ actor SwiftDataWorkoutRepository: WorkoutRepository {
         let model = try fetchActiveModel()
         let (updated, result) = try transform(model.map(domain(from:)))
 
-        let target: WorkoutModel
         if let model {
             guard model.id == updated.id else { throw WorkoutRepositoryError.activeWorkoutReplaced }
-            target = model
         } else {
             guard updated.isInProgress else { throw WorkoutRepositoryError.newWorkoutNotInProgress }
-            target = WorkoutModel(id: updated.id)
-            modelContext.insert(target)
         }
-        try save(updated, to: target)
+        try save(updated, to: model)
         return result
     }
 
@@ -142,9 +138,11 @@ actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.fetch(descriptor).first
     }
 
-    private func save(_ workout: Workout, to model: WorkoutModel) throws {
+    private func save(_ workout: Workout, to existing: WorkoutModel?) throws {
         // 読み込みに失敗したとき、書きかけの変更を残さないよう先に読む。
         let saved = try fetchBreakModels(of: workout.id)
+        let model = existing ?? WorkoutModel(id: workout.id)
+        if existing == nil { modelContext.insert(model) }
         WorkoutMapper.apply(workout, to: model, in: modelContext, now: Date())
         if saved.map(\.interval) != workout.breaks {
             saved.forEach(modelContext.delete)
