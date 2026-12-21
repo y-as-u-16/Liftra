@@ -32,22 +32,18 @@ struct NextSet: Equatable, Sendable {
 }
 
 extension Workout {
-    /// 今の種目の最初の予定のセット。今の種目に予定が無ければ、並び順で最初の予定のセット。
+    /// 次にやる種目の、最初の予定のセット。
     var nextSet: NextSet? {
-        let ordered = exercises.sorted { $0.sortOrder < $1.sortOrder }
-        let candidates = (activeExercise.map { [$0] } ?? []) + ordered
-        for exercise in candidates {
-            let sets = exercise.sets.sorted { $0.sortOrder < $1.sortOrder }
-            guard let set = sets.first(where: { $0.completedAt == nil }) else { continue }
-            let working = sets.filter { $0.setType != .warmup }
-            return NextSet(
-                exerciseName: exercise.exerciseName,
-                set: set,
-                number: set.setType == .warmup ? nil : (working.firstIndex { $0.id == set.id }.map { $0 + 1 }),
-                plannedCount: working.count
-            )
-        }
-        return nil
+        guard let exercise = upcomingExercises.first else { return nil }
+        let sets = exercise.sets.sorted { $0.sortOrder < $1.sortOrder }
+        guard let set = sets.first(where: { $0.completedAt == nil }) else { return nil }
+        let working = sets.filter { $0.setType != .warmup }
+        return NextSet(
+            exerciseName: exercise.exerciseName,
+            set: set,
+            number: set.setType == .warmup ? nil : (working.firstIndex { $0.id == set.id }.map { $0 + 1 }),
+            plannedCount: working.count
+        )
     }
 
     func startingRest(for workoutExerciseID: UUID? = nil, seconds: Int? = nil, at date: Date) throws -> Workout {
