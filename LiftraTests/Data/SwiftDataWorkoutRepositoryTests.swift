@@ -161,6 +161,40 @@ struct SwiftDataWorkoutRepositoryTests {
         #expect(try await repository.latestCompleted(containing: Exercise.benchPress.id)?.id == newer.id)
         #expect(try await repository.latestCompleted(containing: UUID()) == nil)
     }
+
+    @Test func 空き時間も保存して読み出せて記録を消すと一緒に消える() async throws {
+        let (repository, container) = try makeRepository()
+        let start = FixedClock.date
+        let resumed = try Workout.fixture(startedAt: start, finished: true).resumed(at: start.addingTimeInterval(3_600.123))
+        try await save(resumed, to: repository)
+        #expect(try await repository.active() == resumed)
+
+        let finished = try resumed.finished(at: start.addingTimeInterval(4_000))
+        try await repository.updateActive { _ in (finished, ()) }
+        #expect(try await repository.recentCompleted(limit: 1) == [finished])
+
+        #expect(try await repository.deleteCompleted(id: finished.id))
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<WorkoutBreakModel>()) == 0)
+    }
+
+    @Test func 前の版のストアを今の版で開いても終えた記録が残り続きを始められる() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appending(path: "Liftra.store")
+        let id = UUID()
+        let start = FixedClock.date
+        try LegacyStore.insert("WorkoutModel", values: [
+            "id": id, "name": "胸", "startedAt": start, "finishedAt": start.addingTimeInterval(600), "statusRaw": "completed",
+        ], schema: LiftraSchemaV4.self, at: url)
+
+        let repository = SwiftDataWorkoutRepository(modelContainer: try LiftraModelContainer.make(url: url))
+        let migrated = try #require(try await repository.workout(id: id))
+        #expect(migrated.name == "胸")
+        #expect(migrated.breaks.isEmpty)
+        let resumed = try await repository.resumeCompleted(id: id) { try $0.resumed(at: start.addingTimeInterval(1_200)) }
+        #expect(try await repository.active() == resumed)
+    }
 }
 
 // 設計書 8.1 / 8.4。Siri と画面から同時に操作されても記録が壊れないことを、本物の保存層で確かめる。
