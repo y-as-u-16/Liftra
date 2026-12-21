@@ -6,6 +6,7 @@ struct ActiveWorkoutView: View {
     @Bindable var viewModel: ActiveWorkoutViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingExercise = false
+    @State private var addition: ExerciseAddition?
     @State private var isConfirmingFinish = false
     @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
@@ -42,6 +43,11 @@ struct ActiveWorkoutView: View {
                     guard previous != nil else { return proxy.scrollTo(id) }
                     withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
                 }
+                // 次のセットが変わらない追加では上の寄せが動かず、足した種目が画面の外に入って見失う。
+                .onChange(of: addition) { _, addition in
+                    guard let id = addition?.firstSetID else { return }
+                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color.liftraBackground)
@@ -50,8 +56,12 @@ struct ActiveWorkoutView: View {
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { bottomInset }
             // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
-            .sheet(isPresented: $isAddingExercise, onDismiss: { viewModel.replacingExerciseID = nil }) {
+            .sheet(isPresented: $isAddingExercise, onDismiss: addingSheetDismissed) {
                 AddExerciseSheet(viewModel: viewModel)
+            }
+            .onChange(of: isAddingExercise) { _, isPresented in
+                // 保存を待つ間にシートを閉じると受け取り損ねる。次に閉じたときに古い知らせを出さない。
+                if isPresented { _ = viewModel.takeAddition() }
             }
             .alert("Discard this workout?", isPresented: $isConfirmingDiscard) {
                 Button("Discard", role: .destructive) { Task { await viewModel.discard() } }
@@ -74,6 +84,34 @@ struct ActiveWorkoutView: View {
         .onChange(of: viewModel.isFinished) { _, finished in
             if finished { dismiss() }
         }
+    }
+
+    private func addingSheetDismissed() {
+        viewModel.replacingExerciseID = nil
+        addition = viewModel.takeAddition()
+        guard let addition else { return }
+        if let previous = addition.previousName {
+            announce("Added \(addition.exerciseName) after \(previous)")
+        } else {
+            announce("Added \(addition.exerciseName) at the end")
+        }
+    }
+
+    private func moveToNext(_ exercise: WorkoutExercise) async {
+        guard await viewModel.moveToNext(exercise) else { return }
+        announce("\(exercise.exerciseName) is up next")
+    }
+
+    private func moveToLast(_ exercise: WorkoutExercise) async {
+        guard await viewModel.moveToLast(exercise) else { return }
+        announce("\(exercise.exerciseName) will be done last")
+    }
+
+    private func announce(_ message: LocalizedStringResource) {
+        var announcement = AttributedString(localized: message)
+        // シートやメニューが閉じた直後は、戻った先の読み上げに消されるため優先させる。
+        announcement.accessibilitySpeechAnnouncementPriority = .high
+        AccessibilityNotification.Announcement(announcement).post()
     }
 
     private var loggedSetCount: Int {
@@ -224,6 +262,8 @@ struct ActiveWorkoutView: View {
                 catalogEntry: viewModel.catalogEntry(for: exercise),
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
                 showsRest: viewModel.isRestTimerEnabled,
+                onMoveToNext: viewModel.canMoveToNext(exercise) ? { Task { await moveToNext(exercise) } } : nil,
+                onMoveToLast: viewModel.canMoveToLast(exercise) ? { Task { await moveToLast(exercise) } } : nil,
                 onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
                 onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
                 onRemove: { Task { await viewModel.remove(exercise) } },
@@ -254,6 +294,9 @@ private struct ExerciseHeader: View {
     let catalogEntry: Exercise?
     let isActive: Bool
     let showsRest: Bool
+    /// nil なら、もうその位置にあるので出さない。
+    let onMoveToNext: (() -> Void)?
+    let onMoveToLast: (() -> Void)?
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onRemove: () -> Void
@@ -286,6 +329,7 @@ private struct ExerciseHeader: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityActions { moveButtons }
                 // 見出しの読み上げを長くしないよう、メモは見出しのまとまりの外に置く。
                 if let note = catalogEntry?.note {
                     Label(note, systemImage: "note.text")
@@ -302,6 +346,7 @@ private struct ExerciseHeader: View {
             .textCase(nil)
             Spacer()
             Menu {
+                moveButtons
                 Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
                 Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
                 // 記録したセットは元の種目の記録なので、ある間は入れ替えを出さない。
@@ -346,6 +391,16 @@ private struct ExerciseHeader: View {
         .padding(.top, Spacing.s)
     }
 
+    @ViewBuilder
+    private var moveButtons: some View {
+        if let onMoveToNext {
+            Button("Do Next", systemImage: "text.line.first.and.arrowtriangle.forward", action: onMoveToNext)
+        }
+        if let onMoveToLast {
+            Button("Do Last", systemImage: "arrow.down.to.line", action: onMoveToLast)
+        }
+    }
+
     private var restMenu: some View {
         Menu {
             Picker("Rest", selection: Binding(get: { exercise.restSeconds }, set: onRestChange)) {
@@ -383,6 +438,11 @@ private struct AddExerciseSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                if let previous = viewModel.exerciseBeforeAddition {
+                    Text("Will be added after \(previous.exerciseName)")
+                        .font(.footnote)
+                        .foregroundStyle(Color.liftraSecondaryText)
+                }
                 if !viewModel.targetMuscles.isEmpty && viewModel.searchText.isEmpty {
                     Toggle("Show all exercises", isOn: $viewModel.showsAllExercises)
                 }

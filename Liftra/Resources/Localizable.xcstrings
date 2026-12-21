@@ -31,12 +31,32 @@
         }
       }
     },
+    "%@ is up next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を次に移動しました"
+          }
+        }
+      }
+    },
     "%@ kg × %lld reps": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@kg × %2$lld回"
+          }
+        }
+      }
+    },
+    "%@ will be done last": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を最後に回しました"
           }
         }
       }
@@ -483,6 +503,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "追加済み"
+          }
+        }
+      }
+    },
+    "Added %@ after %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を%2$@の次に追加しました"
+          }
+        }
+      }
+    },
+    "Added %@ at the end": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を最後に追加しました"
           }
         }
       }
@@ -1233,6 +1273,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "このトレーニングを破棄しますか？"
+          }
+        }
+      }
+    },
+    "Do Last": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に回す"
+          }
+        }
+      }
+    },
+    "Do Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次にやる"
           }
         }
       }
@@ -4713,6 +4773,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "どの種目ですか？"
+          }
+        }
+      }
+    },
+    "Will be added after %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」の次に入ります"
           }
         }
       }

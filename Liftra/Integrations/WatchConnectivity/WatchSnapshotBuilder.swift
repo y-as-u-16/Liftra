@@ -21,7 +21,7 @@ enum WatchSnapshotBuilder {
             session: WatchSnapshot.Session(
                 workoutID: workout.id,
                 title: workout.name,
-                upcoming: upcomingExercises(of: workout).flatMap { upcomingSets(of: $0, previous: previous[$0.exerciseID]) },
+                upcoming: workout.upcomingExercises.flatMap { upcomingSets(of: $0, previous: previous[$0.exerciseID]) },
                 doneText: String(localized: RestMessages.done(workout)),
                 last: workout.lastCompletedSet.flatMap(lastSet),
                 rest: rest
@@ -31,15 +31,7 @@ enum WatchSnapshotBuilder {
     }
 
     static func nextExercise(of workout: Workout) -> WorkoutExercise? {
-        upcomingExercises(of: workout).first
-    }
-
-    /// 予定のセットが残っている種目を、`Workout.nextSet` と同じく今の種目を先にして並べる。
-    private static func upcomingExercises(of workout: Workout) -> [WorkoutExercise] {
-        let ordered = workout.exercises.sorted { $0.sortOrder < $1.sortOrder }
-        let active = ordered.filter { $0.id == workout.activeExerciseID }
-        let others = ordered.filter { $0.id != workout.activeExerciseID }
-        return (active + others).filter { $0.sets.contains { $0.completedAt == nil } }
+        workout.upcomingExercises.first
     }
 
     private static func upcomingSets(of exercise: WorkoutExercise, previous: PreviousRecord?) -> [WatchSnapshot.UpcomingSet] {

@@ -4,15 +4,21 @@ import Foundation
 extension Workout {
     /// 予定のセットを1つ置いて種目を足す。今の種目に未記録のセットが残っていれば、次のセットはそちらのまま。
     /// 先に予定を決めてから順に記録する人の、記録パネルが未完了の種目を飛ばさないように。
-    func addingPlannedExercise(_ exercise: Exercise, previous: PreviousRecord?, languageCode: String) throws -> Workout {
+    func addingPlannedExercise(
+        _ exercise: Exercise,
+        previous: PreviousRecord?,
+        recentlyAdded: Set<UUID> = [],
+        languageCode: String
+    ) throws -> Workout {
         let isNew = !exercises.contains { $0.exerciseID == exercise.id }
-        let keepsFocus = isNew && activeExercise?.sets.contains { $0.completedAt == nil } == true
+        let keepsFocus = isNew && activeExercise?.hasPlannedSets == true
+        let anchor = isNew ? exerciseBeforeAddition(recentlyAdded: recentlyAdded) : nil
         let (added, target) = try addingExercise(exercise, languageCode: languageCode)
         var updated = target.sets.isEmpty ? try added.addingPlannedSet(to: target.id, previous: previous) : added
         if keepsFocus {
             updated.activeExerciseID = activeExerciseID
         }
-        return updated
+        return try anchor.map { try updated.moving(target.id, after: $0.id) } ?? updated
     }
 
     /// 並び順と予定のセット数を保ったまま、別の種目に差し替える。値は差し替え先の前回の記録で入れ直す。

@@ -22,12 +22,15 @@ struct PlanWorkoutExerciseUseCase: Sendable {
         self.now = now
     }
 
-    func add(exerciseID: UUID) async throws -> Workout {
+    /// - Parameter recentlyAdded: 今の種目の間に足した種目（`Workout.exerciseBeforeAddition`）。
+    func add(exerciseID: UUID, recentlyAdded: Set<UUID> = []) async throws -> Workout {
         let (exercise, previous) = try await load(exerciseID)
         let (name, languageCode, date) = (defaultWorkoutName, self.languageCode, now())
         return try await workouts.updateActive { active in
             let workout = active ?? Workout.start(name: name, at: date)
-            let updated = try workout.addingPlannedExercise(exercise, previous: previous, languageCode: languageCode)
+            let updated = try workout.addingPlannedExercise(
+                exercise, previous: previous, recentlyAdded: recentlyAdded, languageCode: languageCode
+            )
             return (updated, updated)
         }
     }

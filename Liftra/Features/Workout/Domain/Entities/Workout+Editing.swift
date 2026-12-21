@@ -12,6 +12,8 @@ enum WorkoutEdit: Equatable, Sendable {
     case removeSet(setID: UUID)
     case removeExercise(workoutExerciseID: UUID)
     case moveExercise(workoutExerciseID: UUID, offset: Int)
+    case moveExerciseToNext(workoutExerciseID: UUID)
+    case moveExerciseToLast(workoutExerciseID: UUID)
     case selectExercise(workoutExerciseID: UUID)
     /// 進行中の休憩には効かせず、次のセットの後から使う。
     case setRestSeconds(workoutExerciseID: UUID, seconds: Int)
@@ -55,6 +57,10 @@ extension Workout {
             return try removingExercise(workoutExerciseID)
         case .moveExercise(let workoutExerciseID, let offset):
             return try movingExercise(workoutExerciseID, by: offset)
+        case .moveExerciseToNext(let workoutExerciseID):
+            return try movingToNext(workoutExerciseID)
+        case .moveExerciseToLast(let workoutExerciseID):
+            return try movingToLast(workoutExerciseID)
         case .selectExercise(let workoutExerciseID):
             guard exercises.contains(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
             var updated = self
@@ -181,7 +187,7 @@ extension Workout {
     private func removingExercise(_ workoutExerciseID: UUID) throws -> Workout {
         guard exercises.contains(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
         var updated = self
-        let ordered = exercises.sorted { $0.sortOrder < $1.sortOrder }
+        let ordered = orderedExercises
         let removedIndex = ordered.firstIndex { $0.id == workoutExerciseID } ?? 0
         updated.exercises = Self.reordered(ordered.filter { $0.id != workoutExerciseID })
         // 消した種目の休憩が残ると、通知やロック画面が存在しない種目を指し続ける。
@@ -197,7 +203,7 @@ extension Workout {
     }
 
     private func movingExercise(_ workoutExerciseID: UUID, by offset: Int) throws -> Workout {
-        var ordered = exercises.sorted { $0.sortOrder < $1.sortOrder }
+        var ordered = orderedExercises
         guard let from = ordered.firstIndex(where: { $0.id == workoutExerciseID }) else {
             throw WorkoutError.exerciseNotFound
         }
@@ -221,14 +227,6 @@ extension Workout {
     private static func validateDraft(weightKg: Double?, reps: Int?) throws {
         if let weightKg, !SetInput.weightRange.contains(weightKg) { throw WorkoutError.invalidWeight }
         if let reps, !SetInput.repsRange.contains(reps) { throw WorkoutError.invalidReps }
-    }
-
-    private static func reordered(_ exercises: [WorkoutExercise]) -> [WorkoutExercise] {
-        exercises.enumerated().map { index, exercise in
-            var reordered = exercise
-            reordered.sortOrder = index
-            return reordered
-        }
     }
 }
 
