@@ -35,9 +35,9 @@ extension WorkoutSet {
 }
 
 extension WorkoutExercise {
-    /// 記録した順に並べた集計対象のセット。
+    /// 集計対象のセット。
     var workingSets: [WorkoutSet] {
-        sets.filter(\.isWorkingSet).sorted(by: WorkoutSet.recordedOrder)
+        completedSets.filter(\.isWorkingSet)
     }
 
     var workingSetCount: Int {
@@ -53,18 +53,6 @@ extension Workout {
     var workingVolumeKg: Double {
         exercises.reduce(0) { total, exercise in
             total + exercise.workingSets.reduce(0) { $0 + ($1.volumeKg ?? 0) }
-        }
-    }
-}
-
-extension WorkoutSet {
-    /// 完了日時の順。同時刻なら並び順で決め、結果を一意にする。
-    static func recordedOrder(_ lhs: WorkoutSet, _ rhs: WorkoutSet) -> Bool {
-        switch (lhs.completedAt, rhs.completedAt) {
-        case let (left?, right?) where left != right:
-            return left < right
-        default:
-            return lhs.sortOrder < rhs.sortOrder
         }
     }
 }
