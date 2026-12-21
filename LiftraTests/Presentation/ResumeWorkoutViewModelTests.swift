@@ -5,11 +5,13 @@ import Testing
 /// 「続きから記録」の入口（Issue #124）。
 @MainActor
 struct ResumeWorkoutViewModelTests {
-    private func makeDependencies() throws -> AppDependencies {
+    private static let row = Exercise.fixture(masterKey: "row", ja: "ローイング", muscleGroup: .back)
+
+    private func makeDependencies(exercises: [Exercise] = [.squat]) throws -> AppDependencies {
         AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
             goals: InMemoryTrainingGoalRepository(),
-            builtIns: StubBuiltInExerciseSource(exercises: [.squat]),
+            builtIns: StubBuiltInExerciseSource(exercises: exercises),
             languageCode: "ja",
             defaultWorkoutName: "トレーニング",
             now: SteppingClock().now
@@ -74,6 +76,42 @@ struct ResumeWorkoutViewModelTests {
         await viewModel.uncomplete(set)
         #expect(viewModel.workout?.completedSetCount == 0)
         #expect(viewModel.discardLosesRecords)
+    }
+
+    /// #123 の順番（今の種目の次に入る・飛ばした種目には最後に戻る）が、続きからでも変わらないこと。
+    @Test func 続きから始めたあとに足した種目は今の種目の次に入り飛ばした種目には最後に戻る() async throws {
+        let dependencies = try makeDependencies(exercises: [.squat, .benchPress, .deadlift, Self.row])
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        for exercise in [Exercise.squat, .benchPress, .deadlift] {
+            _ = try await dependencies.logSet.execute(exerciseID: exercise.id, input: .fixture())
+        }
+        _ = try await dependencies.logSet.execute(exerciseID: Exercise.benchPress.id, input: .fixture())
+        await viewModel.load()
+        await viewModel.finish()
+        await viewModel.resumeFinished()
+        await viewModel.addSet(to: try #require(viewModel.exercises.first))
+        await viewModel.addSet(to: viewModel.exercises[1])
+
+        await viewModel.addExercise(Self.row)
+
+        #expect(viewModel.exercises.map(\.exerciseName) == ["スクワット", "ベンチプレス", "ローイング", "デッドリフト"])
+        #expect(viewModel.workout?.upcomingExercises.map(\.exerciseName) == ["ベンチプレス", "ローイング", "スクワット"])
+    }
+
+    @Test func 続きから始めてすぐに足した種目は末尾に入り次になる() async throws {
+        let dependencies = try makeDependencies(exercises: [.squat, .benchPress, Self.row])
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        for exercise in [Exercise.squat, .benchPress, .squat] {
+            _ = try await dependencies.logSet.execute(exerciseID: exercise.id, input: .fixture())
+        }
+        await viewModel.load()
+        await viewModel.finish()
+        await viewModel.resumeFinished()
+
+        await viewModel.addExercise(Self.row)
+
+        #expect(viewModel.exercises.map(\.exerciseName) == ["スクワット", "ベンチプレス", "ローイング"])
+        #expect(viewModel.workout?.nextSet?.exerciseName == "ローイング")
     }
 
     @Test func まとめの間に別のトレーニングが始まっていたらまとめのまま理由を出す() async throws {
