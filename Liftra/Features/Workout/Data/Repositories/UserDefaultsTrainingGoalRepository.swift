@@ -6,6 +6,7 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     static let weeklySetTargetKey = "muscleMapWeeklySetTarget"
     static let muscleMapPeriodKey = "muscleMapPeriod"
     static let rotationEnabledKey = "rotationEnabled"
+    static let rotationNextChoiceKey = "rotationNextChoice"
     static let restTimerEnabledKey = "restTimerEnabled"
     static let healthExportEnabledKey = "healthExportEnabled"
     static let pendingHealthExportIDsKey = "pendingHealthExportIDs"
@@ -54,6 +55,15 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
         defaults.set(isEnabled, forKey: Self.rotationEnabledKey)
     }
 
+    func rotationNextChoice() async -> RotationNextChoice? {
+        defaults.data(forKey: Self.rotationNextChoiceKey).flatMap { try? JSONDecoder().decode(RotationNextChoice.self, from: $0) }
+    }
+
+    func saveRotationNextChoice(_ choice: RotationNextChoice) async {
+        guard let data = try? JSONEncoder().encode(choice) else { return }
+        defaults.set(data, forKey: Self.rotationNextChoiceKey)
+    }
+
     func isRestTimerEnabled() async -> Bool? {
         defaults.object(forKey: Self.restTimerEnabledKey) as? Bool
     }
@@ -93,6 +103,7 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     private var setTarget: Int?
     private var period: MuscleMapPeriod?
     private var rotationEnabled: Bool?
+    private var nextChoice: RotationNextChoice?
     private var restTimerEnabled: Bool?
     private var healthExportEnabled: Bool?
     private var pendingHealthExports: [UUID] = []
@@ -122,6 +133,8 @@ actor InMemoryTrainingGoalRepository: TrainingGoalRepository {
     func saveMuscleMapPeriod(_ period: MuscleMapPeriod) { self.period = period }
     func isRotationEnabled() -> Bool? { rotationEnabled }
     func saveRotationEnabled(_ isEnabled: Bool) { rotationEnabled = isEnabled }
+    func rotationNextChoice() -> RotationNextChoice? { nextChoice }
+    func saveRotationNextChoice(_ choice: RotationNextChoice) { nextChoice = choice }
     func isRestTimerEnabled() -> Bool? { restTimerEnabled }
     func saveRestTimerEnabled(_ isEnabled: Bool) { restTimerEnabled = isEnabled }
     func isHealthExportEnabled() -> Bool? { healthExportEnabled }

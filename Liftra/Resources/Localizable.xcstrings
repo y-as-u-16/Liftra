@@ -1877,12 +1877,12 @@
         }
       }
     },
-    "Home suggests the next menu in this order.": {
+    "Home suggests the next menu in this order. Touch and hold a day to make it next.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ホームに、この順番で次のメニューを出します。"
+            "value": "ホームに、この順番で次のメニューを出します。長押しで「次」を選び直せます。"
           }
         }
       }
@@ -2323,6 +2323,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "多め＝この種目で主に鍛える筋肉（主働筋）。普通・少なめ＝動きを助ける筋肉（補助筋）。"
+          }
+        }
+      }
+    },
+    "Make Next": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次にする"
           }
         }
       }

@@ -105,6 +105,13 @@ final class SplitViewModel {
         await saveRotation(reordered)
     }
 
+    /// 保存中の並びはまだ保存先と一致しないので、選んでも次に読んだときに使われない。保存が終わるまで受けない。
+    func chooseNext(at index: Int) async {
+        guard !isSavingRotation, split.isRotationEnabled else { return }
+        await dependencies.chooseNextInRotation.execute(index: index, in: split.rotation.map(\.id))
+        await perform { show(try await dependencies.getSplit.execute()) }
+    }
+
     /// 手を離した直後に並びを反映し、保存が終わるまで次の操作は受けない。
     /// 保存前の並びを元に次の操作を組むと、先の変更が消えるため。
     private func saveRotation(_ newSlots: [RotationSlot]) async {
