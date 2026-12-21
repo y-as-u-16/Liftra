@@ -3,6 +3,7 @@ import SwiftUI
 struct WorkoutDetailView: View {
     @State var viewModel: WorkoutDetailViewModel
     let onDeleted: () -> Void
+    let onResumed: () -> Void
 
     @State private var isConfirmingDelete = false
     @Environment(\.dismiss) private var dismiss
@@ -13,6 +14,9 @@ struct WorkoutDetailView: View {
             if let workout = viewModel.workout {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     header(workout)
+                    if viewModel.canResume {
+                        resumeButton
+                    }
                     ForEach(workout.exercises.filter { !$0.completedSets.isEmpty }) { exercise in
                         exerciseCard(exercise)
                     }
@@ -56,6 +60,22 @@ struct WorkoutDetailView: View {
         }
         .errorAlert($viewModel.errorMessage)
         .task { await viewModel.load() }
+    }
+
+    private var resumeButton: some View {
+        Button {
+            Task {
+                guard await viewModel.resume() else { return }
+                // 続きを始めた記録は、もう一度終えるまで履歴から外れる。
+                dismiss()
+                onResumed()
+            }
+        } label: {
+            Label("Continue Recording", systemImage: "play.fill")
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.liftraInk)
+        .disabled(viewModel.isBusy)
     }
 
     private func header(_ workout: Workout) -> some View {

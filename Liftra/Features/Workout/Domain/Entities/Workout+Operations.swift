@@ -138,6 +138,7 @@ extension Workout {
         updated.exercises = []
         updated.activeExerciseID = nil
         updated.rest = nil
+        updated.breaks = []
         updated.finishedAt = date
         updated.status = .cancelled
         return updated

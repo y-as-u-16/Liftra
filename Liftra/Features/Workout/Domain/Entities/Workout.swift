@@ -14,6 +14,8 @@ struct Workout: Identifiable, Equatable, Sendable {
     var note: String?
     var exercises: [WorkoutExercise]
     var rest: RestTimer? = nil
+    /// 終了してから続きを始めるまでの空き時間（古い順）。トレーニング時間に数えない（Issue #124）。
+    var breaks: [DateInterval] = []
 
     static func start(name: String, at date: Date, id: UUID = UUID(), routineID: UUID? = nil) -> Workout {
         Workout(
@@ -67,7 +69,8 @@ struct Workout: Identifiable, Equatable, Sendable {
     }
 
     func duration(until now: Date) -> TimeInterval {
-        max(0, (finishedAt ?? now).timeIntervalSince(startedAt))
+        let elapsed = (finishedAt ?? now).timeIntervalSince(startedAt)
+        return max(0, elapsed - breaks.reduce(0) { $0 + $1.duration })
     }
 }
 

@@ -567,6 +567,16 @@
         }
       }
     },
+    "All %lld sets will be deleted, including the ones you had already saved. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前に保存した分も含めて、%lld セットすべてが消えます。元に戻せません。"
+          }
+        }
+      }
+    },
     "All Exercises": {
       "localizations": {
         "ja": {
@@ -653,6 +663,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "分析"
+          }
+        }
+      }
+    },
+    "Another workout is in progress, so you can't continue this one.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのトレーニングが実施中のため、続きから記録できません。"
           }
         }
       }
@@ -1043,6 +1063,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "体幹"
+          }
+        }
+      }
+    },
+    "Continue Recording": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続きから記録"
           }
         }
       }
@@ -2703,6 +2733,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@の記録はまだありません。"
+          }
+        }
+      }
+    },
+    "No sets are left, so this workout will be removed from your history.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットが1つも残っていないため、このトレーニングは履歴から消えます。"
           }
         }
       }
@@ -4883,6 +4923,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "週ごとの回数"
+          }
+        }
+      }
+    },
+    "You can only continue your latest workout, within 12 hours of finishing it.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続きから記録できるのは、いちばん新しいトレーニングだけです。終了から12時間を過ぎると続けられません。"
           }
         }
       }

@@ -40,4 +40,25 @@ struct InMemoryWorkoutRepositoryTests {
 
         #expect(await repository.recentCompleted(limit: 10) == [newer, older])
     }
+
+    @Test func 再開は完了済みだけを実施中に戻し断るときは何も変えない() async throws {
+        let finished = Workout.fixture(finished: true)
+        let date = try #require(finished.finishedAt).addingTimeInterval(60)
+        let repository = InMemoryWorkoutRepository(workouts: [finished])
+
+        await #expect(throws: WorkoutError.workoutNotFound) {
+            _ = try await repository.resumeCompleted(id: UUID()) { try $0.resumed(at: date) }
+        }
+        await #expect(throws: WorkoutRepositoryError.activeWorkoutReplaced) {
+            _ = try await repository.resumeCompleted(id: finished.id) { $0 }
+        }
+        #expect(await repository.workouts == [finished])
+
+        let resumed = try await repository.resumeCompleted(id: finished.id) { try $0.resumed(at: date) }
+        #expect(await repository.active() == resumed)
+        await #expect(throws: WorkoutError.anotherWorkoutInProgress) {
+            _ = try await repository.resumeCompleted(id: finished.id) { try $0.resumed(at: date) }
+        }
+        #expect(await repository.workouts == [resumed])
+    }
 }

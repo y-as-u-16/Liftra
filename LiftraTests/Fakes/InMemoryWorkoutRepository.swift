@@ -53,6 +53,15 @@ actor InMemoryWorkoutRepository: WorkoutRepository {
         return true
     }
 
+    func resumeCompleted(id: UUID, _ transform: @Sendable (Workout) throws -> Workout) throws -> Workout {
+        guard active() == nil else { throw WorkoutError.anotherWorkoutInProgress }
+        guard let current = workout(id: id), current.status == .completed else { throw WorkoutError.workoutNotFound }
+        let updated = try transform(current)
+        guard updated.id == id, updated.isInProgress else { throw WorkoutRepositoryError.activeWorkoutReplaced }
+        workouts = workouts.map { $0.id == id ? updated : $0 }
+        return updated
+    }
+
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)
     ) throws -> Result {

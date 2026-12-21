@@ -36,6 +36,10 @@ extension WorkoutError: CustomLocalizedStringResourceConvertible {
             "This exercise has logged sets, so it can't be swapped. Add the other exercise instead."
         case .exerciseAlreadyAdded:
             "That exercise is already in this workout."
+        case .anotherWorkoutInProgress:
+            "Another workout is in progress, so you can't continue this one."
+        case .workoutNotResumable:
+            "You can only continue your latest workout, within 12 hours of finishing it."
         }
     }
 }

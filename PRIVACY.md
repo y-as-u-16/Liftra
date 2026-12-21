@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-12-06
+最終更新日 / Last updated: 2026-12-21
 
 ---
 
@@ -42,7 +42,7 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 利用者が許可した場合に限り、本アプリは Apple の「ヘルスケア」と次のやり取りをします。どちらも端末内で行われ、本アプリから外部へ送信されることはありません。
 
 - **読み込み**: 最新の体重と体脂肪率を読み込み、分析画面に表示します。読み込んだ値を本アプリ内に保存することはありません。
-- **書き込み**: 設定で「トレーニングをヘルスケアに保存」をオンにした場合、終えたトレーニングを「筋力トレーニング」として、開始・終了時刻と、重複して保存しないための本アプリ内の識別子（ランダムな ID）とともに保存します。
+- **書き込み**: 設定で「トレーニングをヘルスケアに保存」をオンにした場合、終えたトレーニングを「筋力トレーニング」として、開始・終了時刻と、重複して保存しないための本アプリ内の識別子（ランダムな ID）とともに保存します。終了したトレーニングを続きから記録した場合は、間の空き時間を一時停止として保存し、本アプリが先に保存した同じトレーニングの記録を新しい内容に置き換えます。
 
 ヘルスケアから得た情報を広告や販売、第三者への提供に使うことはありません。許可はいつでも「ヘルスケア」アプリのプロフィール →「アプリ」→「Liftra」から変更できます。
 
@@ -116,7 +116,7 @@ If you have iOS device backups turned on (iCloud Backup or a backup to your comp
 Only if you allow it, the App exchanges the following with Apple Health. Both happen on your device; nothing is sent from the App to any external service.
 
 - **Read**: The App reads your latest body weight and body fat percentage to show them on the Analytics screen. It does not store these values in the App.
-- **Write**: If you turn on "Save Workouts to Apple Health" in Settings, each finished workout is saved as Strength Training with its start and end times and an in-app identifier (a random ID) used to avoid saving it twice.
+- **Write**: If you turn on "Save Workouts to Apple Health" in Settings, each finished workout is saved as Strength Training with its start and end times and an in-app identifier (a random ID) used to avoid saving it twice. If you continue a finished workout, the time in between is saved as a pause, and the entry the App saved earlier for that workout is replaced with the updated one.
 
 Information from Apple Health is never used for advertising, sold, or shared with third parties. You can change access at any time in the Health app under your profile > Apps > Liftra.
 
