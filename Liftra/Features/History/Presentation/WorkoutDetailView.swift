@@ -121,7 +121,7 @@ struct WorkoutDetailView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             VStack(spacing: 0) {
-                ForEach(Array(exercise.completedSets.sorted(by: WorkoutSet.recordedOrder).enumerated()), id: \.element.id) { index, set in
+                ForEach(Array(exercise.completedSets.enumerated()), id: \.element.id) { index, set in
                     SetDetailRow(
                         number: index + 1,
                         set: set,

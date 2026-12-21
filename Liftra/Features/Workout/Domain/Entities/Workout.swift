@@ -56,7 +56,7 @@ struct Workout: Identifiable, Equatable, Sendable {
     func lastCompletedSet(asOf date: Date) -> LoggedSet? {
         var latest: LoggedSet?
         for exercise in orderedExercises {
-            for set in exercise.completedSets.sorted(by: { $0.sortOrder < $1.sortOrder }) {
+            for set in exercise.completedSets {
                 if let completedAt = set.completedAt, completedAt > date { continue }
                 // 同時刻なら並び順が後のものを新しいとみなし、結果を一意に決める。
                 if let current = latest?.set.completedAt, let candidate = set.completedAt, candidate < current {
@@ -84,8 +84,9 @@ struct WorkoutExercise: Identifiable, Equatable, Sendable {
     var note: String?
     var sets: [WorkoutSet]
 
+    /// 記録画面と同じセット順。完了日時の順だと、チェックを付け直したときに食い違う（#127）。
     var completedSets: [WorkoutSet] {
-        sets.filter { $0.completedAt != nil }
+        sets.filter { $0.completedAt != nil }.sorted { $0.sortOrder < $1.sortOrder }
     }
 }
 

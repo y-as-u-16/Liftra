@@ -13,7 +13,7 @@ struct ExerciseProgressPoint: Equatable, Sendable {
     var bestEstimateSet: LoggedSetValue?
     var topWeightSet: LoggedSetValue?
     var topRepsSet: LoggedSetValue?
-    /// 種目ページの「最近の記録」に出す、記録した順の集計対象セット。
+    /// 種目ページの「最近の記録」に出す、セット順の集計対象セット。
     var sets: [LoggedSetValue] = []
 
     /// 回数の無いセットは割る数に入れない。
