@@ -5,6 +5,7 @@ struct HistoryView: View {
     @Bindable var viewModel: HistoryViewModel
     let makeDetailViewModel: (UUID) -> WorkoutDetailViewModel
     let onChanged: () -> Void
+    let onOpenWorkout: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -22,9 +23,7 @@ struct HistoryView: View {
             .background(Color.liftraBackground)
             .navigationTitle("History")
             .navigationDestination(for: UUID.self) { id in
-                WorkoutDetailView(viewModel: makeDetailViewModel(id)) {
-                    onChanged()
-                }
+                WorkoutDetailView(viewModel: makeDetailViewModel(id), onDeleted: onChanged, onResumed: onOpenWorkout)
             }
             .errorAlert($viewModel.errorMessage)
         }

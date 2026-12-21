@@ -3,7 +3,9 @@ import SwiftUI
 /// 保存して終えた直後の今日のまとめ（Issue #80）。何をどれだけやったかと、前回を超えたところを返す。
 struct WorkoutSummaryView: View {
     let summary: WorkoutSummary
+    let isBusy: Bool
     let onClose: () -> Void
+    let onResume: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -20,10 +22,18 @@ struct WorkoutSummaryView: View {
             .navigationTitle("Today's Summary")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
-                Button("Done", action: onClose)
-                    .buttonStyle(.liftraPrimary)
-                    .padding(.horizontal, Spacing.l)
-                    .padding(.bottom, Spacing.s)
+                VStack(spacing: Spacing.xs) {
+                    Button("Done", action: onClose)
+                        .buttonStyle(.liftraPrimary)
+                    Button("Continue Recording", systemImage: "play.fill", action: onResume)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
+                        .contentShape(Rectangle())
+                }
+                .disabled(isBusy)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.s)
+                .background(.bar)
             }
             // 記録画面から丸ごと差し替わるため、知らせないと VoiceOver の位置が消えた要素に取り残される。
             .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }

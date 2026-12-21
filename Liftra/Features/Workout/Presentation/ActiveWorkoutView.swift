@@ -14,7 +14,13 @@ struct ActiveWorkoutView: View {
 
     var body: some View {
         if let summary = viewModel.summary {
-            WorkoutSummaryView(summary: summary, onClose: viewModel.closeSummary)
+            WorkoutSummaryView(
+                summary: summary,
+                isBusy: viewModel.isBusy,
+                onClose: viewModel.closeSummary,
+                onResume: { Task { await viewModel.resumeFinished() } }
+            )
+                .errorAlert($viewModel.errorMessage)
                 .onChange(of: viewModel.isFinished) { _, finished in
                     if finished { dismiss() }
                 }
@@ -57,7 +63,11 @@ struct ActiveWorkoutView: View {
                 Button("Discard", role: .destructive) { Task { await viewModel.discard() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
+                if viewModel.workout?.isResumed == true {
+                    Text("All \(loggedSetCount) sets will be deleted, including the ones you had already saved. This can't be undone.")
+                } else {
+                    Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
+                }
             }
             .errorAlert($viewModel.errorMessage)
             .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isAddingExercise)
@@ -176,7 +186,9 @@ struct ActiveWorkoutView: View {
                 Button("Keep Going", role: .cancel) {}
             } message: {
                 // 1セットも記録していなければ、終了してもトレーニング自体が履歴に残らない。
-                if loggedSetCount == 0 {
+                if loggedSetCount == 0, viewModel.workout?.isResumed == true {
+                    Text("No sets are left, so this workout will be removed from your history.")
+                } else if loggedSetCount == 0 {
                     Text("No sets logged yet. This workout won't be saved.")
                 } else {
                     Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")

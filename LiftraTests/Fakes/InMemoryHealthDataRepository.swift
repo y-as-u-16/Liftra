@@ -81,8 +81,7 @@ final class InMemoryHealthDataRepository: HealthDataRepository {
     func saveWorkout(_ workout: Workout) async throws {
         try state.withLock { state in
             if let error = state.saveError { throw error }
-            guard !state.saved.contains(where: { $0.id == workout.id }) else { return }
-            state.saved.append(workout)
+            state.saved = state.saved.filter { $0.id != workout.id } + [workout]
         }
     }
 }

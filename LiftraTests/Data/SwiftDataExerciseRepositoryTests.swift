@@ -215,8 +215,10 @@ struct LiftraSchemaTests {
         #expect(LiftraSchemaV3.models.count == 8)
         #expect(LiftraSchemaV4.versionIdentifier == Schema.Version(4, 0, 0))
         #expect(LiftraSchemaV4.models.count == 8)
-        #expect(LiftraMigrationPlan.schemas.count == 4)
-        #expect(LiftraMigrationPlan.stages.count == 3)
+        #expect(LiftraSchemaV5.versionIdentifier == Schema.Version(5, 0, 0))
+        #expect(LiftraSchemaV5.models.count == 9)
+        #expect(LiftraMigrationPlan.schemas.count == 5)
+        #expect(LiftraMigrationPlan.stages.count == 4)
         _ = try LiftraModelContainer.make(inMemory: true)
     }
 

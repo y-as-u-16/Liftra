@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 enum WorkoutMapper {
-    static func domain(from model: WorkoutModel) -> Workout {
+    static func domain(from model: WorkoutModel, breaks: [DateInterval]) -> Workout {
         Workout(
             id: model.id,
             name: model.name,
@@ -14,7 +14,8 @@ enum WorkoutMapper {
             routineID: model.routineID,
             note: model.note,
             exercises: (model.exercises ?? []).sorted { $0.sortOrder < $1.sortOrder }.map(domain(from:)),
-            rest: restTimer(from: model)
+            rest: restTimer(from: model),
+            breaks: breaks
         )
     }
 

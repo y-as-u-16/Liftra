@@ -38,7 +38,7 @@ struct HomeView: View {
             .background(Color.liftraBackground)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: UUID.self) { id in
-                WorkoutDetailView(viewModel: makeDetailViewModel(id)) { onChanged() }
+                WorkoutDetailView(viewModel: makeDetailViewModel(id), onDeleted: onChanged, onResumed: onOpenWorkout)
             }
             .errorAlert($viewModel.errorMessage)
         }

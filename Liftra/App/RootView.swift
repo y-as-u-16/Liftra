@@ -43,7 +43,12 @@ struct RootView: View {
                     .tint(Color.liftraInk)
             }
             Tab("History", systemImage: "calendar", value: RootTab.history) {
-                HistoryView(viewModel: historyViewModel, makeDetailViewModel: makeDetailViewModel, onChanged: refresh)
+                HistoryView(
+                    viewModel: historyViewModel,
+                    makeDetailViewModel: makeDetailViewModel,
+                    onChanged: refresh,
+                    onOpenWorkout: openWorkout
+                )
                     .tint(Color.liftraInk)
             }
             Tab("Analytics", systemImage: "chart.line.uptrend.xyaxis", value: RootTab.analytics) {
@@ -51,7 +56,8 @@ struct RootView: View {
                     viewModel: analyticsViewModel,
                     makeDetailViewModel: makeDetailViewModel,
                     reselectCount: analyticsReselectCount,
-                    onChanged: refresh
+                    onChanged: refresh,
+                    onOpenWorkout: openWorkout
                 )
                     .tint(Color.liftraInk)
             }

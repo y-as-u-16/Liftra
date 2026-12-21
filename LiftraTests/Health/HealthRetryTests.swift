@@ -103,7 +103,7 @@ struct HealthExportIntervalTests {
 
         let interval = try #require(workout.healthExportInterval)
 
-        #expect(interval.end == lastSet.addingTimeInterval(Workout.healthExportGraceAfterLastSet))
+        #expect(interval.end == lastSet.addingTimeInterval(Workout.graceAfterLastSet))
     }
 
     @Test func 終えていなければ書かない() {

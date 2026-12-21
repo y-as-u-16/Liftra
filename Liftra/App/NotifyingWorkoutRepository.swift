@@ -45,6 +45,12 @@ struct NotifyingWorkoutRepository: WorkoutRepository {
         try await inner.deleteCompleted(id: id)
     }
 
+    func resumeCompleted(id: UUID, _ transform: @Sendable (Workout) throws -> Workout) async throws -> Workout {
+        let workout = try await inner.resumeCompleted(id: id, transform)
+        await onActiveWorkoutChanged(workout)
+        return workout
+    }
+
     func updateActive<Result: Sendable>(
         _ transform: @Sendable (Workout?) throws -> (Workout, Result)
     ) async throws -> Result {

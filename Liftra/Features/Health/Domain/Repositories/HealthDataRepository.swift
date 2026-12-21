@@ -7,6 +7,6 @@ protocol HealthDataRepository: Sendable {
     /// 書き出しは読み込みと違い、許可されているかを HealthKit が教えてくれる。
     func canSaveWorkouts() -> Bool
     func latestBodyComposition() async throws -> BodyComposition
-    /// 同じトレーニングを2回渡されても1件だけにする（送り直しで重複させない）。
+    /// 同じトレーニングを何度渡されても1件だけにし、内容が変わっていれば新しい方に置き換える（Issue #124）。
     func saveWorkout(_ workout: Workout) async throws
 }

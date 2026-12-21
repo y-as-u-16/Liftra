@@ -13,6 +13,7 @@ struct AnalyticsView: View {
     /// タブをもう一度押すたびに増える。奥の画面なら一番上の画面へ戻し、概観なら先頭までスクロールする。
     let reselectCount: Int
     let onChanged: () -> Void
+    let onOpenWorkout: () -> Void
 
     @State private var path: [AnalyticsRoute] = []
     @State private var trendMuscle: Muscle?
@@ -100,7 +101,7 @@ struct AnalyticsView: View {
         case .allExercises:
             ExerciseListView(items: viewModel.allExercises)
         case .workout(let id):
-            WorkoutDetailView(viewModel: makeDetailViewModel(id), onDeleted: onChanged)
+            WorkoutDetailView(viewModel: makeDetailViewModel(id), onDeleted: onChanged, onResumed: onOpenWorkout)
         }
     }
 }

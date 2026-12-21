@@ -76,9 +76,18 @@ enum LiftraSchemaV4: VersionedSchema {
     }
 }
 
+/// 続きから記録したトレーニングの空き時間（WorkoutBreakModel）を足した版（Issue #124）。既存のモデルは変えていない。
+enum LiftraSchemaV5: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(5, 0, 0) }
+
+    static var models: [any PersistentModel.Type] {
+        LiftraSchemaV4.models + [WorkoutBreakModel.self]
+    }
+}
+
 enum LiftraMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [LiftraSchemaV1.self, LiftraSchemaV2.self, LiftraSchemaV3.self, LiftraSchemaV4.self]
+        [LiftraSchemaV1.self, LiftraSchemaV2.self, LiftraSchemaV3.self, LiftraSchemaV4.self, LiftraSchemaV5.self]
     }
 
     static var stages: [MigrationStage] {
@@ -86,6 +95,7 @@ enum LiftraMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: LiftraSchemaV1.self, toVersion: LiftraSchemaV2.self),
             .lightweight(fromVersion: LiftraSchemaV2.self, toVersion: LiftraSchemaV3.self),
             fillMuscleTargets,
+            .lightweight(fromVersion: LiftraSchemaV4.self, toVersion: LiftraSchemaV5.self),
         ]
     }
 
@@ -109,7 +119,7 @@ enum LiftraMigrationPlan: SchemaMigrationPlan {
 enum LiftraModelContainer {
     /// Phase 0 の `default.store` とは別名にする。未配布の PoC のデータは引き継がない（docs/DEVELOPMENT.md）。
     static let storeFileName = "Liftra.store"
-    private typealias CurrentSchema = LiftraSchemaV4
+    private typealias CurrentSchema = LiftraSchemaV5
 
     static func make(inMemory: Bool = false) throws -> ModelContainer {
         if inMemory {

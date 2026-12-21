@@ -512,6 +512,15 @@ final class ActiveWorkoutViewModel: Identifiable {
         isFinished = true
     }
 
+    /// まとめから、終えたばかりのトレーニングの続きに戻る（Issue #124）。
+    func resumeFinished() async {
+        guard summary != nil, let id = workout?.id else { return }
+        await perform {
+            workout = try await dependencies.resumeWorkout.execute(id: id)
+            summary = nil
+        }
+    }
+
     /// 次のセットに重量と回数が入っているか（回数のみの種目は回数だけでよい）。
     /// 空のまま記録ボタンを押して失敗させないため、押す前に分かるようにする。
     var canRecordNext: Bool {
