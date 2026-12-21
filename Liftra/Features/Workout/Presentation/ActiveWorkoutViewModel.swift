@@ -21,6 +21,10 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var summary: WorkoutSummary?
     /// 入れ替える種目。nil なら追加シートは種目を足す。
     var replacingExerciseID: UUID?
+    /// 足した直後の種目。追加シートが閉じたら画面に見せて知らせる（Issue #123）。
+    private(set) var addition: ExerciseAddition?
+    /// 今の種目の間に足した種目。続けて足したときに足した順に並べる。
+    private var recentAdditions: RecentAdditions?
     /// 休憩タイマーを使わない人には、種目ごとの休憩時間も出さない（Issue #56）。
     private(set) var isRestTimerEnabled = RestTimerSetting.isEnabledByDefault
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
@@ -48,7 +52,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     // MARK: 表示用
 
     var exercises: [WorkoutExercise] {
-        (workout?.exercises ?? []).sorted { $0.sortOrder < $1.sortOrder }
+        workout?.orderedExercises ?? []
     }
 
     /// 種目の追加候補。ルーティンから始めたときは、その日の対象部位で絞る（Issue #10）。
@@ -238,6 +242,23 @@ final class ActiveWorkoutViewModel: Identifiable {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
     }
 
+    func canMoveToNext(_ exercise: WorkoutExercise) -> Bool {
+        workout?.canMoveToNext(exercise.id) == true
+    }
+
+    func canMoveToLast(_ exercise: WorkoutExercise) -> Bool {
+        workout?.canMoveToLast(exercise.id) == true
+    }
+
+    /// 並べ替えられたときだけ true を返す。
+    func moveToNext(_ exercise: WorkoutExercise) async -> Bool {
+        await edit(.moveExerciseToNext(workoutExerciseID: exercise.id))
+    }
+
+    func moveToLast(_ exercise: WorkoutExercise) async -> Bool {
+        await edit(.moveExerciseToLast(workoutExerciseID: exercise.id))
+    }
+
     func setRest(_ seconds: Int, for exercise: WorkoutExercise) async {
         await perform {
             workout = try await dependencies.setRestDuration.execute(workoutExerciseID: exercise.id, seconds: seconds)
@@ -425,10 +446,46 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// 種目を加え、まだセットが無ければ予定のセットを1つ置く（前回の1セット目の値が入る）。
     func addExercise(_ exercise: Exercise) async {
         await perform {
-            workout = try await dependencies.planExercise.add(exerciseID: exercise.id)
+            let known = Set(exercises.map(\.id))
+            let isRecording = (workout?.completedSetCount ?? 0) > 0
+            let recent = recentlyAddedIDs
+            workout = try await dependencies.planExercise.add(exerciseID: exercise.id, recentlyAdded: recent)
+            if let index = exercises.firstIndex(where: { !known.contains($0.id) }) {
+                noteAddition(at: index, recent: recent, isRecording: isRecording)
+            }
             try await loadPreviousRecord(for: exercise.id)
         }
         searchText = ""
+    }
+
+    /// 足す種目がどの種目の次に入るか。末尾に入るときは、今までどおりの場所なので nil。
+    var exerciseBeforeAddition: WorkoutExercise? {
+        guard replacingExerciseID == nil,
+              let anchor = workout?.exerciseBeforeAddition(recentlyAdded: recentlyAddedIDs),
+              anchor.id != exercises.last?.id else { return nil }
+        return anchor
+    }
+
+    func takeAddition() -> ExerciseAddition? {
+        defer { addition = nil }
+        return addition
+    }
+
+    private func noteAddition(at index: Int, recent: Set<UUID>, isRecording: Bool) {
+        let added = exercises[index]
+        addition = ExerciseAddition(
+            exerciseName: added.exerciseName,
+            firstSetID: added.sets.first?.id,
+            previousName: index == exercises.count - 1 ? nil : exercises[..<index].last?.exerciseName
+        )
+        // 記録を始める前の追加は予定なので、始めた後の追加がその後ろに回らないよう覚えない。
+        guard isRecording, let activeID = workout?.activeExerciseID, activeID != added.id else { return }
+        recentAdditions = RecentAdditions(activeExerciseID: activeID, exerciseIDs: recent.union([added.id]))
+    }
+
+    private var recentlyAddedIDs: Set<UUID> {
+        guard let recentAdditions, recentAdditions.activeExerciseID == workout?.activeExerciseID else { return [] }
+        return recentAdditions.exerciseIDs
     }
 
     /// 追加シートで種目を選んだとき。入れ替え中なら入れ替え、そうでなければ足す。
@@ -560,7 +617,8 @@ final class ActiveWorkoutViewModel: Identifiable {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func edit(_ edit: WorkoutEdit) async {
+    @discardableResult
+    private func edit(_ edit: WorkoutEdit) async -> Bool {
         await perform {
             workout = try await dependencies.editWorkout.execute(edit)
         }
@@ -591,16 +649,31 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     // 処理中の再入を断る。ボタンの連打で同じセットが二重に記録されるのを防ぐ。
-    private func perform(_ operation: () async throws -> Void) async {
-        guard !isBusy else { return }
+    @discardableResult
+    private func perform(_ operation: () async throws -> Void) async -> Bool {
+        guard !isBusy else { return false }
         isBusy = true
         defer { isBusy = false }
         do {
             try await operation()
+            return true
         } catch {
             errorMessage = ErrorMessages.message(for: error)
+            return false
         }
     }
+}
+
+/// 足した種目の知らせ。末尾に入ったときは previousName が nil。
+struct ExerciseAddition: Equatable {
+    let exerciseName: String
+    let firstSetID: UUID?
+    let previousName: String?
+}
+
+private struct RecentAdditions {
+    let activeExerciseID: UUID
+    let exerciseIDs: Set<UUID>
 }
 
 private struct AppliedSuggestion {

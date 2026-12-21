@@ -55,7 +55,7 @@ struct Workout: Identifiable, Equatable, Sendable {
 
     func lastCompletedSet(asOf date: Date) -> LoggedSet? {
         var latest: LoggedSet?
-        for exercise in exercises.sorted(by: { $0.sortOrder < $1.sortOrder }) {
+        for exercise in orderedExercises {
             for set in exercise.completedSets.sorted(by: { $0.sortOrder < $1.sortOrder }) {
                 if let completedAt = set.completedAt, completedAt > date { continue }
                 // 同時刻なら並び順が後のものを新しいとみなし、結果を一意に決める。
