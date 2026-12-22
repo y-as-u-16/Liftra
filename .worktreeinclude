@@ -1,1 +1,2 @@
 .env.fastlane
+Config/Release.xcconfig

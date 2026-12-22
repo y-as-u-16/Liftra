@@ -73,6 +73,8 @@
 		5A1F70603042C614009BD07E /* LiftraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiftraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1F70803042C614009BD07E /* LiftraWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiftraWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1F70703042C614009BD07E /* LiftraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiftraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1F70A13042C614009BD07E /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		5A1F70A23042C614009BD07E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -190,8 +192,18 @@
 				5A1F70853042C614009BD07E /* LiftraWatch */,
 				5A1F702F3042C614009BD07E /* LiftraTests */,
 				5A1F70713042C614009BD07E /* LiftraUITests */,
+				5A1F70A03042C614009BD07E /* Config */,
 				5A1F70203042C614009BD07E /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		5A1F70A03042C614009BD07E /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5A1F70A13042C614009BD07E /* Debug.xcconfig */,
+				5A1F70A23042C614009BD07E /* Release.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		5A1F70203042C614009BD07E /* Products */ = {
@@ -604,6 +616,7 @@
 		};
 		5A1F70413042C614009BD07E /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F70A13042C614009BD07E /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -639,6 +652,7 @@
 		};
 		5A1F70423042C614009BD07E /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F70A23042C614009BD07E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

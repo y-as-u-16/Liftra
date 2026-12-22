@@ -1,0 +1,5 @@
+// 本番の AdMob ID の見本。Config/Release.xcconfig にコピーして値を入れる。
+// Release.xcconfig は .gitignore 済み。公開リポジトリに本番 ID を載せないため。
+// CD では GitHub Secrets から同じファイルを作る。
+ADMOB_APP_ID =
+ADMOB_BANNER_UNIT_ID =

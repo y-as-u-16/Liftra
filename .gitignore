@@ -48,6 +48,7 @@ Packages/
 *.cer
 *.certSigningRequest
 Secrets.xcconfig
+Config/Release.xcconfig
 *.env
 .env.*
 !.env.example
