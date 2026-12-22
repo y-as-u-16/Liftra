@@ -52,6 +52,7 @@ struct LiftraApp: App {
             .onAppear {
                 if splash == nil { appearance.apply() }
             }
+            .task { AdsBootstrap.start(isRunningTests: LaunchSplash.isRunningTests) }
             .task { await hideSplash() }
             .onChange(of: appearance) { _, newValue in newValue.apply() }
         }

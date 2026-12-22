@@ -61,3 +61,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Google Mobile Ads SDK / Google User Messaging Platform SDK
+
+- 出典: https://github.com/googleads/swift-package-manager-google-mobile-ads ・ https://github.com/googleads/swift-package-manager-google-user-messaging-platform
+- 使っている部分: Swift Package Manager で取り込む広告表示と同意取得の SDK（コードは同梱せず、ビルド時に取得する）
+- 配布用パッケージは Apache License 2.0（全文: https://www.apache.org/licenses/LICENSE-2.0 ）。SDK 本体のバイナリは Google の利用規約に従う（https://developers.google.com/admob/terms ）
