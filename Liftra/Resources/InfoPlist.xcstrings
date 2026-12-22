@@ -34,6 +34,23 @@
           }
         }
       }
+    },
+    "NSUserTrackingUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to show ads that match your interests. Your workout records are never used for ads."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの興味に合った広告を表示するために使います。トレーニングの記録は広告に使いません。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

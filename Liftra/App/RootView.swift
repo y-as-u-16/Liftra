@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     let dependencies: AppDependencies
+    let adsGate: AdsGate
     let onExercisesChanged: @MainActor () -> Void
 
     @State private var homeViewModel: HomeViewModel
@@ -17,9 +18,11 @@ struct RootView: View {
 
     init(
         dependencies: AppDependencies,
+        adsGate: AdsGate,
         onExercisesChanged: @escaping @MainActor () -> Void
     ) {
         self.dependencies = dependencies
+        self.adsGate = adsGate
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
@@ -86,6 +89,16 @@ struct RootView: View {
             await dependencies.syncActiveWorkoutEffects(active)
             await dependencies.retryHealthExports.execute()
         }
+        .task(id: canPrepareAds) {
+            guard canPrepareAds else { return }
+            if adsGate.mayPrompt {
+                // 起動画面や、記録画面が閉じるアニメーションに確認を重ねない。
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+            }
+            // 確認の画面が出ると scenePhase が変わってこの task は取り消されるため、最後まで走る別の Task に渡す。
+            Task { await adsGate.prepare() }
+        }
         // Siri はアプリの外で記録・開始・終了するため、前面に戻るたびに読み直して反映する。
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -107,6 +120,14 @@ struct RootView: View {
                 selectedTab = tab
             }
         )
+    }
+
+    /// 何のアプリか分かる前に追跡の確認を出すと断られやすいため、最初のトレーニングを終えるまで待つ。
+    /// 記録中は、確認の画面が出ないと分かっているときだけ進める。
+    private var canPrepareAds: Bool {
+        scenePhase == .active
+            && homeViewModel.lastWorkout != nil
+            && (workoutViewModel == nil || !adsGate.mayPrompt)
     }
 
     private func openWorkout() {

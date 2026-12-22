@@ -457,6 +457,16 @@
         }
       }
     },
+    "Ad Privacy Settings": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告のプライバシー設定"
+          }
+        }
+      }
+    },
     "Add 30 seconds": {
       "localizations": {
         "ja": {
@@ -553,6 +563,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "内転筋"
+          }
+        }
+      }
+    },
+    "Ads": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告"
           }
         }
       }
@@ -887,6 +907,16 @@
         }
       }
     },
+    "Change how your data is used for ads.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告でのデータの使われ方を変更できます。"
+          }
+        }
+      }
+    },
     "Change in this period: %@": {
       "localizations": {
         "ja": {
@@ -1123,6 +1153,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングが見つかりません。削除された可能性があります。"
+          }
+        }
+      }
+    },
+    "Couldn't open ad privacy settings. Please try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告のプライバシー設定を開けませんでした。もう一度お試しください。"
           }
         }
       }

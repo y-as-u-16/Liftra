@@ -6,6 +6,8 @@
 	<string>$(ADMOB_APP_ID)</string>
 	<key>LiftraAdMobBannerUnitID</key>
 	<string>$(ADMOB_BANNER_UNIT_ID)</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Used to show ads that match your interests. Your workout records are never used for ads.</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

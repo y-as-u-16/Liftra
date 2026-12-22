@@ -7,6 +7,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AdsGate.self) private var adsGate: AdsGate?
 
     var body: some View {
         NavigationStack {
@@ -62,6 +63,17 @@ struct SettingsView: View {
                 } footer: {
                     Text("Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.")
                 }
+
+                if let adsGate, adsGate.showsPrivacyOptions {
+                    Section {
+                        Button("Ad Privacy Settings") { Task { await showAdPrivacyOptions(adsGate) } }
+                            .foregroundStyle(.primary)
+                    } header: {
+                        Text("Ads")
+                    } footer: {
+                        Text("Change how your data is used for ads.")
+                    }
+                }
             }
             .task { await viewModel.load() }
             // ヘルスケアで許可を変えて戻ってきたときに、スイッチと案内を合わせ直す。
@@ -91,6 +103,14 @@ struct SettingsView: View {
     private static var currentLanguageName: String {
         let code = Bundle.main.preferredLocalizations.first ?? "en"
         return Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
+    }
+
+    private func showAdPrivacyOptions(_ adsGate: AdsGate) async {
+        do {
+            try await adsGate.presentPrivacyOptions()
+        } catch {
+            viewModel.errorMessage = "Couldn't open ad privacy settings. Please try again."
+        }
     }
 
     private func openAppSettings() {
