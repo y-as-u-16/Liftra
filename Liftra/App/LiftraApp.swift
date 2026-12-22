@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct LiftraApp: App {
     private let provider: DependencyProvider
+    private let bannerAdUnitID: String?
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
     @State private var splash: LaunchSplash?
 
@@ -17,6 +18,12 @@ struct LiftraApp: App {
         let provider = DependencyProvider.live()
         #endif
         self.provider = provider
+        bannerAdUnitID = AdsConfiguration.bannerUnitID(
+            infoValue: Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerUnitIDKey),
+            isRunningTests: LaunchSplash.isRunningTests,
+            isDemo: isDemo,
+            showsAdsInDemo: UserDefaults.standard.bool(forKey: AdsConfiguration.demoAdsKey)
+        )
         _splash = State(initialValue: LaunchSplash.make(
             reduceMotion: UIAccessibility.isReduceMotionEnabled,
             isAutomated: isDemo || LaunchSplash.isRunningTests
@@ -52,7 +59,8 @@ struct LiftraApp: App {
             .onAppear {
                 if splash == nil { appearance.apply() }
             }
-            .task { AdsBootstrap.start(isRunningTests: LaunchSplash.isRunningTests) }
+            .environment(\.bannerAdUnitID, bannerAdUnitID)
+            .task { AdsBootstrap.start(bannerUnitID: bannerAdUnitID) }
             .task { await hideSplash() }
             .onChange(of: appearance) { _, newValue in newValue.apply() }
         }

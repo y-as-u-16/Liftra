@@ -13,7 +13,10 @@ struct HistoryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     if let month = viewModel.month {
-                        calendarCard(month)
+                        VStack(spacing: 0) {
+                            calendarCard(month)
+                            BannerAdSection()
+                        }
                         workoutList(month)
                     }
                 }
