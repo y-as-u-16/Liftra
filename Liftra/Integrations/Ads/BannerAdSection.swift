@@ -4,17 +4,22 @@ import SwiftUI
 
 /// スクロールする画面の途中に置く広告。届くまでと、届かなかったときは余白も含めて場所を取らない。
 struct BannerAdSection: View {
+    var maxHeight: CGFloat = 100
+    /// 届いたときに下の内容が動くと押し間違える画面では、最初から場所を空けておく。
+    var reservesSpace = false
     @Environment(\.bannerAdUnitID) private var unitID
 
     var body: some View {
         if let unitID {
-            LoadedBannerAd(unitID: unitID)
+            LoadedBannerAd(unitID: unitID, maxHeight: maxHeight, reservesSpace: reservesSpace)
         }
     }
 }
 
 private struct LoadedBannerAd: View {
     let unitID: String
+    let maxHeight: CGFloat
+    let reservesSpace: Bool
     @State private var width: CGFloat = 0
     @State private var state = BannerAdState()
 
@@ -28,16 +33,17 @@ private struct LoadedBannerAd: View {
                 BannerAdRepresentable(
                     unitID: unitID,
                     width: width,
+                    maxHeight: maxHeight,
                     onReceive: { state = state.received(height: $0) },
                     onFail: { state = state.failed() }
                 )
                 .id(BannerIdentity(width: width, attempt: state.attempt))
-                .frame(width: width, height: state.height)
+                .frame(width: width, height: reservesSpace ? maxHeight : state.height, alignment: .top)
                 .clipped()
             }
         }
         // すぐ上のボタンや日付と押し間違えないよう、広告が出ているときだけ間隔を空ける。
-        .padding(.top, state.isVisible ? Spacing.xl : 0)
+        .padding(.top, state.isVisible || reservesSpace ? Spacing.xl : 0)
         .accessibilityHidden(!state.isVisible)
         .onAppear { state = state.retriedIfFailed() }
     }
@@ -49,16 +55,15 @@ private struct BannerIdentity: Hashable {
 }
 
 private struct BannerAdRepresentable: UIViewRepresentable {
-    private static let maxHeight: CGFloat = 100
-
     let unitID: String
     let width: CGFloat
+    let maxHeight: CGFloat
     let onReceive: (CGFloat) -> Void
     let onFail: () -> Void
 
     // SDK は表示サイズが 0 の広告を読み込まない。広告は本来の大きさのまま、外側の箱だけを閉じておく。
     func makeUIView(context: Context) -> UIView {
-        let banner = BannerView(adSize: inlineAdaptiveBanner(width: width, maxHeight: Self.maxHeight))
+        let banner = BannerView(adSize: inlineAdaptiveBanner(width: width, maxHeight: maxHeight))
         banner.adUnitID = unitID
         banner.delegate = context.coordinator
         let container = UIView()

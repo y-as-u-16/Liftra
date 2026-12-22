@@ -24,6 +24,10 @@ struct AdsConfigurationTests {
         #expect(unitID("unit", demo: true) == nil)
         #expect(unitID("unit", demo: true, demoAds: true) == "unit")
     }
+
+    @Test func 記録画面では3種目ごとに広告を出す() {
+        #expect((0...9).filter(AdsConfiguration.showsRecordingAd(afterExercise:)) == [3, 6, 9])
+    }
 }
 
 struct BannerAdStateTests {
