@@ -59,7 +59,10 @@ struct AnalyticsView: View {
         if viewModel.hasAnyWorkouts {
             AnalyticsHeadlineCard(viewModel: viewModel)
             RecentRecordsSection(records: viewModel.recentRecords)
-            KeyExercisesSection(items: viewModel.keyExercises)
+            VStack(alignment: .leading, spacing: 0) {
+                KeyExercisesSection(items: viewModel.keyExercises)
+                BannerAdSection()
+            }
             if viewModel.hasWorkoutsInPeriod {
                 WeeklyCountSection(weeks: viewModel.weeks, goal: viewModel.weeklyGoal, achievement: viewModel.achievement)
                 MuscleBalanceSection(rows: viewModel.muscleRows, target: viewModel.weeklySetTarget) { trendMuscle = $0 }
