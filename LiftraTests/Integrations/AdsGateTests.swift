@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Liftra
 
@@ -10,6 +11,7 @@ struct AdsGateTests {
         var calls: [String] = []
         var canRequestAds = true
         var hasAnsweredTracking = false
+        var allowsTrackingRequest = true
         var requiresPrivacyOptions = false
         var consentError: (any Error)?
         var onPrivacyOptions: () throws -> Void = {}
@@ -25,6 +27,7 @@ struct AdsGateTests {
                 canRequestAds: { self.canRequestAds },
                 requiresPrivacyOptions: { self.requiresPrivacyOptions },
                 presentPrivacyOptions: { try self.onPrivacyOptions() },
+                allowsTrackingRequest: { self.allowsTrackingRequest },
                 hasAnsweredTracking: { self.hasAnsweredTracking },
                 requestTracking: {
                     self.calls.append("tracking")
@@ -220,6 +223,53 @@ struct AdsGateTests {
         await gate.prepare(canInterrupt: { true })
 
         #expect(recorder.calls == ["update", "form", "tracking", "start"])
+    }
+
+    @Test func 同意を断った人には追跡を聞かずに広告を始める() async {
+        recorder.allowsTrackingRequest = false
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+
+        #expect(recorder.calls == ["update", "form", "start"])
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 断った人が設定で同意し直したら追跡を聞く() async throws {
+        recorder.allowsTrackingRequest = false
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+
+        recorder.onPrivacyOptions = { [recorder] in recorder.allowsTrackingRequest = true }
+        try await gate.presentPrivacyOptions()
+        #expect(recorder.calls == ["update", "form", "start", "tracking"])
+        #expect(gate.bannerUnitID == "unit")
+    }
+}
+
+struct TrackingEligibilityTests {
+    @Test func 同意の要らない地域では追跡を聞ける() {
+        #expect(TrackingEligibility.allowsRequest(gdprApplies: nil, purposeConsents: nil))
+        #expect(TrackingEligibility.allowsRequest(gdprApplies: 0, purposeConsents: "0"))
+    }
+
+    @Test func 同意の要る地域では端末の情報の利用に同意した人にだけ聞ける() {
+        #expect(TrackingEligibility.allowsRequest(gdprApplies: 1, purposeConsents: "10000000000"))
+        #expect(!TrackingEligibility.allowsRequest(gdprApplies: 1, purposeConsents: "01111111111"))
+        #expect(!TrackingEligibility.allowsRequest(gdprApplies: 1, purposeConsents: ""))
+        #expect(!TrackingEligibility.allowsRequest(gdprApplies: 1, purposeConsents: nil))
+    }
+
+    @Test func 端末に残った同意の結果を読み取る() throws {
+        let name = "TrackingEligibilityTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        defaults.set(1, forKey: "IABTCF_gdprApplies")
+        defaults.set("00000000000", forKey: "IABTCF_PurposeConsents")
+        #expect(!TrackingEligibility.allowsRequest(in: defaults))
+
+        defaults.set("10000000000", forKey: "IABTCF_PurposeConsents")
+        #expect(TrackingEligibility.allowsRequest(in: defaults))
     }
 }
 

@@ -9,6 +9,7 @@ struct AdsConsentClient {
     var canRequestAds: @MainActor () -> Bool
     var requiresPrivacyOptions: @MainActor () -> Bool
     var presentPrivacyOptions: @MainActor () async throws -> Void
+    var allowsTrackingRequest: @MainActor () -> Bool
     var hasAnsweredTracking: @MainActor () -> Bool
     var requestTracking: @MainActor () async -> Void
     var startAds: @MainActor () -> Void
@@ -26,6 +27,7 @@ extension AdsConsentClient {
         canRequestAds: { ConsentInformation.shared.canRequestAds },
         requiresPrivacyOptions: { ConsentInformation.shared.privacyOptionsRequirementStatus == .required },
         presentPrivacyOptions: { try await ConsentForm.presentPrivacyOptionsForm(from: nil) },
+        allowsTrackingRequest: { TrackingEligibility.allowsRequest(in: .standard) },
         hasAnsweredTracking: { ATTrackingManager.trackingAuthorizationStatus != .notDetermined },
         requestTracking: { _ = await ATTrackingManager.requestTrackingAuthorization() },
         startAds: { MobileAds.shared.start() }

@@ -48,8 +48,8 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 
 **利用者が選べること**
 
-- **トラッキングの許可**: 広告識別子（IDFA）は、利用者が許可した場合に限り使われます。許可しなくても、本アプリのすべての機能を使えます。その場合も広告は表示され、IDFA 以外の情報は使われることがあります。あとから「設定」アプリ →「プライバシーとセキュリティ」→「トラッキング」で変更できます。
-- **ヨーロッパなど、同意が必要な地域の方**: 広告を表示する前に同意を確認します。あとから本アプリの「設定」→「広告のプライバシー設定」で変更できます。
+- **トラッキングの許可**: 広告識別子（IDFA）は、利用者が許可した場合に限り使われます。許可しなくても、本アプリのすべての機能を使えます。その場合も広告は表示され、IDFA 以外の情報は使われることがあります。確認に答えたあとは、「設定」アプリ →「プライバシーとセキュリティ」→「トラッキング」で変更できます。
+- **ヨーロッパなど、同意が必要な地域の方**: 広告を表示する前に同意を確認します。同意しない場合、トラッキングの許可は確認しません。その場合も広告が表示され、IP アドレスなど一部の情報が使われることがあります。同意の内容は、あとから本アプリの「設定」→「広告のプライバシー設定」で変更できます。
 
 Google による情報の扱いは、[Google のサービスを使用するサイトやアプリから収集した情報の Google による使用](https://policies.google.com/technologies/partner-sites?hl=ja)と [Google プライバシーポリシー](https://policies.google.com/privacy?hl=ja)をご覧ください。
 
@@ -152,8 +152,8 @@ Information you enter in the App or that comes from Apple Health, such as workou
 
 **Your choices**
 
-- **Tracking permission**: The advertising identifier (IDFA) is used only if you allow it. Every feature of the App works without it. Ads are still shown, and information other than the IDFA may be used. You can change this later in the Settings app under Privacy & Security > Tracking.
-- **If you are in Europe or another region that requires consent**: The App asks for your consent before showing ads. You can change your choice later in the App under Settings > Ad Privacy Settings.
+- **Tracking permission**: The advertising identifier (IDFA) is used only if you allow it. Every feature of the App works without it. Ads are still shown, and information other than the IDFA may be used. Once you have answered the request, you can change this in the Settings app under Privacy & Security > Tracking.
+- **If you are in Europe or another region that requires consent**: The App asks for your consent before showing ads. If you do not consent, the App does not ask for tracking permission. Ads may still be shown, and some information, such as your IP address, may be used. You can change your choice later in the App under Settings > Ad Privacy Settings.
 
 To learn how Google handles information, see [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites?hl=en) and the [Google Privacy Policy](https://policies.google.com/privacy?hl=en).
 

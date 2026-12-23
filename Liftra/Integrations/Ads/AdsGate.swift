@@ -48,15 +48,19 @@ final class AdsGate {
         await requestTrackingIfConsented()
     }
 
+    private var needsTrackingAnswer: Bool {
+        client.allowsTrackingRequest() && !client.hasAnsweredTracking()
+    }
+
     private func requestTrackingIfConsented() async {
-        guard client.canRequestAds(), !client.hasAnsweredTracking() else { return }
+        guard client.canRequestAds(), needsTrackingAnswer else { return }
         await client.requestTracking()
     }
 
     private func applyConsent() {
         showsPrivacyOptions = client.requiresPrivacyOptions()
         // アプリが前面に無いと、追跡の確認は出ないまま終わる。答えが無いうちは始めず、次の機会に聞き直す。
-        guard client.canRequestAds(), client.hasAnsweredTracking() else {
+        guard client.canRequestAds(), !needsTrackingAnswer else {
             bannerUnitID = nil
             return
         }
