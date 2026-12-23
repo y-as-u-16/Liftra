@@ -4,6 +4,7 @@ import SwiftUI
 @main
 struct LiftraApp: App {
     private let provider: DependencyProvider
+    @State private var adsGate: AdsGate
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
     @State private var splash: LaunchSplash?
 
@@ -17,6 +18,15 @@ struct LiftraApp: App {
         let provider = DependencyProvider.live()
         #endif
         self.provider = provider
+        _adsGate = State(initialValue: AdsGate(
+            unitID: AdsConfiguration.bannerUnitID(
+                infoValue: Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerUnitIDKey),
+                isRunningTests: LaunchSplash.isRunningTests,
+                isDemo: isDemo,
+                showsAdsInDemo: UserDefaults.standard.bool(forKey: AdsConfiguration.demoAdsKey)
+            ),
+            client: .live
+        ))
         _splash = State(initialValue: LaunchSplash.make(
             reduceMotion: UIAccessibility.isReduceMotionEnabled,
             isAutomated: isDemo || LaunchSplash.isRunningTests
@@ -35,7 +45,7 @@ struct LiftraApp: App {
             Group {
                 switch provider.result {
                 case .success(let dependencies):
-                    RootView(dependencies: dependencies) {
+                    RootView(dependencies: dependencies, adsGate: adsGate) {
                         LiftraShortcuts.updateAppShortcutParameters()
                     }
                     .tint(Color.liftraInk)
@@ -52,6 +62,8 @@ struct LiftraApp: App {
             .onAppear {
                 if splash == nil { appearance.apply() }
             }
+            .environment(\.bannerAdUnitID, adsGate.bannerUnitID)
+            .environment(adsGate)
             .task { await hideSplash() }
             .onChange(of: appearance) { _, newValue in newValue.apply() }
         }

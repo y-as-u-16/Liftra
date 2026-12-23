@@ -296,6 +296,12 @@ struct ActiveWorkoutView: View {
                 onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } },
                 onTrackingTypeChange: { type in Task { await viewModel.setTrackingType(type, for: exercise) } }
             )
+        } footer: {
+            if AdsConfiguration.showsRecordingAd(afterExercise: number) {
+                // 行に置くと List が角を丸く切り抜いて広告が欠けるため、フッターに置く。
+                BannerAdSection(maxHeight: 50, reservesSpace: true)
+                    .listRowInsets(EdgeInsets())
+            }
         }
     }
 

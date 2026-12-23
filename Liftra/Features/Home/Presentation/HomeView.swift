@@ -24,11 +24,14 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: Spacing.l) {
                     setUpSplitCard
                     if let muscleMap = viewModel.muscleMap {
-                        MuscleMapSection(
-                            summary: muscleMap,
-                            onPeriodChange: { period in Task { await viewModel.setMuscleMapPeriod(period) } },
-                            onTargetChange: { target in Task { await viewModel.setWeeklySetTarget(target) } }
-                        )
+                        VStack(alignment: .leading, spacing: 0) {
+                            MuscleMapSection(
+                                summary: muscleMap,
+                                onPeriodChange: { period in Task { await viewModel.setMuscleMapPeriod(period) } },
+                                onTargetChange: { target in Task { await viewModel.setWeeklySetTarget(target) } }
+                            )
+                            BannerAdSection()
+                        }
                     }
                     lastWorkoutSection
                 }

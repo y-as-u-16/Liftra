@@ -63,6 +63,7 @@ struct SplitView: View {
                 rotationSection
             }
             menusSection
+            adSection
         }
         .scrollContentBackground(.hidden)
         .background(Color.liftraBackground)
@@ -163,6 +164,18 @@ struct SplitView: View {
             if !viewModel.routines.isEmpty {
                 SectionLabel(title: "My Menus")
             }
+        }
+    }
+
+    /// 編集のボタンと押し間違えないよう、行の間ではなく一覧の最後に置く。
+    private var adSection: some View {
+        Section {
+            BannerAdSection()
+                // List は区切りの角を丸く切り抜く。広告の角が欠けないよう、切り抜かれる分を下に空ける。
+                .padding(.bottom, Spacing.xxl)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         }
     }
 

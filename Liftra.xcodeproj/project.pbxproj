@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		5A1F706E3042C614009BD07E /* LiftraWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A1F70603042C614009BD07E /* LiftraWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5A1F70813042C614009BD07E /* LiftraWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 5A1F70803042C614009BD07E /* LiftraWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A1F70B23042C614009BD07E /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 5A1F70B13042C614009BD07E /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -73,6 +74,8 @@
 		5A1F70603042C614009BD07E /* LiftraWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LiftraWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1F70803042C614009BD07E /* LiftraWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LiftraWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A1F70703042C614009BD07E /* LiftraUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LiftraUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A1F70A13042C614009BD07E /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		5A1F70A23042C614009BD07E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -147,6 +150,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5A1F70B23042C614009BD07E /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -190,8 +194,18 @@
 				5A1F70853042C614009BD07E /* LiftraWatch */,
 				5A1F702F3042C614009BD07E /* LiftraTests */,
 				5A1F70713042C614009BD07E /* LiftraUITests */,
+				5A1F70A03042C614009BD07E /* Config */,
 				5A1F70203042C614009BD07E /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		5A1F70A03042C614009BD07E /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				5A1F70A13042C614009BD07E /* Debug.xcconfig */,
+				5A1F70A23042C614009BD07E /* Release.xcconfig */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 		5A1F70203042C614009BD07E /* Products */ = {
@@ -231,6 +245,7 @@
 			);
 			name = Liftra;
 			packageProductDependencies = (
+				5A1F70B13042C614009BD07E /* GoogleMobileAds */,
 			);
 			productName = Liftra;
 			productReference = 5A1F701F3042C614009BD07E /* Liftra.app */;
@@ -367,6 +382,9 @@
 			);
 			mainGroup = 5A1F70163042C614009BD07E;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A1F70B03042C614009BD07E /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A1F70203042C614009BD07E /* Products */;
 			projectDirPath = "";
@@ -604,6 +622,7 @@
 		};
 		5A1F70413042C614009BD07E /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F70A13042C614009BD07E /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -639,6 +658,7 @@
 		};
 		5A1F70423042C614009BD07E /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5A1F70A23042C614009BD07E /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -937,6 +957,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		5A1F70B03042C614009BD07E /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.13.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5A1F70B13042C614009BD07E /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5A1F70B03042C614009BD07E /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 5A1F70173042C614009BD07E /* Project object */;
 }
