@@ -48,7 +48,7 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 
 **利用者が選べること**
 
-- **トラッキングの許可**: 広告識別子（IDFA）は、利用者が許可した場合に限り使われます。許可しなくても、本アプリのすべての機能を使えます（興味に合わせていない広告が表示されます）。あとから「設定」アプリ →「プライバシーとセキュリティ」→「トラッキング」で変更できます。
+- **トラッキングの許可**: 広告識別子（IDFA）は、利用者が許可した場合に限り使われます。許可しなくても、本アプリのすべての機能を使えます。その場合も広告は表示され、IDFA 以外の情報は使われることがあります。あとから「設定」アプリ →「プライバシーとセキュリティ」→「トラッキング」で変更できます。
 - **ヨーロッパなど、同意が必要な地域の方**: 広告を表示する前に同意を確認します。あとから本アプリの「設定」→「広告のプライバシー設定」で変更できます。
 
 Google による情報の扱いは、[Google のサービスを使用するサイトやアプリから収集した情報の Google による使用](https://policies.google.com/technologies/partner-sites?hl=ja)と [Google プライバシーポリシー](https://policies.google.com/privacy?hl=ja)をご覧ください。
@@ -79,7 +79,7 @@ Google による情報の扱いは、[Google のサービスを使用するサ�
 
 「広告について」に記載した情報は、広告の表示にともない Google が収集します。Google の広告の仕組みを通じて、広告を配信する事業者に情報が共有されることがあります。
 
-これ以外に、第三者へ情報を提供することはありません。解析ツールも使用していません。
+これ以外に、第三者へ情報を提供することはありません。開発者が利用状況を調べるための解析ツールも使用していません。
 
 ### データの保持と削除
 
@@ -152,7 +152,7 @@ Information you enter in the App or that comes from Apple Health, such as workou
 
 **Your choices**
 
-- **Tracking permission**: The advertising identifier (IDFA) is used only if you allow it. Every feature of the App works without it; you will see ads that are not based on your interests. You can change this later in the Settings app under Privacy & Security > Tracking.
+- **Tracking permission**: The advertising identifier (IDFA) is used only if you allow it. Every feature of the App works without it. Ads are still shown, and information other than the IDFA may be used. You can change this later in the Settings app under Privacy & Security > Tracking.
 - **If you are in Europe or another region that requires consent**: The App asks for your consent before showing ads. You can change your choice later in the App under Settings > Ad Privacy Settings.
 
 To learn how Google handles information, see [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites?hl=en) and the [Google Privacy Policy](https://policies.google.com/privacy?hl=en).
@@ -183,7 +183,7 @@ Information from Apple Health is never used for advertising, sold, or shared wit
 
 Google collects the information described in "Advertising" when ads are shown. It may be shared with companies that deliver ads through Google's advertising services.
 
-No other information is shared with third parties. The App does not use any analytics tools.
+No other information is shared with third parties. The developer does not use any analytics tools to track how you use the App.
 
 ### Data Retention and Deletion
 

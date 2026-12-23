@@ -48,7 +48,7 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 
 ### Secrets の登録
 
-リポジトリに次の7つを登録する。どれも全アプリ共通の値。
+リポジトリに次の9つを登録する。`ADMOB_` の2つは Liftra 専用、ほかは全アプリ共通の値。
 
 | Secret | 中身 |
 |---|---|
@@ -59,6 +59,8 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 | `APP_STORE_CONNECT_KEY_ID` | App Store Connect API のキー ID |
 | `APP_STORE_CONNECT_ISSUER_ID` | 同じ画面の Issuer ID |
 | `APP_STORE_CONNECT_API_KEY` | キーの .p8 ファイルの中身 |
+| `ADMOB_APP_ID` | AdMob のアプリ ID（途中が `~`） |
+| `ADMOB_BANNER_UNIT_ID` | AdMob のバナーの広告ユニット ID（途中が `/`） |
 
 1行の値は `gh secret set <名前> -R y-as-u-16/Liftra` を実行し、聞かれたら貼り付ける（コマンドに値を書くとシェル履歴に残る）。**複数行の鍵はコピペせず、ファイルから流し込む。** 改行が壊れると CI で分かりにくいエラーになる。
 
@@ -103,6 +105,27 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 ```
 
 **`setup_certificates` はローカルで1回だけ実行する。** CI からは実行できないようにしてある。CI から作り直させると、証明書を共有する他アプリの署名まで壊れる。
+
+## 広告（Issue #119）
+
+### AdMob の ID
+
+本番の ID は公開リポジトリに載せない。ビルド設定ごとに xcconfig で分ける。
+
+- **Debug**: `Config/Debug.xcconfig`。Google のテスト用 ID が入っているので、clone したままで動く
+- **Release**: `Config/Release.xcconfig`（gitignore 済み）。**無いと Release ビルドと手元の `fastlane beta` が失敗する。** `Config/Release.xcconfig.example` を写して作る。写したままなら広告は出ない。アプリ ID を空にすると、起動時に SDK がアプリを落とす
+- **CD**: Secrets から `scripts/write-release-config.sh` が作る。未設定・形の違い・テスト用のまま・2つが別アカウントのどれかなら、配信を最初に止める
+
+### 出る順番
+
+ヨーロッパなどの同意（UMP）→ 追跡の確認（ATT）→ 広告の読み込み。最初のトレーニングを終えてホームに戻ったあとに始め、記録中は始めない（確認が割り込んだり、枠が途中で開いて内容がずれたりするため）。順番の決まりは `AdsGate` にある。
+
+### 確かめるときの起動引数（DEBUG ビルド）
+
+- `-LiftraDemoAds YES`：デモデータでも広告を出す。既定では出ない（App Store のスクリーンショットに使うため）
+- `-LiftraDebugEEA YES`：ヨーロッパからの利用として扱い、同意画面を出す。シミュレータでだけ効く
+
+確認の画面は1回しか出ない。もう一度見るにはアプリを削除して入れ直す。
 
 ## App Store の掲載情報
 
