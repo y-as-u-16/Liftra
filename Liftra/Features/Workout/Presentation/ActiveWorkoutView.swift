@@ -300,8 +300,6 @@ struct ActiveWorkoutView: View {
             if AdsConfiguration.showsRecordingAd(afterExercise: number) {
                 // 行に置くと List が角を丸く切り抜いて広告が欠けるため、フッターに置く。
                 BannerAdSection(maxHeight: 50, reservesSpace: true)
-                    // すぐ下に次の種目の「…」ボタンが来るため、上と同じくらい離す。
-                    .padding(.bottom, Spacing.l)
                     .listRowInsets(EdgeInsets())
             }
         }

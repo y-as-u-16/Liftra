@@ -38,14 +38,23 @@ private struct LoadedBannerAd: View {
                     onFail: { state = state.failed() }
                 )
                 .id(BannerIdentity(width: width, attempt: state.attempt))
-                .frame(width: width, height: reservesSpace ? maxHeight : state.height, alignment: .top)
+                .frame(width: width, height: openHeight, alignment: .top)
                 .clipped()
             }
         }
-        // すぐ上のボタンや日付と押し間違えないよう、広告が出ているときだけ間隔を空ける。
-        .padding(.top, state.isVisible || reservesSpace ? Spacing.xl : 0)
+        // 上下のボタンや日付と押し間違えないよう、場所を取っているときだけ間隔を空ける。
+        .padding(.top, openHeight > 0 ? Spacing.xl : 0)
+        .padding(.bottom, openHeight > 0 && reservesSpace ? Spacing.l : 0)
         .accessibilityHidden(!state.isVisible)
-        .onAppear { state = state.retriedIfFailed() }
+        .onAppear {
+            // 閉じたあとで広告が届くと下の内容が動くため、場所を空けておく画面では読み直さない。
+            guard !reservesSpace else { return }
+            state = state.retriedIfFailed()
+        }
+    }
+
+    private var openHeight: CGFloat {
+        state.openHeight(reserving: reservesSpace ? maxHeight : nil)
     }
 }
 

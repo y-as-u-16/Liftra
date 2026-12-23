@@ -53,4 +53,15 @@ struct BannerAdStateTests {
         #expect(state.height == 80)
         #expect(state.retriedIfFailed().attempt == 0)
     }
+
+    @Test func 場所を空けておく画面でも失敗したら空白を残さない() {
+        #expect(BannerAdState().openHeight(reserving: 50) == 50)
+        #expect(BannerAdState().received(height: 40).openHeight(reserving: 50) == 50)
+        #expect(BannerAdState().failed().openHeight(reserving: 50) == 0)
+    }
+
+    @Test func 場所を空けない画面では届いた高さだけ開く() {
+        #expect(BannerAdState().openHeight(reserving: nil) == 0)
+        #expect(BannerAdState().received(height: 40).openHeight(reserving: nil) == 40)
+    }
 }

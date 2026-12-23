@@ -21,35 +21,42 @@ final class AdsGate {
         self.client = client
     }
 
-    /// 確認の画面が出うるか。記録中など、割り込みたくない場面で待つかどうかの判断に使う。
     var mayPrompt: Bool { !client.hasAnsweredTracking() }
 
-    func prepare() async {
+    /// 確認の画面が割り込むのと、広告の枠が途中で開いて内容がずれるのを避けるため、割り込めない場面では途中でやめる。
+    /// 割り込めるようになったら呼び直す。
+    func prepare(canInterrupt: @MainActor () -> Bool) async {
         guard configuredUnitID != nil, bannerUnitID == nil, !isPreparing else { return }
         isPreparing = true
         defer { isPreparing = false }
         do {
             try await client.updateConsentInfo()
+            guard canInterrupt() else { return }
             try await client.presentConsentFormIfRequired()
         } catch {
             // 圏外などで失敗しても、前回までの同意が残っていれば広告は出せる。出せないときは次に開いたときにやり直す。
             Self.logger.notice("Consent update failed: \(error.localizedDescription, privacy: .public)")
         }
-        guard client.canRequestAds() else { return applyConsent() }
-        if !client.hasAnsweredTracking() {
-            await client.requestTracking()
-        }
+        guard canInterrupt() else { return }
+        await requestTrackingIfConsented()
         applyConsent()
     }
 
     func presentPrivacyOptions() async throws {
         defer { applyConsent() }
         try await client.presentPrivacyOptions()
+        await requestTrackingIfConsented()
+    }
+
+    private func requestTrackingIfConsented() async {
+        guard client.canRequestAds(), !client.hasAnsweredTracking() else { return }
+        await client.requestTracking()
     }
 
     private func applyConsent() {
         showsPrivacyOptions = client.requiresPrivacyOptions()
-        guard client.canRequestAds() else {
+        // アプリが前面に無いと、追跡の確認は出ないまま終わる。答えが無いうちは始めず、次の機会に聞き直す。
+        guard client.canRequestAds(), client.hasAnsweredTracking() else {
             bannerUnitID = nil
             return
         }

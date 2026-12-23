@@ -13,6 +13,7 @@ struct AdsGateTests {
         var requiresPrivacyOptions = false
         var consentError: (any Error)?
         var onPrivacyOptions: () throws -> Void = {}
+        var onTracking: @MainActor () async -> Bool = { true }
 
         var client: AdsConsentClient {
             AdsConsentClient(
@@ -27,7 +28,7 @@ struct AdsGateTests {
                 hasAnsweredTracking: { self.hasAnsweredTracking },
                 requestTracking: {
                     self.calls.append("tracking")
-                    self.hasAnsweredTracking = true
+                    self.hasAnsweredTracking = await self.onTracking()
                 },
                 startAds: { self.calls.append("start") }
             )
@@ -44,7 +45,7 @@ struct AdsGateTests {
         let gate = makeGate()
         #expect(gate.bannerUnitID == nil)
 
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
 
         #expect(recorder.calls == ["update", "form", "tracking", "start"])
         #expect(gate.bannerUnitID == "unit")
@@ -53,7 +54,7 @@ struct AdsGateTests {
     @Test func 追跡に答え済みなら二度と聞かない() async {
         recorder.hasAnsweredTracking = true
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
 
         #expect(!gate.mayPrompt)
         #expect(recorder.calls == ["update", "form", "start"])
@@ -61,7 +62,7 @@ struct AdsGateTests {
 
     @Test func 広告を出さない設定なら何も聞かない() async {
         let gate = makeGate(unitID: nil)
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
 
         #expect(recorder.calls.isEmpty)
         #expect(gate.bannerUnitID == nil)
@@ -70,7 +71,7 @@ struct AdsGateTests {
     @Test func 同意が無い間は追跡も聞かず広告も出さない() async {
         recorder.canRequestAds = false
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
 
         #expect(recorder.calls == ["update", "form"])
         #expect(gate.bannerUnitID == nil)
@@ -80,35 +81,35 @@ struct AdsGateTests {
         recorder.consentError = Offline()
         recorder.canRequestAds = false
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
         #expect(gate.bannerUnitID == nil)
 
         recorder.consentError = nil
         recorder.canRequestAds = true
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
         #expect(gate.bannerUnitID == "unit")
     }
 
     @Test func 圏外でも前回の同意が残っていれば広告を出す() async {
         recorder.consentError = Offline()
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
 
         #expect(gate.bannerUnitID == "unit")
     }
 
     @Test func 準備が済んだら何度呼んでも繰り返さない() async {
         let gate = makeGate()
-        await gate.prepare()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
+        await gate.prepare(canInterrupt: { true })
 
-        #expect(recorder.calls.filter { $0 == "start" }.count == 1)
+        #expect(recorder.calls == ["update", "form", "tracking", "start"])
     }
 
     @Test func 設定で同意を取り消したら広告を止める() async throws {
         recorder.requiresPrivacyOptions = true
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
         #expect(gate.showsPrivacyOptions)
 
         recorder.onPrivacyOptions = { [recorder] in recorder.canRequestAds = false }
@@ -118,7 +119,122 @@ struct AdsGateTests {
 
     @Test func 義務の無い地域では設定の項目を出さない() async {
         let gate = makeGate()
-        await gate.prepare()
+        await gate.prepare(canInterrupt: { true })
         #expect(!gate.showsPrivacyOptions)
+    }
+
+    @Test func 同意を断った人にも後から変える手段を出す() async {
+        recorder.canRequestAds = false
+        recorder.requiresPrivacyOptions = true
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+
+        #expect(gate.showsPrivacyOptions)
+    }
+
+    @Test func 断ったあと設定で同意したら追跡を確認してから広告を始める() async throws {
+        recorder.canRequestAds = false
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+
+        recorder.onPrivacyOptions = { [recorder] in recorder.canRequestAds = true }
+        try await gate.presentPrivacyOptions()
+        #expect(recorder.calls == ["update", "form", "tracking", "start"])
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 取り消したあとに同意し直しても広告の開始は一度だけ() async throws {
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+        recorder.onPrivacyOptions = { [recorder] in recorder.canRequestAds.toggle() }
+
+        try await gate.presentPrivacyOptions()
+        #expect(gate.bannerUnitID == nil)
+        try await gate.presentPrivacyOptions()
+        #expect(gate.bannerUnitID == "unit")
+        #expect(recorder.calls.filter { $0 == "start" }.count == 1)
+    }
+
+    @Test func 設定の画面が失敗しても今の同意に合わせる() async {
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+        recorder.onPrivacyOptions = { [recorder] in
+            recorder.canRequestAds = false
+            throw Offline()
+        }
+
+        await #expect(throws: Offline.self) { try await gate.presentPrivacyOptions() }
+        #expect(gate.bannerUnitID == nil)
+    }
+
+    @Test func 追跡の確認が出ずに終わったら広告を始めず次に聞き直す() async {
+        recorder.onTracking = { false }
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { true })
+        #expect(gate.mayPrompt)
+        #expect(gate.bannerUnitID == nil)
+
+        recorder.onTracking = { true }
+        await gate.prepare(canInterrupt: { true })
+        #expect(!gate.mayPrompt)
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 記録中は確認を出さず終わってから聞く() async {
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { false })
+        #expect(recorder.calls == ["update"])
+        #expect(gate.bannerUnitID == nil)
+
+        await gate.prepare(canInterrupt: { true })
+        #expect(recorder.calls == ["update", "update", "form", "tracking", "start"])
+    }
+
+    @Test func 確認が済んでいても記録中は枠を開かず終わってから始める() async {
+        recorder.hasAnsweredTracking = true
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { false })
+        #expect(gate.bannerUnitID == nil)
+
+        await gate.prepare(canInterrupt: { true })
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 圏外で同意を確かめられなくても記録中は割り込まない() async {
+        recorder.consentError = Offline()
+        let gate = makeGate()
+        await gate.prepare(canInterrupt: { false })
+
+        #expect(recorder.calls == ["update"])
+        #expect(gate.bannerUnitID == nil)
+    }
+
+    @Test func 確認の最中にもう一度呼ばれても二重に出さない() async {
+        let gate = makeGate()
+        var reentries = 0
+        recorder.onTracking = {
+            reentries += 1
+            if reentries == 1 { await gate.prepare(canInterrupt: { true }) }
+            return true
+        }
+        await gate.prepare(canInterrupt: { true })
+
+        #expect(recorder.calls == ["update", "form", "tracking", "start"])
+    }
+}
+
+struct AdsPreparationTriggerTests {
+    private func isReady(active: Bool = true, finished: Bool = true, recording: Bool = false) -> Bool {
+        AdsPreparationTrigger(isActive: active, hasFinishedWorkout: finished, isRecording: recording).isReady
+    }
+
+    @Test func 最初のトレーニングを終えて前面にいるときに始める() {
+        #expect(isReady())
+    }
+
+    @Test func 前面にいないときや最初のトレーニング前や記録中は始めない() {
+        #expect(!isReady(active: false))
+        #expect(!isReady(finished: false))
+        #expect(!isReady(recording: true))
     }
 }

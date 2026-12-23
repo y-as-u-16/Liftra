@@ -8,6 +8,12 @@ struct BannerAdState: Equatable {
 
     var isVisible: Bool { height > 0 }
 
+    /// 場所を空けておく画面でも、届かないと分かったら空白を残さず閉じる。
+    func openHeight(reserving reserved: CGFloat?) -> CGFloat {
+        guard let reserved else { return height }
+        return hasFailed ? 0 : reserved
+    }
+
     func received(height: CGFloat) -> BannerAdState {
         var next = self
         next.height = max(0, height)
