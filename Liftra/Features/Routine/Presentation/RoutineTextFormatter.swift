@@ -1,6 +1,6 @@
 import Foundation
 
-/// 分割法とメニューを、AI にそのまま渡せる文章にする（Issue #130）。
+/// 分割法とメニューを、そのまま人やアプリに渡せる文章にする（Issue #130）。
 /// LINE やメモに貼っても読めるよう、Markdown の記号は使わない。
 struct RoutineTextFormatter {
     let exercises: [Exercise]

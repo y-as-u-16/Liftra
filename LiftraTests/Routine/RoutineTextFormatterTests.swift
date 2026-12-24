@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Liftra
 
-/// 分割法とメニューを AI に渡す文章（Issue #130）。
+/// 分割法とメニューをコピーする文章（Issue #130）。
 struct RoutineTextFormatterTests {
     private func formatter(
         exercises: [Exercise] = [.benchPress, .squat],

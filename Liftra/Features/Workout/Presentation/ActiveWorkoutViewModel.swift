@@ -27,6 +27,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     private var recentAdditions: RecentAdditions?
     /// 休憩タイマーを使わない人には、種目ごとの休憩時間も出さない（Issue #56）。
     private(set) var isRestTimerEnabled = RestTimerSetting.isEnabledByDefault
+    /// 書いている途中のメモ（種目 ID → 文字）。行が画面の外に出たり読み直したりしても消えないよう、画面ではなくここで持つ。
+    private(set) var noteDrafts: [UUID: String] = [:]
     /// 表の行に「保存値に合わせ直して」と伝えるための番号。保存に失敗したときに増やす。
     private(set) var revision = 0
     @ObservationIgnored private var pendingStep: Task<Void, Never>?
@@ -265,6 +267,61 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
     }
 
+    // MARK: 今日のメモ（#134）
+
+    /// 直前にその種目をした回のメモ。それより古い回へはさかのぼらない（もう直したことを言われ続けるため）。
+    func previousNote(for exercise: WorkoutExercise) -> String? {
+        previousRecords[exercise.exerciseID]?.note
+    }
+
+    /// 書きかけも含めて、消えると困るメモがあるか。
+    func hasNote(_ exercise: WorkoutExercise) -> Bool {
+        guard let draft = noteDrafts[exercise.id] else { return exercise.note != nil }
+        return Exercise.normalizedNote(draft) != nil
+    }
+
+    func beginNote(for exercise: WorkoutExercise) {
+        guard noteDrafts[exercise.id] == nil else { return }
+        noteDrafts[exercise.id] = exercise.note ?? ""
+    }
+
+    func changeNote(_ text: String, for id: UUID) {
+        guard noteDrafts[id] != nil else { return }
+        noteDrafts[id] = text
+    }
+
+    /// 保存できたら true。できなかったときは、打ち直させないよう書いた文字を残す。
+    @discardableResult
+    func saveNote(for id: UUID, endsEditing: Bool = true) async -> Bool {
+        // 直前の保存が終わる前だと perform が黙って捨てるため、終わるまで待つ。
+        await waitUntilIdle()
+        guard let draft = noteDrafts[id] else { return true }
+        guard let exercise = exercises.first(where: { $0.id == id }) else {
+            noteDrafts[id] = nil
+            return true
+        }
+        if Exercise.normalizedNote(draft) != exercise.note {
+            guard await edit(.setExerciseNote(workoutExerciseID: id, text: draft)) else { return false }
+        }
+        if endsEditing, noteDrafts[id] == draft { noteDrafts[id] = nil }
+        return true
+    }
+
+    @discardableResult
+    func saveNoteDrafts(endsEditing: Bool = true) async -> Bool {
+        var savesAll = true
+        for id in noteDrafts.keys {
+            savesAll = await saveNote(for: id, endsEditing: endsEditing) && savesAll
+        }
+        return savesAll
+    }
+
+    func deleteNote(for id: UUID) async {
+        await waitUntilIdle()
+        guard await edit(.setExerciseNote(workoutExerciseID: id, text: "")) else { return }
+        noteDrafts[id] = nil
+    }
+
     /// Siri の記録中は許可を求められないため、記録画面を開いたこの時点で求める。
     /// 通知は休憩の終わりを知らせるためだけに使うので、休憩タイマーを使う人にだけ許可を求める。
     func requestNotificationPermission() async {
@@ -500,6 +557,7 @@ final class ActiveWorkoutViewModel: Identifiable {
         }
         await perform {
             workout = try await dependencies.planExercise.replace(target, with: exercise.id)
+            noteDrafts[target] = nil
             try await loadPreviousRecord(for: exercise.id)
         }
         if replacingExerciseID == target { replacingExerciseID = nil }
@@ -567,7 +625,7 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// 続きから始めた記録は、セットのチェックをすべて外したあとでも、破棄すると履歴から消える（Issue #124）。
     var discardLosesRecords: Bool {
         guard let workout else { return false }
-        return workout.completedSetCount > 0 || workout.isResumed
+        return workout.completedSetCount > 0 || workout.isResumed || workout.exercises.contains(where: hasNote)
     }
 
     /// まとめを閉じて記録画面を下ろす。
@@ -603,17 +661,20 @@ final class ActiveWorkoutViewModel: Identifiable {
     private func makeSummary(of workout: Workout) async -> WorkoutSummary {
         do {
             let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
-            let bodyweight = try await WorkoutDetailViewModel.bodyweightExerciseIDs(dependencies: dependencies)
-            return WorkoutSummary(workout: workout, history: earlier) { bodyweight.contains($0) }
+            let meanings = try await WorkoutDetailViewModel.weightMeanings(dependencies: dependencies)
+            return WorkoutSummary(workout: workout, history: earlier) { meanings[$0] ?? .lifted }
         } catch {
             Self.logger.error("まとめの履歴を読めませんでした: \(error.localizedDescription, privacy: .public)")
-            return WorkoutSummary(workout: workout, history: [])
+            return WorkoutSummary(workout: workout, history: []) { id in
+                (catalog + archived).first { $0.id == id }?.weightMeaning ?? .lifted
+            }
         }
     }
 
     func discard() async {
         await perform {
             try await dependencies.discardWorkout.execute()
+            noteDrafts = [:]
             workout = nil
             isFinished = true
         }

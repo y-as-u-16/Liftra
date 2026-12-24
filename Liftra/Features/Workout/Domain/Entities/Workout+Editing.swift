@@ -17,6 +17,8 @@ enum WorkoutEdit: Equatable, Sendable {
     case selectExercise(workoutExerciseID: UUID)
     /// 進行中の休憩には効かせず、次のセットの後から使う。
     case setRestSeconds(workoutExerciseID: UUID, seconds: Int)
+    /// その日のメモ（#134）。空なら消す。
+    case setExerciseNote(workoutExerciseID: UUID, text: String)
 }
 
 extension Workout {
@@ -72,7 +74,17 @@ extension Workout {
             var updated = self
             updated.exercises[index].restSeconds = seconds
             return updated
+        case .setExerciseNote(let workoutExerciseID, let text):
+            guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
+            var updated = self
+            updated.exercises[index].note = Exercise.normalizedNote(text)
+            return updated
         }
+    }
+
+    /// 終えると、完了したセットの無い種目はメモごと消える（finished）。
+    var losesNotesOnFinish: Bool {
+        exercises.contains { $0.note != nil && $0.completedSets.isEmpty }
     }
 
     /// ルーティンからトレーニングを始める。種目と予定のセットを写し取る（設計書 7.6）。

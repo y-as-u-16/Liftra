@@ -53,13 +53,13 @@ struct ExerciseTrend: Equatable, Sendable {
         )
     }
 
-    /// ひとことまとめに出す伸び。回数と重量は比べられないので、重量で見る種目だけから選ぶ。
+    /// ひとことまとめに出す伸び。回数や補助の重さとは比べられないので、挙げた重量で見る種目だけから選ぶ。
     /// 表示は小数1桁まで丸めるので、それより小さい伸びは「伸びた」と見せられない。
     static let minimumVisibleGain = 0.05
 
     static func biggestGain(in trends: [ExerciseTrend]) -> ExerciseTrend? {
         trends
-            .filter { $0.metric != .maxReps && ($0.change ?? 0) >= minimumVisibleGain }
+            .filter { ![.maxReps, .leastAssistance].contains($0.metric) && ($0.change ?? 0) >= minimumVisibleGain }
             .max { ($0.change ?? 0) < ($1.change ?? 0) }
     }
 }
@@ -97,19 +97,26 @@ struct ExerciseBests: Equatable, Sendable {
     let topWeight: Best?
     let estimatedOneRepMax: Best?
     let mostReps: Best?
+    let leastAssistance: Best?
+
+    static let empty = make(points: [])
 
     static func make(points: [ExerciseProgressPoint]) -> ExerciseBests {
-        ExerciseBests(
+        let leastAssistance = best(.leastAssistance, in: points)
+        return ExerciseBests(
             topWeight: best(.maxWeight, in: points),
             estimatedOneRepMax: best(.estimatedOneRepMax, in: points),
-            mostReps: best(.maxReps, in: points)
+            // 補助を増やせば回数は伸びるため、補助つき種目では回数だけを良い記録にしない（Issue #135）。
+            mostReps: leastAssistance == nil ? best(.maxReps, in: points) : nil,
+            leastAssistance: leastAssistance
         )
     }
 
     private static func best(_ metric: ProgressMetric, in points: [ExerciseProgressPoint]) -> Best? {
         var best: Best?
         for point in points.sorted(by: { $0.date < $1.date }) {
-            guard let value = metric.value(of: point), value > (best?.value ?? -.infinity) else { continue }
+            guard let value = metric.value(of: point) else { continue }
+            if let best, metric.lowerIsBetter ? value >= best.value : value <= best.value { continue }
             best = Best(value: value, date: point.date, workoutID: point.workoutID, set: metric.sourceSet(of: point))
         }
         return best

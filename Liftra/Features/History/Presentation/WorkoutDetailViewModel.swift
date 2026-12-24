@@ -9,6 +9,8 @@ final class WorkoutDetailViewModel: Identifiable {
     private(set) var workout: Workout?
     /// セット ID → 更新した自己ベストの種類。
     private(set) var recordMarks: [UUID: Set<PersonalRecordKind>] = [:]
+    /// 種目 ID → 重量の意味。補助つき種目を総重量と推定1RMから外すため。
+    private var weightMeanings: [UUID: WeightMeaning] = [:]
     private(set) var isDeleted = false
     /// 続きから記録できるか。できない古い記録には入口を出さない。
     private(set) var canResume = false
@@ -28,9 +30,10 @@ final class WorkoutDetailViewModel: Identifiable {
                 throw WorkoutError.workoutNotFound
             }
             let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
-            let bodyweight = try await Self.bodyweightExerciseIDs(dependencies: dependencies)
+            let meanings = try await Self.weightMeanings(dependencies: dependencies)
+            weightMeanings = meanings
             self.workout = workout
-            recordMarks = PersonalRecords.marks(for: workout, history: earlier) { bodyweight.contains($0) }
+            recordMarks = PersonalRecords.marks(for: workout, history: earlier) { meanings[$0] ?? .lifted }
             canResume = try await dependencies.resumeWorkout.isAvailable(for: workout)
         } catch {
             errorMessage = ErrorMessages.message(for: error)
@@ -64,7 +67,12 @@ final class WorkoutDetailViewModel: Identifiable {
         }
     }
 
-    static func bodyweightExerciseIDs(dependencies: AppDependencies) async throws -> Set<UUID> {
-        Set(try await dependencies.getExercises.allIncludingArchived().filter { $0.equipment == .bodyweight }.map(\.id))
+    func weightMeaning(of exerciseID: UUID) -> WeightMeaning {
+        weightMeanings[exerciseID] ?? .lifted
+    }
+
+    static func weightMeanings(dependencies: AppDependencies) async throws -> [UUID: WeightMeaning] {
+        let exercises = try await dependencies.getExercises.allIncludingArchived()
+        return Dictionary(exercises.map { ($0.id, $0.weightMeaning) }, uniquingKeysWith: { first, _ in first })
     }
 }

@@ -29,6 +29,7 @@ extension ProgressMetric {
         case .estimatedOneRepMax: "Est. 1RM"
         case .maxWeight: "Top Weight"
         case .maxReps: "Most Reps"
+        case .leastAssistance: "Least Assistance"
         }
     }
 
@@ -42,7 +43,7 @@ extension ProgressMetric {
         switch self {
         case .maxReps: "\(Int(value.rounded()))"
         case .estimatedOneRepMax: value.formatted(.number.precision(.fractionLength(1)))
-        case .maxWeight: value.formatted(.number.precision(.fractionLength(1...2)))
+        case .maxWeight, .leastAssistance: value.formatted(.number.precision(.fractionLength(1...2)))
         }
     }
 
@@ -57,7 +58,7 @@ extension ProgressMetric {
         let digits: Double = switch self {
         case .maxReps: 0
         case .estimatedOneRepMax: 1
-        case .maxWeight: 2
+        case .maxWeight, .leastAssistance: 2
         }
         let scale = pow(10, digits)
         return (abs(change) * scale).rounded() == 0

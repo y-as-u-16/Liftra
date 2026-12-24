@@ -4,15 +4,17 @@ import Foundation
 struct PreviousRecord: Equatable, Sendable {
     let workoutDate: Date
     let sets: [WorkoutSet]
+    let note: String?
 
     init?(workout: Workout, exerciseID: UUID) {
-        let sets = workout.exercises
-            .filter { $0.exerciseID == exerciseID }
+        let exercises = workout.exercises.filter { $0.exerciseID == exerciseID }
+        let sets = exercises
             .flatMap(\.completedSets)
             .sorted { $0.sortOrder < $1.sortOrder }
         guard !sets.isEmpty else { return nil }
         workoutDate = workout.startedAt
         self.sets = sets
+        note = exercises.lazy.compactMap(\.note).first
     }
 
     /// 同じ種類の n 番目（0 始まり）のセット。ウォームアップはウォームアップ同士、それ以外は本番同士で数える。

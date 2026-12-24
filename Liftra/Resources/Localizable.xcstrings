@@ -1195,22 +1195,22 @@
         }
       }
     },
-    "Copy Menu for AI": {
+    "Copy Menu": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 用にコピー"
+            "value": "メニューをコピー"
           }
         }
       }
     },
-    "Copy Split for AI": {
+    "Copy Split": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "分割法を AI 用にコピー"
+            "value": "分割法をコピー"
           }
         }
       }
@@ -2085,12 +2085,192 @@
         }
       }
     },
+    "Lowest in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間内の最小"
+          }
+        }
+      }
+    },
+    "Least Assistance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小の補助"
+          }
+        }
+      }
+    },
     "Highest in this period": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "期間内の最高"
+          }
+        }
+      }
+    },
+    "Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモ"
+          }
+        }
+      }
+    },
+    "Today's Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモ：%@"
+          }
+        }
+      }
+    },
+    "Add Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを書く"
+          }
+        }
+      }
+    },
+    "Edit Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを編集"
+          }
+        }
+      }
+    },
+    "Edits today's note.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを編集します。"
+          }
+        }
+      }
+    },
+    "Last time's note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のメモ：%@"
+          }
+        }
+      }
+    },
+    "Elbows flared, add 2.5 kg next time…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肘が開いた、次は 2.5kg 上げる など"
+          }
+        }
+      }
+    },
+    "Exercise Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目メモ"
+          }
+        }
+      }
+    },
+    "Exercise Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目メモ：%@"
+          }
+        }
+      }
+    },
+    "Shown every time you do this exercise. Saved when you close this screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録画面に毎回出ます。画面を閉じると保存されます。"
+          }
+        }
+      }
+    },
+    "Workout Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日のメモ"
+          }
+        }
+      }
+    },
+    "Swap this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を入れ替えますか？"
+          }
+        }
+      }
+    },
+    "Today's note will be deleted when you swap.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入れ替えると、今日のメモは消えます。"
+          }
+        }
+      }
+    },
+    "Notes on exercises with no completed sets won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了したセットの無い種目のメモは保存されません。"
+          }
+        }
+      }
+    },
+    "The notes you wrote will also be deleted. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書いたメモも消えます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "Its planned sets and today's note will be removed too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定のセットと今日のメモも消えます。"
           }
         }
       }
@@ -3195,26 +3375,6 @@
         }
       }
     },
-    "Note": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ"
-          }
-        }
-      }
-    },
-    "Note: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ：%@"
-          }
-        }
-      }
-    },
     "OK": {
       "localizations": {
         "ja": {
@@ -3315,16 +3475,6 @@
         }
       }
     },
-    "Paste it into ChatGPT, Claude, or any other AI to ask for advice.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ChatGPT や Claude などに貼り付けて相談できます。"
-          }
-        }
-      }
-    },
     "PR 1RM": {
       "localizations": {
         "ja": {
@@ -3351,6 +3501,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "自己ベスト ボリューム"
+          }
+        }
+      }
+    },
+    "PR Assistance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト 補助"
           }
         }
       }
@@ -3901,16 +4061,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングをヘルスケアに保存"
-          }
-        }
-      }
-    },
-    "Saved when you close this screen.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "閉じると自動で保存されます。"
           }
         }
       }
@@ -4545,16 +4695,6 @@
         }
       }
     },
-    "Templates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレート"
-          }
-        }
-      }
-    },
     "That exercise is already in this workout.": {
       "localizations": {
         "ja": {
@@ -4591,6 +4731,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "メモが上限の文字数に達しました。"
+          }
+        }
+      }
+    },
+    "The sets you logged and today's note will also be deleted.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録したセットと今日のメモも消えます。"
           }
         }
       }
@@ -4815,22 +4965,22 @@
         }
       }
     },
-    "Total weight is weight × reps, added up.": {
+    "Total weight is weight × reps, added up. Assisted exercises aren’t included.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "総重量は、重さ×回数を足し合わせたものです。"
+            "value": "総重量は、重さ×回数を足し合わせたものです。補助つきの種目は含みません。"
           }
         }
       }
     },
-    "Total weight is weight × reps, added up. Differences are against the same number of months just before.": {
+    "Total weight is weight × reps, added up. Assisted exercises aren’t included. Differences are against the same number of months just before.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "総重量は、重さ×回数を足し合わせたものです。差は、その直前の同じ月数の期間と比べています。"
+            "value": "総重量は、重さ×回数を足し合わせたものです。補助つきの種目は含みません。差は、その直前の同じ月数の期間と比べています。"
           }
         }
       }

@@ -11,18 +11,18 @@ struct WorkoutSummary: Equatable, Sendable {
     let records: [PersonalRecordEvent]
 
     /// history には workout 自身や後のトレーニングが含まれていてもよい（それより前の記録とだけ比べる）。
-    init(workout: Workout, history: [Workout], isBodyweight: (UUID) -> Bool = { _ in false }) {
+    init(workout: Workout, history: [Workout], weightMeaning: (UUID) -> WeightMeaning = { _ in .lifted }) {
         name = workout.name
         duration = workout.duration(until: workout.finishedAt ?? workout.startedAt)
         setCount = workout.workingSetCount
         exerciseCount = workout.exercises.filter { !$0.completedSets.isEmpty }.count
-        totalVolumeKg = workout.workingVolumeKg
+        totalVolumeKg = workout.workingVolumeKg(weightMeaning: weightMeaning)
         let earlier = history.filter { $0.id != workout.id && $0.startedAt < workout.startedAt }
         let order = Dictionary(
             workout.exercises.map { ($0.exerciseID, $0.sortOrder) },
             uniquingKeysWith: { first, _ in first }
         )
-        records = PersonalRecords.events(in: earlier + [workout], isBodyweight: isBodyweight)
+        records = PersonalRecords.events(in: earlier + [workout], weightMeaning: weightMeaning)
             .filter { $0.workoutID == workout.id }
             .sorted { (order[$0.exerciseID] ?? 0) < (order[$1.exerciseID] ?? 0) }
     }

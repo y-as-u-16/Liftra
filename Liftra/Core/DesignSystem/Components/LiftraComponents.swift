@@ -86,6 +86,7 @@ struct SectionLabel: View {
 /// 自己ベストの印。朱は「いま」に取っておくため、黒の反転バッジにする。
 struct PersonalRecordBadge: View {
     let title: LocalizedStringResource
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Text(title)
@@ -93,7 +94,12 @@ struct PersonalRecordBadge: View {
             .foregroundStyle(Color.liftraOnPrimary)
             .padding(.horizontal, Spacing.s)
             .padding(.vertical, 2)
-            .background(Color.liftraInk, in: Capsule())
+            .background(Color.liftraInk, in: shape)
+    }
+
+    /// 大きい文字で2行に折り返すと、カプセル形では角の文字が欠けるため角丸にする（#136）。
+    private var shape: AnyShape {
+        dynamicTypeSize.isAccessibilitySize ? AnyShape(RoundedRectangle(cornerRadius: Radius.control, style: .continuous)) : AnyShape(Capsule())
     }
 }
 

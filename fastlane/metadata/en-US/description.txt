@@ -26,6 +26,6 @@ WORKS WITH APPLE HEALTH
 Turn it on in Settings to save each finished workout to the Health app as Strength Training. The analytics screen can also show your latest weight and body fat from the Health app.
 
 NO ACCOUNT. YOUR WORKOUTS STAY ON YOUR DEVICE.
-No sign-up or login. Everything you log is stored only on your device and is never sent anywhere. Deleting the app deletes your workouts too.
+No sign-up or login. Everything you log is stored only on your device and is never sent anywhere unless you choose to share it. Deleting the app deletes your workouts too.
 
 Available in English and Japanese.

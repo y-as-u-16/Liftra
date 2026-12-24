@@ -3,14 +3,6 @@ import Foundation
 /// SNS に載せる1枚の画像の中身（Issue #131）。
 /// メモと開始時刻は、本人が見せるつもりのない情報なので持たせない。
 struct WorkoutShare: Equatable, Sendable {
-    /// セットの重量が何を表すか。
-    enum WeightMeaning: Equatable, Sendable {
-        case lifted
-        case addedToBodyweight
-        /// 補助の重さ。軽いほどきつい。
-        case assistance
-    }
-
     struct Entry: Identifiable, Equatable, Sendable {
         let id: UUID
         let name: String
@@ -33,15 +25,16 @@ struct WorkoutShare: Equatable, Sendable {
     /// history には workout 自身や後のトレーニングが含まれていてもよい（それより前の記録とだけ比べる）。
     init(workout: Workout, history: [Workout], exercises: [Exercise]) {
         let known = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let marks = PersonalRecords.marks(for: workout, history: history) { known[$0]?.equipment == .bodyweight }
+        let meaning = { (id: UUID) in known[id]?.weightMeaning ?? .lifted }
+        let marks = PersonalRecords.marks(for: workout, history: history, weightMeaning: meaning)
 
         name = workout.name
         date = workout.startedAt
         duration = workout.duration(until: workout.finishedAt ?? workout.startedAt)
         setCount = workout.workingSetCount
-        totalVolumeKg = workout.workingVolumeKg
+        totalVolumeKg = workout.workingVolumeKg(weightMeaning: meaning)
         entries = workout.orderedExercises.compactMap { exercise in
-            let meaning = Self.weightMeaning(of: known[exercise.exerciseID])
+            let meaning = meaning(exercise.exerciseID)
             guard let topSet = Self.topSet(of: exercise, meaning: meaning) else { return nil }
             return Entry(
                 id: exercise.id,
@@ -49,16 +42,10 @@ struct WorkoutShare: Equatable, Sendable {
                 setCount: exercise.workingSetCount,
                 topSet: topSet,
                 weightMeaning: meaning,
-                // PersonalRecords は重いほど良いとみなすため、補助の種目では当てにならない。
-                isPersonalRecord: meaning != .assistance && marks[topSet.id] != nil
+                isPersonalRecord: marks[topSet.id] != nil
             )
         }
         muscles = Self.emphasized(TrainingSummary.setsByMuscle(workouts: [workout]) { known[$0]?.muscleWeights ?? [:] })
-    }
-
-    private static func weightMeaning(of exercise: Exercise?) -> WeightMeaning {
-        if exercise?.trackingType == .assistedWeightAndReps { return .assistance }
-        return exercise?.equipment == .bodyweight ? .addedToBodyweight : .lifted
     }
 
     private static func topSet(of exercise: WorkoutExercise, meaning: WeightMeaning) -> WorkoutSet? {

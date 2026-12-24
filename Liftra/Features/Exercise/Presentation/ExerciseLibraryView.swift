@@ -218,7 +218,7 @@ struct ExerciseDetailView: View {
                     if onSaveNote != nil {
                         noteField
                     } else if let note = exercise.note {
-                        LabeledContent("Note") { Text(note) }
+                        LabeledContent("Exercise Note") { Text(note) }
                     }
                     if let onArchive {
                         Button(role: exercise.isCustom ? .destructive : nil) {
@@ -321,7 +321,7 @@ struct ExerciseDetailView: View {
 
     private var noteField: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("Note")
+            Text("Exercise Note")
                 .font(.subheadline.weight(.semibold))
                 .accessibilityHidden(true)
             TextField("Seat height, grip width…", text: $noteText, axis: .vertical)
@@ -331,14 +331,14 @@ struct ExerciseDetailView: View {
                 .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
                 .contentShape(Rectangle())
                 .onTapGesture { isEditingNote = true }
-                .accessibilityLabel(Text("Note"))
+                .accessibilityLabel(Text("Exercise Note"))
                 .onChange(of: noteText) { _, newValue in
                     guard newValue.count > Exercise.maxNoteLength else { return }
                     noteText = String(newValue.prefix(Exercise.maxNoteLength))
                     AccessibilityNotification.Announcement(String(localized: "The note is at its limit.")).post()
                 }
             HStack(alignment: .firstTextBaseline) {
-                Text("Saved when you close this screen.")
+                Text("Shown every time you do this exercise. Saved when you close this screen.")
                 Spacer()
                 if remainingNoteCharacters <= Self.remainingCountThreshold {
                     Text("\(remainingNoteCharacters) left")

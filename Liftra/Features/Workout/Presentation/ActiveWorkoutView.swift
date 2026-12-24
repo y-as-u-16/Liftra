@@ -10,6 +10,10 @@ struct ActiveWorkoutView: View {
     @State private var isConfirmingFinish = false
     @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
+    @State private var noteToFocus: UUID?
+    /// 入れ替えるとメモが消える種目。確かめてから入れ替えの一覧を出す。
+    @State private var exerciseLosingNote: WorkoutExercise?
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -37,7 +41,7 @@ struct ActiveWorkoutView: View {
             ScrollViewReader { proxy in
                 List {
                     ForEach(Array(viewModel.exercises.enumerated()), id: \.element.id) { index, exercise in
-                        exerciseSection(exercise, number: index + 1)
+                        exerciseSection(exercise, number: index + 1, proxy: proxy)
                     }
                     Section {
                         Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
@@ -75,13 +79,25 @@ struct ActiveWorkoutView: View {
                 Button("Discard", role: .destructive) { Task { await viewModel.discard() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                if loggedSetCount == 0 {
+                if loggedSetCount == 0, viewModel.workout?.isResumed != true {
+                    Text("The notes you wrote will also be deleted. This can't be undone.")
+                } else if loggedSetCount == 0 {
                     Text("No sets are left, so this workout will be removed from your history.")
                 } else if viewModel.workout?.isResumed == true {
                     Text("All \(loggedSetCount) sets will be deleted, including the ones you had already saved. This can't be undone.")
                 } else {
                     Text("The \(loggedSetCount) sets you logged will also be deleted. This can't be undone.")
                 }
+            }
+            .alert(
+                "Swap this exercise?",
+                isPresented: Binding(get: { exerciseLosingNote != nil }, set: { if !$0 { exerciseLosingNote = nil } }),
+                presenting: exerciseLosingNote
+            ) { exercise in
+                Button("Swap Exercise", role: .destructive) { startSwapping(exercise) }
+                Button("Cancel", role: .cancel) {}
+            } message: { _ in
+                Text("Today's note will be deleted when you swap.")
             }
             .errorAlert($viewModel.errorMessage)
             .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isAddingExercise)
@@ -95,6 +111,14 @@ struct ActiveWorkoutView: View {
         .onReceive(NotificationCenter.default.publisher(for: .liftraActiveWorkoutChanged)) { _ in
             Task { await viewModel.reloadWorkout() }
         }
+        .onChange(of: focusedField) { previous, _ in
+            guard case .note(let id) = previous else { return }
+            Task { await viewModel.saveNote(for: id) }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase != .active else { return }
+            Task { await viewModel.saveNoteDrafts(endsEditing: false) }
+        }
         .onChange(of: viewModel.isFinished) { _, finished in
             if finished { dismiss() }
         }
@@ -105,6 +129,35 @@ struct ActiveWorkoutView: View {
             await viewModel.resumeFinished()
             // まとめが丸ごと記録画面に戻るため、VoiceOver の位置が消えたボタンに取り残されないように知らせる。
             if viewModel.summary == nil { AccessibilityNotification.ScreenChanged(nil).post() }
+        }
+    }
+
+    private func requestSwap(_ exercise: WorkoutExercise) {
+        if viewModel.hasNote(exercise) {
+            exerciseLosingNote = exercise
+        } else {
+            startSwapping(exercise)
+        }
+    }
+
+    private func startSwapping(_ exercise: WorkoutExercise) {
+        viewModel.replacingExerciseID = exercise.id
+        isAddingExercise = true
+    }
+
+    private func editNote(of exercise: WorkoutExercise) {
+        if viewModel.noteDrafts[exercise.id] != nil {
+            focusedField = .note(exercise.id)
+            return
+        }
+        noteToFocus = exercise.id
+        viewModel.beginNote(for: exercise)
+    }
+
+    /// 書きかけのメモを保存できなければ、文字を失わないよう画面に残る。
+    private func minimize() {
+        Task {
+            if await viewModel.saveNoteDrafts() { dismiss() }
         }
     }
 
@@ -144,12 +197,19 @@ struct ActiveWorkoutView: View {
         viewModel.workout?.remainingSetCount ?? 0
     }
 
+    private var losesNotesOnFinish: Bool {
+        viewModel.workout?.losesNotesOnFinish == true
+    }
+
     /// 終える操作は毎回なので1手にする。保存されないセットやトレーニングがあるときだけ確かめる（Issue #109）。
     private func requestFinish() {
-        if remainingSetCount == 0, loggedSetCount > 0 {
-            Task { await viewModel.finish() }
-        } else {
-            isConfirmingFinish = true
+        Task {
+            guard await viewModel.saveNoteDrafts() else { return }
+            if remainingSetCount == 0, loggedSetCount > 0, !losesNotesOnFinish {
+                await viewModel.finish()
+            } else {
+                isConfirmingFinish = true
+            }
         }
     }
 
@@ -189,7 +249,7 @@ struct ActiveWorkoutView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Minimize", systemImage: "chevron.down") { dismiss() }
+            Button("Minimize", systemImage: "chevron.down", action: minimize)
         }
         // 破棄は滅多に使わず取り消せないので、毎回押す「終了」から離してメニューの奥に置く。
         ToolbarItem(placement: .topBarLeading) {
@@ -240,6 +300,12 @@ struct ActiveWorkoutView: View {
                     Text("No sets are left, so this workout will be removed from your history.")
                 } else if loggedSetCount == 0 {
                     Text("No sets logged yet. This workout won't be saved.")
+                } else if remainingSetCount == 0 {
+                    Text("Notes on exercises with no completed sets won't be saved.")
+                } else if losesNotesOnFinish {
+                    Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")
+                        + Text(verbatim: "\n")
+                        + Text("Notes on exercises with no completed sets won't be saved.")
                 } else {
                     Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")
                 }
@@ -247,8 +313,27 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func exerciseSection(_ exercise: WorkoutExercise, number: Int) -> some View {
+    private func exerciseSection(_ exercise: WorkoutExercise, number: Int, proxy: ScrollViewProxy) -> some View {
         Section {
+            ExerciseNoteRow(
+                exercise: exercise,
+                draft: viewModel.noteDrafts[exercise.id],
+                previousNote: viewModel.previousNote(for: exercise),
+                focus: $focusedField,
+                exerciseToFocus: $noteToFocus,
+                onEdit: { editNote(of: exercise) },
+                onChange: { viewModel.changeNote($0, for: exercise.id) },
+                onDelete: { Task { await viewModel.deleteNote(for: exercise.id) } },
+                // 書くうちに欄が伸びても List は寄せ直さず、打っている行が「完了」の帯に隠れる。
+                // 高さが変わった時点では行がまだ古い高さで、焦点も当たっていないことがあるため、次の回に見て動かす。
+                onResize: {
+                    Task {
+                        guard focusedField == .note(exercise.id) else { return }
+                        proxy.scrollTo(SetField.note(exercise.id), anchor: .bottom)
+                    }
+                }
+            )
+            .id(SetField.note(exercise.id))
             if !dynamicTypeSize.isAccessibilitySize {
                 SetTableHeader()
             }
@@ -285,16 +370,15 @@ struct ActiveWorkoutView: View {
                 number: number,
                 catalogEntry: viewModel.catalogEntry(for: exercise),
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
+                hasNote: viewModel.hasNote(exercise),
                 showsRest: viewModel.isRestTimerEnabled,
                 onMoveToNext: viewModel.canMoveToNext(exercise) ? { Task { await moveToNext(exercise) } } : nil,
                 onMoveToLast: viewModel.canMoveToLast(exercise) ? { Task { await moveToLast(exercise) } } : nil,
                 onMoveUp: { Task { await viewModel.move(exercise, by: -1) } },
                 onMoveDown: { Task { await viewModel.move(exercise, by: 1) } },
                 onRemove: { Task { await viewModel.remove(exercise) } },
-                onSwap: {
-                    viewModel.replacingExerciseID = exercise.id
-                    isAddingExercise = true
-                },
+                onEditNote: { editNote(of: exercise) },
+                onSwap: { requestSwap(exercise) },
                 onRestChange: { seconds in Task { await viewModel.setRest(seconds, for: exercise) } },
                 onTrackingTypeChange: { type in Task { await viewModel.setTrackingType(type, for: exercise) } }
             )
@@ -323,6 +407,8 @@ private struct ExerciseHeader: View {
     let number: Int
     let catalogEntry: Exercise?
     let isActive: Bool
+    /// 書きかけも含む。
+    let hasNote: Bool
     let showsRest: Bool
     /// nil なら、もうその位置にあるので出さない。
     let onMoveToNext: (() -> Void)?
@@ -330,6 +416,7 @@ private struct ExerciseHeader: View {
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
     let onRemove: () -> Void
+    let onEditNote: () -> Void
     let onSwap: () -> Void
     let onRestChange: (Int) -> Void
     let onTrackingTypeChange: (TrackingType) -> Void
@@ -359,15 +446,16 @@ private struct ExerciseHeader: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityActions { moveButtons }
+                .accessibilityActions {
+                    noteButton
+                    moveButtons
+                }
                 // 見出しの読み上げを長くしないよう、メモは見出しのまとまりの外に置く。
                 if let note = catalogEntry?.note {
-                    Label(note, systemImage: "note.text")
+                    Label("Exercise Note: \(note)", systemImage: "note.text")
                         .font(.footnote)
                         .foregroundStyle(Color.primary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(Text("Note: \(note)"))
                 }
                 if showsRest {
                     restMenu
@@ -376,6 +464,8 @@ private struct ExerciseHeader: View {
             .textCase(nil)
             Spacer()
             Menu {
+                noteButton
+                Divider()
                 moveButtons
                 Button("Move Up", systemImage: "arrow.up", action: onMoveUp)
                 Button("Move Down", systemImage: "arrow.down", action: onMoveDown)
@@ -412,13 +502,19 @@ private struct ExerciseHeader: View {
                 }
             } message: {
                 if exercise.completedSets.isEmpty {
-                    Text("Its planned sets will be removed too.")
+                    Text(hasNote ? "Its planned sets and today's note will be removed too." : "Its planned sets will be removed too.")
+                } else if hasNote {
+                    Text("The sets you logged and today's note will also be deleted.")
                 } else {
                     Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
                 }
             }
         }
         .padding(.top, Spacing.s)
+    }
+
+    private var noteButton: some View {
+        Button(hasNote ? "Edit Today's Note" : "Add Today's Note", systemImage: "square.and.pencil", action: onEditNote)
     }
 
     @ViewBuilder

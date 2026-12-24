@@ -59,6 +59,7 @@ private struct ExerciseBestsSection: View {
     var body: some View {
         let rows: [(LocalizedStringResource, ProgressMetric, ExerciseBests.Best)] = [
             ("Top Weight", .maxWeight, bests.topWeight),
+            ("Least Assistance", .leastAssistance, bests.leastAssistance),
             ("Est. 1RM", .estimatedOneRepMax, bests.estimatedOneRepMax),
             ("Most Reps", .maxReps, bests.mostReps),
         ].compactMap { title, metric, best in best.map { (title, metric, $0) } }

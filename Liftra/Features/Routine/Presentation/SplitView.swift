@@ -61,7 +61,6 @@ struct SplitView: View {
                 templatesSection
             } else {
                 rotationSection
-                copySection
             }
             menusSection
             adSection
@@ -72,7 +71,7 @@ struct SplitView: View {
         .toolbar {
             if !viewModel.routines.isEmpty {
                 ToolbarItem(placement: .topBarLeading) { EditButton() }
-                ToolbarItem(placement: .primaryAction) { templateMenu }
+                ToolbarItem(placement: .primaryAction) { moreMenu }
             }
         }
     }
@@ -131,32 +130,6 @@ struct SplitView: View {
         .disabled(viewModel.isSavingRotation)
     }
 
-    private var copySection: some View {
-        Section {
-            Button { Task { await viewModel.copySplit() } } label: {
-                HStack(spacing: Spacing.m) {
-                    Image(systemName: "doc.on.doc")
-                        .font(.headline)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Copy Split for AI")
-                            .font(.headline)
-                        Text("Paste it into ChatGPT, Claude, or any other AI to ask for advice.")
-                            .font(.footnote)
-                            .foregroundStyle(Color.liftraSecondaryText)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(minHeight: Layout.minTapTarget)
-                .contentShape(Rectangle())
-            }
-            .foregroundStyle(Color.liftraInk)
-            .listRowBackground(Color.liftraSurface)
-            // 種目を読み込めないままコピーすると、種目名の無い文章になる。
-            .disabled(viewModel.catalog.isEmpty)
-        }
-    }
-
     private var menusSection: some View {
         Section {
             ForEach(viewModel.routines) { routine in
@@ -174,7 +147,7 @@ struct SplitView: View {
                 .accessibilityHint(Text("Edits the exercises in this menu."))
                 .contextMenu {
                     if canCopy(routine) {
-                        Button("Copy Menu for AI", systemImage: "doc.on.doc") {
+                        Button("Copy Menu", systemImage: "doc.on.doc") {
                             Task { await viewModel.copyMenu(routine) }
                         }
                     }
@@ -185,7 +158,7 @@ struct SplitView: View {
                 // 長押しのメニューは VoiceOver では見つけにくいため、操作の一覧にも出す。
                 .accessibilityActions {
                     if canCopy(routine) {
-                        Button("Copy Menu for AI") { Task { await viewModel.copyMenu(routine) } }
+                        Button("Copy Menu") { Task { await viewModel.copyMenu(routine) } }
                     }
                     Button("Duplicate") { Task { await viewModel.duplicate(routine) } }
                 }
@@ -219,10 +192,14 @@ struct SplitView: View {
         }
     }
 
-    /// めったに使わないので、一覧には並べず右上にしまう。
-    private var templateMenu: some View {
+    /// めったに使わないので、一覧には並べず右上にしまう（#133）。
+    private var moreMenu: some View {
         Menu {
-            Section("Replace with a template") {
+            Button("Copy Split", systemImage: "doc.on.doc") { Task { await viewModel.copySplit() } }
+                // 種目を読み込めないままコピーすると、種目名の無い文章になる。
+                .disabled(viewModel.catalog.isEmpty)
+            Divider()
+            Menu("Replace with a template", systemImage: "square.grid.2x2") {
                 ForEach(SplitTemplate.all) { template in
                     Button { pendingTemplate = template } label: {
                         Text(template.name)
@@ -231,7 +208,7 @@ struct SplitView: View {
                 }
             }
         } label: {
-            Label("Templates", systemImage: "square.grid.2x2")
+            Label("More", systemImage: "ellipsis")
         }
     }
 

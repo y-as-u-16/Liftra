@@ -39,7 +39,7 @@ struct RoutineEditorView: View {
                     }
                 }
                 Section {
-                    Button("Copy Menu for AI", systemImage: "doc.on.doc") {
+                    Button("Copy Menu", systemImage: "doc.on.doc") {
                         Task { await viewModel.copyMenu() }
                     }
                     .disabled(viewModel.draft.exercises.isEmpty || viewModel.catalog.isEmpty)

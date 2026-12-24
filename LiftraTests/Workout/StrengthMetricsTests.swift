@@ -44,7 +44,7 @@ struct StrengthMetricsTests {
         let workout = Workout.fixture(plan: [(.benchPress, [(60, 10), (80, 5)])], finished: true)
             .settingSetType(.warmup, exercise: Exercise.benchPress.id, setIndex: 0)
 
-        #expect(workout.workingVolumeKg == 400)
+        #expect(workout.workingVolumeKg { _ in .lifted } == 400)
         #expect(workout.workingSetCount == 1)
     }
 }
