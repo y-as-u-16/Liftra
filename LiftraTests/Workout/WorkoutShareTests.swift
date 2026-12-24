@@ -148,7 +148,7 @@ struct WorkoutShareTests {
         #expect(!entry.isPersonalRecord)
     }
 
-    @Test func 補助の種目は補助が軽いセットを選び自己ベストの印を付けない() throws {
+    @Test func 補助の種目は補助が軽いセットを選び補助を減らしたときだけ自己ベストの印を付ける() throws {
         let earlier = try workout(daysLater: -3, [(.assistedPullUp, [set(30, 8)])])
         let today = try workout([(.assistedPullUp, [set(40, 8), set(20, 5), set(20, 6)])])
 
@@ -156,7 +156,7 @@ struct WorkoutShareTests {
 
         #expect(entry.topSet.weightKg == 20)
         #expect(entry.topSet.reps == 6)
-        #expect(!entry.isPersonalRecord)
+        #expect(entry.isPersonalRecord)
 
         let heavier = try workout([(.assistedPullUp, [set(40, 8)])])
         #expect(share(heavier, history: [earlier], exercises: [.assistedPullUp]).entries.first?.isPersonalRecord == false)

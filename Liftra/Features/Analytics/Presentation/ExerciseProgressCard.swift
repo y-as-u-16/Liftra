@@ -117,7 +117,8 @@ struct ExerciseProgressCard: View {
     private var chart: some View {
         let metric = viewModel.effectiveMetric
         let values = viewModel.chartValues
-        let best = values.map(\.value).max()
+        let best = metric.best(of: values.map(\.value))
+        let bestLabel = metric.lowerIsBetter ? String(localized: "Lowest in this period") : String(localized: "Highest in this period")
         let axis = ProgressChartScale.axis(for: values.map(\.value))
         let selected = selected
         return Chart {
@@ -130,7 +131,7 @@ struct ExerciseProgressCard: View {
                     .symbolSize(item.value == best ? 120 : 30)
                     .accessibilityLabel(Text(item.point.date.formatted(.dateTime.month().day())))
                     .accessibilityValue(Text(verbatim: item.value == best
-                        ? "\(pointValueText(item, metric: metric)), \(String(localized: "Highest in this period"))"
+                        ? "\(pointValueText(item, metric: metric)), \(bestLabel)"
                         : pointValueText(item, metric: metric)))
             }
             if let selected {

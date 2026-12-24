@@ -2085,6 +2085,26 @@
         }
       }
     },
+    "Lowest in this period": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期間内の最小"
+          }
+        }
+      }
+    },
+    "Least Assistance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最小の補助"
+          }
+        }
+      }
+    },
     "Highest in this period": {
       "localizations": {
         "ja": {
@@ -3351,6 +3371,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "自己ベスト ボリューム"
+          }
+        }
+      }
+    },
+    "PR Assistance": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト 補助"
           }
         }
       }

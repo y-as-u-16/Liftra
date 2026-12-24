@@ -96,7 +96,7 @@ struct WorkoutDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(Color.liftraSecondaryText)
             }
-            let volume = WorkoutFormat.volume(workout.workingVolumeKg)
+            let volume = WorkoutFormat.volume(workout.workingVolumeKg(weightMeaning: viewModel.weightMeaning(of:)))
             let stats = [
                 (LocalizedStringResource("Sets"), "\(workout.workingSetCount)", ""),
                 (LocalizedStringResource("Total Weight"), volume.value, volume.unit),
@@ -134,7 +134,7 @@ struct WorkoutDetailView: View {
                         number: index + 1,
                         set: set,
                         marks: viewModel.recordMarks[set.id] ?? [],
-                        showsEstimate: !dynamicTypeSize.isAccessibilitySize
+                        showsEstimate: !dynamicTypeSize.isAccessibilitySize && viewModel.weightMeaning(of: exercise.exerciseID) != .assistance
                     )
                     if index < exercise.completedSets.count - 1 {
                         Divider()

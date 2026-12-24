@@ -603,11 +603,13 @@ final class ActiveWorkoutViewModel: Identifiable {
     private func makeSummary(of workout: Workout) async -> WorkoutSummary {
         do {
             let earlier = try await dependencies.getCompletedWorkouts.execute(before: workout.startedAt)
-            let bodyweight = try await WorkoutDetailViewModel.bodyweightExerciseIDs(dependencies: dependencies)
-            return WorkoutSummary(workout: workout, history: earlier) { bodyweight.contains($0) }
+            let meanings = try await WorkoutDetailViewModel.weightMeanings(dependencies: dependencies)
+            return WorkoutSummary(workout: workout, history: earlier) { meanings[$0] ?? .lifted }
         } catch {
             Self.logger.error("まとめの履歴を読めませんでした: \(error.localizedDescription, privacy: .public)")
-            return WorkoutSummary(workout: workout, history: [])
+            return WorkoutSummary(workout: workout, history: []) { id in
+                (catalog + archived).first { $0.id == id }?.weightMeaning ?? .lifted
+            }
         }
     }
 

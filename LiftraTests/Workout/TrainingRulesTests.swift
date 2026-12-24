@@ -25,7 +25,7 @@ struct TrainingRulesTests {
             .settingSetType(.dropSet, exercise: Exercise.benchPress.id, setIndex: 1)
 
         #expect(today.workingSetCount == 1)
-        #expect(today.workingVolumeKg == Double(80 * 5 + 60 * 8))
+        #expect(today.workingVolumeKg { _ in .lifted } == Double(80 * 5 + 60 * 8))
     }
 
     @Test func 部位別とよく行う種目のセット数にもドロップセットを数えない() {
@@ -54,12 +54,12 @@ struct TrainingRulesTests {
         let earlier = workout(daysLater: 0, [(10, 5)], exercise: pullUp)
         let today = workout(daysLater: 3, [(15, 5), (10, 8)], exercise: pullUp)
 
-        let marks = PersonalRecords.marks(for: today, history: [earlier, today]) { $0 == pullUp.id }
+        let marks = PersonalRecords.marks(for: today, history: [earlier, today]) { $0 == pullUp.id ? .addedToBodyweight : .lifted }
         let sets = try #require(today.exercises.first?.sets)
 
         #expect(marks[sets[0].id] == nil)
         #expect(marks[sets[1].id] == [.repsAtWeight])
-        let records = PersonalRecords.make(from: [earlier, today]) { $0 == pullUp.id }
+        let records = PersonalRecords.make(from: [earlier, today]) { $0 == pullUp.id ? .addedToBodyweight : .lifted }
         #expect(records[pullUp.id]?.maxWeightKg == nil)
         #expect(records[pullUp.id]?.maxEstimatedOneRepMaxKg == nil)
     }

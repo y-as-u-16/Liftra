@@ -9,6 +9,9 @@ struct ExerciseProgressPoint: Equatable, Sendable {
     let maxReps: Int?
     let volumeKg: Double
     let workingSetCount: Int
+    /// 補助つき種目だけが持つ。補助なしでできたら 0。
+    var minAssistanceKg: Double?
+    var leastAssistanceSet: LoggedSetValue?
     /// グラフの点をタップしたときに、値の元になったセット（重量×回数）を見せる（Issue #79）。
     var bestEstimateSet: LoggedSetValue?
     var topWeightSet: LoggedSetValue?
@@ -28,6 +31,7 @@ enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
     case estimatedOneRepMax
     case maxWeight
     case maxReps
+    case leastAssistance
 
     var id: String { rawValue }
 
@@ -36,6 +40,7 @@ enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
         case .estimatedOneRepMax: point.bestEstimatedOneRepMaxKg
         case .maxWeight: point.maxWeightKg
         case .maxReps: point.maxReps.map(Double.init)
+        case .leastAssistance: point.minAssistanceKg
         }
     }
 
@@ -44,12 +49,22 @@ enum ProgressMetric: String, CaseIterable, Identifiable, Sendable {
         case .estimatedOneRepMax: point.bestEstimateSet
         case .maxWeight: point.topWeightSet
         case .maxReps: point.topRepsSet
+        case .leastAssistance: point.leastAssistanceSet
         }
     }
 
-    /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを見る。
+    var lowerIsBetter: Bool {
+        self == .leastAssistance
+    }
+
+    func best(of values: [Double]) -> Double? {
+        lowerIsBetter ? values.min() : values.max()
+    }
+
+    /// 重量の記録が無い種目（自重・回数だけ）は最大回数だけを、補助つき種目は補助の重さだけを見る。
     static func available(for points: [ExerciseProgressPoint]) -> [ProgressMetric] {
-        points.contains { $0.maxWeightKg != nil } ? [.estimatedOneRepMax, .maxWeight] : [.maxReps]
+        if points.contains(where: { $0.minAssistanceKg != nil }) { return [.leastAssistance] }
+        return points.contains { $0.maxWeightKg != nil } ? [.estimatedOneRepMax, .maxWeight] : [.maxReps]
     }
 }
 
@@ -66,7 +81,11 @@ struct TrainedExercise: Equatable, Sendable {
 }
 
 enum ExerciseProgress {
-    static func points(for exerciseID: UUID, in workouts: [Workout]) -> [ExerciseProgressPoint] {
+    static func points(
+        for exerciseID: UUID,
+        in workouts: [Workout],
+        weightMeaning: WeightMeaning = .lifted
+    ) -> [ExerciseProgressPoint] {
         workouts
             .filter { $0.status == .completed }
             .sorted { $0.startedAt < $1.startedAt }
@@ -74,17 +93,23 @@ enum ExerciseProgress {
                 let exercises = workout.exercises.filter { $0.exerciseID == exerciseID }
                 let sets = exercises.flatMap(\.workingSets)
                 guard !sets.isEmpty else { return nil }
+                let isAssisted = weightMeaning == .assistance
+                let lifts = isAssisted ? [] : sets
                 return ExerciseProgressPoint(
                     workoutID: workout.id,
                     date: workout.startedAt,
-                    maxWeightKg: sets.compactMap(\.weightKg).filter { $0 > 0 }.max(),
-                    bestEstimatedOneRepMaxKg: sets.compactMap(\.estimatedOneRepMaxKg).max(),
+                    maxWeightKg: lifts.compactMap(\.weightKg).filter { $0 > 0 }.max(),
+                    bestEstimatedOneRepMaxKg: lifts.compactMap(\.estimatedOneRepMaxKg).max(),
                     maxReps: sets.compactMap(\.reps).max(),
-                    volumeKg: sets.reduce(0) { $0 + ($1.volumeKg ?? 0) },
+                    volumeKg: sets.reduce(0) { $0 + $1.countedVolumeKg(weightMeaning) },
                     workingSetCount: exercises.reduce(0) { $0 + $1.workingSetCount },
-                    bestEstimateSet: sets.filter { $0.estimatedOneRepMaxKg != nil }
+                    minAssistanceKg: isAssisted ? sets.map { $0.weightKg ?? 0 }.min() : nil,
+                    leastAssistanceSet: isAssisted
+                        ? sets.max { (-($0.weightKg ?? 0), $0.reps ?? 0) < (-($1.weightKg ?? 0), $1.reps ?? 0) }.map(\.value)
+                        : nil,
+                    bestEstimateSet: lifts.filter { $0.estimatedOneRepMaxKg != nil }
                         .max { ($0.estimatedOneRepMaxKg ?? 0) < ($1.estimatedOneRepMaxKg ?? 0) }.map(\.value),
-                    topWeightSet: sets.filter { ($0.weightKg ?? 0) > 0 }
+                    topWeightSet: lifts.filter { ($0.weightKg ?? 0) > 0 }
                         .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }.map(\.value),
                     topRepsSet: sets.filter { $0.reps != nil }
                         .max { ($0.reps ?? 0, $0.weightKg ?? 0) < ($1.reps ?? 0, $1.weightKg ?? 0) }.map(\.value),
@@ -125,12 +150,16 @@ struct TrainingSummary: Equatable, Sendable {
     let setsByMuscleGroup: [MuscleGroup: Double]
 
     /// groupWeights は種目 ID から部位ごとの重みを引く。引けない種目は「その他」に1セットと数える。
-    static func make(workouts: [Workout], groupWeights: (UUID) -> [MuscleGroup: Double]?) -> TrainingSummary {
+    static func make(
+        workouts: [Workout],
+        weightMeaning: (UUID) -> WeightMeaning = { _ in .lifted },
+        groupWeights: (UUID) -> [MuscleGroup: Double]?
+    ) -> TrainingSummary {
         let completed = workouts.filter { $0.status == .completed }
         return TrainingSummary(
             workoutCount: completed.count,
             workingSetCount: completed.reduce(0) { $0 + $1.workingSetCount },
-            volumeKg: completed.reduce(0) { $0 + $1.workingVolumeKg },
+            volumeKg: completed.reduce(0) { $0 + $1.workingVolumeKg(weightMeaning: weightMeaning) },
             setsByMuscleGroup: weightedSets(in: completed) { groupWeights($0) ?? [.other: 1] }
         )
     }

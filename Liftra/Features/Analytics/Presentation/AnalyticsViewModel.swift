@@ -91,8 +91,9 @@ final class AnalyticsViewModel {
             periodStart = start
             periodEnd = now
             muscleWeights = known.mapValues(\.muscleWeights)
-            summary = TrainingSummary.make(workouts: inPeriod) { known[$0]?.groupWeights }
-            previousSummary = previous.map { TrainingSummary.make(workouts: $0) { known[$0]?.groupWeights } }
+            let meaning = { (id: UUID) in known[id]?.weightMeaning ?? .lifted }
+            summary = TrainingSummary.make(workouts: inPeriod, weightMeaning: meaning) { known[$0]?.groupWeights }
+            previousSummary = previous.map { TrainingSummary.make(workouts: $0, weightMeaning: meaning) { known[$0]?.groupWeights } }
             weeks = TrainingWeeks.counts(of: inPeriod.map(\.startedAt), from: start, to: now, calendar: calendar)
             achievement = WeeklyGoalAchievement.make(weeks: weeks, goal: goal, periodStart: start ?? inPeriod.map(\.startedAt).min() ?? now)
             let muscleSets = TrainingSummary.setsByMuscle(workouts: inPeriod) { known[$0]?.muscleWeights ?? [:] }
@@ -101,7 +102,7 @@ final class AnalyticsViewModel {
                 target: target
             )
 
-            let events = PersonalRecords.events(in: all) { known[$0]?.equipment == .bodyweight }
+            let events = PersonalRecords.events(in: all, weightMeaning: meaning)
             recentRecords = Array(events.filter { $0.date >= start }.prefix(Self.recentRecordLimit))
             let trained = ExerciseProgress.mostTrained(in: all)
             let trendStart = period.startDate(now: now, calendar: calendar)
@@ -110,7 +111,7 @@ final class AnalyticsViewModel {
                     trend: ExerciseTrend.make(
                         exerciseID: exercise.exerciseID,
                         exerciseName: exercise.exerciseName,
-                        points: ExerciseProgress.points(for: exercise.exerciseID, in: all),
+                        points: ExerciseProgress.points(for: exercise.exerciseID, in: all, weightMeaning: meaning(exercise.exerciseID)),
                         from: trendStart
                     ),
                     weeksSinceBest: ExerciseStagnation.weeksSinceBest(of: exercise.exerciseID, workouts: all, events: events, now: now, calendar: calendar),

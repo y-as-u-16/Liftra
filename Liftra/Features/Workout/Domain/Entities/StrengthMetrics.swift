@@ -28,6 +28,11 @@ extension WorkoutSet {
         return weightKg * Double(reps)
     }
 
+    /// 総重量に足す重さ。補助の重さは挙げた重さではなく、体重が分からないと実際の負荷も出せないため足さない（#135）。
+    func countedVolumeKg(_ weightMeaning: WeightMeaning) -> Double {
+        weightMeaning == .assistance ? 0 : volumeKg ?? 0
+    }
+
     var estimatedOneRepMaxKg: Double? {
         guard let weightKg, let reps else { return nil }
         return StrengthMetrics.estimatedOneRepMax(weightKg: weightKg, reps: reps)
@@ -50,9 +55,10 @@ extension Workout {
         exercises.reduce(0) { $0 + $1.workingSetCount }
     }
 
-    var workingVolumeKg: Double {
+    func workingVolumeKg(weightMeaning: (UUID) -> WeightMeaning) -> Double {
         exercises.reduce(0) { total, exercise in
-            total + exercise.workingSets.reduce(0) { $0 + ($1.volumeKg ?? 0) }
+            let meaning = weightMeaning(exercise.exerciseID)
+            return total + exercise.workingSets.reduce(0) { $0 + $1.countedVolumeKg(meaning) }
         }
     }
 }

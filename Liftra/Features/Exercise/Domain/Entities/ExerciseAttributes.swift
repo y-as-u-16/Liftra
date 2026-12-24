@@ -44,3 +44,18 @@ extension TrackingType {
         self == .repsOnly
     }
 }
+
+/// セットに記録した重量が何を表すか。自己ベストと総重量の数え方がこれで変わる（Issue #135）。
+enum WeightMeaning: Equatable, Sendable {
+    case lifted
+    case addedToBodyweight
+    /// 補助の重さ。軽いほどきつい。
+    case assistance
+}
+
+extension Exercise {
+    var weightMeaning: WeightMeaning {
+        if trackingType == .assistedWeightAndReps { return .assistance }
+        return equipment == .bodyweight ? .addedToBodyweight : .lifted
+    }
+}

@@ -15,7 +15,7 @@ final class ExerciseAnalyticsViewModel {
     private(set) var allPoints: [ExerciseProgressPoint] = []
     /// グラフのドラッグ中は毎フレーム描き直されるので、期間が変わったときだけ絞り込む。
     private(set) var points: [ExerciseProgressPoint] = []
-    private(set) var bests = ExerciseBests(topWeight: nil, estimatedOneRepMax: nil, mostReps: nil)
+    private(set) var bests = ExerciseBests.empty
     private(set) var weeksSinceBest: Int?
     private(set) var isPinned = false
     private(set) var hasLoaded = false
@@ -59,10 +59,10 @@ final class ExerciseAnalyticsViewModel {
             let all = try await dependencies.getCompletedWorkouts.execute(before: .distantFuture)
             let exercises = try await dependencies.getExercises.allIncludingArchived()
             let pinned = await dependencies.analyticsPreferences.pinnedExerciseIDs()
-            let bodyweight = Set(exercises.filter { $0.equipment == .bodyweight }.map(\.id))
-            let events = PersonalRecords.events(in: all) { bodyweight.contains($0) }
+            let meanings = Dictionary(exercises.map { ($0.id, $0.weightMeaning) }, uniquingKeysWith: { first, _ in first })
+            let events = PersonalRecords.events(in: all) { meanings[$0] ?? .lifted }
 
-            allPoints = ExerciseProgress.points(for: exerciseID, in: all)
+            allPoints = ExerciseProgress.points(for: exerciseID, in: all, weightMeaning: meanings[exerciseID] ?? .lifted)
             // 記録時点の名前を出す。後から種目名を変えても、分析の他の場所と同じ名前にそろう。
             exerciseName = ExerciseProgress.mostTrained(in: all).first { $0.exerciseID == exerciseID }?.exerciseName
                 ?? exercises.first { $0.id == exerciseID }?.displayName(languageCode: AppLanguage.currentCode)
