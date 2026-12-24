@@ -282,3 +282,12 @@ xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 - 記録したときと、反映できなかったときに手首が振動する
 - iPhone をロックしたままポケットに入れていても、Watch からの記録がすぐ反映される
 - iPhone から離れて記録し、戻ると1回だけ反映される。Watch アプリを閉じていても反映される
+
+## 共有画像と AI 用のコピー（#130・#131）
+
+### 設計判断
+
+- **共有画像は `ImageRenderer` で SwiftUI の画面から作る。** 360pt 幅で組んで3倍で書き出し、横 1080px にする。色・文字サイズ・太字の設定はカードの側で固定し、端末の設定で画像が変わらないようにする
+- **SNS の SDK は入れず、iOS 標準の共有画面（`ShareLink`）に PNG を渡す。** 送り先は利用者が選ぶので、アプリから直接は通信しない
+- **写真は「追加」の許可だけを使う**（`NSPhotoLibraryAddUsageDescription`）。共有画面の「画像を保存」に必要で、無いと選んだ時点でアプリが落ちる
+- 見た目の確認は `LiftraTests/Snapshots/WorkoutShareSnapshotTests.swift`。`TEST_RUNNER_LIFTRA_SNAPSHOT_DIR=<フォルダ>` を付けてテストすると、テストの実行言語の画像を書き出す。もう一方の言語は `-testLanguage en`（または `ja`）で実行する

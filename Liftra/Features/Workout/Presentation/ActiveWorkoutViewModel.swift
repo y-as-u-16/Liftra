@@ -575,6 +575,14 @@ final class ActiveWorkoutViewModel: Identifiable {
         isFinished = true
     }
 
+    var canShare: Bool {
+        workout?.isShareable ?? false
+    }
+
+    func makeShare() -> WorkoutShareViewModel? {
+        workout.map { WorkoutShareViewModel(workoutID: $0.id, dependencies: dependencies) }
+    }
+
     /// まとめから、終えたばかりのトレーニングの続きに戻る（Issue #124）。
     func resumeFinished() async {
         guard summary != nil, !isFinished, let id = workout?.id else { return }

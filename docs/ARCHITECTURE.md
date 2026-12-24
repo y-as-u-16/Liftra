@@ -67,7 +67,7 @@ Integrations ─┘
 - UseCase は `LiftraTests/Fakes/` のインメモリ実装で検証する。Fake 自体のテストも `Fakes/Tests/` に置く
 - SwiftData の Repository はインメモリの `ModelContainer` で結合テストする
 - Siri・AirPods・ロック画面の挙動は自動テストできない。`docs/DEVELOPMENT.md` のチェックリストで実機確認する
-- Live Activity の見た目は `LiftraTests/Snapshots/` で PNG に書き出す（PR のスクショ用。比較はしない。環境変数 `LIFTRA_SNAPSHOT_DIR` を渡したときだけ動き、CI では無効）
+- Live Activity と共有画像の見た目は `LiftraTests/Snapshots/` で PNG に書き出す（PR のスクショ用。比較はしない。環境変数 `LIFTRA_SNAPSHOT_DIR` を渡したときだけ動き、CI では無効）
 
 ## 集約と書き込み口（Phase 1）
 
