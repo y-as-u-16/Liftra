@@ -156,8 +156,9 @@ struct WorkoutShareTests {
 
         #expect(entry.topSet.weightKg == 20)
         #expect(entry.topSet.reps == 6)
-        #expect(entry.isPersonalRecord)
 
+        let lighter = try workout([(.assistedPullUp, [set(20, 6)])])
+        #expect(share(lighter, history: [earlier], exercises: [.assistedPullUp]).entries.first?.isPersonalRecord == true)
         let heavier = try workout([(.assistedPullUp, [set(40, 8)])])
         #expect(share(heavier, history: [earlier], exercises: [.assistedPullUp]).entries.first?.isPersonalRecord == false)
     }

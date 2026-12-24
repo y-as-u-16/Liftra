@@ -102,11 +102,13 @@ struct ExerciseBests: Equatable, Sendable {
     static let empty = make(points: [])
 
     static func make(points: [ExerciseProgressPoint]) -> ExerciseBests {
-        ExerciseBests(
+        let leastAssistance = best(.leastAssistance, in: points)
+        return ExerciseBests(
             topWeight: best(.maxWeight, in: points),
             estimatedOneRepMax: best(.estimatedOneRepMax, in: points),
-            mostReps: best(.maxReps, in: points),
-            leastAssistance: best(.leastAssistance, in: points)
+            // 補助を増やせば回数は伸びるため、補助つき種目では回数だけを良い記録にしない（Issue #135）。
+            mostReps: leastAssistance == nil ? best(.maxReps, in: points) : nil,
+            leastAssistance: leastAssistance
         )
     }
 
