@@ -141,9 +141,11 @@ struct WorkoutNoteViewModelTests {
         viewModel.beginNote(for: exercise)
         viewModel.changeNote("重なった", for: exercise.id)
 
-        async let added: Void = viewModel.addSet(to: exercise)
-        async let saved = viewModel.saveNote(for: exercise.id)
-        _ = await (added, saved)
+        let adding = Task { await viewModel.addSet(to: exercise) }
+        while !viewModel.isBusy, viewModel.exercises.first?.sets.count == 1, viewModel.errorMessage == nil { await Task.yield() }
+        #expect(viewModel.isBusy)
+        #expect(await viewModel.saveNote(for: exercise.id))
+        await adding.value
 
         #expect(viewModel.exercises.first?.note == "重なった")
         #expect(viewModel.exercises.first?.sets.count == 2)
@@ -225,5 +227,31 @@ struct WorkoutNoteViewModelTests {
 
         #expect(viewModel.hasNote(exercise))
         #expect(viewModel.discardLosesRecords)
+
+        #expect(await viewModel.saveNote(for: exercise.id))
+        #expect(viewModel.hasNote(try #require(viewModel.exercises.first)))
+        #expect(viewModel.discardLosesRecords)
+
+        viewModel.beginNote(for: try #require(viewModel.exercises.first))
+        viewModel.changeNote(" ", for: exercise.id)
+        #expect(!viewModel.discardLosesRecords)
+    }
+
+    @Test func 種目を入れ替えるとメモも書きかけも引き継がない() async throws {
+        let dependencies = try makeDependencies()
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        await viewModel.addExercise(.squat)
+        let exercise = try #require(viewModel.exercises.first)
+        viewModel.beginNote(for: exercise)
+        viewModel.changeNote("スクワットのメモ", for: exercise.id)
+        await viewModel.saveNote(for: exercise.id, endsEditing: false)
+        #expect(viewModel.exercises.first?.note == "スクワットのメモ")
+
+        viewModel.replacingExerciseID = exercise.id
+        await viewModel.choose(.benchPress)
+
+        #expect(viewModel.exercises.map(\.exerciseID) == [Exercise.benchPress.id])
+        #expect(viewModel.exercises.first?.note == nil)
+        #expect(viewModel.noteDrafts.isEmpty)
     }
 }

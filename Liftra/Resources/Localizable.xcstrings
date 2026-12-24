@@ -4735,6 +4735,16 @@
         }
       }
     },
+    "The sets you logged and today's note will also be deleted.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録したセットと今日のメモも消えます。"
+          }
+        }
+      }
+    },
     "There are no sets to repeat yet.": {
       "localizations": {
         "ja": {

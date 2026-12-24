@@ -91,6 +91,7 @@ struct TranslationCoverageTests {
         ("Note.lostOnFinish", "Notes on exercises with no completed sets won't be saved."),
         ("Note.lostOnDiscard", "The notes you wrote will also be deleted. This can't be undone."),
         ("Note.lostOnRemove", "Its planned sets and today's note will be removed too."),
+        ("Note.lostOnRemoveWithSets", "The sets you logged and today's note will also be deleted."),
         ("Share.button", "Share"),
         ("Share.image", "Share Image"),
         ("Share.imageSize", "Image Size"),

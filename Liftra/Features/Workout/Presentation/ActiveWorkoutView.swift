@@ -325,8 +325,13 @@ struct ActiveWorkoutView: View {
                 onChange: { viewModel.changeNote($0, for: exercise.id) },
                 onDelete: { Task { await viewModel.deleteNote(for: exercise.id) } },
                 // 書くうちに欄が伸びても List は寄せ直さず、打っている行が「完了」の帯に隠れる。
-                // 高さが変わった時点では List 側の行がまだ古い高さなので、次の回に動かす。
-                onResize: { Task { proxy.scrollTo(SetField.note(exercise.id), anchor: .bottom) } }
+                // 高さが変わった時点では行がまだ古い高さで、焦点も当たっていないことがあるため、次の回に見て動かす。
+                onResize: {
+                    Task {
+                        guard focusedField == .note(exercise.id) else { return }
+                        proxy.scrollTo(SetField.note(exercise.id), anchor: .bottom)
+                    }
+                }
             )
             .id(SetField.note(exercise.id))
             if !dynamicTypeSize.isAccessibilitySize {
@@ -365,6 +370,7 @@ struct ActiveWorkoutView: View {
                 number: number,
                 catalogEntry: viewModel.catalogEntry(for: exercise),
                 isActive: exercise.id == viewModel.workout?.activeExerciseID,
+                hasNote: viewModel.hasNote(exercise),
                 showsRest: viewModel.isRestTimerEnabled,
                 onMoveToNext: viewModel.canMoveToNext(exercise) ? { Task { await moveToNext(exercise) } } : nil,
                 onMoveToLast: viewModel.canMoveToLast(exercise) ? { Task { await moveToLast(exercise) } } : nil,
@@ -401,6 +407,8 @@ private struct ExerciseHeader: View {
     let number: Int
     let catalogEntry: Exercise?
     let isActive: Bool
+    /// 書きかけも含む。
+    let hasNote: Bool
     let showsRest: Bool
     /// nil なら、もうその位置にあるので出さない。
     let onMoveToNext: (() -> Void)?
@@ -494,7 +502,9 @@ private struct ExerciseHeader: View {
                 }
             } message: {
                 if exercise.completedSets.isEmpty {
-                    Text(exercise.note == nil ? "Its planned sets will be removed too." : "Its planned sets and today's note will be removed too.")
+                    Text(hasNote ? "Its planned sets and today's note will be removed too." : "Its planned sets will be removed too.")
+                } else if hasNote {
+                    Text("The sets you logged and today's note will also be deleted.")
                 } else {
                     Text("The \(exercise.completedSets.count) sets you logged will also be deleted.")
                 }
@@ -504,7 +514,7 @@ private struct ExerciseHeader: View {
     }
 
     private var noteButton: some View {
-        Button(exercise.note == nil ? "Add Today's Note" : "Edit Today's Note", systemImage: "square.and.pencil", action: onEditNote)
+        Button(hasNote ? "Edit Today's Note" : "Add Today's Note", systemImage: "square.and.pencil", action: onEditNote)
     }
 
     @ViewBuilder
