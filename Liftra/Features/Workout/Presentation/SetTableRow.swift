@@ -3,6 +3,8 @@ import SwiftUI
 enum SetField: Hashable {
     case weight(UUID)
     case reps(UUID)
+    /// 種目（WorkoutExercise）の今日のメモ。
+    case note(UUID)
 }
 
 private enum SetColumn {

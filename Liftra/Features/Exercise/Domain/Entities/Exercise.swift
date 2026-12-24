@@ -19,6 +19,12 @@ struct Exercise: Identifiable, Equatable, Sendable {
 
     static let maxNoteLength = 200
 
+    /// 前後の空白は落とし、長すぎる分は切り詰める。空なら nil。
+    static func normalizedNote(_ text: String) -> String? {
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNoteLength))
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
     /// muscleGroup は筋肉を1つも選ばなかったときだけ使う。選んだときは一番効く筋肉の部位になる。
     init(
         id: UUID,

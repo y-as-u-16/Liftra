@@ -11,13 +11,8 @@ struct SetExerciseNoteUseCase: Sendable {
     /// - Returns: 保存後のメモ（消したら nil）。
     @discardableResult
     func execute(_ text: String, exerciseID: UUID) async throws -> String? {
-        let note = Self.normalized(text)
+        let note = Exercise.normalizedNote(text)
         _ = try await repository.setNote(note, id: exerciseID)
         return note
-    }
-
-    static func normalized(_ text: String) -> String? {
-        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Exercise.maxNoteLength))
-        return trimmed.isEmpty ? nil : trimmed
     }
 }

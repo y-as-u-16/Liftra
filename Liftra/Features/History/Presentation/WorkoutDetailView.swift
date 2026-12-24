@@ -128,6 +128,17 @@ struct WorkoutDetailView: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
+            if let note = exercise.note {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Workout Note")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.liftraSecondaryText)
+                    Text(note)
+                        .font(.subheadline)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
             VStack(spacing: 0) {
                 ForEach(Array(exercise.completedSets.enumerated()), id: \.element.id) { index, set in
                     SetDetailRow(

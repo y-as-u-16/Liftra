@@ -2115,6 +2115,166 @@
         }
       }
     },
+    "Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモ"
+          }
+        }
+      }
+    },
+    "Today's Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモ：%@"
+          }
+        }
+      }
+    },
+    "Add Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを書く"
+          }
+        }
+      }
+    },
+    "Edit Today's Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを編集"
+          }
+        }
+      }
+    },
+    "Edits today's note.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日のメモを編集します。"
+          }
+        }
+      }
+    },
+    "Last time's note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回のメモ：%@"
+          }
+        }
+      }
+    },
+    "Elbows flared, add 2.5 kg next time…": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肘が開いた、次は 2.5kg 上げる など"
+          }
+        }
+      }
+    },
+    "Exercise Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目メモ"
+          }
+        }
+      }
+    },
+    "Exercise Note: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目メモ：%@"
+          }
+        }
+      }
+    },
+    "Shown every time you do this exercise. Saved when you close this screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録画面に毎回出ます。画面を閉じると保存されます。"
+          }
+        }
+      }
+    },
+    "Workout Note": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この日のメモ"
+          }
+        }
+      }
+    },
+    "Swap this exercise?": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目を入れ替えますか？"
+          }
+        }
+      }
+    },
+    "Today's note will be deleted when you swap.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入れ替えると、今日のメモは消えます。"
+          }
+        }
+      }
+    },
+    "Notes on exercises with no completed sets won't be saved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了したセットの無い種目のメモは保存されません。"
+          }
+        }
+      }
+    },
+    "The notes you wrote will also be deleted. This can't be undone.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書いたメモも消えます。元に戻せません。"
+          }
+        }
+      }
+    },
+    "Its planned sets and today's note will be removed too.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "予定のセットと今日のメモも消えます。"
+          }
+        }
+      }
+    },
     "History": {
       "localizations": {
         "ja": {
@@ -3215,26 +3375,6 @@
         }
       }
     },
-    "Note": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ"
-          }
-        }
-      }
-    },
-    "Note: %@": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メモ：%@"
-          }
-        }
-      }
-    },
     "OK": {
       "localizations": {
         "ja": {
@@ -3921,16 +4061,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "トレーニングをヘルスケアに保存"
-          }
-        }
-      }
-    },
-    "Saved when you close this screen.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "閉じると自動で保存されます。"
           }
         }
       }
