@@ -316,7 +316,7 @@ struct TotalsSection: View {
             } else {
                 HStack(alignment: .top, spacing: Spacing.m) { ForEach(tiles.indices, id: \.self) { tiles[$0] } }
             }
-            Text(previous == nil ? "Total weight is weight × reps, added up." : "Total weight is weight × reps, added up. Differences are against the same number of months just before.")
+            Text(previous == nil ? "Total weight is weight × reps, added up. Assisted exercises aren’t included." : "Total weight is weight × reps, added up. Assisted exercises aren’t included. Differences are against the same number of months just before.")
                 .font(.footnote)
                 .foregroundStyle(Color.liftraSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)
