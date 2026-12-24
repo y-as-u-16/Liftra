@@ -308,9 +308,15 @@
           }
         },
         "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 回"
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 回"
+                }
+              }
+            }
           }
         }
       }
@@ -336,9 +342,15 @@
           }
         },
         "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セット"
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld セット"
+                }
+              }
+            }
           }
         }
       }

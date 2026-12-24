@@ -126,6 +126,19 @@ struct TranslationCoverageTests {
     func 記録方式の名前すべてに日本語訳がある(trackingType: TrackingType) {
         #expect(render(trackingType.displayName, language: "ja") != render(trackingType.displayName, language: "en"))
     }
+
+    /// 英語だけに単複の定義があると、Text は日本語の訳より英語の定義を優先し「9 sets」と出す。
+    @Test func 英語に単複の定義がある文言は日本語にも定義がある() throws {
+        func pluralKeys(_ language: String) throws -> Set<String> {
+            let url = try #require(Bundle.main.url(
+                forResource: "Localizable", withExtension: "stringsdict", subdirectory: nil, localization: language
+            ))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            return Set(try #require(plist as? [String: Any]).keys)
+        }
+
+        #expect(try pluralKeys("en") == pluralKeys("ja"))
+    }
 }
 
 /// 重量の無いセットは自重なので、どの文言にも「0 kg」を出さない（Issue #111）。
