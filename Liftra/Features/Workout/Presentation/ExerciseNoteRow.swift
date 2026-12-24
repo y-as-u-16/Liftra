@@ -12,6 +12,8 @@ struct ExerciseNoteRow: View {
     let onEdit: () -> Void
     let onChange: (String) -> Void
     let onDelete: () -> Void
+    /// 入力欄の高さが変わった。
+    let onResize: () -> Void
 
     @State private var showsWholePreviousNote = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -56,6 +58,7 @@ struct ExerciseNoteRow: View {
                     .foregroundStyle(Color.liftraSecondaryText)
             }
         }
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { _ in onResize() }
         .onAppear {
             guard exerciseToFocus == exercise.id else { return }
             exerciseToFocus = nil
@@ -100,7 +103,11 @@ struct ExerciseNoteRow: View {
     }
 
     private var title: some View {
-        Label("Today's Note", systemImage: "square.and.pencil")
+        // List の行では Label のアイコンが固定幅の列に置かれ、文字との間が空きすぎる。
+        HStack(spacing: Spacing.xs) {
+            Image(systemName: "square.and.pencil")
+            Text("Today's Note")
+        }
             .font(.caption.weight(.semibold))
             .foregroundStyle(Color.liftraSecondaryText)
     }

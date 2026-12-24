@@ -41,7 +41,7 @@ struct ActiveWorkoutView: View {
             ScrollViewReader { proxy in
                 List {
                     ForEach(Array(viewModel.exercises.enumerated()), id: \.element.id) { index, exercise in
-                        exerciseSection(exercise, number: index + 1)
+                        exerciseSection(exercise, number: index + 1, proxy: proxy)
                     }
                     Section {
                         Button("Add Exercise", systemImage: "plus") { isAddingExercise = true }
@@ -313,7 +313,7 @@ struct ActiveWorkoutView: View {
         }
     }
 
-    private func exerciseSection(_ exercise: WorkoutExercise, number: Int) -> some View {
+    private func exerciseSection(_ exercise: WorkoutExercise, number: Int, proxy: ScrollViewProxy) -> some View {
         Section {
             ExerciseNoteRow(
                 exercise: exercise,
@@ -323,8 +323,12 @@ struct ActiveWorkoutView: View {
                 exerciseToFocus: $noteToFocus,
                 onEdit: { editNote(of: exercise) },
                 onChange: { viewModel.changeNote($0, for: exercise.id) },
-                onDelete: { Task { await viewModel.deleteNote(for: exercise.id) } }
+                onDelete: { Task { await viewModel.deleteNote(for: exercise.id) } },
+                // 書くうちに欄が伸びても List は寄せ直さず、打っている行が「完了」の帯に隠れる。
+                // 高さが変わった時点では List 側の行がまだ古い高さなので、次の回に動かす。
+                onResize: { Task { proxy.scrollTo(SetField.note(exercise.id), anchor: .bottom) } }
             )
+            .id(SetField.note(exercise.id))
             if !dynamicTypeSize.isAccessibilitySize {
                 SetTableHeader()
             }
