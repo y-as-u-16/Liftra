@@ -1195,22 +1195,22 @@
         }
       }
     },
-    "Copy Menu for AI": {
+    "Copy Menu": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 用にコピー"
+            "value": "メニューをコピー"
           }
         }
       }
     },
-    "Copy Split for AI": {
+    "Copy Split": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "分割法を AI 用にコピー"
+            "value": "分割法をコピー"
           }
         }
       }
@@ -3335,16 +3335,6 @@
         }
       }
     },
-    "Paste it into ChatGPT, Claude, or any other AI to ask for advice.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ChatGPT や Claude などに貼り付けて相談できます。"
-          }
-        }
-      }
-    },
     "PR 1RM": {
       "localizations": {
         "ja": {
@@ -4571,16 +4561,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "種目の前回の記録を伝えます。"
-          }
-        }
-      }
-    },
-    "Templates": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テンプレート"
           }
         }
       }

@@ -283,7 +283,7 @@ xcrun simctl io booted screenshot docs/screenshots/<名前>.png
 - iPhone をロックしたままポケットに入れていても、Watch からの記録がすぐ反映される
 - iPhone から離れて記録し、戻ると1回だけ反映される。Watch アプリを閉じていても反映される
 
-## 共有画像と AI 用のコピー（#130・#131）
+## 共有画像と文章のコピー（#130・#131）
 
 ### 設計判断
 
