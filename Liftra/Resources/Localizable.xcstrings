@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "(Not in the rotation)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "（回す順番には入れていません）"
+          }
+        }
+      }
+    },
+    "[%@]": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【%@】"
+          }
+        }
+      }
+    },
+    "+%lld more exercises · %lld sets": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほか%1$lld種目・%2$lldセット"
+          }
+        }
+      }
+    },
     "%@  %@": {
       "localizations": {
         "ja": {
@@ -227,6 +257,26 @@
         }
       }
     },
+    "%@: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%2$@"
+          }
+        }
+      }
+    },
+    "%@: %@, rest %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@：%2$@、休憩 %3$@"
+          }
+        }
+      }
+    },
     "%lld planned sets aren't done yet and won't be saved.": {
       "localizations": {
         "ja": {
@@ -239,20 +289,68 @@
     },
     "%lld reps": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld rep"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld reps"
+                }
+              }
+            }
+          }
+        },
         "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 回"
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld 回"
+                }
+              }
+            }
           }
         }
       }
     },
     "%lld sets": {
       "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld set"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sets"
+                }
+              }
+            }
+          }
+        },
         "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セット"
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld セット"
+                }
+              }
+            }
           }
         }
       }
@@ -737,6 +835,16 @@
         }
       }
     },
+    "Assist %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "補助 %@"
+          }
+        }
+      }
+    },
     "Assisted": {
       "localizations": {
         "ja": {
@@ -853,6 +961,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "全身図"
+          }
+        }
+      }
+    },
+    "Bodyweight × %lld": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自重 × %lld"
           }
         }
       }
@@ -1077,6 +1195,26 @@
         }
       }
     },
+    "Copy Menu for AI": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 用にコピー"
+          }
+        }
+      }
+    },
+    "Copy Split for AI": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法を AI 用にコピー"
+          }
+        }
+      }
+    },
     "Copy": {
       "localizations": {
         "ja": {
@@ -1113,6 +1251,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ヘルスケアに接続できませんでした。もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "Couldn't create the image.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を作れませんでした。"
           }
         }
       }
@@ -2557,6 +2705,16 @@
         }
       }
     },
+    "Menu copied": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューをコピーしました"
+          }
+        }
+      }
+    },
     "Muscle Balance": {
       "localizations": {
         "ja": {
@@ -2577,6 +2735,16 @@
         }
       }
     },
+    "Muscles worked: %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍛えた部位：%@"
+          }
+        }
+      }
+    },
     "Muscles worked by %@": {
       "localizations": {
         "ja": {
@@ -2587,12 +2755,52 @@
         }
       }
     },
+    "I don't rotate my menus in a fixed order.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューを回す順番は決めていません。"
+          }
+        }
+      }
+    },
+    "Image Size": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像の大きさ"
+          }
+        }
+      }
+    },
     "My Menus": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "自分のメニュー"
+          }
+        }
+      }
+    },
+    "My workout menu:": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私の筋トレメニューです。"
+          }
+        }
+      }
+    },
+    "My workout split:": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私の筋トレの分割法です。"
           }
         }
       }
@@ -2917,6 +3125,16 @@
         }
       }
     },
+    "No exercises in this menu.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目は未登録です。"
+          }
+        }
+      }
+    },
     "Not Used": {
       "localizations": {
         "ja": {
@@ -3087,6 +3305,26 @@
         }
       }
     },
+    "PR": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自己ベスト"
+          }
+        }
+      }
+    },
+    "Paste it into ChatGPT, Claude, or any other AI to ask for advice.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ChatGPT や Claude などに貼り付けて相談できます。"
+          }
+        }
+      }
+    },
     "PR 1RM": {
       "localizations": {
         "ja": {
@@ -3193,6 +3431,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "自己ベスト"
+          }
+        }
+      }
+    },
+    "Post 4:5": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投稿 4:5"
           }
         }
       }
@@ -3603,6 +3851,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "メニューを順番に回す"
+          }
+        }
+      }
+    },
+    "Rotation (%lld-day cycle)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回す順番（%lld日で1周）"
+          }
+        }
+      }
+    },
+    "Rotation (%lld-day cycle, next: day %lld)": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回す順番（%1$lld日で1周、次は%2$lld日目）"
           }
         }
       }
@@ -4387,6 +4655,46 @@
         }
       }
     },
+    "Share": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有"
+          }
+        }
+      }
+    },
+    "Share Image": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画像を共有"
+          }
+        }
+      }
+    },
+    "Split copied": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分割法をコピーしました"
+          }
+        }
+      }
+    },
+    "Story 9:16": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ストーリーズ 9:16"
+          }
+        }
+      }
+    },
     "Time": {
       "localizations": {
         "ja": {
@@ -4437,6 +4745,16 @@
         }
       }
     },
+    "Top Set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トップセット"
+          }
+        }
+      }
+    },
     "Top Weight": {
       "localizations": {
         "ja": {
@@ -4453,6 +4771,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "総セット数"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度"
+          }
+        }
+      }
+    },
+    "Unknown exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明な種目"
           }
         }
       }

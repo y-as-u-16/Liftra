@@ -46,6 +46,10 @@ final class WorkoutDetailViewModel: Identifiable {
         }
     }
 
+    func makeShare() -> WorkoutShareViewModel {
+        WorkoutShareViewModel(workoutID: id, dependencies: dependencies)
+    }
+
     /// 続きを始めたら true。呼び出し側はそのとき記録画面を開く。
     func resume() async -> Bool {
         guard !isBusy else { return false }

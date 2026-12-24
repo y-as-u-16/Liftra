@@ -6,6 +6,9 @@ struct WorkoutSummaryView: View {
     let isBusy: Bool
     let onClose: () -> Void
     let onResume: () -> Void
+    let canShare: Bool
+    let makeShare: () -> WorkoutShareViewModel?
+    @State private var share: WorkoutShareViewModel?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -23,8 +26,16 @@ struct WorkoutSummaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: Spacing.xs) {
-                    Button("Done", action: onClose)
-                        .buttonStyle(.liftraPrimary)
+                    let layout = dynamicTypeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: Spacing.s))
+                        : AnyLayout(HStackLayout(spacing: Spacing.s))
+                    layout {
+                        if canShare {
+                            shareButton
+                        }
+                        Button("Done", action: onClose)
+                            .buttonStyle(.liftraPrimary)
+                    }
                     Button("Continue Recording", systemImage: "play.fill", action: onResume)
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
@@ -35,9 +46,18 @@ struct WorkoutSummaryView: View {
                 .padding(.top, Spacing.s)
                 .background(.bar)
             }
+            .sheet(item: $share) { WorkoutShareView(viewModel: $0) }
             // 記録画面から丸ごと差し替わるため、知らせないと VoiceOver の位置が消えた要素に取り残される。
             .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
         }
+    }
+
+    private var shareButton: some View {
+        Button { share = makeShare() } label: {
+            Label("Share", systemImage: "square.and.arrow.up")
+                .frame(maxWidth: .infinity, minHeight: Layout.primaryButtonHeight)
+        }
+        .buttonStyle(.liftraInk)
     }
 
     private var header: some View {

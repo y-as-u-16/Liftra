@@ -19,7 +19,9 @@ struct ActiveWorkoutView: View {
                 summary: summary,
                 isBusy: viewModel.isBusy,
                 onClose: viewModel.closeSummary,
-                onResume: resumeFinished
+                onResume: resumeFinished,
+                canShare: viewModel.canShare,
+                makeShare: viewModel.makeShare
             )
                 .errorAlert($viewModel.errorMessage)
                 .onChange(of: viewModel.isFinished) { _, finished in

@@ -4,6 +4,7 @@ import SwiftUI
 /// 色だけに頼らないよう、図の下に筋肉名の一覧を添えて使う。
 struct ExerciseMuscleFigure: View {
     let targets: [MuscleTarget]
+    var outline = Color.liftraHairline
 
     var body: some View {
         HStack(alignment: .top, spacing: Spacing.m) {
@@ -24,7 +25,7 @@ struct ExerciseMuscleFigure: View {
         for part in figure.parts {
             let path = part.path.applying(transform)
             context.fill(path, with: .color(Self.fill(for: part.muscle, emphasis: emphasis)))
-            context.stroke(path, with: .color(Color.liftraHairline), lineWidth: 0.75)
+            context.stroke(path, with: .color(outline), lineWidth: 0.75)
         }
     }
 

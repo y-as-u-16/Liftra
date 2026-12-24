@@ -6,6 +6,7 @@ struct WorkoutDetailView: View {
     let onResumed: () -> Void
 
     @State private var isConfirmingDelete = false
+    @State private var share: WorkoutShareViewModel?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -35,6 +36,12 @@ struct WorkoutDetailView: View {
         .navigationTitle(Text(viewModel.workout?.startedAt.formatted(.dateTime.month(.abbreviated).day().weekday(.abbreviated)) ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if viewModel.workout?.isShareable == true {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Share", systemImage: "square.and.arrow.up") { share = viewModel.makeShare() }
+                        .disabled(viewModel.isBusy)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button("Delete Workout", systemImage: "trash", role: .destructive) {
@@ -45,6 +52,7 @@ struct WorkoutDetailView: View {
                 }
             }
         }
+        .sheet(item: $share) { WorkoutShareView(viewModel: $0) }
         .confirmationDialog("Delete this workout?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("Delete Workout", role: .destructive) {
                 Task {

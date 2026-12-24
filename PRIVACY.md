@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-12-23
+最終更新日 / Last updated: 2026-12-24
 
 ---
 
@@ -23,7 +23,7 @@ Liftra（以下「本アプリ」）は、利用者のプライバシーを尊�
 - トレーニングの記録の収集
 - アカウント登録・ログインの要求
 
-また、本アプリがカメラ、マイク、連絡先、写真、位置情報（GPS など）へのアクセスを求めることはありません。
+また、本アプリがカメラ、マイク、連絡先、位置情報（GPS など）へのアクセスを求めることはありません。写真については、共有の画面で「画像を保存」を選んだときに限り、画像を追加する許可を求めます。保存されている写真を読み取ることはありません。
 
 ### 広告について
 
@@ -59,6 +59,7 @@ Google による情報の扱いは、[Google のサービスを使用するサ�
 **利用者の端末内にのみ保存されます。**
 
 開発者のサーバーやクラウドサービスへ送信されることはありません。本アプリがインターネット通信を使うのは、広告の表示と、そのための同意の確認だけです。
+利用者が自分で共有またはコピーした内容（トレーニングの画像、メニューの文章）は、利用者が選んだ相手やアプリに渡ります。
 なお、iOS の端末バックアップ（iCloud バックアップやパソコンへのバックアップ）を有効にしている場合、本アプリのデータもそのバックアップに含まれます。
 
 ### Siri・通知について
@@ -86,6 +87,7 @@ Google による情報の扱いは、[Google のサービスを使用するサ�
 本アプリに入力したデータは、利用者の端末内にのみ存在します。
 **本アプリを端末から削除すると、保存されたすべてのデータも同時に削除されます。**
 ただし、ヘルスケアに保存したトレーニングはヘルスケア側に残ります。削除するには「ヘルスケア」アプリから操作してください。
+写真に保存した画像や、共有・コピーして渡した内容も、保存した先・渡した先に残ります。
 
 削除されたデータを復元する手段は提供していません。
 
@@ -127,7 +129,7 @@ The developer does not do any of the following:
 - Collect your workout records
 - Require account registration or sign-in
 
-The App also never asks for access to your camera, microphone, contacts, photos, or location (such as GPS).
+The App also never asks for access to your camera, microphone, contacts, or location (such as GPS). For photos, it asks only for permission to add an image, and only when you choose Save Image in the share sheet. It never reads your photos.
 
 ### Advertising
 
@@ -163,6 +165,7 @@ All data you enter in the App (workouts, exercises, weights and reps, splits, go
 **is stored only on your device.**
 
 Nothing is transmitted to a developer server or cloud service. The App uses the internet only to show ads and to ask for the consent they require.
+Anything you choose to share or copy yourself (a workout image or the text of your menus) goes to the person or app you pick.
 If you have iOS device backups turned on (iCloud Backup or a backup to your computer), the App's data is included in those backups.
 
 ### Siri and Notifications
@@ -190,6 +193,7 @@ No other information is shared with third parties. The developer does not use an
 The data you enter in the App exists only on your device.
 **Deleting the App from your device also deletes all stored data.**
 Workouts you saved to Apple Health remain there; delete them from the Health app if you wish.
+Images you saved to Photos, and anything you shared or copied, also remain where you put them.
 
 We do not provide any means to recover deleted data.
 

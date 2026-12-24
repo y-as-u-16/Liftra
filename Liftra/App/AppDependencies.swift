@@ -48,6 +48,7 @@ final class AppDependencies: Sendable {
     let setRestTimerEnabled: SetRestTimerEnabledUseCase
     let getCompletedWorkouts: GetCompletedWorkoutsUseCase
     let getWorkout: GetWorkoutUseCase
+    let getWorkoutShare: GetWorkoutShareUseCase
     let deleteWorkout: DeleteWorkoutUseCase
     let getHealthAccessStatus: GetHealthAccessStatusUseCase
     let requestHealthAccess: RequestHealthAccessUseCase
@@ -161,6 +162,7 @@ final class AppDependencies: Sendable {
         setRestTimerEnabled = SetRestTimerEnabledUseCase(goals: goals)
         getCompletedWorkouts = GetCompletedWorkoutsUseCase(workouts: workouts)
         getWorkout = GetWorkoutUseCase(workouts: workouts)
+        getWorkoutShare = GetWorkoutShareUseCase(workouts: workouts, exercises: exercises)
         deleteWorkout = DeleteWorkoutUseCase(workouts: workouts)
         getHealthAccessStatus = GetHealthAccessStatusUseCase(health: health)
         requestHealthAccess = RequestHealthAccessUseCase(health: health)

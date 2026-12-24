@@ -13,6 +13,7 @@
 - Rest timer on the Lock Screen and in the Dynamic Island / 休憩タイマーをロック画面と Dynamic Island に表示
 - Analytics: estimated 1RM, personal records, weekly sets by muscle / 分析：推定1RM・自己ベスト・部位ごとの週セット数
 - Log by voice with Siri or the Action Button — same rules as in the app / Siri やアクションボタンでも記録（アプリと同じ記録ルール）
+- Share a workout as an image with a muscle map, and copy your split as text for AI / 人体図入りの画像で共有。分割法は AI に渡せる文章でコピー
 - Local-first: no account, no server, your workouts stay on your device / アカウント不要・記録は端末内のみ
 
 ## Tech / 技術
