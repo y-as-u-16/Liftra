@@ -136,14 +136,15 @@ struct WorkoutNoteViewModelTests {
         #expect(try await dependencies.getActiveWorkout.execute()?.exercises.first?.note == "途中")
     }
 
+    // yield で保存中を待つと、遅い CI では保存が先に終わって見逃す。Task.immediate（iOS 26 以降）は最初の中断まで同期で進む。
+    @available(iOS 26.0, *)
     @Test func ほかの保存と重なってもメモを捨てない() async throws {
         let (viewModel, exercise) = try await makeViewModel(makeDependencies())
         viewModel.beginNote(for: exercise)
         viewModel.changeNote("重なった", for: exercise.id)
 
-        let adding = Task { await viewModel.addSet(to: exercise) }
-        while !viewModel.isBusy, viewModel.exercises.first?.sets.count == 1, viewModel.errorMessage == nil { await Task.yield() }
-        #expect(viewModel.isBusy)
+        let adding = Task.immediate { await viewModel.addSet(to: exercise) }
+        try #require(viewModel.isBusy)
         #expect(await viewModel.saveNote(for: exercise.id))
         await adding.value
 
