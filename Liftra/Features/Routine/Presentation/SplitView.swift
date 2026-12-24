@@ -61,11 +61,13 @@ struct SplitView: View {
                 templatesSection
             } else {
                 rotationSection
+                copySection
             }
             menusSection
             adSection
         }
         .scrollContentBackground(.hidden)
+        .toast($viewModel.toast)
         .background(Color.liftraBackground)
         .toolbar {
             if !viewModel.routines.isEmpty {
@@ -129,6 +131,32 @@ struct SplitView: View {
         .disabled(viewModel.isSavingRotation)
     }
 
+    private var copySection: some View {
+        Section {
+            Button { Task { await viewModel.copySplit() } } label: {
+                HStack(spacing: Spacing.m) {
+                    Image(systemName: "doc.on.doc")
+                        .font(.headline)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Copy Split for AI")
+                            .font(.headline)
+                        Text("Paste it into ChatGPT, Claude, or any other AI to ask for advice.")
+                            .font(.footnote)
+                            .foregroundStyle(Color.liftraSecondaryText)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(minHeight: Layout.minTapTarget)
+                .contentShape(Rectangle())
+            }
+            .foregroundStyle(Color.liftraInk)
+            .listRowBackground(Color.liftraSurface)
+            // 種目を読み込めないままコピーすると、種目名の無い文章になる。
+            .disabled(viewModel.catalog.isEmpty)
+        }
+    }
+
     private var menusSection: some View {
         Section {
             ForEach(viewModel.routines) { routine in
@@ -145,13 +173,21 @@ struct SplitView: View {
                 .listRowBackground(Color.liftraSurface)
                 .accessibilityHint(Text("Edits the exercises in this menu."))
                 .contextMenu {
+                    if canCopy(routine) {
+                        Button("Copy Menu for AI", systemImage: "doc.on.doc") {
+                            Task { await viewModel.copyMenu(routine) }
+                        }
+                    }
                     Button("Duplicate", systemImage: "plus.square.on.square") {
                         Task { await viewModel.duplicate(routine) }
                     }
                 }
                 // 長押しのメニューは VoiceOver では見つけにくいため、操作の一覧にも出す。
-                .accessibilityAction(named: Text("Duplicate")) {
-                    Task { await viewModel.duplicate(routine) }
+                .accessibilityActions {
+                    if canCopy(routine) {
+                        Button("Copy Menu for AI") { Task { await viewModel.copyMenu(routine) } }
+                    }
+                    Button("Duplicate") { Task { await viewModel.duplicate(routine) } }
                 }
             }
             .onDelete { offsets in Task { await viewModel.delete(at: offsets) } }
@@ -165,6 +201,10 @@ struct SplitView: View {
                 SectionLabel(title: "My Menus")
             }
         }
+    }
+
+    private func canCopy(_ routine: Routine) -> Bool {
+        !routine.exercises.isEmpty && !viewModel.catalog.isEmpty
     }
 
     /// 編集のボタンと押し間違えないよう、行の間ではなく一覧の最後に置く。

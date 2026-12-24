@@ -38,6 +38,12 @@ struct RoutineEditorView: View {
                         }
                     }
                 }
+                Section {
+                    Button("Copy Menu for AI", systemImage: "doc.on.doc") {
+                        Task { await viewModel.copyMenu() }
+                    }
+                    .disabled(viewModel.draft.exercises.isEmpty || viewModel.catalog.isEmpty)
+                }
             }
             .navigationTitle(viewModel.draft.name.isEmpty ? Text("New Menu") : Text(viewModel.draft.name))
             .navigationBarTitleDisplayMode(.inline)
@@ -57,6 +63,7 @@ struct RoutineEditorView: View {
                 if saved { dismiss() }
             }
             .errorAlert($viewModel.errorMessage)
+            .toast($viewModel.toast)
             .restoredExerciseAlert($viewModel.restoredNotice, isSuspended: isAddingExercise)
         }
     }

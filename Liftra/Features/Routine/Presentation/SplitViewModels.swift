@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
+import UIKit
 
 /// 回す順番の1枠。同じメニューが何度も出るので、行の区別に枠ごとの ID を持つ。
 struct RotationSlot: Identifiable, Equatable {
@@ -17,22 +18,26 @@ final class SplitViewModel {
     private var archived: [Exercise] = []
     private(set) var isSavingRotation = false
     var errorMessage: LocalizedStringResource?
+    var toast: Toast?
 
     var routines: [Routine] { split.routines }
 
     private let dependencies: AppDependencies
     let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
+    private let copyToPasteboard: @MainActor (String) -> Void
     let library: ExerciseLibraryViewModel
 
     init(
         dependencies: AppDependencies,
         languageCode: String = AppLanguage.currentCode,
-        onExercisesChanged: @escaping @MainActor () -> Void = {}
+        onExercisesChanged: @escaping @MainActor () -> Void = {},
+        copyToPasteboard: @escaping @MainActor (String) -> Void = { UIPasteboard.general.string = $0 }
     ) {
         self.dependencies = dependencies
         self.languageCode = languageCode
         self.onExercisesChanged = onExercisesChanged
+        self.copyToPasteboard = copyToPasteboard
         library = ExerciseLibraryViewModel(
             dependencies: dependencies,
             languageCode: languageCode,
@@ -61,6 +66,21 @@ final class SplitViewModel {
             _ = try await dependencies.duplicateRoutine.execute(routine, copyLabel: String(localized: "Copy"))
             show(try await dependencies.getSplit.execute())
         }
+    }
+
+    func copySplit() async {
+        copyToPasteboard(await textFormatter().text(for: split))
+        toast = Toast(message: "Split copied")
+    }
+
+    func copyMenu(_ routine: Routine) async {
+        copyToPasteboard(await textFormatter().text(for: routine))
+        toast = Toast(message: "Menu copied")
+    }
+
+    /// 休憩タイマーの設定は別の画面で変わるので、コピーするたびに読む。
+    private func textFormatter() async -> RoutineTextFormatter {
+        await .make(exercises: catalog + archived, languageCode: languageCode, dependencies: dependencies)
     }
 
     func delete(at offsets: IndexSet) async {
@@ -149,7 +169,8 @@ final class SplitViewModel {
             archived: archived,
             dependencies: dependencies,
             languageCode: languageCode,
-            onExercisesChanged: onExercisesChanged
+            onExercisesChanged: onExercisesChanged,
+            copyToPasteboard: copyToPasteboard
         )
     }
 
@@ -179,6 +200,7 @@ final class RoutineEditorViewModel: Identifiable {
     private(set) var isSaved = false
     var errorMessage: LocalizedStringResource?
     var restoredNotice: RestoredExerciseNotice?
+    var toast: Toast?
 
     private(set) var catalog: [Exercise]
     /// 選ぶ候補には出さないが、メニューに入ったまま非表示にした種目の名前と部位を引くために持つ。
@@ -186,6 +208,7 @@ final class RoutineEditorViewModel: Identifiable {
     private let dependencies: AppDependencies
     private let languageCode: String
     private let onExercisesChanged: @MainActor () -> Void
+    private let copyToPasteboard: @MainActor (String) -> Void
 
     init(
         routine: Routine,
@@ -193,7 +216,8 @@ final class RoutineEditorViewModel: Identifiable {
         archived: [Exercise] = [],
         dependencies: AppDependencies,
         languageCode: String,
-        onExercisesChanged: @escaping @MainActor () -> Void = {}
+        onExercisesChanged: @escaping @MainActor () -> Void = {},
+        copyToPasteboard: @escaping @MainActor (String) -> Void = { UIPasteboard.general.string = $0 }
     ) {
         draft = routine
         self.catalog = catalog
@@ -201,6 +225,14 @@ final class RoutineEditorViewModel: Identifiable {
         self.dependencies = dependencies
         self.languageCode = languageCode
         self.onExercisesChanged = onExercisesChanged
+        self.copyToPasteboard = copyToPasteboard
+    }
+
+    /// 保存前でも、画面に見えている内容をコピーする。
+    func copyMenu() async {
+        let formatter = await RoutineTextFormatter.make(exercises: catalog + archived, languageCode: languageCode, dependencies: dependencies)
+        copyToPasteboard(formatter.text(for: draft))
+        toast = Toast(message: "Menu copied")
     }
 
     /// 検索した名前の種目が無いときだけ、その名前で作れるようにする。
