@@ -145,7 +145,11 @@ struct WorkoutSummaryView: View {
     }
 
     private func recordRow(_ record: PersonalRecordEvent) -> some View {
-        HStack {
+        // 文字が大きいと種目名と札が横に並ばず、名前が細切れに折り返すため、札を下に回す（#136）。
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout())
+        return layout {
             if !dynamicTypeSize.isAccessibilitySize {
                 Image(systemName: "trophy.fill")
                     .font(.headline)
@@ -164,11 +168,12 @@ struct WorkoutSummaryView: View {
                         .foregroundStyle(Color.liftraSecondaryText)
                 }
             }
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             if let title = record.kinds.badgeTitle {
                 PersonalRecordBadge(title: title)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, Spacing.s)
         .accessibilityElement(children: .combine)
     }

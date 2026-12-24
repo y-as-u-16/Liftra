@@ -162,15 +162,18 @@ private struct SetDetailRow: View {
     let set: WorkoutSet
     let marks: Set<PersonalRecordKind>
     let showsEstimate: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.m) {
             SetTypeChip(number: number, type: set.setType)
-            Text(valueText)
-                .font(.liftraNumber(.body))
-                .foregroundStyle(set.setType == .warmup ? Color.liftraSecondaryText : Color.primary)
-            if let title = badgeTitle {
-                PersonalRecordBadge(title: title)
+            valueLayout {
+                Text(valueText)
+                    .font(.liftraNumber(.body))
+                    .foregroundStyle(set.setType == .warmup ? Color.liftraSecondaryText : Color.primary)
+                if let title = badgeTitle {
+                    PersonalRecordBadge(title: title)
+                }
             }
             Spacer(minLength: 0)
             if showsEstimate {
@@ -184,6 +187,13 @@ private struct SetDetailRow: View {
         .frame(minHeight: Layout.minTapTarget)
         .background(marks.isEmpty ? Color.clear : Color.liftraSurfaceSunken.opacity(0.6))
         .accessibilityElement(children: .combine)
+    }
+
+    /// 文字が大きいと重量と札が横に並ばず画面からはみ出すため、札を重量の下に回す（#136）。
+    private var valueLayout: AnyLayout {
+        dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.m))
     }
 
     private var valueText: String {
