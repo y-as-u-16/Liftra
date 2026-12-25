@@ -90,7 +90,7 @@ struct BodyweightRecordingTests {
         #expect(viewModel.nextSetAllowsBodyweight)
         #expect(!viewModel.canRecordNext)
 
-        await viewModel.adjustNextReps(by: 15)
+        await viewModel.fillNextSet(reps: "15")
         #expect(viewModel.canRecordNext)
         await viewModel.recordNext()
 
@@ -102,34 +102,14 @@ struct BodyweightRecordingTests {
 
     @Test func 下部バーでは重量と回数の種目は回数だけでは記録できない() async throws {
         let (viewModel, _) = try await started(with: .pullUp)
-        await viewModel.adjustNextReps(by: 8)
+        await viewModel.fillNextSet(reps: "8")
 
+        #expect(viewModel.workout?.nextSet?.set.reps == 8)
         #expect(!viewModel.nextSetAllowsBodyweight)
         #expect(!viewModel.canRecordNext)
         await viewModel.recordNext()
 
         #expect(viewModel.exercises.first?.completedSets.isEmpty == true)
-    }
-
-    @Test func 下部バーで入れた荷重は空にして自重へ戻せる() async throws {
-        let (viewModel, _) = try await started(with: .pushUp)
-        await viewModel.setNextWeight("10")
-        #expect(viewModel.workout?.nextSet?.set.weightKg == 10)
-
-        await viewModel.setNextWeight("")
-
-        #expect(viewModel.workout?.nextSet?.set.weightKg == nil)
-        #expect(viewModel.errorMessage == nil)
-    }
-
-    @Test func 重量と回数の種目では下部バーの重量を空にできない() async throws {
-        let (viewModel, _) = try await started(with: .pullUp)
-        await viewModel.setNextWeight("10")
-
-        await viewModel.setNextWeight("")
-
-        #expect(viewModel.workout?.nextSet?.set.weightKg == 10)
-        #expect(viewModel.errorMessage != nil)
     }
 
     @Test func 記録済みのセットの重量を空にできるのは回数のみの種目だけ() async throws {
@@ -179,7 +159,7 @@ struct BodyweightRecordingTests {
 
     @Test func 記録中に重量と回数へ戻すと重量が必須に戻る() async throws {
         let (viewModel, _) = try await started(with: .pushUp)
-        await viewModel.adjustNextReps(by: 10)
+        await viewModel.fillNextSet(reps: "10")
         #expect(viewModel.canRecordNext)
 
         await viewModel.setTrackingType(.weightAndReps, for: try #require(viewModel.exercises.first))
@@ -189,25 +169,6 @@ struct BodyweightRecordingTests {
 
         #expect(viewModel.workout?.completedSetCount == 0)
         #expect(viewModel.errorMessage == "Enter the weight and reps as numbers.")
-    }
-
-    @Test func 回数のみの種目は荷重を下げきると0kgではなく自重に戻る() async throws {
-        let (viewModel, _) = try await started(with: .pushUp)
-        await viewModel.adjustNextWeight(by: 1)
-        #expect(viewModel.workout?.nextSet?.set.weightKg == 2.5)
-
-        await viewModel.adjustNextWeight(by: -1)
-
-        #expect(viewModel.workout?.nextSet?.set.weightKg == nil)
-    }
-
-    @Test func 重量と回数の種目は今までどおり0kgまで下げられる() async throws {
-        let (viewModel, _) = try await started(with: .pullUp)
-        await viewModel.adjustNextWeight(by: 1)
-
-        await viewModel.adjustNextWeight(by: -2)
-
-        #expect(viewModel.workout?.nextSet?.set.weightKg == 0)
     }
 
     @Test func 記録中に作った種目は選んだ記録方式で作られる() async throws {
@@ -247,22 +208,6 @@ struct BodyweightRecordingTests {
         #expect(try firstSet(viewModel).completedAt != nil)
     }
 
-    @Test func 下部バーのマイナスで自重に戻すと後ろの荷重の予定も自重にそろう() async throws {
-        let viewModel = try await startedWithLoad(.pushUp)
-
-        await viewModel.adjustNextWeight(by: -4)
-
-        #expect(viewModel.exercises.first?.sets.map(\.weightKg) == [nil, nil, nil])
-    }
-
-    @Test func 下部バーの入力で空にして自重に戻すと後ろの荷重の予定も自重にそろう() async throws {
-        let viewModel = try await startedWithLoad(.pushUp)
-
-        await viewModel.setNextWeight("")
-
-        #expect(viewModel.exercises.first?.sets.map(\.weightKg) == [nil, nil, nil])
-    }
-
     @Test func 重量と回数の種目で重量を空にしても後ろの予定は変えない() async throws {
         let viewModel = try await startedWithLoad(.pullUp)
 
@@ -281,8 +226,9 @@ struct BodyweightRecordingTests {
         #expect(try firstSet(viewModel).weightKg == nil)
         #expect(try firstSet(viewModel).completedAt != nil)
 
-        await viewModel.setNextWeight("10")
-        await viewModel.setNextWeight("0")
+        await viewModel.fillNextSet(weight: "10", reps: "12")
+        #expect(viewModel.workout?.nextSet?.set.weightKg == 10)
+        await viewModel.fillNextSet(weight: "0")
         #expect(viewModel.workout?.nextSet?.set.weightKg == nil)
         #expect(viewModel.errorMessage == nil)
     }
@@ -290,7 +236,7 @@ struct BodyweightRecordingTests {
     @Test func 重量と回数の種目の0kgは今までどおり0kgで残る() async throws {
         let (viewModel, _) = try await started(with: .pullUp)
 
-        await viewModel.setNextWeight("0")
+        await viewModel.fillNextSet(weight: "0")
         #expect(viewModel.workout?.nextSet?.set.weightKg == 0)
 
         await viewModel.complete(try firstSet(viewModel), weightText: "0", repsText: "8")

@@ -172,7 +172,7 @@ extension Workout {
             set.weightKg = weightKg
             set.reps = reps
         }
-        // 記録する前に −／＋ や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
+        // 記録する前に提案や表で重さを変えたら、それが今日の重さ。完了時には予定と同じ値になって
         // 差が見えなくなるため、変えた時点で後ろのセットにも引き継ぐ。
         guard let original, original.completedAt == nil, weightKg != nil || carriesEmptyWeight else { return updated }
         return updated.carryingForward(weightKg: weightKg, from: original)

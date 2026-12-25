@@ -36,7 +36,11 @@ struct TranslationCoverageTests {
         ("Tracking.label", "Tracking"),
         ("Tracking.bodyweightPlaceholder", "Bodyweight"),
         ("Tracking.repsFirst", "Enter the reps first."),
-        ("Tracking.repsToRecord", "Enter the reps to record this set."),
+        ("Tracking.repsToRecord", "Enter the reps in the table above to record this set."),
+        ("Tracking.weightAndRepsToRecord", "Enter the weight and reps in the table above to record this set."),
+        ("SetMessages.planned", SetMessages.planned(logged.set)),
+        ("SetMessages.planned.bodyweight", SetMessages.planned(bodyweightLogged.set)),
+        ("NextSetPanel.thisSet", "This set"),
         ("RestMessages.progress.done", RestMessages.progress(workout)),
         ("SetMessages.workoutStarted", SetMessages.workoutStarted()),
         ("SetMessages.workoutFinished", SetMessages.workoutFinished(workout)),
@@ -177,6 +181,7 @@ struct BodyweightMessagesTests {
         #expect(render(SetMessages.logged(logged), language: "en") == "Logged 腕立て伏せ: 12 reps.")
         #expect(render(SetMessages.undone(logged), language: "ja") == "腕立て伏せ 12回を取り消しました。")
         #expect(render(SetMessages.summary(logged.set), language: "ja") == "12 回")
+        #expect(render(SetMessages.planned(logged.set), language: "ja") == "自重 × 12回")
     }
 
     @Test func 前回が自重なら前回の文言も回数だけ() {

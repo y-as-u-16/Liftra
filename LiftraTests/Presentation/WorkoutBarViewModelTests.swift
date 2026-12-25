@@ -42,85 +42,11 @@ struct WorkoutBarViewModelTests {
         #expect(set.id == viewModel.exercises[0].sets[0].id)
     }
 
-    @Test func 重量は2_5kgずつ回数は1ずつ変えられる() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-
-        await viewModel.adjustNextWeight(by: 1)
-        await viewModel.adjustNextWeight(by: 1)
-        await viewModel.adjustNextReps(by: 1)
-
-        let set = try nextSet(viewModel)
-        #expect(set.weightKg == 5)
-        #expect(set.reps == 1)
-    }
-
-    @Test func 重量は0kgより下にも回数は1回より下にもならない() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-        await viewModel.adjustNextReps(by: 3)
-        await viewModel.adjustNextWeight(by: 1)
-
-        await viewModel.adjustNextWeight(by: -3)
-        await viewModel.adjustNextReps(by: -5)
-
-        let set = try nextSet(viewModel)
-        #expect(set.weightKg == 0)
-        #expect(set.reps == 1)
-    }
-
-    @Test func 入っている重量から2_5kgずつ上下する() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-        await viewModel.adjustNextWeight(by: 24)
-
-        await viewModel.adjustNextWeight(by: 1)
-        #expect(try nextSet(viewModel).weightKg == 62.5)
-        await viewModel.adjustNextWeight(by: -2)
-        #expect(try nextSet(viewModel).weightKg == 57.5)
-    }
-
-    @Test func 重量と回数は上限を超えない() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-
-        await viewModel.adjustNextWeight(by: 100_000)
-        await viewModel.adjustNextReps(by: 100_000)
-
-        let set = try nextSet(viewModel)
-        #expect(set.weightKg == SetInput.weightRange.upperBound)
-        #expect(set.reps == SetInput.repsRange.upperBound)
-    }
-
-    @Test func 空欄でマイナスを押しても値を入れない() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-
-        await viewModel.adjustNextWeight(by: -1)
-        await viewModel.adjustNextReps(by: -1)
-
-        let set = try nextSet(viewModel)
-        #expect(set.weightKg == nil)
-        #expect(set.reps == nil)
-    }
-
-    @Test func 続けて押したプラスは保存を待たずにすべて反映される() async throws {
-        let (viewModel, _) = try await makeSUT()
-        await viewModel.addExercise(.benchPress)
-
-        // 画面のボタンと同じく、前の保存を待たずに投げる。
-        let taps = (0..<4).map { _ in Task { await viewModel.adjustNextWeight(by: 1) } }
-        for tap in taps { await tap.value }
-
-        #expect(try nextSet(viewModel).weightKg == 10)
-    }
-
     @Test func 休憩が終わり残りのセットがあれば次のセットの状態に戻る() async throws {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
         await viewModel.addSetToActiveExercise()
-        await viewModel.adjustNextWeight(by: 24)
-        await viewModel.adjustNextReps(by: 8)
+        await viewModel.fillNextSet(weight: "60", reps: "8")
         await viewModel.recordNext()
         let rest = try #require(viewModel.workout?.rest)
 
@@ -134,8 +60,7 @@ struct WorkoutBarViewModelTests {
     @Test func 記録すると次のセットが完了して休憩の状態になる() async throws {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
-        await viewModel.adjustNextWeight(by: 24)
-        await viewModel.adjustNextReps(by: 8)
+        await viewModel.fillNextSet(weight: "60", reps: "8")
 
         await viewModel.recordNext()
 
@@ -151,10 +76,13 @@ struct WorkoutBarViewModelTests {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.squat)
         if weightIsEmpty {
-            await viewModel.adjustNextReps(by: 5)
+            await viewModel.fillNextSet(reps: "5")
         } else {
-            await viewModel.adjustNextWeight(by: 4)
+            await viewModel.fillNextSet(weight: "10")
         }
+        let planned = try #require(viewModel.workout?.nextSet?.set)
+        #expect(planned.weightKg == (weightIsEmpty ? nil : 10))
+        #expect(planned.reps == (weightIsEmpty ? 5 : nil))
 
         await viewModel.recordNext()
 
@@ -165,8 +93,7 @@ struct WorkoutBarViewModelTests {
     @Test func 予定のセットがすべて終わると全完了の状態になる() async throws {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
-        await viewModel.adjustNextWeight(by: 24)
-        await viewModel.adjustNextReps(by: 8)
+        await viewModel.fillNextSet(weight: "60", reps: "8")
         await viewModel.recordNext()
         let rest = try #require(viewModel.workout?.rest)
 
@@ -176,8 +103,7 @@ struct WorkoutBarViewModelTests {
     @Test func 全完了から今の種目にセットを足せる() async throws {
         let (viewModel, _) = try await makeSUT()
         await viewModel.addExercise(.benchPress)
-        await viewModel.adjustNextWeight(by: 24)
-        await viewModel.adjustNextReps(by: 8)
+        await viewModel.fillNextSet(weight: "60", reps: "8")
         await viewModel.recordNext()
 
         await viewModel.addSetToActiveExercise()
