@@ -61,7 +61,7 @@ struct SetTableRow: View {
     }
 
     private func commitIfChanged() {
-        let saved = (workoutSet.weightKg.map(SetMessages.weightText) ?? "", workoutSet.reps.map(String.init) ?? "")
+        let saved = (Self.weightText(workoutSet.weightKg), Self.repsText(workoutSet.reps))
         guard (weightText, repsText) != saved else { return }
         // 「80.」のように表記だけ違う値は保存しても値が変わらず onChange が来ないため、ここで表記を揃える。
         let sameWeight = Self.matches(weightText, saved: workoutSet.weightKg, parse: ActiveWorkoutViewModel.parseWeight)
@@ -84,9 +84,13 @@ struct SetTableRow: View {
         .listRowBackground(rowBackground)
         .onAppear { if !isEditing { syncFromSet() } }
         // 保存値の重量・回数が変わったときだけ表示を合わせる。種類の切り替えなどで入力途中の値を消さないため。
-        // 打ち込み中の行は、直前の保存が返ってきても、別の行の保存失敗で番号が増えても書き換えない。
-        .onChange(of: workoutSet.weightKg) { _, _ in if !isEditing { syncFromSet() } }
-        .onChange(of: workoutSet.reps) { _, _ in if !isEditing { syncFromSet() } }
+        // 編集中の行も、まだ打っていない欄は合わせる。引き継いだ重量を、離れるときに古い値で上書きしないため。
+        .onChange(of: workoutSet.weightKg) { old, _ in
+            if !isEditing { syncFromSet() } else if weightText == Self.weightText(old) { syncWeight() }
+        }
+        .onChange(of: workoutSet.reps) { old, _ in
+            if !isEditing { syncFromSet() } else if repsText == Self.repsText(old) { syncReps() }
+        }
         .onChange(of: revision) { _, _ in if !isEditing { syncFromSet() } }
         // 入力欄から離れたら保存する。完了済みの行の修正も、予定の行の入力も失われないように。
         .onChange(of: isEditing) { wasEditing, editing in
@@ -263,11 +267,27 @@ struct SetTableRow: View {
     }
 
     private func syncFromSet() {
-        weightText = workoutSet.weightKg.map(SetMessages.weightText) ?? ""
-        repsText = workoutSet.reps.map(String.init) ?? ""
-        // 選択範囲は前の文字列の位置を指すため、文字列を差し替えたら捨てる。
-        weightSelection = nil
-        repsSelection = nil
+        syncWeight()
+        syncReps()
+    }
+
+    // 選択範囲は前の文字列の位置を指すため、文字列を差し替えたら捨てるか選び直す。
+    private func syncWeight() {
+        weightText = Self.weightText(workoutSet.weightKg)
+        weightSelection = focus.wrappedValue == .weight(workoutSet.id) ? Self.selectingAll(weightText) : nil
+    }
+
+    private func syncReps() {
+        repsText = Self.repsText(workoutSet.reps)
+        repsSelection = focus.wrappedValue == .reps(workoutSet.id) ? Self.selectingAll(repsText) : nil
+    }
+
+    private static func weightText(_ weightKg: Double?) -> String {
+        weightKg.map(SetMessages.weightText) ?? ""
+    }
+
+    private static func repsText(_ reps: Int?) -> String {
+        reps.map(String.init) ?? ""
     }
 
     /// 数値として読めない文字は、保存値が空でも同じとみなさない。保存へ回して誤りを知らせるため。

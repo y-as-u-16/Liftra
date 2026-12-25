@@ -68,10 +68,6 @@ struct WorkoutBottomBar: View {
                         }
                     },
                     onUndoSuggestion: { Task { await viewModel.undoSuggestedWeight() } },
-                    onWeight: { steps in Task { await viewModel.adjustNextWeight(by: steps) } },
-                    onReps: { delta in Task { await viewModel.adjustNextReps(by: delta) } },
-                    onEnterWeight: { text in Task { await viewModel.setNextWeight(text) } },
-                    onEnterReps: { text in Task { await viewModel.setNextReps(text) } },
                     allowsBodyweight: viewModel.nextSetAllowsBodyweight,
                     canRecord: viewModel.canRecordNext,
                     onRecord: { Task { await viewModel.recordNext() } }
@@ -129,42 +125,12 @@ private struct NextSetPanel: View {
     let canUndoSuggestion: Bool
     let onApplySuggestion: () -> Void
     let onUndoSuggestion: () -> Void
-    let onWeight: (Int) -> Void
-    let onReps: (Int) -> Void
-    let onEnterWeight: (String) -> Void
-    let onEnterReps: (String) -> Void
     let allowsBodyweight: Bool
     let canRecord: Bool
     let onRecord: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var editing: EditingValue?
-    @State private var draft = ""
-
-    private enum EditingValue: Identifiable {
-        case weight, reps
-        var id: Self { self }
-    }
-
-    private func beginEditing(_ value: EditingValue) {
-        draft = ""
-        editing = value
-    }
 
     var body: some View {
-        content
-            .alert(
-                editing == .reps ? Text("Reps") : Text("Weight (kg)"),
-                isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } }),
-                presenting: editing
-            ) { value in
-                TextField(value == .reps ? String(localized: "Reps") : String(localized: "Weight (kg)"), text: $draft)
-                    .keyboardType(value == .reps ? .numberPad : .decimalPad)
-                Button("Cancel", role: .cancel) {}
-                Button("Done") { value == .reps ? onEnterReps(draft) : onEnterWeight(draft) }
-            }
-    }
-
-    private var content: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             header
             ViewThatFits(in: .horizontal) {
@@ -178,15 +144,16 @@ private struct NextSetPanel: View {
                     suggestionButton
                 }
             }
-            // 文字が大きいと横に並べた −／＋ が押せないほど縮むため、2段に分ける。
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: Spacing.s) { steppers }
+            if canRecord {
+                Text(SetMessages.planned(next.set))
+                    .font(.liftraNumber(.title3, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    // 値だけを読むと、すぐ上の「前回」と区別がつかない。
+                    .accessibilityLabel(Text("This set"))
+                    .accessibilityValue(Text(SetMessages.planned(next.set)))
             } else {
-                HStack(spacing: Spacing.s) { steppers }
-            }
-            // 空のまま押すとエラーのアラートになり、何が悪いのか分からなかった（Issue #80）。押す前に足りない物を言う。
-            if !canRecord {
-                (allowsBodyweight ? Text("Enter the reps to record this set.") : Text("Enter the weight and reps to record this set."))
+                // 空のまま押すとエラーのアラートになり、何が悪いのか分からなかった（Issue #80）。押す前に足りない物を言う。
+                (allowsBodyweight ? Text("Enter the reps in the table above to record this set.") : Text("Enter the weight and reps in the table above to record this set."))
                     .font(.footnote)
                     .foregroundStyle(Color.liftraSecondaryText)
                     .fixedSize(horizontal: false, vertical: true)
@@ -269,95 +236,6 @@ private struct NextSetPanel: View {
                 .foregroundStyle(Color.liftraVoiceText)
                 .lineLimit(1)
         }
-    }
-
-    @ViewBuilder
-    private var steppers: some View {
-        ValueStepper(
-            title: "Weight (kg)",
-            value: next.set.weightKg.map(WorkoutFormat.weight),
-            emptyText: allowsBodyweight ? "Bodyweight" : nil,
-            unit: "kg",
-            onChange: onWeight,
-            onEdit: { beginEditing(.weight) }
-        )
-        ValueStepper(
-            title: "Reps",
-            value: next.set.reps.map { "\($0)" },
-            unit: String(localized: "reps"),
-            onChange: onReps,
-            onEdit: { beginEditing(.reps) }
-        )
-    }
-}
-
-/// −／＋ で値を1段ずつ変える。長押しで続けて変わり、数字を押すと直接入れられる。VoiceOver では上下スワイプで変えられる。
-private struct ValueStepper: View {
-    private static let placeholder = "—"
-
-    let title: LocalizedStringResource
-    let value: String?
-    var emptyText: LocalizedStringResource?
-    let unit: String
-    let onChange: (Int) -> Void
-    let onEdit: () -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            stepButton(systemImage: "minus", delta: -1)
-            Button(action: onEdit) {
-                display
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity, minHeight: Layout.minTapTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            stepButton(systemImage: "plus", delta: 1)
-        }
-        .background(Color.liftraSurfaceSunken, in: RoundedRectangle(cornerRadius: Radius.control, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(title))
-        .accessibilityValue(accessibilityValue)
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: onChange(1)
-            case .decrement: onChange(-1)
-            @unknown default: break
-            }
-        }
-        .accessibilityAction(named: Text("Enter a value"), onEdit)
-    }
-
-    @ViewBuilder
-    private var display: some View {
-        if value == nil, let emptyText {
-            Text(emptyText)
-                .font(.headline)
-                .foregroundStyle(Color.liftraSecondaryText)
-        } else {
-            MetricText(value: value ?? Self.placeholder, unit: unit, valueFont: .liftraNumber(.title3, weight: .bold))
-        }
-    }
-
-    // 空欄の「—」をそのまま渡すと「ダッシュ kg」と読まれる。
-    private var accessibilityValue: Text {
-        guard let value else { return emptyText.map { Text($0) } ?? Text("Not entered") }
-        return Text(verbatim: "\(value) \(unit)")
-    }
-
-    private func stepButton(systemImage: String, delta: Int) -> some View {
-        Button {
-            onChange(delta)
-        } label: {
-            Image(systemName: systemImage)
-                .font(.headline)
-                .frame(width: Layout.minTapTarget, height: Layout.minTapTarget)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // 前回の値が無いと 2.5 kg から何十回も押すことになるため、押し続けると繰り返す。
-        .buttonRepeatBehavior(.enabled)
     }
 }
 

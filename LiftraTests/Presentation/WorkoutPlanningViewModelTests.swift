@@ -67,10 +67,10 @@ struct WorkoutPlanningViewModelTests {
         await viewModel.addExercise(.benchPress)
         #expect(!viewModel.canRecordNext)
 
-        await viewModel.setNextWeight("60")
+        await viewModel.fillNextSet(weight: "60")
         #expect(!viewModel.canRecordNext)
 
-        await viewModel.setNextReps("8")
+        await viewModel.fillNextSet(weight: "60", reps: "8")
         #expect(viewModel.canRecordNext)
     }
 

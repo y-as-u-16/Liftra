@@ -153,7 +153,7 @@ final class ActiveWorkoutViewModel: Identifiable {
         await edit(.completeSet(setID: set.id, weightKg: weight, reps: reps, source: .manual))
     }
 
-    // − で下げきったときと同じく、回数のみの種目の 0 kg は自重として残す。「0 kg × 10」と出さないため（#111）。
+    // 回数のみの種目の 0 kg は自重として残す。「0 kg × 10」と出さないため（#111）。
     private func bodyweightAdjusted(_ weight: Double?, forSetID setID: UUID) -> Double? {
         weight == 0 && allowsBodyweight(forSetID: setID) ? nil : weight
     }
@@ -191,7 +191,16 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     /// 表で直した値を保存する。空欄は「未入力」として保存する（完了済みのセットは回数を空にできない）。
+    /// 入力欄を離れた後は打ち直しの機会が無いため、ほかの保存と重なっても捨てずに順番を待つ。
     func updateValues(_ set: WorkoutSet, weightText: String, repsText: String) async {
+        await enqueueStep { [self] in
+            // 待つ間に記録済みになっていることがあるため、今の状態で見直す。
+            guard let current = exercises.lazy.flatMap(\.sets).first(where: { $0.id == set.id }) else { return }
+            await storeValues(current, weightText: weightText, repsText: repsText)
+        }
+    }
+
+    private func storeValues(_ set: WorkoutSet, weightText: String, repsText: String) async {
         let weightInput = weightText.trimmingCharacters(in: .whitespaces)
         let repsInput = repsText.trimmingCharacters(in: .whitespaces)
         let parsed = weightInput.isEmpty ? nil : Self.parseWeight(weightInput)
@@ -343,23 +352,6 @@ final class ActiveWorkoutViewModel: Identifiable {
 
     static let weightStepKg = 2.5
 
-    /// 次のセットの重量を 2.5 kg 刻みで変える。0 kg 未満にはしない。
-    func adjustNextWeight(by steps: Int) async {
-        await enqueueStep { [self] in
-            guard let set = workout?.nextSet?.set else { return }
-            // 空欄で − を押しても 0 kg を入れない。未入力のまま記録できないことを保つため。
-            guard set.weightKg != nil || steps > 0 else { return }
-            let weight = (set.weightKg ?? 0) + Double(steps) * Self.weightStepKg
-            // 回数のみの種目は荷重を下げきったら自重に戻す。「0 kg」の記録を残さないため（#111）。
-            if weight <= 0, allowsBodyweight(forSetID: set.id) {
-                await edit(.useBodyweight(setID: set.id, reps: set.reps))
-                return
-            }
-            let clamped = min(max(weight, SetInput.weightRange.lowerBound), SetInput.weightRange.upperBound)
-            await edit(.updateSet(setID: set.id, weightKg: clamped, reps: set.reps))
-        }
-    }
-
     /// 下部バーの「残りを ○ kg に」。前回の達成状況から上げられ、今日まだ本番セットを始めていないときだけ出す（Issue #45）。
     /// アシスト種目は重いほど楽になるため、重量×回数の種目に限る。
     var suggestedWeightForNextSet: Double? {
@@ -405,40 +397,6 @@ final class ActiveWorkoutViewModel: Identifiable {
         workout?.nextSet?.set.id
     }
 
-    /// 下部バーの重量を直接入れる。前回の値が無いと −／＋ では目的の重さまで遠いため。
-    func setNextWeight(_ text: String) async {
-        // 回数のみの種目で一度入れた荷重を、空や 0 にして自重へ戻せるようにする。
-        let input = text.trimmingCharacters(in: .whitespaces)
-        if input.isEmpty || Self.parseWeight(input) == 0, nextSetAllowsBodyweight {
-            await updateTypedNextSet { set in .useBodyweight(setID: set.id, reps: set.reps) }
-            return
-        }
-        guard let weight = Self.parseWeight(text), SetInput.weightRange.contains(weight) else {
-            errorMessage = "Enter the weight and reps as numbers."
-            return
-        }
-        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: weight, reps: set.reps) }
-    }
-
-    func setNextReps(_ text: String) async {
-        guard let reps = Int(text.trimmingCharacters(in: .whitespaces)), SetInput.repsRange.contains(reps) else {
-            errorMessage = "Enter the weight and reps as numbers."
-            return
-        }
-        await updateTypedNextSet { set in .updateSet(setID: set.id, weightKg: set.weightKg, reps: reps) }
-    }
-
-    /// 打ち込んだ値は −／＋ と違って押し直せないため、保存中でも捨てずに待つ。
-    /// 待つ間に次のセットが進んだら、入力した時点のセットではないので書き込まない。
-    private func updateTypedNextSet(_ makeEdit: @escaping (WorkoutSet) -> WorkoutEdit) async {
-        let target = nextSetID
-        await enqueueStep { [self] in
-            await waitUntilIdle()
-            guard let set = workout?.nextSet?.set, set.id == target else { return }
-            await edit(makeEdit(set))
-        }
-    }
-
     /// 休憩タイマーは初期値がオフで、設定画面を開かないと存在に気づけない（Issue #78）。記録した後に一度だけ勧める。
     var suggestsRestTimer: Bool {
         !isRestTimerEnabled && (workout?.completedSetCount ?? 0) > 0
@@ -450,22 +408,12 @@ final class ActiveWorkoutViewModel: Identifiable {
         await dependencies.requestNotificationPermission()
     }
 
-    /// 次のセットの回数を変える。1 回未満にはしない。
-    func adjustNextReps(by delta: Int) async {
-        await enqueueStep { [self] in
-            guard let set = workout?.nextSet?.set else { return }
-            guard set.reps != nil || delta > 0 else { return }
-            let reps = (set.reps ?? 0) + delta
-            let clamped = min(max(reps, SetInput.repsRange.lowerBound), SetInput.repsRange.upperBound)
-            await edit(.updateSet(setID: set.id, weightKg: set.weightKg, reps: clamped))
-        }
-    }
-
-    /// −／＋ の連打は保存の完了を待たずに届く。isBusy で断ると押した回数より少なく進むため、順番に流す。
+    /// 表の入力や提案は、ほかの保存の途中にも届く。isBusy で断ると黙って消えるため、順番に流す。
     private func enqueueStep(_ step: @escaping @MainActor () async -> Void) async {
         let previous = pendingStep
         let current = Task { @MainActor in
             await previous?.value
+            await waitUntilIdle()
             await step()
         }
         pendingStep = current
@@ -473,9 +421,12 @@ final class ActiveWorkoutViewModel: Identifiable {
     }
 
     func recordNext() async {
-        // 直前の −／＋ が保存し終わってから記録する。変えた重さが記録に入らないことを防ぐ。
+        let target = nextSetID
+        // 直前の提案や表で打った値を保存し終わってから記録する。変えた値が記録に入らないことを防ぐ。
         await pendingStep?.value
-        guard let set = workout?.nextSet?.set else { return }
+        await waitUntilIdle()
+        // 続けて押したときに、待つ間に進んだ次のセットまで記録しない。
+        guard let set = workout?.nextSet?.set, set.id == target else { return }
         guard let reps = set.reps, set.weightKg != nil || allowsBodyweight(forSetID: set.id) else {
             errorMessage = "Enter the weight and reps as numbers."
             return

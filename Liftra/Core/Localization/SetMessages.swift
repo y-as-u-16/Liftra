@@ -24,6 +24,12 @@ enum SetMessages {
         return "\(weightText(weightKg)) kg × \(reps) reps"
     }
 
+    /// これから記録する値。回数だけだと重量の入れ忘れに見えるため、自重と言い添える。
+    static func planned(_ set: WorkoutSet) -> LocalizedStringResource {
+        guard set.weightKg == nil else { return summary(set) }
+        return "Bodyweight × \(set.reps ?? 0) reps"
+    }
+
     /// 「前回 57.5kg × 10回」。表の行・下部バーと同じキーを使う。
     static func previous(weightKg: Double?, reps: Int) -> LocalizedStringResource {
         guard let weightKg else { return "Last time: \(reps) reps" }

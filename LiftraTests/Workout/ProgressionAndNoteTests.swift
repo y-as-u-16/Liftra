@@ -124,6 +124,17 @@ struct ProgressionViewModelTests {
         #expect(viewModel.exercises.first?.sets.map(\.weightKg) == [77.5, 77.5])
     }
 
+    @Test func 提案を入れた直後に記録すると提案の重量で記録される() async throws {
+        let viewModel = try await startAfterHittingTargets(dependencies: try makeDependencies())
+
+        let apply = Task { @MainActor in await viewModel.applySuggestedWeight() }
+        let record = Task { @MainActor in await viewModel.recordNext() }
+        await apply.value
+        await record.value
+
+        #expect(viewModel.exercises.first?.completedSets.map(\.weightKg) == [77.5])
+    }
+
     @Test func 今日すでに本番セットを記録した種目には提案を出さない() async throws {
         let viewModel = try await startAfterHittingTargets(dependencies: try makeDependencies())
 
@@ -135,7 +146,7 @@ struct ProgressionViewModelTests {
     @Test func 次のセットがすでに提案の重量なら出さない() async throws {
         let viewModel = try await startAfterHittingTargets(dependencies: try makeDependencies())
 
-        await viewModel.adjustNextWeight(by: 1)
+        await viewModel.fillNextSet(weight: "77.5", reps: "8")
 
         #expect(viewModel.workout?.nextSet?.set.weightKg == 77.5)
         #expect(viewModel.suggestedWeightForNextSet == nil)

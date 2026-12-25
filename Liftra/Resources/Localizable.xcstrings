@@ -975,6 +975,16 @@
         }
       }
     },
+    "Bodyweight × %lld reps": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自重 × %lld回"
+          }
+        }
+      }
+    },
     "Bodyweight": {
       "localizations": {
         "ja": {
@@ -1655,16 +1665,6 @@
         }
       }
     },
-    "Enter a value": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "数値を入力"
-          }
-        }
-      }
-    },
     "Enter an exercise name.": {
       "localizations": {
         "ja": {
@@ -1685,12 +1685,12 @@
         }
       }
     },
-    "Enter the reps to record this set.": {
+    "Enter the reps in the table above to record this set.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "回数を入れると記録できます。"
+            "value": "上の表に回数を入れると記録できます。"
           }
         }
       }
@@ -1715,12 +1715,12 @@
         }
       }
     },
-    "Enter the weight and reps to record this set.": {
+    "Enter the weight and reps in the table above to record this set.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "重量と回数を入れると記録できます。"
+            "value": "上の表に重量と回数を入れると記録できます。"
           }
         }
       }
@@ -3335,16 +3335,6 @@
         }
       }
     },
-    "Not entered": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未入力"
-          }
-        }
-      }
-    },
     "Not now": {
       "localizations": {
         "ja": {
@@ -4791,6 +4781,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "非表示にしていた標準の種目と同じ名前なので、その種目を一覧に戻しました。これまでの記録もそのまま使えます。"
+          }
+        }
+      }
+    },
+    "This set": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセット"
           }
         }
       }
