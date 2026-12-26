@@ -6,7 +6,7 @@ app_identifier("com.egi-engineer.Liftra")
 # 価格・配信国・年齢制限は App Store Connect 側の設定を正とする。
 # ここで上書きすると手動で直した内容が巻き戻るため触らない。
 submit_for_review(false)
-automatic_release(false)
+automatic_release(true)
 
 # スクショは deliver で送らず upload_screenshots（sync_screenshots.rb）で同期する。
 # overwrite_screenshots は削除の反映を待たずに送り、二重に登録されるため入れない。
