@@ -64,25 +64,14 @@ extension Workout {
 }
 
 /// 記録画面で見比べる、同じ順番のセットの推定1RM（Issue #149）。計算できない側は nil。
-/// 同じ数字が並んでいるのに伸びたと言わないよう、画面に出す小数1桁に丸めた値を持つ。
 struct OneRepMaxComparison: Equatable, Sendable {
     let previousKg: Double?
     let currentKg: Double?
 
     init(previous: WorkoutSet?, weightKg: Double?, reps: Int?) {
-        previousKg = previous?.estimatedOneRepMaxKg.map(Self.rounded)
+        previousKg = previous?.estimatedOneRepMaxKg
         currentKg = weightKg.flatMap { weight in
             reps.flatMap { StrengthMetrics.estimatedOneRepMax(weightKg: weight, reps: $0) }
-        }.map(Self.rounded)
-    }
-
-    var isImproved: Bool {
-        guard let previousKg, let currentKg else { return false }
-        return currentKg > previousKg
-    }
-
-    /// ほかの画面の表示（formatted の既定）と同じく、端数がちょうど真ん中なら偶数に寄せる。
-    private static func rounded(_ kg: Double) -> Double {
-        (kg * 10).rounded(.toNearestOrEven) / 10
+        }
     }
 }

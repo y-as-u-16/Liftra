@@ -12,8 +12,8 @@ struct OneRepMaxComparisonTests {
     @Test func 重量を上げて回数が落ちた日も伸びたか比べられる() {
         let comparison = OneRepMaxComparison(previous: previous(80, 8), weightKg: 85, reps: 7)
 
-        #expect(comparison.previousKg == 101.3)
-        #expect(comparison.currentKg == 104.8)
+        #expect(comparison.previousKg.map(WorkoutFormat.estimate) == "101.3")
+        #expect(comparison.currentKg.map(WorkoutFormat.estimate) == "104.8")
         #expect(comparison.isImproved)
     }
 
