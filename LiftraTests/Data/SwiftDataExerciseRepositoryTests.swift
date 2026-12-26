@@ -119,20 +119,6 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(ExerciseMatcher.search(all, query: "インクラインベンチプレス").map(\.masterKey) == ["incline_bench_press"])
     }
 
-    @Test func 同梱に足した種目と同じ名前の自作種目はそのまま残り検索でも先に出る() async throws {
-        let container = try LiftraModelContainer.make(inMemory: true)
-        let before = SwiftDataExerciseRepository(modelContainer: container, builtIns: StubBuiltInExerciseSource(exercises: []))
-        let custom = Exercise.fixture(ja: "インクラインベンチプレス", muscleGroup: .chest, isCustom: true)
-        #expect(try await before.insertUnlessDuplicate(custom) == .inserted)
-
-        let barbell = Exercise.fixture(masterKey: "incline_bench_press", ja: "インクラインベンチプレス", muscleGroup: .chest)
-        let updated = SwiftDataExerciseRepository(modelContainer: container, builtIns: StubBuiltInExerciseSource(exercises: [barbell]))
-
-        let all = try await updated.all()
-        #expect(all.first { $0.id == custom.id } == custom)
-        #expect(ExerciseMatcher.search(all, query: "インクラインベンチプレス").map(\.id) == [custom.id, barbell.id])
-    }
-
     @Test func 標準種目の投入が同時に呼ばれても二重にならない() async throws {
         let repository = try makeRepository(builtIns: [.benchPress, .squat])
 

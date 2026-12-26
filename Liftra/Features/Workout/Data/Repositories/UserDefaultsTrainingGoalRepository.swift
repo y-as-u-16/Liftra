@@ -95,6 +95,17 @@ struct UserDefaultsTrainingGoalRepository: TrainingGoalRepository {
     func savePinnedExerciseIDs(_ ids: [UUID]) async {
         defaults.set(ids.map(\.uuidString), forKey: Self.pinnedExerciseIDsKey)
     }
+
+    /// 起動時に種目をまとめる処理から、画面が読む前に呼ぶ（Issue #148）。待たずに済むよう async にしない。
+    func replacePinnedExerciseIDs(_ replacements: [UUID: UUID]) {
+        let pinned = (defaults.stringArray(forKey: Self.pinnedExerciseIDsKey) ?? []).compactMap(UUID.init(uuidString:))
+        guard pinned.contains(where: { replacements[$0] != nil }) else { return }
+        let replaced = pinned.reduce(into: [UUID]()) { result, id in
+            let id = replacements[id] ?? id
+            if !result.contains(id) { result.append(id) }
+        }
+        defaults.set(replaced.map(\.uuidString), forKey: Self.pinnedExerciseIDsKey)
+    }
 }
 
 /// デモとテスト用。端末の設定を汚さない。

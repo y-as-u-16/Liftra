@@ -192,8 +192,12 @@ final class DependencyProvider: Sendable {
         let watch = WatchConnectivityBridge()
         let effects = ActiveWorkoutEffects(watch: watch)
         do {
+            let container = try LiftraModelContainer.make()
+            let goals = UserDefaultsTrainingGoalRepository()
+            mergeDuplicateExercises(in: container, goals: goals)
             let dependencies = AppDependencies(
-                container: try LiftraModelContainer.make(),
+                container: container,
+                goals: goals,
                 health: HealthKitDataRepository(),
                 onActiveWorkoutChanged: { await effects.sync($0) },
                 requestNotificationPermission: { await UserNotificationScheduler.requestAuthorization() }
@@ -215,6 +219,16 @@ final class DependencyProvider: Sendable {
         }
     }
 
+    /// 失敗しても記録は元のままで、次の起動でやり直せる。種目が2つ並ぶだけなので、起動は止めない。
+    private static func mergeDuplicateExercises(in container: ModelContainer, goals: UserDefaultsTrainingGoalRepository) {
+        do {
+            try DuplicateExerciseMerger(container: container)
+                .run(catalog: BundledExerciseCatalog().load, willSave: goals.replacePinnedExerciseIDs)
+        } catch {
+            Logger.persistence.error("Failed to merge duplicate exercises: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     func dependencies() throws -> AppDependencies {
         try result.get()
     }
@@ -222,4 +236,5 @@ final class DependencyProvider: Sendable {
 
 private extension Logger {
     static let health = Logger(subsystem: "com.egi-engineer.Liftra", category: "Health")
+    static let persistence = Logger(subsystem: "com.egi-engineer.Liftra", category: "Persistence")
 }
