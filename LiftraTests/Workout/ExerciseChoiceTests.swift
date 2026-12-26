@@ -108,7 +108,8 @@ struct ExerciseChoiceTests {
     }
 
     @Test func 終えた後に手つかずの種目の記録が届いても同じ種目が2つ並ばない() throws {
-        let plan = try completing(.benchPress, sets: 2, in: routineWorkout())
+        var plan = try completing(.benchPress, sets: 2, in: routineWorkout())
+        plan.activeExerciseID = nil
         let squat = try #require(plan.orderedExercises.first { $0.exerciseID == Exercise.squat.id })
         let target = ExerciseTarget(workoutExerciseID: squat.id, exerciseID: squat.exerciseID, name: squat.exerciseName)
         let operation = RemoteOperation(workoutID: plan.id, issuedAt: start.addingTimeInterval(30))
@@ -121,6 +122,7 @@ struct ExerciseChoiceTests {
         #expect(resumed.orderedExercises.map(\.id) == plan.orderedExercises.map(\.id))
         let sets = try #require(resumed.orderedExercises.first { $0.id == squat.id }).sets
         #expect(sets.map(\.id) == [late.set.id, squat.sets[1].id])
+        #expect(resumed.activeExerciseID == squat.id)
         #expect(resumed.completedSetCount == 3)
     }
 

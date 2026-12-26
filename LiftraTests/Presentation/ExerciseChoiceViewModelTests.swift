@@ -131,18 +131,21 @@ struct ExerciseChoiceViewModelTests {
     @Test func 推定1RMは挙げた重さが分かる種目の本番セットにだけ出す() async throws {
         let bodyweight = Exercise.fixture(masterKey: "pull_up", ja: "懸垂", equipment: .bodyweight)
         let assisted = Exercise.fixture(masterKey: "assisted_pull_up", ja: "アシスト懸垂", trackingType: .assistedWeightAndReps)
+        let repsOnly = Exercise.fixture(masterKey: "burpee", ja: "バーピー", trackingType: .repsOnly)
+        let timed = Exercise.fixture(masterKey: "plank", ja: "プランク", trackingType: .duration)
+        let all = [Exercise.benchPress, bodyweight, assisted, repsOnly, timed]
         let dependencies = AppDependencies(
             container: try LiftraModelContainer.make(inMemory: true),
             goals: InMemoryTrainingGoalRepository(),
-            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, bodyweight, assisted]),
+            builtIns: StubBuiltInExerciseSource(exercises: all),
             languageCode: "ja",
             now: SteppingClock().now
         )
         let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
         await viewModel.load()
-        for exercise in [Exercise.benchPress, bodyweight, assisted] { await viewModel.addExercise(exercise) }
+        for exercise in all { await viewModel.addExercise(exercise) }
 
-        #expect(viewModel.exercises.map { viewModel.showsEstimate(of: $0.sets[0], in: $0) } == [true, false, false])
+        #expect(viewModel.exercises.map { viewModel.showsEstimate(of: $0.sets[0], in: $0) } == [true, false, false, false, false])
         var warmup = viewModel.exercises[0].sets[0]
         warmup.setType = .warmup
         #expect(viewModel.showsEstimate(of: warmup, in: viewModel.exercises[0]) == false)

@@ -75,8 +75,9 @@ struct OneRepMaxComparison: Equatable, Sendable {
         }
     }
 
+    /// 画面は小数1桁で出すため、同じ数字が並んでいるのに伸びたと言わないよう、その桁で比べる。
     var isImproved: Bool {
         guard let previousKg, let currentKg else { return false }
-        return currentKg > previousKg
+        return (currentKg * 10).rounded() > (previousKg * 10).rounded()
     }
 }
