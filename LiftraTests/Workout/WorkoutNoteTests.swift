@@ -29,6 +29,15 @@ struct WorkoutNoteTests {
         #expect(workout.exercises[0].note?.count == Exercise.maxNoteLength)
     }
 
+    @Test func 上限を超えて連結されたメモは直しても後ろを失わない() throws {
+        var original = Workout.fixture()
+        original.exercises[0].note = String(repeating: "あ", count: 300)
+
+        let workout = try noted(String(repeating: "い", count: 300), in: original)
+
+        #expect(workout.exercises[0].note?.count == 300)
+    }
+
     @Test func ほかの種目とセットは変えない() throws {
         let original = Workout.fixture(plan: [(.benchPress, [(75, 4)]), (.squat, [(100, 5)])])
 

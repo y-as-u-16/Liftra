@@ -170,10 +170,15 @@ final class DuplicateExerciseMergerTests {
         var workout = Workout.fixture(plan: [(mine, [(50, 8), (50, 7)]), (.squat, [(80, 5)]), (bundled, [(60, 5)])])
         let activeID = try #require(workout.orderedExercises.last?.id)
         workout.activeExerciseID = activeID
+        workout.rest = RestTimer(workoutExerciseID: activeID, startedAt: Date(timeIntervalSince1970: 2_000), endsAt: Date(timeIntervalSince1970: 2_090))
         workout.exercises[0].note = "軽め"
         workout.exercises[2].note = "重め"
         let setIDs = workout.exercises.flatMap(\.sets).map(\.id)
-        let routine = Routine.fixture(exercises: [(mine, 3), (.squat, 3), (bundled, 2)])
+        var routine = Routine.fixture(exercises: [(mine, 12), (.squat, 3), (bundled, 11)])
+        routine.exercises[2].targetWeightKg = 60
+        routine.exercises[0].targetReps = nil
+        routine.exercises[2].targetReps = 5
+        routine.exercises[2].restSeconds = 120
         try insert([mine, .squat, bundled], workouts: [workout], routines: [routine])
 
         try merge()
@@ -186,10 +191,14 @@ final class DuplicateExerciseMergerTests {
         #expect(merged.sets.map(\.sortOrder) == [0, 1, 2])
         #expect(merged.note == "軽め\n重め")
         #expect(stored.activeExerciseID == merged.id)
+        #expect(stored.rest?.workoutExerciseID == merged.id)
         #expect(Set(stored.exercises.flatMap(\.sets).map(\.id)) == Set(setIDs))
         let saved = try #require(try await dependencies.getRoutines.execute().first)
         #expect(saved.exercises.map(\.exerciseID) == [mine.id, Exercise.squat.id])
-        #expect(saved.exercises.map(\.setCount) == [5, 3])
+        #expect(saved.exercises.map(\.setCount) == [20, 3])
+        #expect(saved.exercises[0].targetWeightKg == 60)
+        #expect(saved.exercises[0].targetReps == 5)
+        #expect(saved.exercises[0].restSeconds == 120)
     }
 
     @Test func どちらかが表示中なら一覧に残る() async throws {
@@ -209,12 +218,41 @@ final class DuplicateExerciseMergerTests {
         let repository = SwiftDataExerciseRepository(modelContainer: try LiftraModelContainer.make(url: url), builtIns: StubBuiltInExerciseSource(exercises: []))
         #expect(try await repository.setMuscleTargets([MuscleTarget(muscle: .triceps, emphasis: .high)], id: bundled.id))
         #expect(try await repository.setDefaultRestSeconds(45, id: bundled.id))
+        #expect(try await repository.setTrackingType(.repsOnly, id: bundled.id))
 
         try merge()
 
         let all = try await reopened().getExercises.all()
         #expect(all.first?.primaryMuscle == .triceps)
         #expect(all.first?.defaultRestSeconds == 45)
+        #expect(all.first?.trackingType == .repsOnly)
+    }
+
+    @Test func 上限を超えてつないだメモは開いて保存し直しても欠けない() async throws {
+        let mine = custom()
+        let (first, second) = (String(repeating: "あ", count: 150), String(repeating: "い", count: 150))
+        try insert([mine, bundled], notes: [(mine.id, first), (bundled.id, second)])
+
+        try merge()
+
+        let dependencies = try reopened()
+        let note = try #require(try await dependencies.getExercises.all().first?.note)
+        #expect(note == first + "\n" + second)
+        #expect(try await dependencies.setExerciseNote.execute(note, exerciseID: mine.id) == note)
+    }
+
+    @Test func 同名の自作が2つあれば表示中の方を残し記録は両方つなぐ() async throws {
+        let (deleted, shown) = (custom(), custom("ｲﾝｸﾗｲﾝﾍﾞﾝﾁﾌﾟﾚｽ"))
+        try insert([deleted, shown], workouts: [.fixture(plan: [(deleted, [(50, 8)])], finished: true)])
+        let repository = SwiftDataExerciseRepository(modelContainer: try LiftraModelContainer.make(url: url), builtIns: StubBuiltInExerciseSource(exercises: []))
+        #expect(try await repository.setArchived(true, id: deleted.id))
+
+        try merge()
+
+        let dependencies = try reopened()
+        #expect(try await dependencies.getExercises.all().map(\.id) == [shown.id])
+        #expect(try await dependencies.getExercises.archived().isEmpty)
+        #expect(try await dependencies.getPreviousRecord.execute(exerciseID: shown.id)?.sets.map(\.weightKg) == [50])
     }
 
     // MARK: 繰り返しと失敗

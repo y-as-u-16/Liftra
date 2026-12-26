@@ -33,6 +33,8 @@ struct ExerciseNoteRow: View {
         }
     }
 
+    private var limit: Int { Exercise.noteLimit(replacing: exercise.note) }
+
     private func editor(_ draft: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             title
@@ -47,11 +49,11 @@ struct ExerciseNoteRow: View {
             .frame(minHeight: Layout.minTapTarget)
             .accessibilityLabel(Text("Today's Note"))
             .onChange(of: draft) { _, newValue in
-                guard newValue.count > Exercise.maxNoteLength else { return }
-                onChange(String(newValue.prefix(Exercise.maxNoteLength)))
+                guard newValue.count > limit else { return }
+                onChange(String(newValue.prefix(limit)))
                 AccessibilityNotification.Announcement(String(localized: "The note is at its limit.")).post()
             }
-            let remaining = max(Exercise.maxNoteLength - draft.count, 0)
+            let remaining = max(limit - draft.count, 0)
             if remaining <= Self.remainingCountThreshold {
                 Text("\(remaining) left")
                     .font(.footnote.monospacedDigit())

@@ -11,7 +11,8 @@ struct SetExerciseNoteUseCase: Sendable {
     /// - Returns: 保存後のメモ（消したら nil）。
     @discardableResult
     func execute(_ text: String, exerciseID: UUID) async throws -> String? {
-        let note = Exercise.normalizedNote(text)
+        let existing = try await repository.find(id: exerciseID)?.note
+        let note = Exercise.normalizedNote(text, replacing: existing)
         _ = try await repository.setNote(note, id: exerciseID)
         return note
     }

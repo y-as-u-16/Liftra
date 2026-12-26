@@ -333,8 +333,8 @@ struct ExerciseDetailView: View {
                 .onTapGesture { isEditingNote = true }
                 .accessibilityLabel(Text("Exercise Note"))
                 .onChange(of: noteText) { _, newValue in
-                    guard newValue.count > Exercise.maxNoteLength else { return }
-                    noteText = String(newValue.prefix(Exercise.maxNoteLength))
+                    guard newValue.count > noteLimit else { return }
+                    noteText = String(newValue.prefix(noteLimit))
                     AccessibilityNotification.Announcement(String(localized: "The note is at its limit.")).post()
                 }
             HStack(alignment: .firstTextBaseline) {
@@ -352,8 +352,10 @@ struct ExerciseDetailView: View {
 
     private static let remainingCountThreshold = 20
 
+    private var noteLimit: Int { Exercise.noteLimit(replacing: exercise.note) }
+
     private var remainingNoteCharacters: Int {
-        max(Exercise.maxNoteLength - noteText.count, 0)
+        max(noteLimit - noteText.count, 0)
     }
 }
 

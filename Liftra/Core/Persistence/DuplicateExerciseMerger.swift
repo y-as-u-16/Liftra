@@ -63,6 +63,7 @@ struct DuplicateExerciseMerger {
         } else {
             kept.apply(muscles: bundled)
         }
+        // 記録した値の意味が変わるため、利用者が変えていない記録方式も同梱には合わせず、自作のままにする。
         let changedTracking = candidates.first { exercise in
             exercise.trackingTypeRaw != (exercise.isCustom ? TrackingType.weightAndReps : bundled.trackingType).rawValue
         }

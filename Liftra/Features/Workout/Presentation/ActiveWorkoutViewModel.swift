@@ -338,7 +338,7 @@ final class ActiveWorkoutViewModel: Identifiable {
             noteDrafts[id] = nil
             return true
         }
-        if Exercise.normalizedNote(draft) != exercise.note {
+        if Exercise.normalizedNote(draft, replacing: exercise.note) != exercise.note {
             guard await edit(.setExerciseNote(workoutExerciseID: id, text: draft)) else { return false }
         }
         if endsEditing, noteDrafts[id] == draft { noteDrafts[id] = nil }
