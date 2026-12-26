@@ -1,28 +1,80 @@
 import CoreGraphics
+import Foundation
 import Testing
 @testable import Liftra
 
 struct AdsConfigurationTests {
-    private func unitID(_ value: Any?, tests: Bool = false, demo: Bool = false, demoAds: Bool = false) -> String? {
-        AdsConfiguration.bannerUnitID(infoValue: value, isRunningTests: tests, isDemo: demo, showsAdsInDemo: demoAds)
+    private static let testUnitID = "ca-app-pub-3940256099942544/2435281174"
+
+    private func unitID(
+        _ value: Any?,
+        tests: Bool = false,
+        demo: Bool = false,
+        demoAds: Bool = false,
+        debug: Bool = false,
+        distribution: AppDistribution = .appStore
+    ) async -> String? {
+        await AdsConfiguration.bannerUnitID(
+            infoValue: value,
+            isRunningTests: tests,
+            isDemo: demo,
+            showsAdsInDemo: demoAds,
+            isDebugBuild: debug,
+            readDistribution: { distribution }
+        )
     }
 
-    @Test func 枠IDがあれば広告を出す() {
-        #expect(unitID("unit") == "unit")
+    @Test func AppStore版では設定した枠IDで広告を出す() async {
+        #expect(await unitID("unit", distribution: .appStore) == "unit")
     }
 
-    @Test func 枠IDが無いか空なら広告を出さない() {
-        #expect(unitID(nil) == nil)
-        #expect(unitID("") == nil)
+    @Test func TestFlight版ではテスト用の枠IDで広告を出す() async {
+        #expect(await unitID("unit", distribution: .testFlight) == Self.testUnitID)
     }
 
-    @Test func テスト中は広告を出さない() {
-        #expect(unitID("unit", tests: true) == nil)
+    @Test func 配布元が分からなければ広告を出さない() async {
+        #expect(await unitID("unit", distribution: .unknown) == nil)
     }
 
-    @Test func デモでは指定したときだけ広告を出す() {
-        #expect(unitID("unit", demo: true) == nil)
-        #expect(unitID("unit", demo: true, demoAds: true) == "unit")
+    @Test func Debugでは配布元を調べず設定した枠IDで広告を出す() async {
+        let result = await AdsConfiguration.bannerUnitID(
+            infoValue: "unit",
+            isRunningTests: false,
+            isDemo: false,
+            showsAdsInDemo: false,
+            isDebugBuild: true,
+            readDistribution: {
+                Issue.record("Debug では配布元を調べない")
+                return .unknown
+            }
+        )
+        #expect(result == "unit")
+    }
+
+    @Test func Debugビルドを見分ける() {
+        #expect(AdsConfiguration.isDebugBuild)
+    }
+
+    @Test func Debugに設定した枠IDはテスト用のもの() {
+        let configured = Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerUnitIDKey) as? String
+        #expect(configured == Self.testUnitID)
+    }
+
+    @Test(arguments: [AppDistribution.testFlight, .appStore, .unknown])
+    func 枠IDが無いか空ならどの配布元でも広告を出さない(distribution: AppDistribution) async {
+        #expect(await unitID(nil, distribution: distribution) == nil)
+        #expect(await unitID("", distribution: distribution) == nil)
+        #expect(await unitID("", debug: true, distribution: distribution) == nil)
+    }
+
+    @Test func テスト中は広告を出さない() async {
+        #expect(await unitID("unit", tests: true) == nil)
+        #expect(await unitID("unit", tests: true, debug: true) == nil)
+    }
+
+    @Test func デモでは指定したときだけ広告を出す() async {
+        #expect(await unitID("unit", demo: true, debug: true) == nil)
+        #expect(await unitID("unit", demo: true, demoAds: true, debug: true) == "unit")
     }
 
     @Test func 記録画面では3種目ごとに広告を出す() {

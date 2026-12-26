@@ -116,6 +116,24 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 - **Release**: `Config/Release.xcconfig`（gitignore 済み）。**無いと Release ビルドと手元の `fastlane beta` が失敗する。** `Config/Release.xcconfig.example` を写して作る。写したままなら広告は出ない。アプリ ID を空にすると、起動時に SDK がアプリを落とす
 - **CD**: Secrets から `scripts/write-release-config.sh` が作る。未設定・形の違い・テスト用のまま・2つが別アカウントのどれかなら、配信を最初に止める
 
+### 配布元ごとの広告（Issue #143）
+
+自分たちの動作確認で本番の広告を出さないよう、TestFlight 版にはテスト用の広告を出す。TestFlight のビルドはそのまま App Store に出せるため、ビルド時には分けられない。起動後、広告の準備を始めるときにレシートのファイル名（`Bundle.main.appStoreReceiptURL` の末尾）で見分ける。
+
+| 版 | レシートの名前 | 出る広告 |
+|---|---|---|
+| Debug ビルド | 見ない | テスト用（`Config/Debug.xcconfig` の ID） |
+| TestFlight | `sandboxReceipt` | テスト用（`AdsConfiguration` に書いた Google 公開の ID） |
+| App Store | `receipt` | 本番（`Config/Release.xcconfig` の ID） |
+| 分からない | それ以外 | 出さない。同意や追跡の確認も出さない |
+
+- 本番の枠 ID が空なら、どの版でも出さない
+- **ファイルがあるかどうかでは判定しない。** TestFlight では、名前だけあってファイルが無いことがある
+- **`appStoreReceiptURL` は iOS 18 から非推奨で、ビルドで警告が出るが、承知のうえで使う。** 代わりの `AppTransaction.shared` は、通信や App Store へのサインインが要ることがあり、TestFlight で失敗した報告もあるため使わない。根拠は Issue #143 のコメント
+- 読み取りは数秒止まることがあるため、画面のスレッドの外で行う
+- **App Store の審査でも `sandboxReceipt` になるとされ、審査員にはテスト広告が見える見込み。** 提出するときは審査メモに書く
+- どう判定したかは、Mac の「コンソール」アプリで `Distribution:` を探すと分かる（サブシステム `com.egi-engineer.Liftra`、カテゴリ `Ads`）
+
 ### 出る順番
 
 ヨーロッパなどの同意（UMP）→ 追跡の確認（ATT）→ 広告の読み込み。同意を断った人には追跡を聞かず、そのまま広告を読み込む（Google 側で、機能を限った広告になる）。最初のトレーニングを終えてホームに戻ったあとに始め、記録中は始めない（確認が割り込んだり、枠が途中で開いて内容がずれたりするため）。順番の決まりは `AdsGate` にある。

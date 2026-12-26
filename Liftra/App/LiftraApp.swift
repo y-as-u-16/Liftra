@@ -9,22 +9,26 @@ struct LiftraApp: App {
     @State private var splash: LaunchSplash?
 
     init() {
-        var isDemo = false
         #if DEBUG
         let demo = DemoData.provider(forLaunchScenario: UserDefaults.standard.string(forKey: DemoData.launchKey))
-        isDemo = demo != nil
+        let isDemo = demo != nil
         let provider = demo ?? DependencyProvider.live()
         #else
+        let isDemo = false
         let provider = DependencyProvider.live()
         #endif
         self.provider = provider
         _adsGate = State(initialValue: AdsGate(
-            unitID: AdsConfiguration.bannerUnitID(
-                infoValue: Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerUnitIDKey),
-                isRunningTests: LaunchSplash.isRunningTests,
-                isDemo: isDemo,
-                showsAdsInDemo: UserDefaults.standard.bool(forKey: AdsConfiguration.demoAdsKey)
-            ),
+            resolveUnitID: {
+                await AdsConfiguration.bannerUnitID(
+                    infoValue: Bundle.main.object(forInfoDictionaryKey: AdsConfiguration.bannerUnitIDKey),
+                    isRunningTests: LaunchSplash.isRunningTests,
+                    isDemo: isDemo,
+                    showsAdsInDemo: UserDefaults.standard.bool(forKey: AdsConfiguration.demoAdsKey),
+                    isDebugBuild: AdsConfiguration.isDebugBuild,
+                    readDistribution: { await AppDistribution.read() }
+                )
+            },
             client: .live
         ))
         _splash = State(initialValue: LaunchSplash.make(

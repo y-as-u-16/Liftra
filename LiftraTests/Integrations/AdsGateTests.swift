@@ -41,7 +41,74 @@ struct AdsGateTests {
     private let recorder = Recorder()
 
     private func makeGate(unitID: String? = "unit") -> AdsGate {
-        AdsGate(unitID: unitID, client: recorder.client)
+        makeGate { unitID }
+    }
+
+    private func makeGate(resolveUnitID: @escaping @MainActor () async -> String?) -> AdsGate {
+        AdsGate(resolveUnitID: resolveUnitID, client: recorder.client)
+    }
+
+    @Test func 枠IDが決まってから同意を確かめる() async {
+        let gate = makeGate { [recorder] in
+            recorder.calls.append("resolve")
+            return "unit"
+        }
+        #expect(recorder.calls.isEmpty)
+
+        await gate.prepare(canInterrupt: { true })
+        #expect(recorder.calls == ["resolve", "update", "form", "tracking", "start"])
+    }
+
+    @Test func 枠IDが決まらなければ次に開いたときに調べ直す() async {
+        var unitID: String?
+        let gate = makeGate { unitID }
+        await gate.prepare(canInterrupt: { true })
+        #expect(recorder.calls.isEmpty)
+        #expect(gate.bannerUnitID == nil)
+
+        unitID = "unit"
+        await gate.prepare(canInterrupt: { true })
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 一度決まった枠IDは調べ直さない() async {
+        var resolveCount = 0
+        let gate = makeGate {
+            resolveCount += 1
+            return "unit"
+        }
+        await gate.prepare(canInterrupt: { false })
+        await gate.prepare(canInterrupt: { true })
+
+        #expect(resolveCount == 1)
+        #expect(gate.bannerUnitID == "unit")
+    }
+
+    @Test func 枠IDを調べている間に記録を始めたら割り込まない() async {
+        var isRecording = false
+        let gate = makeGate {
+            isRecording = true
+            return "unit"
+        }
+        await gate.prepare(canInterrupt: { !isRecording })
+
+        #expect(recorder.calls == ["update"])
+        #expect(gate.bannerUnitID == nil)
+    }
+
+    @Test func 枠IDを調べている最中にもう一度呼ばれても二重に始めない() async {
+        var gate: AdsGate?
+        var resolveCount = 0
+        let target = makeGate {
+            resolveCount += 1
+            if resolveCount == 1 { await gate?.prepare(canInterrupt: { true }) }
+            return "unit"
+        }
+        gate = target
+        await target.prepare(canInterrupt: { true })
+
+        #expect(resolveCount == 1)
+        #expect(recorder.calls == ["update", "form", "tracking", "start"])
     }
 
     @Test func 同意と追跡の確認が済んでから広告を始める() async {
