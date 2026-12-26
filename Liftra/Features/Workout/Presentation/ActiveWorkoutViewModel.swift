@@ -97,6 +97,12 @@ final class ActiveWorkoutViewModel: Identifiable {
         return record.matchingSet(type: set.setType, ordinal: ordinal)
     }
 
+    /// 自重に足した重りや補助の重さからは、挙げた重さの目安を出せない。ウォームアップは詳細と同じく比べない。
+    func showsEstimate(of set: WorkoutSet, in workoutExercise: WorkoutExercise) -> Bool {
+        guard set.setType != .warmup, let exercise = catalogEntry(for: workoutExercise) else { return false }
+        return exercise.trackingType == .weightAndReps && exercise.weightMeaning == .lifted
+    }
+
     /// 下部バーの「前回」。次のセットと同じ種類・同じ順番の、前回のセット。
     var previousOfNextSet: WorkoutSet? {
         guard let id = workout?.nextSet?.set.id,

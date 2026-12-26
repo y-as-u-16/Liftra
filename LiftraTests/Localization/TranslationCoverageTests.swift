@@ -124,6 +124,9 @@ struct TranslationCoverageTests {
         ("RoutineAdditions.addLabel", "Add \("X") to “\("Y")”"),
         ("RoutineAdditions.added", "Added \("X") to “\("Y")”"),
         ("Workout.nothingLogged", "No sets logged yet. This workout won't be saved."),
+        ("RoutineAdditions.addedShort", "Added"),
+        ("SetTable.previousEstimate", "Previous estimated 1RM \("X")"),
+        ("SetTable.higherEstimate", "Higher than last time"),
     ]
 
     static let workoutErrors: [WorkoutError] = [

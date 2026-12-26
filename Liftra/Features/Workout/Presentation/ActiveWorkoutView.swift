@@ -393,6 +393,7 @@ struct ActiveWorkoutView: View {
                     previous: viewModel.previousSet(for: exercise, at: index),
                     isNext: set.id == viewModel.nextSetID,
                     allowsBodyweight: viewModel.allowsBodyweight(exercise),
+                    showsEstimate: viewModel.showsEstimate(of: set, in: exercise),
                     focus: $focusedField,
                     onSetType: { type in Task { await viewModel.setType(type, of: set) } },
                     onDelete: { Task { await viewModel.remove(set) } },

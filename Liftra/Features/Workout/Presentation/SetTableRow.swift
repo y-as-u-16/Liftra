@@ -40,6 +40,7 @@ struct SetTableRow: View {
     let previous: WorkoutSet?
     let isNext: Bool
     let allowsBodyweight: Bool
+    let showsEstimate: Bool
     var focus: FocusState<SetField?>.Binding
     let onSetType: (SetType) -> Void
     let onDelete: () -> Void
@@ -104,19 +105,71 @@ struct SetTableRow: View {
     }
 
     private var rowLayout: some View {
-        HStack(spacing: Spacing.s) {
+        HStack(alignment: .top, spacing: Spacing.s) {
             typeMenu
                 .frame(width: SetColumn.set, height: Layout.minTapTarget, alignment: .leading)
-            Text(previous.flatMap(Self.shortText) ?? "—")
-                .font(.liftraNumber(.subheadline, weight: .regular))
-                .foregroundStyle(Color.liftraSecondaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            weightField.frame(width: SetColumn.weight)
-            repsField.frame(width: SetColumn.reps)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(previous.flatMap(Self.shortText) ?? "—")
+                    .font(.liftraNumber(.subheadline, weight: .regular))
+                    .foregroundStyle(Color.liftraSecondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: Layout.minTapTarget)
+                previousEstimate
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 0) {
+                HStack(spacing: Spacing.s) {
+                    weightField.frame(width: SetColumn.weight)
+                    repsField.frame(width: SetColumn.reps)
+                }
+                currentEstimate
+            }
             checkButton
         }
+    }
+
+    private var estimates: OneRepMaxComparison {
+        OneRepMaxComparison(
+            previous: previous,
+            weightKg: ActiveWorkoutViewModel.parseWeight(weightText),
+            reps: ActiveWorkoutViewModel.parseReps(repsText)
+        )
+    }
+
+    @ViewBuilder
+    private var previousEstimate: some View {
+        if showsEstimate, let kg = estimates.previousKg {
+            estimateText(kg)
+                .foregroundStyle(Color.liftraSecondaryText)
+                .accessibilityLabel(Text("Previous estimated 1RM \(WorkoutFormat.estimate(kg))"))
+        }
+    }
+
+    /// 計算できないときも「—」で場所を取り、打つたびに行の高さが変わらないようにする。
+    @ViewBuilder
+    private var currentEstimate: some View {
+        if showsEstimate {
+            let (kg, isImproved) = (estimates.currentKg, estimates.isImproved)
+            HStack(spacing: 2) {
+                if isImproved { Image(systemName: "arrow.up").font(.caption2.bold()) }
+                estimateText(kg)
+            }
+            .fontWeight(isImproved ? .bold : nil)
+            .foregroundStyle(isImproved ? Color.primary : Color.liftraSecondaryText)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Estimated 1RM \(kg.map(WorkoutFormat.estimate) ?? "—")"))
+            .accessibilityValue(isImproved ? Text("Higher than last time") : Text(verbatim: ""))
+            .accessibilityHidden(kg == nil)
+        }
+    }
+
+    private func estimateText(_ kg: Double?) -> some View {
+        Text(verbatim: "1RM \(kg.map(WorkoutFormat.estimate) ?? "—")")
+            .font(.caption.monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.top, 2)
     }
 
     /// 文字が大きいとき。1段目に種類と前回、2段目に入力欄を置き、欄の幅を広げて重さを縮めずに出す。
@@ -124,10 +177,13 @@ struct SetTableRow: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             HStack(spacing: Spacing.s) {
                 typeMenu.frame(minHeight: Layout.minTapTarget)
-                if let previous, let reps = previous.reps {
-                    Text(SetMessages.previous(weightKg: previous.weightKg, reps: reps))
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(Color.liftraSecondaryText)
+                VStack(alignment: .leading, spacing: 2) {
+                    if let previous, let reps = previous.reps {
+                        Text(SetMessages.previous(weightKg: previous.weightKg, reps: reps))
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(Color.liftraSecondaryText)
+                    }
+                    previousEstimate
                 }
             }
             HStack(spacing: Spacing.xs) {
@@ -137,6 +193,7 @@ struct SetTableRow: View {
                 unit(String(localized: "reps"))
                 checkButton
             }
+            currentEstimate
         }
         .padding(.vertical, Spacing.xs)
     }

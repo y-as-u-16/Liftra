@@ -2223,6 +2223,16 @@
         }
       }
     },
+    "Higher than last time": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回より上"
+          }
+        }
+      }
+    },
     "Lowest in this period": {
       "localizations": {
         "ja": {
@@ -2269,6 +2279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "「%@」に無い種目です。入れると、次からメニューに並びます。"
+          }
+        }
+      }
+    },
+    "Previous estimated 1RM %@": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前回の推定1RM %@"
           }
         }
       }

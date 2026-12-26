@@ -56,11 +56,13 @@ struct ExerciseChoiceViewModelTests {
         let bench = viewModel.exercises[0]
         let deadlift = viewModel.exercises[2]
 
-        async let adding: Void = viewModel.addSet(to: bench)
-        async let selected = viewModel.select(deadlift)
-        await adding
+        let adding = Task { await viewModel.addSet(to: bench) }
+        while !viewModel.isBusy { await Task.yield() }
+        let selected = await viewModel.select(deadlift)
+        await adding.value
 
-        #expect(await selected)
+        #expect(selected)
+        #expect(viewModel.exercises[0].sets.count == 3)
         #expect(viewModel.workout?.activeExerciseID == deadlift.id)
     }
 
@@ -124,5 +126,25 @@ struct ExerciseChoiceViewModelTests {
         let resumed = try await dependencies.resumeWorkout.execute(id: id)
 
         #expect(resumed.exercises.map(\.exerciseName) == ["ベンチプレス"])
+    }
+
+    @Test func 推定1RMは挙げた重さが分かる種目の本番セットにだけ出す() async throws {
+        let bodyweight = Exercise.fixture(masterKey: "pull_up", ja: "懸垂", equipment: .bodyweight)
+        let assisted = Exercise.fixture(masterKey: "assisted_pull_up", ja: "アシスト懸垂", trackingType: .assistedWeightAndReps)
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
+            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress, bodyweight, assisted]),
+            languageCode: "ja",
+            now: SteppingClock().now
+        )
+        let viewModel = ActiveWorkoutViewModel(dependencies: dependencies, languageCode: "ja")
+        await viewModel.load()
+        for exercise in [Exercise.benchPress, bodyweight, assisted] { await viewModel.addExercise(exercise) }
+
+        #expect(viewModel.exercises.map { viewModel.showsEstimate(of: $0.sets[0], in: $0) } == [true, false, false])
+        var warmup = viewModel.exercises[0].sets[0]
+        warmup.setType = .warmup
+        #expect(viewModel.showsEstimate(of: warmup, in: viewModel.exercises[0]) == false)
     }
 }

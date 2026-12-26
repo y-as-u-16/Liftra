@@ -62,3 +62,21 @@ extension Workout {
         }
     }
 }
+
+/// 記録画面で見比べる、同じ順番のセットの推定1RM（Issue #149）。計算できない側は nil。
+struct OneRepMaxComparison: Equatable, Sendable {
+    let previousKg: Double?
+    let currentKg: Double?
+
+    init(previous: WorkoutSet?, weightKg: Double?, reps: Int?) {
+        previousKg = previous?.estimatedOneRepMaxKg
+        currentKg = weightKg.flatMap { weight in
+            reps.flatMap { StrengthMetrics.estimatedOneRepMax(weightKg: weight, reps: $0) }
+        }
+    }
+
+    var isImproved: Bool {
+        guard let previousKg, let currentKg else { return false }
+        return currentKg > previousKg
+    }
+}
