@@ -138,17 +138,10 @@ private struct NextSetPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            header
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.s) {
-                    details
-                    Spacer(minLength: 0)
-                    suggestionButton
-                }
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    details
-                    suggestionButton
-                }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                header
+                ChooseExerciseLine(onChooseExercise: onChooseExercise) { details }
+                suggestionButton
             }
             if canRecord {
                 Text(SetMessages.planned(next.set))
@@ -191,25 +184,24 @@ private struct NextSetPanel: View {
     }
 
     private var header: some View {
-        ChooseExerciseLine(onChooseExercise: onChooseExercise) {
-            VStack(alignment: .leading, spacing: 2) {
-                // 今の種目を終えると黙って次の種目に替わるため、続きと見間違えないように言い添える。
-                if isAnotherExercise {
-                    Text("Next Up")
-                        .font(.caption.bold())
-                        .foregroundStyle(Color.liftraVoiceText)
-                }
-                HStack(spacing: Spacing.s) { chip; name }
+        VStack(alignment: .leading, spacing: 2) {
+            // 今の種目を終えると黙って次の種目に替わるため、続きと見間違えないように言い添える。
+            if isAnotherExercise {
+                Text("Next Up")
+                    .font(.caption.bold())
+                    .foregroundStyle(Color.liftraVoiceText)
             }
-            .accessibilityElement(children: .combine)
+            HStack(spacing: Spacing.s) { chip; name }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(dynamicTypeSize.isAccessibilitySize ? previousText.map { Text($0) } ?? Text(verbatim: "") : Text(verbatim: ""))
     }
 
     @ViewBuilder
     private var details: some View {
         // 大きい文字では行が増えて「記録」が画面からはみ出すため、すぐ上の表にもある前回は読み上げだけに残す。
         if dynamicTypeSize.isAccessibilitySize {
-            progress.accessibilityValue(previousText.map { Text($0) } ?? Text(verbatim: ""))
+            progress
         } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Spacing.s) { progress; PreviousLine(set: previous) }
@@ -323,16 +315,13 @@ private struct RestPanel: View {
                     buttons
                 }
                 Divider()
-                ChooseExerciseLine(onChooseExercise: onChooseExercise) {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        if let next {
-                            Text(RestMessages.next(next))
-                                .font(.subheadline.bold().monospacedDigit())
-                                .lineLimit(2)
-                        }
-                        PreviousLine(set: previous)
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    if let next {
+                        Text(RestMessages.next(next))
+                            .font(.subheadline.bold().monospacedDigit())
+                            .lineLimit(2)
                     }
-                    .accessibilityElement(children: .combine)
+                    ChooseExerciseLine(onChooseExercise: onChooseExercise) { PreviousLine(set: previous) }
                 }
             }
         }
@@ -384,7 +373,7 @@ private struct RestPanel: View {
     }
 }
 
-/// 種目名などの右に「種目を選ぶ」を置く。文字が大きいと名前が数文字で折り返すため、下の段に回す。
+/// 「前回」などの右に「種目を選ぶ」を置く。種目名の右に置くと、小さい画面で長い名前が切れる。
 private struct ChooseExerciseLine<Content: View>: View {
     let onChooseExercise: () -> Void
     @ViewBuilder let content: Content
@@ -403,10 +392,13 @@ private struct ChooseExerciseLine<Content: View>: View {
 
 private struct ChooseExerciseButton: View {
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         CapsuleButton(action: action) {
             Label("Choose Exercise", systemImage: "list.bullet")
+                // 横に並べるときは、折り返すと2行目が枠からはみ出すため、左の文字のほうを折り返す。
+                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
         }
         .accessibilityHint(Text("Choose from today's exercises"))
     }
@@ -518,7 +510,7 @@ private struct PreviousLine: View {
             Text(SetMessages.previous(weightKg: set.weightKg, reps: reps))
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(Color.liftraSecondaryText)
-                .lineLimit(2)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

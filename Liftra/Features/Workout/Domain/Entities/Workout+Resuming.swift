@@ -44,22 +44,26 @@ extension Workout {
 
     /// 終えた後にも Watch の記録や取り消しが遅れて届くため、直前の内容に丸ごとは戻さず、保存済みの記録に予定を足す。
     private func restoringPlan(of plan: Workout) -> Workout {
-        let saved = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
+        let planIDs = Set(plan.exercises.map(\.id))
+        // 手つかずの種目は終えたときに消えるため、後から届いた記録は別の ID の種目に入っている。
+        let latecomers = exercises.filter { !planIDs.contains($0.id) }
         let planned = plan.orderedExercises.map { exercise in
-            var restored = saved[exercise.id] ?? exercise
-            restored.sets = exercise.sets(keeping: saved[exercise.id]?.completedSets ?? [])
+            let kept = exercises.first { $0.id == exercise.id }
+            let late = latecomers.filter { $0.exerciseID == exercise.exerciseID }
+            var restored = kept ?? exercise
+            restored.sets = exercise.sets(keeping: (kept?.completedSets ?? []) + late.flatMap(\.completedSets))
             return restored
         }
-        let plannedIDs = Set(planned.map(\.id))
+        let plannedExerciseIDs = Set(planned.map(\.exerciseID))
         var updated = self
-        updated.exercises = (planned + orderedExercises.filter { !plannedIDs.contains($0.id) })
+        updated.exercises = (planned + latecomers.filter { !plannedExerciseIDs.contains($0.exerciseID) })
             .enumerated()
             .map { index, exercise in
                 var numbered = exercise
                 numbered.sortOrder = index
                 return numbered
             }
-        updated.activeExerciseID = plan.activeExerciseID ?? activeExerciseID
+        updated.activeExerciseID = plan.activeExerciseID ?? updated.lastCompletedSet?.workoutExerciseID
         return updated
     }
 }

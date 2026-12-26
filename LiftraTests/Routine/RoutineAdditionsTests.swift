@@ -103,6 +103,30 @@ struct RoutineAdditionsTests {
         #expect(saved.exercises.map(\.exerciseID) == [Exercise.benchPress.id, Exercise.squat.id])
     }
 
+    @Test func 違う種目を同時に入れてもどちらも残る() async throws {
+        let chest = Routine.fixture(exercises: [(.benchPress, 3)])
+        let others = (0..<8).map { Exercise.fixture(masterKey: "other_\($0)", ja: "種目\($0)") }
+        let dependencies = AppDependencies(
+            container: try LiftraModelContainer.make(inMemory: true),
+            goals: InMemoryTrainingGoalRepository(),
+            builtIns: StubBuiltInExerciseSource(exercises: [.benchPress] + others),
+            languageCode: "ja"
+        )
+        _ = try await dependencies.saveRoutine.execute(chest)
+
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for exercise in others {
+                group.addTask {
+                    try await dependencies.addExerciseToRoutine.execute(exerciseID: exercise.id, setCount: 3, to: chest.id)
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        let saved = try #require(try await dependencies.getRoutines.execute().first)
+        #expect(Set(saved.exercises.map(\.exerciseID)) == Set(([.benchPress] + others).map(\.id)))
+    }
+
     @Test func 元のルーティンが消えていれば入れられないと知らせる() async throws {
         let (_, add, _) = sut(routines: [])
 

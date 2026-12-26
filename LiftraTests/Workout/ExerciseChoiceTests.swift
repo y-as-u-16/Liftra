@@ -107,6 +107,23 @@ struct ExerciseChoiceTests {
         #expect(names(resumed.orderedExercises) == ["ベンチプレス", "スクワット", "デッドリフト"])
     }
 
+    @Test func 終えた後に手つかずの種目の記録が届いても同じ種目が2つ並ばない() throws {
+        let plan = try completing(.benchPress, sets: 2, in: routineWorkout())
+        let squat = try #require(plan.orderedExercises.first { $0.exerciseID == Exercise.squat.id })
+        let target = ExerciseTarget(workoutExerciseID: squat.id, exerciseID: squat.exerciseID, name: squat.exerciseName)
+        let operation = RemoteOperation(workoutID: plan.id, issuedAt: start.addingTimeInterval(30))
+        let (finished, late) = try plan.finished(at: start.addingTimeInterval(60)).amendingFinished(by: operation) {
+            try $0.loggingSet(.fixture(source: .appleWatch), to: target, at: operation.issuedAt)
+        }
+
+        let resumed = try finished.resumed(at: start.addingTimeInterval(120), restoring: plan)
+
+        #expect(resumed.orderedExercises.map(\.id) == plan.orderedExercises.map(\.id))
+        let sets = try #require(resumed.orderedExercises.first { $0.id == squat.id }).sets
+        #expect(sets.map(\.id) == [late.set.id, squat.sets[1].id])
+        #expect(resumed.completedSetCount == 3)
+    }
+
     @Test func 終えた後に届いた新しい種目は末尾に残る() throws {
         let plan = try completing(.benchPress, sets: 2, in: routineWorkout([(.benchPress, 2), (.squat, 1)]))
         let target = ExerciseTarget(workoutExerciseID: UUID(), exerciseID: Exercise.deadlift.id, name: "デッドリフト")
