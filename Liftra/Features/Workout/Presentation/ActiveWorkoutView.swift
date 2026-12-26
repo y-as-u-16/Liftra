@@ -25,7 +25,9 @@ struct ActiveWorkoutView: View {
                 onClose: viewModel.closeSummary,
                 onResume: resumeFinished,
                 canShare: viewModel.canShare,
-                makeShare: viewModel.makeShare
+                makeShare: viewModel.makeShare,
+                routineAdditions: viewModel.routineAdditions,
+                onAddToRoutine: { item in Task { await viewModel.addToRoutine(item) } }
             )
                 .errorAlert($viewModel.errorMessage)
                 .onChange(of: viewModel.isFinished) { _, finished in

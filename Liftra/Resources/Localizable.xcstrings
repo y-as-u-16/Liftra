@@ -565,6 +565,26 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入れる"
+          }
+        }
+      }
+    },
+    "Add %@ to “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を「%2$@」に入れる"
+          }
+        }
+      }
+    },
     "Add 30 seconds": {
       "localizations": {
         "ja": {
@@ -605,6 +625,16 @@
         }
       }
     },
+    "Add to Your Menu": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューに入れる"
+          }
+        }
+      }
+    },
     "Added": {
       "localizations": {
         "ja": {
@@ -631,6 +661,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@を最後に追加しました"
+          }
+        }
+      }
+    },
+    "Added %@ to “%@”": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@を「%2$@」に入れました"
           }
         }
       }
@@ -2111,6 +2151,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "期間内の最高"
+          }
+        }
+      }
+    },
+    "Not in “%@” yet. Add the ones you want to see next time.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」に無い種目です。入れると、次からメニューに並びます。"
           }
         }
       }

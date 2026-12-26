@@ -19,6 +19,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var isFinished = false
     /// 保存して終えた直後のまとめ。閉じるまで記録画面に出す（Issue #80）。
     private(set) var summary: WorkoutSummary?
+    /// まとめで「ルーティンに入れる」を出す種目（Issue #146）。
+    private(set) var routineAdditions: RoutineAdditions?
     /// 入れ替える種目。nil なら追加シートは種目を足す。
     var replacingExerciseID: UUID?
     /// 足した直後の種目。追加シートが閉じたら画面に見せて知らせる（Issue #123）。
@@ -564,6 +566,7 @@ final class ActiveWorkoutViewModel: Identifiable {
             let result = try await dependencies.finishWorkout.execute()
             finished = result
             if result.status == .completed {
+                routineAdditions = await makeRoutineAdditions(of: result)
                 summary = await makeSummary(of: result)
             }
             workout = result
@@ -598,6 +601,17 @@ final class ActiveWorkoutViewModel: Identifiable {
         await perform {
             workout = try await dependencies.resumeWorkout.execute(id: id)
             summary = nil
+            routineAdditions = nil
+        }
+    }
+
+    func addToRoutine(_ item: RoutineAdditions.Item) async {
+        guard let additions = routineAdditions else { return }
+        await perform {
+            try await dependencies.addExerciseToRoutine.execute(
+                exerciseID: item.exerciseID, setCount: item.setCount, to: additions.routineID
+            )
+            routineAdditions = additions.marking(item.exerciseID)
         }
     }
 
@@ -619,6 +633,16 @@ final class ActiveWorkoutViewModel: Identifiable {
             return WorkoutSummary(workout: workout, history: []) { id in
                 (catalog + archived).first { $0.id == id }?.weightMeaning ?? .lifted
             }
+        }
+    }
+
+    /// 記録はもう保存済みなので、ルーティンが読めなくてもまとめは出す。
+    private func makeRoutineAdditions(of workout: Workout) async -> RoutineAdditions? {
+        do {
+            return try await dependencies.getRoutineAdditions.execute(for: workout)
+        } catch {
+            Self.logger.error("ルーティンに無い種目を調べられませんでした: \(error.localizedDescription, privacy: .public)")
+            return nil
         }
     }
 

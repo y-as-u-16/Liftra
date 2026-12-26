@@ -39,6 +39,11 @@ actor InMemoryRoutineRepository: RoutineRepository {
         }
     }
 
+    func update(id: UUID, _ transform: @Sendable (Routine) throws -> Routine) throws {
+        guard let routine = find(id: id) else { throw RoutineError.routineNotFound }
+        save(try transform(routine))
+    }
+
     func delete(id: UUID) {
         routines.removeAll { $0.id == id }
         slots.removeAll { $0 == id }

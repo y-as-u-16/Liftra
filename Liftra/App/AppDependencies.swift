@@ -36,6 +36,8 @@ final class AppDependencies: Sendable {
     let getRoutines: GetRoutinesUseCase
     let saveRoutine: SaveRoutineUseCase
     let duplicateRoutine: DuplicateRoutineUseCase
+    let getRoutineAdditions: GetRoutineAdditionsUseCase
+    let addExerciseToRoutine: AddExerciseToRoutineUseCase
     let deleteRoutine: DeleteRoutineUseCase
     let reorderRoutines: ReorderRoutinesUseCase
     let applySplitTemplate: ApplySplitTemplateUseCase
@@ -150,6 +152,8 @@ final class AppDependencies: Sendable {
         getRoutines = GetRoutinesUseCase(routines: routines)
         saveRoutine = SaveRoutineUseCase(routines: routines)
         duplicateRoutine = DuplicateRoutineUseCase(routines: routines)
+        getRoutineAdditions = GetRoutineAdditionsUseCase(routines: routines, exercises: exercises)
+        addExerciseToRoutine = AddExerciseToRoutineUseCase(routines: routines, exercises: exercises)
         deleteRoutine = DeleteRoutineUseCase(routines: routines)
         reorderRoutines = ReorderRoutinesUseCase(routines: routines)
         applySplitTemplate = ApplySplitTemplateUseCase(routines: routines)

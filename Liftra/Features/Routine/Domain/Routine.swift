@@ -96,6 +96,8 @@ protocol RoutineRepository: Sendable {
     func find(id: UUID) async throws -> Routine?
     /// 同じ ID があれば更新し、無ければ末尾に追加する。
     func save(_ routine: Routine) async throws
+    /// 読み取りから保存までを1操作で行う。無ければ routineNotFound。
+    func update(id: UUID, _ transform: @Sendable (Routine) throws -> Routine) async throws
     func delete(id: UUID) async throws
     /// 渡した ID の順に並び順を振り直す。
     func reorder(ids: [UUID]) async throws

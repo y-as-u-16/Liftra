@@ -8,6 +8,8 @@ struct WorkoutSummaryView: View {
     let onResume: () -> Void
     let canShare: Bool
     let makeShare: () -> WorkoutShareViewModel?
+    let routineAdditions: RoutineAdditions?
+    let onAddToRoutine: (RoutineAdditions.Item) -> Void
     @State private var share: WorkoutShareViewModel?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -16,6 +18,9 @@ struct WorkoutSummaryView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xl) {
                     header
+                    if let routineAdditions {
+                        RoutineAdditionsSection(additions: routineAdditions, isBusy: isBusy, onAdd: onAddToRoutine)
+                    }
                     records
                 }
                 .padding(.horizontal, Spacing.l)

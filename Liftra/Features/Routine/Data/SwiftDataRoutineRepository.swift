@@ -30,6 +30,13 @@ actor SwiftDataRoutineRepository: RoutineRepository {
         try modelContext.saveOrRollback()
     }
 
+    func update(id: UUID, _ transform: @Sendable (Routine) throws -> Routine) throws {
+        guard let routine = try find(id: id) else { throw RoutineError.routineNotFound }
+        let updated = try transform(routine)
+        guard updated != routine else { return }
+        try save(updated)
+    }
+
     func delete(id: UUID) throws {
         guard let model = try fetch(id: id) else { return }
         modelContext.delete(model)
