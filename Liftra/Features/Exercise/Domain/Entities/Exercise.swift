@@ -19,9 +19,14 @@ struct Exercise: Identifiable, Equatable, Sendable {
 
     static let maxNoteLength = 200
 
+    /// 種目をまとめて連結したメモは上限を超える（Issue #148）。開いたり直したりしただけで後ろを失わないよう、元の長さまでは許す。
+    static func noteLimit(replacing existing: String?) -> Int {
+        max(maxNoteLength, existing?.count ?? 0)
+    }
+
     /// 前後の空白は落とし、長すぎる分は切り詰める。空なら nil。
-    static func normalizedNote(_ text: String) -> String? {
-        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNoteLength))
+    static func normalizedNote(_ text: String, replacing existing: String? = nil) -> String? {
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(noteLimit(replacing: existing)))
         return trimmed.isEmpty ? nil : trimmed
     }
 

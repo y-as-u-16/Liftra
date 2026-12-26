@@ -80,3 +80,31 @@ extension WorkoutExercise {
         sets.contains { $0.completedAt == nil }
     }
 }
+
+/// 記録中に、今日の種目から次にやるものを選ぶ（Issue #145）。
+extension Workout {
+    /// 手つかずか途中の種目。セットをまだ置いていない種目も、これからやるものとして入れる。
+    var exercisesToDo: [WorkoutExercise] {
+        orderedExercises.filter { !$0.isFinished }
+    }
+
+    var finishedExercises: [WorkoutExercise] {
+        orderedExercises.filter(\.isFinished)
+    }
+
+    /// やりかけの種目に残っている予定のセット。手つかずの種目は「今日はやらない」とみて数えない。
+    var unfinishedSetCount: Int {
+        exercises.filter { !$0.completedSets.isEmpty }.reduce(0) { $0 + $1.sets.count - $1.completedSets.count }
+    }
+
+    /// 終えると失うものがあるか。手つかずの種目が残るのは普段のことなので、それだけでは確かめない。
+    var needsFinishConfirmation: Bool {
+        completedSetCount == 0 || unfinishedSetCount > 0 || losesNotesOnFinish
+    }
+}
+
+private extension WorkoutExercise {
+    var isFinished: Bool {
+        !completedSets.isEmpty && !hasPlannedSets
+    }
+}

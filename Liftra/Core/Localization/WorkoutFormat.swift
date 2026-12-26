@@ -43,3 +43,11 @@ enum WorkoutFormat {
         date.formatted(.dateTime.month(.abbreviated).day())
     }
 }
+
+extension OneRepMaxComparison {
+    /// 同じ数字が並んでいるのに伸びたと言わないよう、画面に出す文字が違うときだけ伸びたとみなす。
+    var isImproved: Bool {
+        guard let previousKg, let currentKg else { return false }
+        return currentKg > previousKg && WorkoutFormat.estimate(currentKg) != WorkoutFormat.estimate(previousKg)
+    }
+}

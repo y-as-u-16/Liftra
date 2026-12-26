@@ -99,6 +99,26 @@ struct SwiftDataExerciseRepositoryTests {
         #expect(all.first?.defaultRestSeconds == 90)
     }
 
+    @Test func 別の種目に移した別名は投入済みの標準種目からも外れ記録のつながるIDは変わらない() async throws {
+        let container = try LiftraModelContainer.make(inMemory: true)
+        let old = Exercise.fixture(masterKey: "incline_dumbbell_press", ja: "インクラインダンベルプレス", aliases: ["インクライン", "インクラインベンチプレス"])
+        _ = try await SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [old])
+        ).all()
+
+        let dumbbell = Exercise.fixture(masterKey: "incline_dumbbell_press", ja: "インクラインダンベルプレス", aliases: ["インクライン"])
+        let barbell = Exercise.fixture(masterKey: "incline_bench_press", ja: "インクラインベンチプレス")
+        let updated = SwiftDataExerciseRepository(
+            modelContainer: container,
+            builtIns: StubBuiltInExerciseSource(exercises: [dumbbell, barbell])
+        )
+
+        let all = try await updated.all()
+        #expect(all.first { $0.masterKey == "incline_dumbbell_press" }?.id == old.id)
+        #expect(ExerciseMatcher.search(all, query: "インクラインベンチプレス").map(\.masterKey) == ["incline_bench_press"])
+    }
+
     @Test func 標準種目の投入が同時に呼ばれても二重にならない() async throws {
         let repository = try makeRepository(builtIns: [.benchPress, .squat])
 

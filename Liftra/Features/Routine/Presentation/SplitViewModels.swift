@@ -300,26 +300,8 @@ final class RoutineEditorViewModel: Identifiable {
 
     func add(_ exercise: Exercise) {
         guard !draft.exercises.contains(where: { $0.exerciseID == exercise.id }) else { return }
-        draft.exercises.append(
-            RoutineExercise(
-                id: UUID(),
-                exerciseID: exercise.id,
-                setCount: 3,
-                targetWeightKg: nil,
-                targetReps: nil,
-                restSeconds: nil,
-                sortOrder: draft.exercises.count
-            )
-        )
-        selectTarget(exercise.mainGroup)
+        draft = draft.adding(exercise, setCount: 3)
         searchText = ""
-    }
-
-    /// 補助の部位まで入れると関係の薄い部位まで点くので、主な部位だけ入れる（Issue #114）。
-    /// 外すのは自動ではしない。手で選んだ部位と区別できないため。
-    private func selectTarget(_ muscle: MuscleGroup) {
-        guard muscle != .other, !draft.targetMuscles.contains(muscle) else { return }
-        draft.targetMuscles.append(muscle)
     }
 
     func removeExercises(at offsets: IndexSet) {

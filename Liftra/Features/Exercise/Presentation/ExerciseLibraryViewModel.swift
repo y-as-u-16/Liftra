@@ -110,7 +110,7 @@ final class ExerciseLibraryViewModel {
             try? await reload()
         }
         pendingNoteSave = current
-        exercises = exercises.map { $0.id == exercise.id ? $0.with(note: Exercise.normalizedNote(text)) : $0 }
+        exercises = exercises.map { $0.id == exercise.id ? $0.with(note: Exercise.normalizedNote(text, replacing: $0.note)) : $0 }
         await current.value
     }
 

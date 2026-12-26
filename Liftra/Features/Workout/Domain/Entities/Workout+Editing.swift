@@ -77,7 +77,7 @@ extension Workout {
         case .setExerciseNote(let workoutExerciseID, let text):
             guard let index = exercises.firstIndex(where: { $0.id == workoutExerciseID }) else { throw WorkoutError.exerciseNotFound }
             var updated = self
-            updated.exercises[index].note = Exercise.normalizedNote(text)
+            updated.exercises[index].note = Exercise.normalizedNote(text, replacing: updated.exercises[index].note)
             return updated
         }
     }

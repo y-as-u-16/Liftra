@@ -10,6 +10,7 @@ extension Exercise {
         en: String? = nil,
         aliases: [String] = [],
         muscleGroup: MuscleGroup = .other,
+        equipment: Equipment = .other,
         trackingType: TrackingType = .weightAndReps,
         defaultRestSeconds: Int? = nil,
         isCustom: Bool = false
@@ -23,6 +24,7 @@ extension Exercise {
             names: names,
             aliases: aliases,
             muscleGroup: muscleGroup,
+            equipment: equipment,
             trackingType: trackingType,
             defaultRestSeconds: defaultRestSeconds,
             isCustom: isCustom

@@ -7,6 +7,10 @@ struct ActiveWorkoutView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isAddingExercise = false
     @State private var addition: ExerciseAddition?
+    @State private var isChoosingExercise = false
+    @State private var choice: ExerciseChoice?
+    /// 選択シートが閉じ切ってから動かす。開いたままだと、追加シートが出ず、一覧の寄せも見えない。
+    @State private var scrollTarget: UUID?
     @State private var isConfirmingFinish = false
     @State private var isConfirmingDiscard = false
     @FocusState private var focusedField: SetField?
@@ -25,7 +29,9 @@ struct ActiveWorkoutView: View {
                 onClose: viewModel.closeSummary,
                 onResume: resumeFinished,
                 canShare: viewModel.canShare,
-                makeShare: viewModel.makeShare
+                makeShare: viewModel.makeShare,
+                routineAdditions: viewModel.routineAdditions,
+                onAddToRoutine: { item in Task { await viewModel.addToRoutine(item) } }
             )
                 .errorAlert($viewModel.errorMessage)
                 .onChange(of: viewModel.isFinished) { _, finished in
@@ -60,6 +66,11 @@ struct ActiveWorkoutView: View {
                     guard let id = addition?.firstSetID else { return }
                     withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
                 }
+                .onChange(of: scrollTarget) { _, id in
+                    guard let id else { return }
+                    withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) }
+                    scrollTarget = nil
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color.liftraBackground)
@@ -67,6 +78,14 @@ struct ActiveWorkoutView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .safeAreaInset(edge: .bottom) { bottomInset }
+            .sheet(isPresented: $isChoosingExercise, onDismiss: choosingSheetDismissed) {
+                ChooseExerciseSheet(
+                    viewModel: viewModel,
+                    onChoose: choose,
+                    onShow: { close(choosing: .show($0)) },
+                    onAddExercise: { close(choosing: .addNew) }
+                )
+            }
             // 入れ替えの途中で閉じたら、次に開いたときは普通の追加に戻す。
             .sheet(isPresented: $isAddingExercise, onDismiss: addingSheetDismissed) {
                 AddExerciseSheet(viewModel: viewModel)
@@ -172,6 +191,33 @@ struct ActiveWorkoutView: View {
         }
     }
 
+    private func choose(_ exercise: WorkoutExercise) {
+        Task {
+            // 失敗の知らせはシートの上には出ないため、選べなくても閉じる。
+            close(choosing: await viewModel.select(exercise) ? .selected(exercise) : nil)
+        }
+    }
+
+    private func close(choosing choice: ExerciseChoice?) {
+        self.choice = choice
+        isChoosingExercise = false
+    }
+
+    private func choosingSheetDismissed() {
+        defer { choice = nil }
+        switch choice {
+        case .selected(let exercise):
+            scrollTarget = viewModel.nextSetID
+            announce("\(exercise.exerciseName) is now the current exercise")
+        case .show(let exercise):
+            scrollTarget = exercise.sets.first?.id
+        case .addNew:
+            isAddingExercise = true
+        case nil:
+            break
+        }
+    }
+
     private func moveToNext(_ exercise: WorkoutExercise) async {
         guard await viewModel.moveToNext(exercise) else { return }
         announce("\(exercise.exerciseName) is up next")
@@ -193,19 +239,19 @@ struct ActiveWorkoutView: View {
         viewModel.workout?.completedSetCount ?? 0
     }
 
-    private var remainingSetCount: Int {
-        viewModel.workout?.remainingSetCount ?? 0
+    private var unfinishedSetCount: Int {
+        viewModel.workout?.unfinishedSetCount ?? 0
     }
 
     private var losesNotesOnFinish: Bool {
         viewModel.workout?.losesNotesOnFinish == true
     }
 
-    /// 終える操作は毎回なので1手にする。保存されないセットやトレーニングがあるときだけ確かめる（Issue #109）。
+    /// 終える操作は毎回なので1手にする。終えると失うものがあるときだけ確かめる（Issue #109・#145）。
     private func requestFinish() {
         Task {
             guard await viewModel.saveNoteDrafts() else { return }
-            if remainingSetCount == 0, loggedSetCount > 0, !losesNotesOnFinish {
+            if viewModel.workout?.needsFinishConfirmation == false {
                 await viewModel.finish()
             } else {
                 isConfirmingFinish = true
@@ -240,6 +286,7 @@ struct ActiveWorkoutView: View {
         } else if viewModel.workout != nil {
             WorkoutBottomBar(
                 viewModel: viewModel,
+                onChooseExercise: { isChoosingExercise = true },
                 onAddExercise: { isAddingExercise = true },
                 onFinish: requestFinish
             )
@@ -264,12 +311,12 @@ struct ActiveWorkoutView: View {
                     Text(workout.name)
                         .font(.headline)
                         .lineLimit(1)
-                    let total = workout.exercises.reduce(0) { $0 + $1.sets.count }
-                    if total > 0 && !dynamicTypeSize.isAccessibilitySize {
+                    // 予定の合計は出さない。多めに入れた種目から選ぶ人には、終わらない残りに見える（Issue #145）。
+                    if !workout.exercises.isEmpty && !dynamicTypeSize.isAccessibilitySize {
                         HStack(spacing: Spacing.xs) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundStyle(Color.liftraVoiceText)
-                            Text("Set \(workout.completedSetCount) / \(total)")
+                            Text(RestMessages.done(workout))
                         }
                         .font(.caption2.bold().monospacedDigit())
                         .foregroundStyle(Color.liftraSecondaryText)
@@ -300,14 +347,14 @@ struct ActiveWorkoutView: View {
                     Text("No sets are left, so this workout will be removed from your history.")
                 } else if loggedSetCount == 0 {
                     Text("No sets logged yet. This workout won't be saved.")
-                } else if remainingSetCount == 0 {
+                } else if unfinishedSetCount == 0 {
                     Text("Notes on exercises with no completed sets won't be saved.")
                 } else if losesNotesOnFinish {
-                    Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")
+                    Text("\(unfinishedSetCount) sets are left in exercises you started. They won't be saved.")
                         + Text(verbatim: "\n")
                         + Text("Notes on exercises with no completed sets won't be saved.")
                 } else {
-                    Text("\(remainingSetCount) planned sets aren't done yet and won't be saved.")
+                    Text("\(unfinishedSetCount) sets are left in exercises you started. They won't be saved.")
                 }
             }
         }
@@ -346,6 +393,7 @@ struct ActiveWorkoutView: View {
                     previous: viewModel.previousSet(for: exercise, at: index),
                     isNext: set.id == viewModel.nextSetID,
                     allowsBodyweight: viewModel.allowsBodyweight(exercise),
+                    showsEstimate: viewModel.showsEstimate(of: set, in: exercise),
                     focus: $focusedField,
                     onSetType: { type in Task { await viewModel.setType(type, of: set) } },
                     onDelete: { Task { await viewModel.remove(set) } },
@@ -400,6 +448,13 @@ struct ActiveWorkoutView: View {
     private func workingNumber(at index: Int, in exercise: WorkoutExercise) -> Int {
         exercise.sets.prefix(index + 1).filter { $0.setType != .warmup }.count
     }
+}
+
+/// 選択シートで押したもの。シートが閉じてから実行する。
+private enum ExerciseChoice {
+    case selected(WorkoutExercise)
+    case show(WorkoutExercise)
+    case addNew
 }
 
 private struct ExerciseHeader: View {

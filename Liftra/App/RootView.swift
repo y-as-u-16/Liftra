@@ -81,6 +81,8 @@ struct RootView: View {
         .task {
             guard !hasCheckedActiveWorkout else { return }
             hasCheckedActiveWorkout = true
+            // アプリの更新で種目が増えたり1つにまとまったりしても、Siri の候補に出るようにする。
+            onExercisesChanged()
             let active = try? await dependencies.getActiveWorkout.execute()
             if active != nil {
                 openWorkout()

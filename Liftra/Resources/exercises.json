@@ -11,9 +11,20 @@
     "defaultRestSeconds": 180
   },
   {
+    "id": "incline_bench_press",
+    "names": { "ja": "インクラインベンチプレス", "en": "Incline Bench Press" },
+    "aliases": { "ja": ["バーベルインクラインベンチプレス", "バーベルインクラインプレス"], "en": ["Incline Barbell Bench Press", "Barbell Incline Bench Press", "Incline Barbell Press"] },
+    "muscleGroup": "chest",
+    "primaryMuscle": "upperChest",
+    "secondaryMuscles": ["midChest", "frontDelts", "triceps"],
+    "equipment": "barbell",
+    "trackingType": "weightAndReps",
+    "defaultRestSeconds": 120
+  },
+  {
     "id": "incline_dumbbell_press",
     "names": { "ja": "インクラインダンベルプレス", "en": "Incline Dumbbell Press" },
-    "aliases": { "ja": ["インクラインプレス", "インクライン", "インクラインベンチプレス"], "en": ["Incline Press", "Incline", "Incline Bench Press"] },
+    "aliases": { "ja": ["インクラインプレス", "インクライン"], "en": ["Incline Press", "Incline"] },
     "muscleGroup": "chest",
     "primaryMuscle": "upperChest",
     "secondaryMuscles": ["midChest", "frontDelts", "triceps"],

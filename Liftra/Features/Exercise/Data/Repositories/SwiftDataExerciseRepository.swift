@@ -174,7 +174,7 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
         for exercise in missing {
             modelContext.insert(ExerciseModel(exercise: exercise, now: now))
         }
-        // 投入済みの標準種目は作り直さないため、後から同梱データで変えた部位や足した休憩時間はここで合わせる。
+        // 投入済みの標準種目は作り直さないため、後から同梱データで変えた別名や部位、足した休憩時間はここで合わせる。
         // 利用者が部位を変えた種目は、その部位を残す。
         var backfilled = false
         for exercise in catalog {
@@ -182,6 +182,11 @@ actor SwiftDataExerciseRepository: ExerciseRepository, ModelActor {
             let stored = model.domain
             if !model.hasCustomMuscles, stored.muscleTargets != exercise.muscleTargets {
                 model.apply(muscles: exercise)
+                backfilled = true
+            }
+            // 別名は利用者が変えられないので、いつも同梱データに合わせる。別の種目に移した呼び名が残ると、検索と Siri で取り違える。
+            if model.aliases != exercise.aliases {
+                model.aliases = exercise.aliases
                 backfilled = true
             }
             if model.defaultRestSeconds == nil, let seconds = exercise.defaultRestSeconds {

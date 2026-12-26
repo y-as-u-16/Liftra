@@ -61,6 +61,34 @@ struct ExerciseMatcherTests {
         #expect(!keys.contains("one_arm_dumbbell_row"))
     }
 
+    @Test(arguments: [
+        "インクラインベンチプレス", "インクラインベンチ", "バーベルインクラインベンチプレス", "Incline Bench Press", "Incline Barbell Bench Press",
+    ])
+    func インクラインベンチプレスの検索でダンベルプレスと取り違えない(query: String) throws {
+        let bundled = try BundledExerciseCatalog().load()
+
+        let keys = ExerciseMatcher.search(bundled, query: query).map(\.masterKey)
+
+        #expect(keys.first == "incline_bench_press")
+        #expect(!keys.contains("incline_dumbbell_press"))
+    }
+
+    @Test(arguments: ["インクライン", "インクラインプレス", "Incline Press"])
+    func 種目を絞れない呼び方では今までどおりダンベルプレスが先に出る(query: String) throws {
+        let bundled = try BundledExerciseCatalog().load()
+
+        #expect(ExerciseMatcher.search(bundled, query: query).first?.masterKey == "incline_dumbbell_press")
+    }
+
+    @Test func インクラインベンチプレスは上部の胸を主に使うバーベル種目として入る() throws {
+        let press = try #require(try BundledExerciseCatalog().load().first { $0.masterKey == "incline_bench_press" })
+
+        #expect(press.primaryMuscle == .upperChest)
+        #expect(press.secondaryMuscles == [.midChest, .frontDelts, .triceps])
+        #expect(press.equipment == .barbell)
+        #expect(press.trackingType == .weightAndReps)
+    }
+
     @Test func チェストサポーテッドロウは腰を使わない背中の種目として入る() throws {
         let row = try #require(try BundledExerciseCatalog().load().first { $0.masterKey == "chest_supported_dumbbell_row" })
 
