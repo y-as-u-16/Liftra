@@ -11,6 +11,7 @@ private enum SetColumn {
     static let set: CGFloat = 40
     static let weight: CGFloat = 72
     static let reps: CGFloat = 56
+    static let inputs: CGFloat = weight + Spacing.s + reps
     static let check: CGFloat = Layout.minTapTarget
 }
 
@@ -124,6 +125,8 @@ struct SetTableRow: View {
                     repsField.frame(width: SetColumn.reps)
                 }
                 currentEstimate
+                    // 決めないと前回の列と等分した狭い幅で組まれ、大きめの文字で「1RM 14…」と切れる。
+                    .frame(width: SetColumn.inputs)
             }
             checkButton
         }
