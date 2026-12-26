@@ -203,10 +203,7 @@ private struct NextSetPanel: View {
         if dynamicTypeSize.isAccessibilitySize {
             progress
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.s) { progress; PreviousLine(set: previous) }
-                VStack(alignment: .leading, spacing: Spacing.xs) { progress; PreviousLine(set: previous) }
-            }
+            VStack(alignment: .leading, spacing: Spacing.xs) { progress; PreviousLine(set: previous) }
             .accessibilityElement(children: .combine)
         }
     }
@@ -374,31 +371,32 @@ private struct RestPanel: View {
 }
 
 /// 「前回」などの右に「種目を選ぶ」を置く。種目名の右に置くと、小さい画面で長い名前が切れる。
+/// 左の文字を縮めないと入らないときは、下の段に回す。
 private struct ChooseExerciseLine<Content: View>: View {
     let onChooseExercise: () -> Void
     @ViewBuilder let content: Content
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
-            : AnyLayout(HStackLayout(spacing: Spacing.s))
-        layout {
-            content.frame(maxWidth: .infinity, alignment: .leading)
-            ChooseExerciseButton(action: onChooseExercise)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.s) {
+                content
+                Spacer(minLength: 0)
+                ChooseExerciseButton(action: onChooseExercise)
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                content
+                ChooseExerciseButton(action: onChooseExercise)
+            }
         }
     }
 }
 
 private struct ChooseExerciseButton: View {
     let action: () -> Void
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         CapsuleButton(action: action) {
             Label("Choose Exercise", systemImage: "list.bullet")
-                // 横に並べるときは、折り返すと2行目が枠からはみ出すため、左の文字のほうを折り返す。
-                .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
         }
         .accessibilityHint(Text("Choose from today's exercises"))
     }

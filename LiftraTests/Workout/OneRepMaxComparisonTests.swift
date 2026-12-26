@@ -22,8 +22,9 @@ struct OneRepMaxComparisonTests {
         #expect(OneRepMaxComparison(previous: previous(80, 8), weightKg: 80, reps: 7).isImproved == false)
     }
 
-    @Test func 表示が同じ数字なら伸びたと言わない() {
-        let comparison = OneRepMaxComparison(previous: previous(110, 1), weightKg: 100, reps: 3)
+    @Test(arguments: [(110, 1, 100, 3), (80, 10, 100, 2)] as [(Double, Int, Double, Int)])
+    func 表示が同じ数字なら伸びたと言わない(previousKg: Double, previousReps: Int, weightKg: Double, reps: Int) {
+        let comparison = OneRepMaxComparison(previous: previous(previousKg, previousReps), weightKg: weightKg, reps: reps)
 
         #expect(comparison.isImproved == false)
     }
