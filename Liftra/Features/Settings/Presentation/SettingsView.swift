@@ -74,6 +74,13 @@ struct SettingsView: View {
                         Text("Change how your data is used for ads.")
                     }
                 }
+
+                Section {
+                    siteLink("Privacy Policy", destination: SupportSite.privacyPolicy(languageCode: Self.displayedLanguageCode))
+                    siteLink("Support", destination: SupportSite.support)
+                } header: {
+                    Text("About")
+                }
             }
             .task { await viewModel.load() }
             // ヘルスケアで許可を変えて戻ってきたときに、スイッチと案内を合わせ直す。
@@ -99,9 +106,30 @@ struct SettingsView: View {
         }
     }
 
+    private func siteLink(_ title: LocalizedStringKey, destination: URL) -> some View {
+        Link(destination: destination) {
+            HStack {
+                Text(title)
+                Spacer()
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .foregroundStyle(.primary)
+        .accessibilityHint(Text("Opens in your browser"))
+    }
+
+    /// 端末の言語ではなく、画面の文言に実際に使われている言語。対応していない言語の端末では英語になる。
+    private static var displayedLanguageCode: String {
+        Bundle.main.preferredLocalizations.first ?? "en"
+    }
+
     /// 言語名はその言語自身で書く。読めない言語になっていても戻し方が分かるようにするため。
     private static var currentLanguageName: String {
-        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let code = displayedLanguageCode
         return Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
     }
 

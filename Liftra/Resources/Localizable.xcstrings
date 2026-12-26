@@ -613,6 +613,16 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリについて"
+          }
+        }
+      }
+    },
     "Abs": {
       "localizations": {
         "ja": {
@@ -2283,6 +2293,16 @@
         }
       }
     },
+    "Opens in your browser": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザで開きます"
+          }
+        }
+      }
+    },
     "Previous estimated 1RM %@": {
       "localizations": {
         "ja": {
@@ -2293,12 +2313,32 @@
         }
       }
     },
+    "Privacy Policy": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーポリシー"
+          }
+        }
+      }
+    },
     "Scrolls to this exercise": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "この種目まで移動します"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サポート"
           }
         }
       }
