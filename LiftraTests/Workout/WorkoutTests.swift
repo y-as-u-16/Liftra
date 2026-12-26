@@ -21,8 +21,8 @@ struct WorkoutTests {
 
         let planned = try logged.addingPlannedSet(to: bench.id, previous: nil)
 
-        #expect(logged.remainingSetCount == 0)
-        #expect(planned.remainingSetCount == 1)
+        #expect(logged.unfinishedSetCount == 0)
+        #expect(planned.unfinishedSetCount == 1)
         #expect(planned.completedSetCount == 2)
     }
 

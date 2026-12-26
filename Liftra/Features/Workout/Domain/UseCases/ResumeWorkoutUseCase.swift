@@ -17,7 +17,8 @@ struct ResumeWorkoutUseCase: Sendable {
     }
 
     /// すでに続きを始めていれば、それをそのまま返す。
-    func execute(id: UUID) async throws -> Workout {
+    /// - Parameter plan: 終える直前の内容。まとめ画面から戻るときだけ渡す。
+    func execute(id: UUID, restoring plan: Workout? = nil) async throws -> Workout {
         if let active = try await workouts.active() {
             guard active.id == id else { throw WorkoutError.anotherWorkoutInProgress }
             return active
@@ -27,6 +28,6 @@ struct ResumeWorkoutUseCase: Sendable {
         }
         guard try await isAvailable(for: workout) else { throw WorkoutError.workoutNotResumable }
         let date = now()
-        return try await workouts.resumeCompleted(id: id) { try $0.resumed(at: date) }
+        return try await workouts.resumeCompleted(id: id) { try $0.resumed(at: date, restoring: plan) }
     }
 }

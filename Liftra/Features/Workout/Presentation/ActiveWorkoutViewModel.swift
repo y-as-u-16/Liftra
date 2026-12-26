@@ -21,6 +21,8 @@ final class ActiveWorkoutViewModel: Identifiable {
     private(set) var summary: WorkoutSummary?
     /// まとめで「ルーティンに入れる」を出す種目（Issue #146）。
     private(set) var routineAdditions: RoutineAdditions?
+    /// 終える直前の内容。まとめから続きに戻るときに、やらずに残した種目も元に戻す（Issue #145）。
+    private var workoutBeforeFinish: Workout?
     /// 入れ替える種目。nil なら追加シートは種目を足す。
     var replacingExerciseID: UUID?
     /// 足した直後の種目。追加シートが閉じたら画面に見せて知らせる（Issue #123）。
@@ -101,6 +103,11 @@ final class ActiveWorkoutViewModel: Identifiable {
               let exercise = exercises.first(where: { $0.sets.contains { $0.id == id } }),
               let index = exercise.sets.firstIndex(where: { $0.id == id }) else { return nil }
         return previousSet(for: exercise, at: index)
+    }
+
+    /// 種目を選ぶ一覧の「前回」。選ぶとすぐに記録するセットの値を見せる。
+    func previousOfFirstPlannedSet(for exercise: WorkoutExercise) -> WorkoutSet? {
+        exercise.sets.firstIndex { $0.completedAt == nil }.flatMap { previousSet(for: exercise, at: $0) }
     }
 
     /// 下部バーに出すもの。休憩が終わったかは時刻で決まるため、表示する時刻を受け取る。
@@ -255,6 +262,20 @@ final class ActiveWorkoutViewModel: Identifiable {
         await edit(.moveExercise(workoutExerciseID: exercise.id, offset: offset))
     }
 
+    /// 今の種目にする。並び順は変えない。変えられたら true。
+    @discardableResult
+    func select(_ exercise: WorkoutExercise) async -> Bool {
+        // 直前の保存が終わる前に選ぶと perform が黙って捨てるため、終わるまで待つ。
+        await waitUntilIdle()
+        return await perform {
+            // セットが無いままだと、選んでも下部バーが別の種目を指す。
+            if exercises.first(where: { $0.id == exercise.id })?.sets.isEmpty == true {
+                workout = try await dependencies.editWorkout.execute(.addSet(workoutExerciseID: exercise.id))
+            }
+            workout = try await dependencies.editWorkout.execute(.selectExercise(workoutExerciseID: exercise.id))
+        }
+    }
+
     func canMoveToNext(_ exercise: WorkoutExercise) -> Bool {
         workout?.canMoveToNext(exercise.id) == true
     }
@@ -397,6 +418,12 @@ final class ActiveWorkoutViewModel: Identifiable {
     /// 表で強調し、下部バーに隠れないよう寄せる行。
     var nextSetID: UUID? {
         workout?.nextSet?.set.id
+    }
+
+    /// 今の種目を終えて、下部バーが別の種目を指しているか。
+    var isNextAnotherExercise: Bool {
+        guard let workout, workout.activeExercise != nil, let next = workout.upcomingExercises.first else { return false }
+        return next.id != workout.activeExerciseID
     }
 
     /// 休憩タイマーは初期値がオフで、設定画面を開かないと存在に気づけない（Issue #78）。記録した後に一度だけ勧める。
@@ -563,9 +590,11 @@ final class ActiveWorkoutViewModel: Identifiable {
         isFinishing = true
         defer { isFinishing = false }
         await perform {
+            let plan = workout
             let result = try await dependencies.finishWorkout.execute()
             finished = result
             if result.status == .completed {
+                workoutBeforeFinish = plan
                 routineAdditions = await makeRoutineAdditions(of: result)
                 summary = await makeSummary(of: result)
             }
@@ -599,9 +628,10 @@ final class ActiveWorkoutViewModel: Identifiable {
     func resumeFinished() async {
         guard summary != nil, !isFinished, let id = workout?.id else { return }
         await perform {
-            workout = try await dependencies.resumeWorkout.execute(id: id)
+            workout = try await dependencies.resumeWorkout.execute(id: id, restoring: workoutBeforeFinish)
             summary = nil
             routineAdditions = nil
+            workoutBeforeFinish = nil
         }
     }
 

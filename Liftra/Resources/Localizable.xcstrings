@@ -1,6 +1,94 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ is now the current exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を今の種目にしました"
+          }
+        }
+      }
+    },
+    "%lld of %lld sets done": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$lld セット中 %1$lld セット完了"
+          }
+        }
+      }
+    },
+    "%lld sets are left in exercises you started. They won't be saved.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld set is left in an exercise you started. It won't be saved."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sets are left in exercises you started. They won't be saved."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "やりかけの種目に %lld セット残っています。終了すると保存されません。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld sets done": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld set done"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld sets done"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld セット完了"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "(Not in the rotation)": {
       "localizations": {
         "ja": {
@@ -277,16 +365,6 @@
         }
       }
     },
-    "%lld planned sets aren't done yet and won't be saved.": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ %lld セット残っています。終了すると、残りのセットは保存されません。"
-          }
-        }
-      }
-    },
     "%lld reps": {
       "localizations": {
         "en": {
@@ -361,16 +439,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "週%lldセット"
-          }
-        }
-      }
-    },
-    "%lld sets done": {
-      "localizations": {
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld セット完了"
           }
         }
       }
@@ -1165,12 +1233,32 @@
         }
       }
     },
+    "Choose Exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "種目を選ぶ"
+          }
+        }
+      }
+    },
     "Choose from a List": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "一覧から選ぶ"
+          }
+        }
+      }
+    },
+    "Choose from today's exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の種目から選びます"
           }
         }
       }
@@ -1915,6 +2003,16 @@
         }
       }
     },
+    "Finished Exercises": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終えた種目"
+          }
+        }
+      }
+    },
     "Finished your workout: %lld sets.": {
       "localizations": {
         "ja": {
@@ -2155,12 +2253,42 @@
         }
       }
     },
+    "Next Up": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の種目"
+          }
+        }
+      }
+    },
     "Not in “%@” yet. Add the ones you want to see next time.": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "「%@」に無い種目です。入れると、次からメニューに並びます。"
+          }
+        }
+      }
+    },
+    "Scrolls to this exercise": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種目まで移動します"
+          }
+        }
+      }
+    },
+    "To Do": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これから"
           }
         }
       }

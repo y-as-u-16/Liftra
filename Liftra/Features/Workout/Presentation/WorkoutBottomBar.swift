@@ -3,6 +3,7 @@ import SwiftUI
 /// トレーニング中画面の下部バー。次のセット・休憩・全完了のどれかを常に出す（docs/ui-spec-phase4.md 5章）。
 struct WorkoutBottomBar: View {
     let viewModel: ActiveWorkoutViewModel
+    let onChooseExercise: () -> Void
     let onAddExercise: () -> Void
     let onFinish: () -> Void
     @AppStorage("restTimerTipDismissed") private var isRestTimerTipDismissed = false
@@ -55,6 +56,8 @@ struct WorkoutBottomBar: View {
                 }
                 NextSetPanel(
                     next: next,
+                    isAnotherExercise: viewModel.isNextAnotherExercise,
+                    onChooseExercise: onChooseExercise,
                     previous: viewModel.previousOfNextSet,
                     suggestedWeight: viewModel.suggestedWeightForNextSet,
                     canUndoSuggestion: viewModel.canUndoSuggestedWeight,
@@ -79,6 +82,7 @@ struct WorkoutBottomBar: View {
                 next: viewModel.workout?.nextSet,
                 previous: viewModel.previousOfNextSet,
                 now: now,
+                onChooseExercise: onChooseExercise,
                 onExtend: { Task { await viewModel.extendRest() } },
                 onSkip: { Task { await viewModel.skipRest() } }
             )
@@ -120,6 +124,8 @@ struct RestEndFeedback: ViewModifier {
 
 private struct NextSetPanel: View {
     let next: NextSet
+    let isAnotherExercise: Bool
+    let onChooseExercise: () -> Void
     let previous: WorkoutSet?
     let suggestedWeight: Double?
     let canUndoSuggestion: Bool
@@ -135,12 +141,12 @@ private struct NextSetPanel: View {
             header
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Spacing.s) {
-                    PreviousLine(set: previous)
+                    details
                     Spacer(minLength: 0)
                     suggestionButton
                 }
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    PreviousLine(set: previous)
+                    details
                     suggestionButton
                 }
             }
@@ -171,51 +177,40 @@ private struct NextSetPanel: View {
     private var suggestionButton: some View {
         if let suggestedWeight {
             let weight = SetMessages.weightText(suggestedWeight)
-            capsuleButton(action: onApplySuggestion) {
+            CapsuleButton(action: onApplySuggestion) {
                 Label("Set remaining to \(weight) kg", systemImage: "arrow.up.right")
             }
             .accessibilityLabel(Text("Set the remaining sets to \(weight) kg"))
             .accessibilityHint(Text("You hit every target last time."))
         } else if canUndoSuggestion {
-            capsuleButton(action: onUndoSuggestion) {
+            CapsuleButton(action: onUndoSuggestion) {
                 Label("Undo", systemImage: "arrow.uturn.backward")
             }
             .accessibilityLabel(Text("Undo the weight change"))
         }
     }
 
-    private func capsuleButton(action: @escaping () -> Void, @ViewBuilder label: () -> some View) -> some View {
-        Button(action: action) {
-            label()
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Spacing.m)
-                .padding(.vertical, Spacing.xs)
-                .frame(minHeight: Layout.minTapTarget)
-                .background(Color.liftraSurfaceSunken, in: Capsule())
-                .contentShape(Capsule())
+    private var header: some View {
+        ChooseExerciseLine(onChooseExercise: onChooseExercise) {
+            VStack(alignment: .leading, spacing: 2) {
+                // 今の種目を終えると黙って次の種目に替わるため、続きと見間違えないように言い添える。
+                if isAnotherExercise {
+                    Text("Next Up")
+                        .font(.caption.bold())
+                        .foregroundStyle(Color.liftraVoiceText)
+                }
+                HStack(spacing: Spacing.s) { chip; name }
+            }
+            .accessibilityElement(children: .combine)
         }
-        .buttonStyle(.plain)
     }
 
-    @ViewBuilder
-    private var header: some View {
-        // 文字が大きいと種目名が数文字で切れるため、何セット目かを下の行に回す。
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(spacing: Spacing.s) { chip; name }
-                progress
-            }
-            .accessibilityElement(children: .combine)
-        } else {
-            HStack(spacing: Spacing.s) {
-                chip
-                name
-                Spacer()
-                progress
-            }
-            .accessibilityElement(children: .combine)
+    private var details: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.s) { progress; PreviousLine(set: previous) }
+            VStack(alignment: .leading, spacing: Spacing.xs) { progress; PreviousLine(set: previous) }
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var chip: some View {
@@ -294,6 +289,7 @@ private struct RestPanel: View {
     let next: NextSet?
     let previous: WorkoutSet?
     let now: Date
+    let onChooseExercise: () -> Void
     let onExtend: () -> Void
     let onSkip: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -309,18 +305,21 @@ private struct RestPanel: View {
             if dynamicTypeSize.isAccessibilitySize {
                 info
                 HStack(spacing: Spacing.s) { buttons }
+                ChooseExerciseButton(action: onChooseExercise)
             } else {
                 HStack(spacing: Spacing.s) {
                     info
                     Spacer(minLength: 0)
                     buttons
                 }
-                if next != nil {
-                    Divider()
+                Divider()
+                ChooseExerciseLine(onChooseExercise: onChooseExercise) {
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(RestMessages.next(next))
-                            .font(.subheadline.bold().monospacedDigit())
-                            .lineLimit(2)
+                        if let next {
+                            Text(RestMessages.next(next))
+                                .font(.subheadline.bold().monospacedDigit())
+                                .lineLimit(2)
+                        }
                         PreviousLine(set: previous)
                     }
                     .accessibilityElement(children: .combine)
@@ -372,6 +371,53 @@ private struct RestPanel: View {
         Button("Skip", action: onSkip)
             .buttonStyle(.liftraInk)
             .accessibilityLabel(Text("Skip rest"))
+    }
+}
+
+/// 種目名などの右に「種目を選ぶ」を置く。文字が大きいと名前が数文字で折り返すため、下の段に回す。
+private struct ChooseExerciseLine<Content: View>: View {
+    let onChooseExercise: () -> Void
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        layout {
+            content.frame(maxWidth: .infinity, alignment: .leading)
+            ChooseExerciseButton(action: onChooseExercise)
+        }
+    }
+}
+
+private struct ChooseExerciseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        CapsuleButton(action: action) {
+            Label("Choose Exercise", systemImage: "list.bullet")
+        }
+        .accessibilityHint(Text("Choose from today's exercises"))
+    }
+}
+
+private struct CapsuleButton<Content: View>: View {
+    let action: () -> Void
+    @ViewBuilder let label: Content
+
+    var body: some View {
+        Button(action: action) {
+            label
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.m)
+                .padding(.vertical, Spacing.xs)
+                .frame(minHeight: Layout.minTapTarget)
+                .background(Color.liftraSurfaceSunken, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
