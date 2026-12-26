@@ -51,13 +51,15 @@ struct ExerciseChoiceViewModelTests {
         #expect(viewModel.workout?.nextSet?.exerciseName == "スクワット")
     }
 
+    // yield で保存中を待つと、遅い CI では保存が先に終わって見逃し、待ち続ける。Task.immediate は最初の中断まで同期で進む。
+    @available(iOS 26.0, *)
     @Test func 保存の途中に選んでも捨てられない() async throws {
         let (viewModel, _) = try await makeSUT()
         let bench = viewModel.exercises[0]
         let deadlift = viewModel.exercises[2]
 
-        let adding = Task { await viewModel.addSet(to: bench) }
-        while !viewModel.isBusy { await Task.yield() }
+        let adding = Task.immediate { await viewModel.addSet(to: bench) }
+        try #require(viewModel.isBusy)
         let selected = await viewModel.select(deadlift)
         await adding.value
 
