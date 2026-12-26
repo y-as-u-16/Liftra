@@ -10,14 +10,15 @@ final class AdsGate {
     /// 同意を後から変えられるようにする義務がある地域だけ true。
     private(set) var showsPrivacyOptions = false
 
-    @ObservationIgnored private let configuredUnitID: String?
+    @ObservationIgnored private let resolveUnitID: @MainActor () async -> String?
+    @ObservationIgnored private var resolvedUnitID: String?
     @ObservationIgnored private let client: AdsConsentClient
     @ObservationIgnored private var isPreparing = false
     @ObservationIgnored private var hasStartedAds = false
     private static let logger = Logger(subsystem: "com.egi-engineer.Liftra", category: "Ads")
 
-    init(unitID: String?, client: AdsConsentClient) {
-        configuredUnitID = unitID
+    init(resolveUnitID: @escaping @MainActor () async -> String?, client: AdsConsentClient) {
+        self.resolveUnitID = resolveUnitID
         self.client = client
     }
 
@@ -26,9 +27,12 @@ final class AdsGate {
     /// 確認の画面が割り込むのと、広告の枠が途中で開いて内容がずれるのを避けるため、割り込めない場面では途中でやめる。
     /// 割り込めるようになったら呼び直す。
     func prepare(canInterrupt: @MainActor () -> Bool) async {
-        guard configuredUnitID != nil, bannerUnitID == nil, !isPreparing else { return }
+        guard bannerUnitID == nil, !isPreparing else { return }
         isPreparing = true
         defer { isPreparing = false }
+        // 広告を出さない版では、同意も追跡も聞かない。
+        if resolvedUnitID == nil { resolvedUnitID = await resolveUnitID() }
+        guard resolvedUnitID != nil else { return }
         do {
             try await client.updateConsentInfo()
             guard canInterrupt() else { return }
@@ -68,6 +72,6 @@ final class AdsGate {
             hasStartedAds = true
             client.startAds()
         }
-        bannerUnitID = configuredUnitID
+        bannerUnitID = resolvedUnitID
     }
 }
