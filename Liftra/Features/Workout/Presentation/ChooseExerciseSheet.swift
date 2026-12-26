@@ -44,12 +44,16 @@ struct ChooseExerciseSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button("Add Exercise", systemImage: "plus", action: onAddExercise)
-                    .buttonStyle(.liftraInk)
-                    .padding(.horizontal, Spacing.l)
-                    .padding(.vertical, Spacing.s)
-                    .frame(maxWidth: .infinity)
-                    .background(.bar)
+                Button(action: onAddExercise) {
+                    Label("Add Exercise", systemImage: "plus")
+                        .font(.headline)
+                        .padding(.horizontal, Spacing.xl)
+                        .frame(minHeight: Layout.minTapTarget)
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .liftraGlass(tint: Color.liftraSurface.opacity(0.85), isInteractive: true)
+                .padding(.bottom, Spacing.s)
             }
         }
         // 大きい文字では半分の高さに1種目しか入らない。

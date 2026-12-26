@@ -205,12 +205,22 @@ private struct NextSetPanel: View {
         }
     }
 
+    @ViewBuilder
     private var details: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.s) { progress; PreviousLine(set: previous) }
-            VStack(alignment: .leading, spacing: Spacing.xs) { progress; PreviousLine(set: previous) }
+        // 大きい文字では行が増えて「記録」が画面からはみ出すため、すぐ上の表にもある前回は読み上げだけに残す。
+        if dynamicTypeSize.isAccessibilitySize {
+            progress.accessibilityValue(previousText.map { Text($0) } ?? Text(verbatim: ""))
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Spacing.s) { progress; PreviousLine(set: previous) }
+                VStack(alignment: .leading, spacing: Spacing.xs) { progress; PreviousLine(set: previous) }
+            }
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+    }
+
+    private var previousText: LocalizedStringResource? {
+        previous.flatMap { set in set.reps.map { SetMessages.previous(weightKg: set.weightKg, reps: $0) } }
     }
 
     private var chip: some View {
