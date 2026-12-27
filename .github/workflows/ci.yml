@@ -9,14 +9,6 @@ name: CI
 on:
   pull_request:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
-      - '.gitignore'
-      - '**/*.png'
-      - '**/*.jpg'
-      - '**/*.svg'
   workflow_dispatch:
 
 # Cancel superseded runs on the same ref to save free-tier minutes.
@@ -26,8 +18,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # paths-ignore would leave the required "Build & Test" check pending, so a
+  # docs-only PR could never merge. A job skipped by `if` counts as passed (#157).
+  # paths-ignore で飛ばすと必須チェックの Build & Test が付かず、文書だけの PR を
+  # マージできない。ジョブの if で飛ばせば合格として扱われる（#157）。
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.code }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # A PR checks out the merge commit, whose first parent is the base branch.
+          # PR のチェックアウトはマージコミットなので、1つ前がマージ先になる。
+          fetch-depth: 2
+
+      # Images are not in the list: some of them are app assets.
+      # 画像はアプリの素材のこともあるため、飛ばす対象に入れない。
+      - name: Detect docs-only changes
+        id: detect
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(git -c core.quotePath=false diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            if ! grep -qvE '^([^/]+\.md|docs/.*|LICENSE)$' <<< "$files"; then
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   test:
     name: Build & Test
+    needs: changes
+    # Skipping when detection fails would pass without tests. Skip only on an explicit false.
+    # 判定に失敗したときに飛ばすと、テストなしで合格になる。はっきり false のときだけ飛ばす。
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: macos-26
     timeout-minutes: 30
     env:
