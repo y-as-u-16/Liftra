@@ -9,7 +9,7 @@ struct AdFreeStoreTests {
     @MainActor
     private final class FakeAppStore {
         var isEntitled = false
-        var offer: AdFreeOffer? = AdFreeOffer(name: "Ad-Free", displayPrice: "¥300")
+        var offer: AdFreeOffer? = AdFreeOffer(name: "Ad-Free", displayPrice: "¥250")
         var offerError: (any Error)?
         var purchaseResult: Result<AdFreePurchaseOutcome, any Error> = .success(.purchased)
         var restoreError: (any Error)?
@@ -140,7 +140,7 @@ struct AdFreeStoreTests {
         #expect(store.offerState == .loading)
 
         await store.loadOffer()
-        #expect(store.offerState == .available(AdFreeOffer(name: "Ad-Free", displayPrice: "¥300")))
+        #expect(store.offerState == .available(AdFreeOffer(name: "Ad-Free", displayPrice: "¥250")))
     }
 
     @Test func 商品が無いときと取得に失敗したときは取れないと示しやり直せる() async {
@@ -165,7 +165,7 @@ struct AdFreeStoreTests {
         appStore.offerError = Offline()
         await store.loadOffer()
 
-        #expect(store.offer?.displayPrice == "¥300")
+        #expect(store.offer?.displayPrice == "¥250")
     }
 
     // MARK: - 購入

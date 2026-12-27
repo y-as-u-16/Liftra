@@ -50,7 +50,7 @@ struct AdFreeStoreKitTests {
 
     @Test func 商品IDと価格と更新の間隔が決めたとおり() async throws {
         let product = try #require(try await Product.products(for: [AdFreeSubscription.productID]).first)
-        #expect(product.price == 300)
+        #expect(product.price == 250)
         #expect(product.subscription?.subscriptionPeriod == .monthly)
         #expect(product.subscription?.introductoryOffer == nil)
         #expect(!product.isFamilyShareable)
