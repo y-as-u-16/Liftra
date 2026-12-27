@@ -154,6 +154,35 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 
 確認の画面は1回しか出ない。もう一度見るにはアプリを削除して入れ直す。
 
+## 広告オフのサブスクリプション（Issue #120）
+
+月額の自動更新サブスクリプションで、登録中は広告がすべて消える。特典は広告オフだけ。決めた内容は `docs/design.md` の10章。
+
+### 作り
+
+`Liftra/Integrations/Purchases/` にある。
+
+- `AdFreeStoreClient`：StoreKit 2 の呼び出し。署名を確かめられない取引は認めない
+- `AdFreeStore`：登録の状態。「まだ確かめていない」「登録中」「登録なし」の3つを持つ
+- 広告を出すのは「登録なし」と分かったときだけ。それまでは、広告の SDK も、同意（UMP）と追跡（ATT）の確認も始めない。判定は `AdsGate` の `allowsAds` に集めてある
+- 「登録中」だけは端末に覚えておき、次の起動の最初から使う。それ以外は、確かめ終わるまで「まだ確かめていない」で始まる。覚えた値はつなぎで、起動のたびと前面に戻るたびに `Transaction.currentEntitlements` で確かめ直す
+- 更新・返金・承認待ち（Ask to Buy）の成立は `Transaction.updates` で受け取る
+- **期限切れは、アプリが問い合わせるまで StoreKit から知らせが来ない**（`Transaction.updates` にも `Product.SubscriptionInfo.Status.updates` にも。iOS 27.0 のシミュレータで確認）。前面に戻るたびの確認で拾う。開いたままなら、次に戻ったときに広告が戻る
+
+商品 ID は `liftra.pro.monthly`。**App Store Connect に登録すると変えられない。** 登録するまで、購入画面には「いまは登録を受け付けられません」と出る。
+
+### 偽の決済で試す
+
+`LiftraTests/StoreKit/Liftra.storekit` は、Xcode の中だけで使う偽の App Store の設定。お金はかからない。
+
+- Xcode で Run（⌘R）すると使われる（`Liftra` スキームの Run に指定してある）。期限切れや返金は、Xcode の Debug → StoreKit → Manage Transactions で起こす
+- `simctl launch` や、ホーム画面のアイコンから開いたときは使われない
+- 自動テストは `LiftraTests/StoreKit/AdFreeStoreKitTests.swift`。同じ設定を `SKTestSession` で読む
+- iOS 26.5 のシミュレータでは、コマンドから動かすと偽の App Store に設定が届かないため、iOS 27 より前ではこのテストを飛ばす。**CI も iOS 26 系なので飛ばされる。`AdFreeStoreClient` を変えたら、手元の iOS 27 のシミュレータで動かす**（2026-12-27 に確認）
+- テストのターゲットにだけ入れてあり、アプリには入らない。`Liftra/` の下には置かない（置くとアプリに入る）
+
+価格や名前をここで変えても、本物の App Store には反映されない。App Store Connect 側も合わせて変える。
+
 ## App Store の掲載情報
 
 掲載テキストは `fastlane/metadata/`（`ja`・`en-US`）、設定は `fastlane/Deliverfile`。BaseMatch・Cookory と同じ形。
