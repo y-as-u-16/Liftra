@@ -15,4 +15,8 @@ struct SupportSiteTests {
     @Test func サポートは言語によらず同じページを開く() {
         #expect(SupportSite.support.absoluteString == "https://y-as-u-16.github.io/support/")
     }
+
+    @Test func 利用規約はAppleの標準の使用許諾契約を開く() {
+        #expect(SupportSite.termsOfUse.absoluteString == "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")
+    }
 }

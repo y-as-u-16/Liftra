@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ / month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / 月"
+          }
+        }
+      }
+    },
+    "%@ is a monthly auto-renewing subscription. Payment is charged to your Apple Account when you confirm, and it renews every month unless you cancel at least 24 hours before the renewal date. To cancel, open the Settings app, tap your name, then Subscriptions.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」は、1か月ごとに自動で更新されるサブスクリプションです。料金は、購入の確定時に Apple アカウントに請求されます。更新日の24時間前までに解約しないかぎり、毎月自動で更新され、請求されます。解約は、「設定」アプリの自分の名前 >「サブスクリプション」からできます。"
+          }
+        }
+      }
+    },
     "%@ is now the current exercise": {
       "localizations": {
         "ja": {
@@ -793,6 +813,36 @@
         }
       }
     },
+    "Ads are off.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告は表示されません。"
+          }
+        }
+      }
+    },
+    "Ads Off: Subscribed": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告オフ：登録中"
+          }
+        }
+      }
+    },
+    "Ads will turn off once your purchase is approved.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入が承認されると、広告が消えます。"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "ja": {
@@ -1153,6 +1203,16 @@
         }
       }
     },
+    "Cancel anytime": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつでも解約できます"
+          }
+        }
+      }
+    },
     "Change how your data is used for ads.": {
       "localizations": {
         "ja": {
@@ -1469,6 +1529,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "記録データを開けませんでした。Liftraを再起動してください。"
+          }
+        }
+      }
+    },
+    "Couldn't Restore": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元できませんでした"
+          }
+        }
+      }
+    },
+    "Couldn't Subscribe": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録できませんでした"
           }
         }
       }
@@ -2243,6 +2323,16 @@
         }
       }
     },
+    "In-app purchases aren't allowed on this device. Check Screen Time restrictions in the Settings app.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この端末では、アプリ内の購入が許可されていません。「設定」アプリのスクリーンタイムの制限を確かめてください。"
+          }
+        }
+      }
+    },
     "Lowest in this period": {
       "localizations": {
         "ja": {
@@ -2283,6 +2373,16 @@
         }
       }
     },
+    "No ads. Just your training.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告を消して、記録に集中"
+          }
+        }
+      }
+    },
     "Not in “%@” yet. Add the ones you want to see next time.": {
       "localizations": {
         "ja": {
@@ -2293,12 +2393,32 @@
         }
       }
     },
+    "Nothing to Restore": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復元できる購入がありません"
+          }
+        }
+      }
+    },
     "Opens in your browser": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "ブラウザで開きます"
+          }
+        }
+      }
+    },
+    "Opens your App Store subscriptions": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store のサブスクリプションの管理画面を開きます"
           }
         }
       }
@@ -2323,6 +2443,56 @@
         }
       }
     },
+    "Purchase Restored": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元しました"
+          }
+        }
+      }
+    },
+    "Purchases Are Turned Off": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入が許可されていません"
+          }
+        }
+      }
+    },
+    "Remove Ads": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告を非表示にする"
+          }
+        }
+      }
+    },
+    "Removes every ad from Home, Menu, History, Analytics, and the workout screen.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム・メニュー・履歴・分析と、記録中の画面の広告がすべて消えます"
+          }
+        }
+      }
+    },
+    "Restore Purchases": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入を復元"
+          }
+        }
+      }
+    },
     "Scrolls to this exercise": {
       "localizations": {
         "ja": {
@@ -2333,12 +2503,62 @@
         }
       }
     },
+    "Subscribe for %@ / month": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月額 %@ で登録"
+          }
+        }
+      }
+    },
     "Support": {
       "localizations": {
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "サポート"
+          }
+        }
+      }
+    },
+    "Terms of Use": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "利用規約"
+          }
+        }
+      }
+    },
+    "The purchase wasn't completed. Check your connection and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入が完了しませんでした。通信状況を確かめて、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "The subscription isn't available right now. Check your connection and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまは登録を受け付けられません。通信状況を確かめて、もう一度お試しください。"
+          }
+        }
+      }
+    },
+    "This Apple Account has no active Liftra subscription.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Apple アカウントには、有効な Liftra の登録がありません。"
           }
         }
       }
@@ -2449,6 +2669,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "記録画面に毎回出ます。画面を閉じると保存されます。"
+          }
+        }
+      }
+    },
+    "Waiting for Approval": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "承認を待っています"
           }
         }
       }
@@ -5829,6 +6059,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "週"
+          }
+        }
+      }
+    },
+    "Your purchases couldn't be checked. Check your connection and try again.": {
+      "localizations": {
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入の状況を確かめられませんでした。通信状況を確かめて、もう一度お試しください。"
           }
         }
       }
