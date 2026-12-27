@@ -26,17 +26,24 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 4. PR 本文に `Closes #N` を書く（複数なら `Closes #1, closes #2`）
 5. `gh pr checks <番号> --watch` で緑を確認してから `gh pr merge <番号> --merge --delete-branch --admin`
 
-**CD を入れた後は、PR 1本 = TestFlight アップロード1回になる。** 関連する Issue は1本の PR にまとめる。
+**マージしても TestFlight には上がらない（#155）。** 配信は頼まれたときだけ手動で行う（下の「CD」）。
 
 **CI（ビルドとテスト）は PR でだけ走り、マージ後の `main` では走らない（#48）。** 代わりにルールセットでブランチを最新の `main` に追いつかせる条件を課している。`main` が先に進んだ PR は、GitHub の「Update branch」か `git merge origin/main` で更新し、CI をもう一度緑にしてからマージする。
 
 ## CD（TestFlight 配信）
 
-`main` への push で `.github/workflows/cd.yml` が `fastlane beta` を実行し、TestFlight へ上げる。結果は GitHub の Actions タブで見る。アップロード後、TestFlight に出るまで数分かかる。
+手動で動かしたときだけ、`.github/workflows/cd.yml` が `fastlane beta` を実行し、`main` の中身を TestFlight へ上げる。結果は GitHub の Actions タブで見る。アップロード後、TestFlight に出るまで数分かかる。
 
-- **走らない変更**: `*.md`・`docs/`・`scripts/`・`LICENSE`・`.gitignore`・`.claude/`・CI と Guards の yml だけを変えた push
-- **走る変更**: Swift コード・プロジェクト設定・`fastlane/`・`Gemfile`・`.ruby-version`・`cd.yml` 自身
-- 手動で走らせるときは Actions タブ → CD → Run workflow（`main` だけが対象）
+```bash
+gh workflow run cd.yml --ref main
+```
+
+- Actions タブ → CD → Run workflow でも動かせる。`main` 以外を選ぶと、ジョブは飛ばされて配信されない
+- **配信するまで気づけない壊れ方がある。** 次のものは CD でしか確かめておらず、CI が緑でも配信で失敗することがある
+  - Release 構成でのビルド（CI は Debug のシミュレータ向け）
+  - 本体・ウィジェット・Watch アプリの署名と、App Store Connect の受け付け
+  - 本番の AdMob ID の検査（`scripts/write-release-config.sh`）
+  - `fastlane/`・`Gemfile`・`.ruby-version`・`cd.yml` の変更（CI では実行しない）
 
 用語:
 
