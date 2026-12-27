@@ -30,6 +30,8 @@ xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
 
 **CI（ビルドとテスト）は PR でだけ走り、マージ後の `main` では走らない（#48）。** 代わりにルールセットでブランチを最新の `main` に追いつかせる条件を課している。`main` が先に進んだ PR は、GitHub の「Update branch」か `git merge origin/main` で更新し、CI をもう一度緑にしてからマージする。
 
+**文書だけの PR では、ビルドとテストを飛ばす（#157）。** 対象は直下の `*.md`・`docs/`・`LICENSE` だけ。飛ばした `Build & Test` は合格として扱われる。`paths-ignore` は使わない（必須チェックが付かず、マージできなくなる）。
+
 ## CD（TestFlight 配信）
 
 手動で動かしたときだけ、`.github/workflows/cd.yml` が `fastlane beta` を実行し、`main` の中身を TestFlight へ上げる。結果は GitHub の Actions タブで見る。アップロード後、TestFlight に出るまで数分かかる。
