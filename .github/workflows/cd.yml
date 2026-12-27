@@ -1,31 +1,13 @@
 # CD (TestFlight) / TestFlight 配信
 #
-# Delivers to TestFlight on every push to main. Manual runs are also allowed.
-# main への push で TestFlight へ配信する。手動実行も残しておく。
+# Manual only: merging to main does not deliver.
+# 手動だけで動かす。main へのマージでは配信しない（#155）。
 #
-# Note: workflow_dispatch does not appear in the UI until this file exists on
-# the default branch.
-# ※ workflow_dispatch はデフォルトブランチにこのファイルが無いと選択肢に
-#   出ない仕様のため、main へマージするまで手動実行ボタンは現れない。
+#   gh workflow run cd.yml --ref main
 name: CD
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'LICENSE'
-      - '.gitignore'
-      - 'scripts/**'
-      - 'tools/**'
-      - 'LiftraUITests/**'
-      - 'Liftra.xcodeproj/xcshareddata/xcschemes/LiftraScreenshots.xcscheme'
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/architecture.yml'
-      - '.claude/**'
-      - 'fastlane/metadata/**'
 
 # Signing only needs to read the repository.
 # 署名と配信に必要なのはリポジトリの読み取りだけ。
