@@ -5,6 +5,7 @@ import SwiftUI
 struct LiftraApp: App {
     private let provider: DependencyProvider
     @State private var adsGate: AdsGate
+    @State private var adFreeStore: AdFreeStore
     @AppStorage(AppearancePreference.storageKey) private var appearance = AppearancePreference.system
     @State private var splash: LaunchSplash?
 
@@ -18,6 +19,8 @@ struct LiftraApp: App {
         let provider = DependencyProvider.live()
         #endif
         self.provider = provider
+        let adFreeStore = AdFreeStore(client: LaunchSplash.isRunningTests ? .inactive : .live)
+        _adFreeStore = State(initialValue: adFreeStore)
         _adsGate = State(initialValue: AdsGate(
             resolveUnitID: {
                 await AdsConfiguration.bannerUnitID(
@@ -29,7 +32,8 @@ struct LiftraApp: App {
                     readDistribution: { await AppDistribution.read() }
                 )
             },
-            client: .live
+            client: .live,
+            allowsAds: { adFreeStore.allowsAds }
         ))
         _splash = State(initialValue: LaunchSplash.make(
             reduceMotion: UIAccessibility.isReduceMotionEnabled,
@@ -49,7 +53,7 @@ struct LiftraApp: App {
             Group {
                 switch provider.result {
                 case .success(let dependencies):
-                    RootView(dependencies: dependencies, adsGate: adsGate) {
+                    RootView(dependencies: dependencies, adsGate: adsGate, adFreeStore: adFreeStore) {
                         LiftraShortcuts.updateAppShortcutParameters()
                     }
                     .tint(Color.liftraInk)
@@ -68,6 +72,7 @@ struct LiftraApp: App {
             }
             .environment(\.bannerAdUnitID, adsGate.bannerUnitID)
             .environment(adsGate)
+            .environment(adFreeStore)
             .task { await hideSplash() }
             .onChange(of: appearance) { _, newValue in newValue.apply() }
         }

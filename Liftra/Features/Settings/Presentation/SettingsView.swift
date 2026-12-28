@@ -8,6 +8,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AdsGate.self) private var adsGate: AdsGate?
+    @Environment(AdFreeStore.self) private var adFreeStore: AdFreeStore?
+    @State private var adFreePresentation = AdFreePresentation()
 
     var body: some View {
         NavigationStack {
@@ -64,19 +66,10 @@ struct SettingsView: View {
                     Text("Choose a language in Settings > Apps > Liftra > Language. Liftra restarts in the new language.")
                 }
 
-                if let adsGate, adsGate.showsPrivacyOptions {
-                    Section {
-                        Button("Ad Privacy Settings") { Task { await showAdPrivacyOptions(adsGate) } }
-                            .foregroundStyle(.primary)
-                    } header: {
-                        Text("Ads")
-                    } footer: {
-                        Text("Change how your data is used for ads.")
-                    }
-                }
+                adsSection
 
                 Section {
-                    siteLink("Privacy Policy", destination: SupportSite.privacyPolicy(languageCode: Self.displayedLanguageCode))
+                    siteLink("Privacy Policy", destination: SupportSite.privacyPolicy(languageCode: AppLanguage.displayedCode))
                     siteLink("Support", destination: SupportSite.support)
                 } header: {
                     Text("About")
@@ -96,12 +89,31 @@ struct SettingsView: View {
                 ).post()
             }
             .errorAlert($viewModel.errorMessage)
+            .adFreePresentation($adFreePresentation, store: adFreeStore)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
                 }
+            }
+        }
+    }
+
+    private var showsAdPrivacyOptions: Bool { adsGate?.showsPrivacyOptions ?? false }
+
+    @ViewBuilder private var adsSection: some View {
+        if adFreeStore != nil || showsAdPrivacyOptions {
+            Section {
+                if let adFreeStore { AdFreeSettingsRows(store: adFreeStore, presentation: $adFreePresentation) }
+                if let adsGate, showsAdPrivacyOptions {
+                    Button("Ad Privacy Settings") { Task { await showAdPrivacyOptions(adsGate) } }
+                        .foregroundStyle(.primary)
+                }
+            } header: {
+                Text("Ads")
+            } footer: {
+                if showsAdPrivacyOptions { Text("Change how your data is used for ads.") }
             }
         }
     }
@@ -122,14 +134,9 @@ struct SettingsView: View {
         .accessibilityHint(Text("Opens in your browser"))
     }
 
-    /// 端末の言語ではなく、画面の文言に実際に使われている言語。対応していない言語の端末では英語になる。
-    private static var displayedLanguageCode: String {
-        Bundle.main.preferredLocalizations.first ?? "en"
-    }
-
     /// 言語名はその言語自身で書く。読めない言語になっていても戻し方が分かるようにするため。
     private static var currentLanguageName: String {
-        let code = displayedLanguageCode
+        let code = AppLanguage.displayedCode
         return Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
     }
 

@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     let dependencies: AppDependencies
     let adsGate: AdsGate
+    let adFreeStore: AdFreeStore
     let onExercisesChanged: @MainActor () -> Void
 
     @State private var homeViewModel: HomeViewModel
@@ -19,10 +20,12 @@ struct RootView: View {
     init(
         dependencies: AppDependencies,
         adsGate: AdsGate,
+        adFreeStore: AdFreeStore,
         onExercisesChanged: @escaping @MainActor () -> Void
     ) {
         self.dependencies = dependencies
         self.adsGate = adsGate
+        self.adFreeStore = adFreeStore
         self.onExercisesChanged = onExercisesChanged
         _homeViewModel = State(initialValue: HomeViewModel(dependencies: dependencies))
         _historyViewModel = State(initialValue: HistoryViewModel(dependencies: dependencies))
@@ -91,6 +94,10 @@ struct RootView: View {
             await dependencies.syncActiveWorkoutEffects(active)
             await dependencies.retryHealthExports.execute()
         }
+        .task {
+            Task { await adFreeStore.refresh() }
+            await adFreeStore.observeUpdates()
+        }
         .task(id: adsTrigger) {
             guard adsTrigger.isReady else { return }
             if adsGate.mayPrompt {
@@ -105,6 +112,8 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             refresh()
+            // 期限切れは、問い合わせるまで StoreKit から知らせが来ないため、前面に戻るたびに確かめる。
+            Task { await adFreeStore.refresh() }
             // ロック中に Siri で終えるとヘルスケアに書けずに残るので、開いたときに送り直す。
             Task { await dependencies.retryHealthExports.execute() }
             if let workoutViewModel {
@@ -128,7 +137,8 @@ struct RootView: View {
         AdsPreparationTrigger(
             isActive: scenePhase == .active,
             hasFinishedWorkout: homeViewModel.lastWorkout != nil,
-            isRecording: workoutViewModel != nil
+            isRecording: workoutViewModel != nil,
+            allowsAds: adFreeStore.allowsAds
         )
     }
 
