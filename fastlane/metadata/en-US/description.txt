@@ -28,4 +28,14 @@ Turn it on in Settings to save each finished workout to the Health app as Streng
 NO ACCOUNT. YOUR WORKOUTS STAY ON YOUR DEVICE.
 No sign-up or login. Everything you log is stored only on your device and is never sent anywhere unless you choose to share it. Deleting the app deletes your workouts too.
 
+AD-FREE (MONTHLY SUBSCRIPTION)
+Subscribe to Liftra Ad-Free to remove every ad in the app. Logging, analytics and every other feature work in full without a subscription.
+- The subscription lasts one month and renews automatically. The price is shown on the purchase screen
+- Payment is charged to your Apple Account when you confirm the purchase
+- It renews automatically unless you cancel at least 24 hours before the renewal date
+- To cancel, open the Settings app, tap your name, then Subscriptions
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://y-as-u-16.github.io/privacy/liftra/en/
+
 Available in English and Japanese.

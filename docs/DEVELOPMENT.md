@@ -195,7 +195,7 @@ op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
 - 価格・配信国・年齢制限・App Privacy は ASC 側で設定する（Deliverfile では触らない）
 - 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）
 - プライバシーポリシーとサポートのページは、紹介サイト（https://y-as-u-16.github.io ）で公開する。本文はこのリポジトリに置かない。データの扱いを変えたら、サイト側のページも直す
-- ページの URL は3か所にある: `fastlane/metadata/` の `privacy_url.txt`・`support_url.txt`、設定画面が開く `SupportSite.swift`、`PRIVACY.md`（ポリシーだけ）。変えるときは全部を直す（URL を確かめる `SupportSiteTests.swift` も）
+- ページの URL は4か所にある: `fastlane/metadata/` の `privacy_url.txt`・`support_url.txt`、同じく `description.txt`（ポリシーだけ）、設定画面が開く `SupportSite.swift`、`PRIVACY.md`（ポリシーだけ）。変えるときは全部を直す（URL を確かめる `SupportSiteTests.swift` も）。利用規約（Apple の標準）の URL は `description.txt` と `SupportSite.swift` にある
 - 初回のバージョンでは `release_notes` が赤字で「Skipping」と出る。失敗ではない（初回はリリースノートを送れない）
 
 ## 公開リポジトリの注意
