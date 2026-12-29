@@ -19,6 +19,7 @@ struct AnalyticsView: View {
     @State private var trendMuscle: Muscle?
     @State private var scrollPosition = ScrollPosition(edge: .top)
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -30,7 +31,7 @@ struct AnalyticsView: View {
                 .padding(.bottom, Spacing.xl)
             }
             .scrollPosition($scrollPosition)
-            .pinnedToTop(isShown: viewModel.hasAnyWorkouts) { periodBar }
+            .pinnedToTop(isShown: viewModel.hasAnyWorkouts, colorScheme: colorScheme) { periodBar }
             .onChange(of: reselectCount) {
                 guard path.isEmpty else { return path.removeAll() }
                 scrollPosition.scrollTo(edge: .top)
@@ -91,6 +92,8 @@ struct AnalyticsView: View {
         ))
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
+        // 大きな文字ではメニューの幅に縮むため、背景が左右まで届くように広げる。
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
@@ -114,11 +117,17 @@ extension Muscle: Identifiable {
 }
 
 private extension View {
-    /// iOS 26 は safeAreaBar でスクロールの縁のぼかしに任せる。背景を敷くと大見出しの上まで広がって見出しを隠した。
+    /// iOS 26 の safeAreaBar は、大見出しが広がる途中で位置を押し戻して画面を揺らし、見出しもぼかした（Issue #162）。
+    /// 代わりに背景を敷く。上へ広げると大見出しを隠すため、帯の中だけにとどめ、見出し側は toolbarBackground に任せる。
     @ViewBuilder
-    func pinnedToTop(isShown: Bool, @ViewBuilder bar: () -> some View) -> some View {
+    func pinnedToTop(isShown: Bool, colorScheme: ColorScheme, @ViewBuilder bar: () -> some View) -> some View {
         if #available(iOS 26, *) {
-            safeAreaBar(edge: .top) { if isShown { bar() } }
+            safeAreaInset(edge: .top, spacing: 0) {
+                if isShown { bar().background(Color.liftraBackground, ignoresSafeAreaEdges: []) }
+            }
+            .toolbarBackground(Color.liftraBackground, for: .navigationBar)
+            // 指定しないと、背景で隠れた黒いカードに合わせて見出しと時計が白くなり、明るい画面で読めない。
+            .toolbarColorScheme(colorScheme, for: .navigationBar)
         } else {
             safeAreaInset(edge: .top, spacing: 0) {
                 if isShown { bar().background(.bar, ignoresSafeAreaEdges: []) }
