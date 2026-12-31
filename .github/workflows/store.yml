@@ -6,13 +6,14 @@
 # 別に行うため、ここに足さない（#165）。
 #
 #   gh workflow run store.yml --ref main -f target=確認だけ
+#   gh workflow run store.yml --ref main -f target=バージョンを作る -f version=1.1.0
 name: Store
 
 on:
   workflow_dispatch:
     inputs:
       target:
-        description: 送るもの（「確認だけ」は何も変えない）
+        description: すること（「確認だけ」は何も変えない）
         type: choice
         required: true
         default: 確認だけ
@@ -20,6 +21,11 @@ on:
           - 確認だけ
           - 説明文
           - 画像
+          - バージョンを作る
+      version:
+        description: 作るバージョンの番号（例 1.1.0。「バージョンを作る」のときだけ使う）
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -62,6 +68,7 @@ jobs:
       - name: ${{ inputs.target }}
         env:
           TARGET: ${{ inputs.target }}
+          NEW_VERSION: ${{ inputs.version }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
@@ -75,8 +82,9 @@ jobs:
             確認だけ) bundle exec ruby tools/appstore/check_listing.rb ;;
             説明文) bundle exec fastlane upload_text_only ;;
             画像) bundle exec fastlane upload_screenshots ;;
+            バージョンを作る) bundle exec ruby tools/appstore/create_version.rb "$NEW_VERSION" ;;
             *)
-              echo "::error::送るものが分かりません: $TARGET"
+              echo "::error::することが分かりません: $TARGET"
               exit 1
               ;;
           esac
