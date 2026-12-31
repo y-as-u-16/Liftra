@@ -1,0 +1,82 @@
+# Store listing / ストアの画像と説明文
+#
+# Manual only. Never add review submission, pricing or builds here: those need
+# the owner's confirmation first (#165).
+# 手動だけで動かす。審査への提出・価格の変更・ビルドの送信は、確認を取ってから
+# 別に行うため、ここに足さない（#165）。
+#
+#   gh workflow run store.yml --ref main -f target=確認だけ
+name: Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 送るもの（「確認だけ」は何も変えない）
+        type: choice
+        required: true
+        default: 確認だけ
+        options:
+          - 確認だけ
+          - 説明文
+          - 画像
+
+permissions:
+  contents: read
+
+# Old images are deleted before new ones go up, so cancelling midway leaves the
+# listing without images.
+# 画像は消してから入れ直す。途中で打ち切ると、画像が欠けたまま残る。
+concurrency:
+  group: store
+  cancel-in-progress: false
+
+jobs:
+  store:
+    name: ${{ inputs.target }} → App Store Connect
+    # workflow_dispatch can pick any branch; a modified script there could read
+    # the secrets.
+    # 手動実行は任意のブランチを選べ、そこで書き換えたスクリプトから Secrets を
+    # 読めてしまうため、main 以外では動かさない。
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # fastlane garbles output or crashes when these are unset.
+      # fastlane は未設定だと文字化けやクラッシュを起こす。
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+      FASTLANE_SKIP_UPDATE_CHECK: 1
+      FASTLANE_HIDE_CHANGELOG: 1
+      FASTLANE_OPT_OUT_USAGE: 1
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: ${{ inputs.target }}
+        env:
+          TARGET: ${{ inputs.target }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+          # Read by fastlane/Appfile. / fastlane/Appfile が読む。
+          DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+          # Minutes to keep retrying a rejected upload. The default is 20.
+          # 登録を断られたときに粘る分数。既定の 20 分だとジョブの時間を使い切る。
+          SPACESHIP_SCREENSHOT_UPLOAD_TIMEOUT: 3
+        run: |
+          case "$TARGET" in
+            確認だけ) bundle exec ruby tools/appstore/check_listing.rb ;;
+            説明文) bundle exec fastlane upload_text_only ;;
+            画像) bundle exec fastlane upload_screenshots ;;
+            *)
+              echo "::error::送るものが分かりません: $TARGET"
+              exit 1
+              ;;
+          esac

@@ -58,7 +58,10 @@ Config/Release.xcconfig
 # ==============================================================================
 fastlane/report.xml
 fastlane/Preview.html
-fastlane/screenshots/**/*.png
+# iPhone の画像（ja・en-US）だけは GitHub Actions から送るため追跡する。
+fastlane/screenshots/*
+!fastlane/screenshots/ja/
+!fastlane/screenshots/en-US/
 fastlane/test_output
 fastlane/README.md
 

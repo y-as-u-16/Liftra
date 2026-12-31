@@ -1,4 +1,4 @@
-# Guards / 規約と機密情報の検査
+# Guards / 規約と機密情報の検査、App Store 用スクリプトのテスト
 #
 # Runs on Linux, not macOS: this is a text-level check needing no Xcode, and
 # macOS runners bill at 10x the free-tier rate.
@@ -31,3 +31,8 @@ jobs:
 
       - name: Check for committed secrets
         run: ./scripts/check-no-secrets.sh
+
+      - name: Test App Store scripts
+        env:
+          LANG: C.UTF-8
+        run: ruby tools/appstore/test/store_listing_test.rb
