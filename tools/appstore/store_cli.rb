@@ -16,7 +16,7 @@ module StoreCLI
       key: ENV.fetch('APP_STORE_CONNECT_API_KEY')
     )
     app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER) || abort("アプリが見つかりません: #{APP_IDENTIFIER}")
-    yield StoreListing.new(app: app)
+    yield StoreListing.new(app: app, client: Spaceship::ConnectAPI)
   rescue StoreListing::Failed => e
     abort(e.message)
   end

@@ -54,7 +54,7 @@ gh workflow run cd.yml --ref main
 - **match**: 署名用の証明書とプロファイルを private リポジトリで共有する仕組み。`y-as-u-16/ios-certificates` を他アプリと共有している
 - **プロファイル**: 「このアプリをこのチームが配信してよい」という Apple の許可証。本体（`com.egi-engineer.Liftra`）・ウィジェット拡張（`com.egi-engineer.Liftra.Widgets`）・Watch アプリ（`com.egi-engineer.Liftra.watchkitapp`）で3本要る
 
-**バージョン（`MARKETING_VERSION`）は本体・ウィジェット・Watch アプリの3か所にある。** 上げるときは必ず3つを同時に変える。ずれると App Store Connect が弾く。ビルド番号は CD が全ターゲットまとめて書き換える。
+**バージョン（`MARKETING_VERSION`）は本体・ウィジェット・Watch アプリの3か所にある。** 上げるときは必ず3つを同時に変える。ずれると App Store Connect が弾く。`project.pbxproj` にはテスト用も含めて 10 か所あるので、全部そろえる。ビルド番号は CD が全ターゲットまとめて書き換える。
 
 ### Secrets の登録
 
@@ -193,12 +193,17 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 ```bash
 gh workflow run store.yml --ref main -f target=確認だけ
 gh workflow run store.yml --ref main -f target=説明文
+gh workflow run store.yml --ref main -f target=バージョンを作る -f version=1.1.0
 ```
 
 - Actions タブ → Store → Run workflow でも動かせる。「確認だけ」は、版の状態と手元との違いを表示するだけで、何も変えない
 - 「画像」も同じワークフローから送る。用意のしかたと、失敗したときのやり直し方は `docs/SCREENSHOTS.md`
 - **審査待ち・審査中・公開済みの版には送れない。** 何も変えずに失敗する
 - 送ったあと、登録された文が手元と同じかまで確かめる。途中で失敗したら、もう一度動かせばよい
+- **「バージョンを作る」は、次の版の入れ物を作る（#167）。** 公開が終わっていない版（編集中・審査待ち・審査中・公開待ちなど）があるとき、番号の形が違うとき、今ある版以下の番号のときは、何も変えずに失敗する
+  - 使う順番: 前の版が公開される → バージョンを作る → `release_notes.txt` などと `MARKETING_VERSION` を直し、PR で `main` に入れる → 「説明文」「画像」を送る → CD で配信する → ASC の画面でビルドを選んで提出する
+  - アプリの `MARKETING_VERSION` と番号が違うと警告を出すが、版は作る。入れ物を先に作ってもよいため。配信の前にそろえる
+  - 「版ができていることがあります」と出て失敗したら、ASC の画面で番号と公開方法（自動でリリース）を見る。版が無ければもう一度動かす
 - 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only`
 - **説明文と一緒に、カテゴリ・著作権表記・公開方法（審査後に自動公開）も送られる。** 審査用の添付ファイルを画面で付けていると消えるので、説明文を送ったあとに付ける
 - **審査には提出しない。** ASC の画面で内容を確認してから提出する。審査に通ると、そのまま自動で公開される

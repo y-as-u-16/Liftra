@@ -1,4 +1,4 @@
-# App Store Connect の掲載画像を手元の内容に置き換え、掲載文と画像が手元と同じかを確かめる。
+# App Store Connect の掲載画像を手元の内容に置き換え、掲載文と画像が手元と同じかを確かめる。新しいバージョンも作る。
 class StoreListing
   class Failed < StandardError; end
 
@@ -16,6 +16,12 @@ class StoreListing
     PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY
   ].freeze
 
+  # 新しい版を作ってよいのは、既存の版がすべてこの状態のときだけ。知らない状態が増えても止まる側に倒す。
+  FINISHED_STATES = %w[READY_FOR_DISTRIBUTION REPLACED_WITH_NEW_VERSION].freeze
+  VERSION_FORMAT = /\A(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}\z/
+  # 審査後に自動で公開する。Deliverfile の automatic_release と揃える。
+  RELEASE_TYPE = 'AFTER_APPROVAL'.freeze
+
   # fastlane/metadata/<言語>/ のファイル名と、spaceship の属性名の対応。
   VERSION_TEXTS = {
     'description' => :description, 'keywords' => :keywords, 'release_notes' => :whats_new,
@@ -23,9 +29,13 @@ class StoreListing
   }.freeze
   INFO_TEXTS = { 'name' => :name, 'subtitle' => :subtitle, 'privacy_url' => :privacy_policy_url }.freeze
 
-  def initialize(app:, fastlane_dir: File.expand_path('../../fastlane', __dir__), out: $stdout, timeout: 120, interval: 5)
+  def initialize(app:, client:, fastlane_dir: File.expand_path('../../fastlane', __dir__),
+                 project_file: File.expand_path('../../Liftra.xcodeproj/project.pbxproj', __dir__),
+                 out: $stdout, timeout: 120, interval: 5)
     @app = app
+    @client = client
     @fastlane_dir = fastlane_dir
+    @project_file = project_file
     @out = out
     @timeout = timeout
     @interval = interval
@@ -63,6 +73,14 @@ class StoreListing
     @out.puts "画像は手元と同じです（#{EXPECTED_FILES.size} 枚ずつ、並び順も同じ）。"
   end
 
+  # spaceship の ensure_version! は使わない。審査待ちなどの版があると、作らずにその版の番号を書き換えるため。
+  def create_version(number)
+    ensure_creatable!(number)
+    warn_project_mismatch(number)
+    post_version(number)
+    @out.puts "バージョン #{number} を作りました（PREPARE_FOR_SUBMISSION。審査後に自動公開）。"
+  end
+
   def verify_text!
     wait_for('掲載文の反映') { text_differences }
     @out.puts '掲載文は手元と同じです。'
@@ -96,6 +114,54 @@ class StoreListing
 
   def versions
     @app.get_app_store_versions(filter: { platform: 'IOS' })
+  end
+
+  def ensure_creatable!(number)
+    unless VERSION_FORMAT.match?(number.to_s)
+      raise Failed, "番号の形が違います: #{number.inspect}（1.1.0 のように、半角の数字 3 つをドットでつなぐ）。何も変えていません。"
+    end
+
+    existing = versions
+    raise Failed, 'App Store Connect にバージョンがありません。何も変えていません。' if existing.empty?
+
+    unfinished = existing.reject { |version| FINISHED_STATES.include?(version.app_version_state) }
+    unless unfinished.empty?
+      list = unfinished.map { |version| "#{version.version_string}（#{version.app_version_state}）" }.join(', ')
+      raise Failed, "まだ公開が終わっていないバージョンがあります: #{list}。何も変えていません。"
+    end
+
+    latest = existing.map(&:version_string).max_by { |string| Gem::Version.new(string) }
+    return if Gem::Version.new(number) > Gem::Version.new(latest)
+
+    raise Failed, "#{number} は作れません。今ある #{latest} より新しい番号にしてください。何も変えていません。"
+  end
+
+  # ストアの版を先に作ってからアプリの番号を上げることもあるため、止めずに知らせるだけにする。
+  def warn_project_mismatch(number)
+    numbers = File.read(@project_file, encoding: 'UTF-8').scan(/MARKETING_VERSION = "?([^";]+)"?;/).flatten.uniq.sort
+    return if numbers == [number]
+
+    @out.puts "::warning::アプリの MARKETING_VERSION（#{numbers.join(', ')}）が #{number} と違います。配信の前にそろえてください。"
+  end
+
+  # 失敗に見えても版はできていることがあるため、通信のエラーもまとめて、次にすることを伝える。
+  def post_version(number)
+    @client.post_app_store_version(
+      app_id: @app.id, attributes: { platform: 'IOS', versionString: number, releaseType: RELEASE_TYPE }
+    )
+    wait_for('バージョン作成の反映') { creation_problems(number) }
+  rescue StandardError => e
+    raise Failed, "#{e.message}\n版ができていることがあります。やり直す前に、App Store Connect の画面で #{number} の有無と公開方法を確かめてください。"
+  end
+
+  def creation_problems(number)
+    created = versions.find { |version| version.version_string == number }
+    return ["#{number} が見つからない"] unless created
+
+    problems = []
+    problems << "状態が #{created.app_version_state}" unless created.app_version_state == 'PREPARE_FOR_SUBMISSION'
+    problems << "公開方法が #{created.release_type}" unless created.release_type == RELEASE_TYPE
+    problems
   end
 
   # 初回のバージョンだけは、deliver がリリースノートを送らない。
