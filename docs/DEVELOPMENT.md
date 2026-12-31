@@ -8,8 +8,9 @@
 ## ビルドとテスト
 
 ```bash
-# 依存方向と機密情報の検査（CI の Guards と同じ）
+# 依存方向と機密情報の検査、App Store 用スクリプトのテスト（CI の Guards と同じ）
 ./scripts/check-architecture.sh && ./scripts/check-no-secrets.sh
+ruby tools/appstore/test/store_listing_test.rb
 
 # ユニットテスト（CI の Build & Test と同じ）
 xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
@@ -187,13 +188,22 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 
 掲載テキストは `fastlane/metadata/`（`ja`・`en-US`）、設定は `fastlane/Deliverfile`。BaseMatch・Cookory と同じ形。
 
+手動の GitHub Actions（`.github/workflows/store.yml`）で、`main` の内容を App Store Connect へ送る（#165）。鍵は CD と同じ Secrets を使う。
+
 ```bash
-op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only
+gh workflow run store.yml --ref main -f target=確認だけ
+gh workflow run store.yml --ref main -f target=説明文
 ```
 
+- Actions タブ → Store → Run workflow でも動かせる。「確認だけ」は、版の状態と手元との違いを表示するだけで、何も変えない
+- 「画像」も同じワークフローから送る。用意のしかたと、失敗したときのやり直し方は `docs/SCREENSHOTS.md`
+- **審査待ち・審査中・公開済みの版には送れない。** 何も変えずに失敗する
+- 送ったあと、登録された文が手元と同じかまで確かめる。途中で失敗したら、もう一度動かせばよい
+- 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only`
+- **説明文と一緒に、カテゴリ・著作権表記・公開方法（審査後に自動公開）も送られる。** 審査用の添付ファイルを画面で付けていると消えるので、説明文を送ったあとに付ける
 - **審査には提出しない。** ASC の画面で内容を確認してから提出する。審査に通ると、そのまま自動で公開される
 - 価格・配信国・年齢制限・App Privacy は ASC 側で設定する（Deliverfile では触らない）
-- 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）
+- 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）。Actions 上には無いが、ファイルが無ければ deliver は連絡先を送らないので、登録済みのものは消えない（fastlane 2.238.0 のソースで確認）。連絡先を変えるときは手元から送る
 - プライバシーポリシーとサポートのページは、紹介サイト（https://y-as-u-16.github.io ）で公開する。本文はこのリポジトリに置かない。データの扱いを変えたら、サイト側のページも直す
 - ページの URL は4か所にある: `fastlane/metadata/` の `privacy_url.txt`・`support_url.txt`、同じく `description.txt`（ポリシーだけ）、設定画面が開く `SupportSite.swift`、`PRIVACY.md`（ポリシーだけ）。変えるときは全部を直す（URL を確かめる `SupportSiteTests.swift` も）。利用規約（Apple の標準）の URL は `description.txt` と `SupportSite.swift` にある
 - 初回のバージョンでは `release_notes` が赤字で「Skipping」と出る。失敗ではない（初回はリリースノートを送れない）

@@ -33,15 +33,28 @@ App Store Connect はアルファ付き PNG を拒否するため、合成時に
 
 ## 2. App Store Connect へ上げる
 
+GitHub Actions から送る（#165）。Mac も 1Password も要らない。
+
+1. 撮った画像をコミットし、PR で `main` に入れる。**`main` にある画像だけが送られる**
+2. Actions タブ → Store → Run workflow で「確認だけ」を動かす。版の状態と、登録済みの内容との違いが出る。何も変えない
+3. 同じ画面で「画像」を選んで動かす。終わると、枚数と並び順が手元と同じかまで確かめる
+
 ```bash
-op run --env-file=.env.fastlane -- bundle exec fastlane upload_screenshots
+gh workflow run store.yml --ref main -f target=確認だけ
+gh workflow run store.yml --ref main -f target=画像
 ```
 
-編集可能なバージョンの ja / en-US にある 6.9インチのスクショを、手元の内容と置き換える。
+編集できるバージョンの ja / en-US にある 6.9インチのスクショを、`fastlane/screenshots/` の内容と置き換える。
+
+- **審査待ち・審査中・公開済みの版には送れない。** 何も変えずに失敗する
+- 画像の欠け・大きさ違い・透明の情報は、今ある画像を消す前に調べて止まる
+- **途中で失敗したら、もう一度「画像」を動かす。** 全部消してから入れ直すので、二重にはならない。直すまでは画像が欠けたままなので、放置しない
+- Apple Watch の画像（`fastlane/screenshots/watch/`）は送らない。App Store Connect の画面から手で入れる
+- 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_screenshots`
 
 **fastlane の `deliver` でスクショを送らないこと。** `overwrite_screenshots` は削除直後に
 アップロードを始めるため、ASC 側の反映が間に合わず「アップロードされていない」と誤判定して
-リトライし、毎回二重に登録される。`tools/appstore/sync_screenshots.rb` は
+リトライし、毎回二重に登録される。`tools/appstore/sync_screenshots.rb`（中身は `store_listing.rb`）は
 削除 → 0 枚になるまで待機 → アップロード → 検証 を順に行うため、この問題が起きない。
 
 ## 素材の置き場所
@@ -49,7 +62,8 @@ op run --env-file=.env.fastlane -- bundle exec fastlane upload_screenshots
 | 対象 | 場所 | git |
 |---|---|---|
 | 掲載テキスト | `fastlane/metadata/` | 追跡する |
-| スクリーンショット | `fastlane/screenshots/` | 除外（作り直すたびに履歴が膨らむ） |
+| iPhone のスクリーンショット | `fastlane/screenshots/{ja,en-US}/` | 追跡する（Actions から送るため。1回の作り直しで約10MB増えるので、送ると決めた画像だけコミットする） |
+| Apple Watch のスクリーンショット | `fastlane/screenshots/watch/` | 除外 |
 | 審査担当者向け連絡先 | `fastlane/metadata/review_information/` | **除外（個人情報）** |
 | 撮影テスト | `LiftraUITests/`（`LiftraScreenshots` スキームでだけ動く。`Liftra` スキームの Cmd+U では走らない） | 追跡する |
 
