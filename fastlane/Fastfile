@@ -149,7 +149,7 @@ platform :ios do
   end
 
   desc "掲載テキストを App Store Connect へアップロードする（スクショは触らない）"
-  desc "審査には提出しない。内容を確認してから ASC の画面で提出すること。"
+  desc "審査には提出しない。提出は store.yml の「審査に提出」か ASC の画面で、オーナーの OK をもらってから行う。"
   lane :upload_text_only do
     # deliver は審査待ちの版にも送ろうとするため、先に止める。
     sh("ruby", "../tools/appstore/check_listing.rb", "--editable")

@@ -1,6 +1,8 @@
+require_relative 'store_support'
+
 # App Store Connect の掲載画像を手元の内容に置き換え、掲載文と画像が手元と同じかを確かめる。新しいバージョンも作る。
 class StoreListing
-  class Failed < StandardError; end
+  include StoreSupport
 
   LOCALES = %w[ja en-US].freeze
   DISPLAY_TYPE = 'APP_IPHONE_67'.freeze
@@ -10,11 +12,6 @@ class StoreListing
   IMAGE_SIZE = [1320, 2868].freeze
   PNG_SIGNATURE = "\x89PNG\r\n\x1A\n".b.freeze
   PNG_COLOR_TYPES_WITH_ALPHA = [4, 6].freeze
-
-  # spaceship の「編集できるバージョン」には審査待ち（WAITING_FOR_REVIEW）も入るため、自分で絞る。
-  EDITABLE_STATES = %w[
-    PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY
-  ].freeze
 
   # 新しい版を作ってよいのは、既存の版がすべてこの状態のときだけ。知らない状態が増えても止まる側に倒す。
   FINISHED_STATES = %w[READY_FOR_DISTRIBUTION REPLACED_WITH_NEW_VERSION].freeze
@@ -46,6 +43,7 @@ class StoreListing
     version = current_version
     editable = EDITABLE_STATES.include?(version.app_version_state)
     @out.puts "バージョン: #{version.version_string}（#{version.app_version_state}。#{editable ? '送れる' : '今は送れない'}）"
+    @out.puts "付いているビルド: #{version.build&.version || 'なし'}"
     print_result('手元の画像', local_image_problems)
     print_result('登録済みの画像', screenshot_differences)
     print_result('登録済みの掲載文', text_differences)
@@ -107,13 +105,9 @@ class StoreListing
 
   # 審査中や公開済みの版は get_edit_app_store_version では取れないため、全体の最新で補う。
   def current_version
-    @app.get_edit_app_store_version(platform: 'IOS') ||
+    @app.get_edit_app_store_version(platform: PLATFORM) ||
       versions.max_by { |version| Gem::Version.new(version.version_string) } ||
       raise(Failed, 'App Store Connect にバージョンがありません。')
-  end
-
-  def versions
-    @app.get_app_store_versions(filter: { platform: 'IOS' })
   end
 
   def ensure_creatable!(number)
@@ -147,7 +141,7 @@ class StoreListing
   # 失敗に見えても版はできていることがあるため、通信のエラーもまとめて、次にすることを伝える。
   def post_version(number)
     @client.post_app_store_version(
-      app_id: @app.id, attributes: { platform: 'IOS', versionString: number, releaseType: RELEASE_TYPE }
+      app_id: @app.id, attributes: { platform: PLATFORM, versionString: number, releaseType: RELEASE_TYPE }
     )
     wait_for('バージョン作成の反映') { creation_problems(number) }
   rescue StandardError => e
@@ -212,20 +206,6 @@ class StoreListing
         set.upload_screenshot(path: path, wait_for_processing: true)
         @out.puts "  [#{locale}] #{File.basename(path)} 登録"
       end
-    end
-  end
-
-  # 削除も登録もすぐには反映されない。残ったまま送ると二重に登録される。
-  def wait_for(label)
-    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @timeout
-    loop do
-      problems = yield
-      return if problems.empty?
-      if Process.clock_gettime(Process::CLOCK_MONOTONIC) >= deadline
-        raise Failed, "#{label}を #{@timeout} 秒待ちましたが、終わりません: #{problems.join(' / ')}"
-      end
-
-      sleep @interval
     end
   end
 
