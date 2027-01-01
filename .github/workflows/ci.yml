@@ -128,6 +128,10 @@ jobs:
             -destination "$DESTINATION" \
             | xcbeautify
 
+      # StoreKit tests call the simulator's fake App Store. Right after boot the simulator is so busy
+      # that the first call took over a minute and hit the time limit, so they run alone, last (#171).
+      # StoreKit のテストはシミュレータの偽の App Store を呼ぶ。起動直後は混んでいて、最初の呼び出しが
+      # 1分を超えて制限時間で落ちたため、ほかのテストのあとに単独で動かす（#171）。
       - name: Run unit tests
         run: |
           set -o pipefail
@@ -136,7 +140,19 @@ jobs:
             -scheme "$SCHEME" \
             -destination "$DESTINATION" \
             -only-testing:LiftraTests \
+            -skip-testing:LiftraTests/AdFreeStoreKitTests \
             -resultBundlePath TestResults.xcresult \
+            | xcbeautify
+
+      - name: Run StoreKit tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -destination "$DESTINATION" \
+            -only-testing:LiftraTests/AdFreeStoreKitTests \
+            -resultBundlePath StoreKitTestResults.xcresult \
             | xcbeautify
 
       - name: Upload test results
@@ -144,5 +160,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: TestResults.xcresult
+          path: |
+            TestResults.xcresult
+            StoreKitTestResults.xcresult
           retention-days: 7
