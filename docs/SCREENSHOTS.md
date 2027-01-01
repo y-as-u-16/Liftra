@@ -52,9 +52,9 @@ gh workflow run store.yml --ref main -f target=画像
 - Apple Watch の画像（`fastlane/screenshots/watch/`）は送らない。App Store Connect の画面から手で入れる
 - 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_screenshots`
 
-**fastlane の `deliver` でスクショを送らないこと。** `overwrite_screenshots` は削除直後に
-アップロードを始めるため、ASC 側の反映が間に合わず「アップロードされていない」と誤判定して
-リトライし、毎回二重に登録される。`tools/appstore/sync_screenshots.rb`（中身は `store_listing.rb`）は
+**fastlane の `deliver` でスクショを送らないこと。** fastlane 2.238.0 の `overwrite_screenshots` は、
+ASC 側の反映が間に合わず「アップロードされていない」と誤判定してリトライし、毎回二重に登録した。
+2.239.0 で対策が入ったが（fastlane の PR 30150）、試していないので今の形を続ける。`tools/appstore/sync_screenshots.rb`（中身は `store_listing.rb`）は
 削除 → 0 枚になるまで待機 → アップロード → 検証 を順に行うため、この問題が起きない。
 
 ## 素材の置き場所

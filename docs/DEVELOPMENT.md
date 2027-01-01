@@ -210,10 +210,10 @@ gh workflow run store.yml --ref main -f target=審査に提出 -f version=1.1.0 
   - アプリの `MARKETING_VERSION` と番号が違うと警告を出すが、版は作る。入れ物を先に作ってもよいため。配信の前にそろえる
   - 「版ができていることがあります」と出て失敗したら、ASC の画面で番号と公開方法（自動でリリース）を見る。版が無ければもう一度動かす
 - 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only`
-- **説明文と一緒に、カテゴリ・著作権表記・公開方法（審査後に自動公開）も送られる。** 審査用の添付ファイルを画面で付けていると消えるので、説明文を送ったあとに付ける
+- **説明文と一緒に、カテゴリ・著作権表記・公開方法（審査後に自動公開）も送られる。** 審査用の添付ファイルは送らず、画面で付けたものもそのまま残る（fastlane 2.243.1 のソースで確認。2.238.0 では消えていた）
 - 説明文・画像・バージョンの作成・ビルドの差し替えでは、審査に提出されない。提出は「審査に提出」を選んだときだけ
 - 価格・配信国・年齢制限・App Privacy は ASC 側で設定する（Deliverfile では触らない）
-- 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）。Actions 上には無いが、ファイルが無ければ deliver は連絡先を送らないので、登録済みのものは消えない（fastlane 2.238.0 のソースで確認）。連絡先を変えるときは手元から送る
+- 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）。Actions 上には無いが、ファイルが無ければ deliver は連絡先を送らないので、登録済みのものは消えない（fastlane 2.243.1 のソースで確認）。連絡先を変えるときは手元から送る
 - プライバシーポリシーとサポートのページは、紹介サイト（https://y-as-u-16.github.io ）で公開する。本文はこのリポジトリに置かない。データの扱いを変えたら、サイト側のページも直す
 - ページの URL は4か所にある: `fastlane/metadata/` の `privacy_url.txt`・`support_url.txt`、同じく `description.txt`（ポリシーだけ）、設定画面が開く `SupportSite.swift`、`PRIVACY.md`（ポリシーだけ）。変えるときは全部を直す（URL を確かめる `SupportSiteTests.swift` も）。利用規約（Apple の標準）の URL は `description.txt` と `SupportSite.swift` にある
 - 初回のバージョンでは `release_notes` が赤字で「Skipping」と出る。失敗ではない（初回はリリースノートを送れない）
