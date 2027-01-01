@@ -67,7 +67,7 @@ jobs:
       # .xctest バンドルがロードできず TEST EXECUTE FAILED になるため指定しない。
       #
       # iOS 27.0 simulators tend to hang on this runner, so pin 27.2 (actions/runner-images#15609).
-      # このランナーでは iOS 27.0 のシミュレータが固まりやすいため、27.2 に固定する（同 Issue）。
+      # このランナーでは iOS 27.0 のシミュレータが固まりやすいため、27.2 に固定する（actions/runner-images#15609）。
       DESTINATION: 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2'
 
     steps:
