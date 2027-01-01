@@ -1,12 +1,14 @@
-# Store listing / ストアの画像と説明文
+# Store / ストアの掲載情報・バージョン・審査への提出
 #
-# Manual only. Never add review submission, pricing or builds here: those need
-# the owner's confirmation first (#165).
-# 手動だけで動かす。審査への提出・価格の変更・ビルドの送信は、確認を取ってから
-# 別に行うため、ここに足さない（#165）。
+# Manual only. Get the owner's OK every single time before running 審査に提出:
+# an approved version is released automatically (#169). Never add pricing here.
+# 手動だけで動かす。「審査に提出」は、毎回オーナーの OK をもらってから動かす。
+# 審査に通ると、そのまま自動で公開されるため（#169）。価格の変更はここに足さない。
 #
 #   gh workflow run store.yml --ref main -f target=確認だけ
 #   gh workflow run store.yml --ref main -f target=バージョンを作る -f version=1.1.0
+#   gh workflow run store.yml --ref main -f target=ビルドの差し替え -f version=1.1.0 -f build=46
+#   gh workflow run store.yml --ref main -f target=審査に提出 -f version=1.1.0 -f build=46
 name: Store
 
 on:
@@ -22,8 +24,14 @@ on:
           - 説明文
           - 画像
           - バージョンを作る
+          - ビルドの差し替え
+          - 審査に提出
       version:
-        description: 作るバージョンの番号（例 1.1.0。「バージョンを作る」のときだけ使う）
+        description: バージョンの番号（例 1.1.0。「バージョンを作る」「ビルドの差し替え」「審査に提出」で使う）
+        type: string
+        required: false
+      build:
+        description: ビルドの番号（例 46。「ビルドの差し替え」「審査に提出」で使う）
         type: string
         required: false
 
@@ -68,7 +76,8 @@ jobs:
       - name: ${{ inputs.target }}
         env:
           TARGET: ${{ inputs.target }}
-          NEW_VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ inputs.build }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_API_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
@@ -82,7 +91,9 @@ jobs:
             確認だけ) bundle exec ruby tools/appstore/check_listing.rb ;;
             説明文) bundle exec fastlane upload_text_only ;;
             画像) bundle exec fastlane upload_screenshots ;;
-            バージョンを作る) bundle exec ruby tools/appstore/create_version.rb "$NEW_VERSION" ;;
+            バージョンを作る) bundle exec ruby tools/appstore/create_version.rb "$VERSION" ;;
+            ビルドの差し替え) bundle exec ruby tools/appstore/select_build.rb "$VERSION" "$BUILD" ;;
+            審査に提出) bundle exec ruby tools/appstore/submit_for_review.rb "$VERSION" "$BUILD" ;;
             *)
               echo "::error::することが分かりません: $TARGET"
               exit 1

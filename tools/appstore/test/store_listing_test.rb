@@ -38,7 +38,8 @@ class StoreListingTest < Minitest::Test
 
   InfoText = Struct.new(:locale, :name, :subtitle, :privacy_policy_url, keyword_init: true)
   Info = Struct.new(:get_app_info_localizations)
-  Version = Struct.new(:version_string, :app_version_state, :copyright, :get_app_store_version_localizations, :release_type)
+  Version = Struct.new(:version_string, :app_version_state, :copyright, :get_app_store_version_localizations, :release_type, :build)
+  Build = Struct.new(:version)
 
   # 本物と同じく、審査中や公開済みの版は「編集できる版」として返さない。
   App = Struct.new(:info, :versions, :id, :stale_reads) do
@@ -218,7 +219,7 @@ class StoreListingTest < Minitest::Test
   end
 
   def test_replaces_screenshots_in_every_editable_state
-    StoreListing::EDITABLE_STATES.each do |state|
+    %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED METADATA_REJECTED INVALID_BINARY].each do |state|
       @version.app_version_state = state
       listing.replace_screenshots
       assert_equal StoreListing::EXPECTED_FILES, registered('ja')
@@ -283,6 +284,14 @@ class StoreListingTest < Minitest::Test
     end
     StoreListing::LOCALES.each { |locale| assert_equal ['old.png'], registered(locale) }
     assert_empty @log
+  end
+
+  def test_report_shows_the_attached_build
+    listing.report
+    assert_match(/付いているビルド: なし$/, @out.string)
+    @version.build = Build.new('41')
+    listing.report
+    assert_match(/付いているビルド: 41$/, @out.string)
   end
 
   def test_creates_a_version_without_touching_the_released_one

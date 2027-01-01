@@ -9,15 +9,15 @@ module StoreCLI
 
   module_function
 
-  def run
+  def run(operation = StoreListing)
     Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
       key_id: ENV.fetch('APP_STORE_CONNECT_KEY_ID'),
       issuer_id: ENV.fetch('APP_STORE_CONNECT_ISSUER_ID'),
       key: ENV.fetch('APP_STORE_CONNECT_API_KEY')
     )
     app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER) || abort("アプリが見つかりません: #{APP_IDENTIFIER}")
-    yield StoreListing.new(app: app, client: Spaceship::ConnectAPI)
-  rescue StoreListing::Failed => e
+    yield operation.new(app: app, client: Spaceship::ConnectAPI)
+  rescue StoreSupport::Failed => e
     abort(e.message)
   end
 end

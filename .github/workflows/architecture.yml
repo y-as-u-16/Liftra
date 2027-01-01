@@ -35,4 +35,6 @@ jobs:
       - name: Test App Store scripts
         env:
           LANG: C.UTF-8
-        run: ruby tools/appstore/test/store_listing_test.rb
+        run: |
+          ruby tools/appstore/test/store_listing_test.rb
+          ruby tools/appstore/test/store_submission_test.rb

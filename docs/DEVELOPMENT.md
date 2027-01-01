@@ -11,6 +11,7 @@
 # 依存方向と機密情報の検査、App Store 用スクリプトのテスト（CI の Guards と同じ）
 ./scripts/check-architecture.sh && ./scripts/check-no-secrets.sh
 ruby tools/appstore/test/store_listing_test.rb
+ruby tools/appstore/test/store_submission_test.rb
 
 # ユニットテスト（CI の Build & Test と同じ）
 xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
@@ -194,24 +195,56 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 gh workflow run store.yml --ref main -f target=確認だけ
 gh workflow run store.yml --ref main -f target=説明文
 gh workflow run store.yml --ref main -f target=バージョンを作る -f version=1.1.0
+gh workflow run store.yml --ref main -f target=ビルドの差し替え -f version=1.1.0 -f build=46
+gh workflow run store.yml --ref main -f target=審査に提出 -f version=1.1.0 -f build=46
 ```
 
-- Actions タブ → Store → Run workflow でも動かせる。「確認だけ」は、版の状態と手元との違いを表示するだけで、何も変えない
+- Actions タブ → Store → Run workflow でも動かせる。「確認だけ」は、版の状態・付いているビルド・手元との違いを表示するだけで、何も変えない
 - 「画像」も同じワークフローから送る。用意のしかたと、失敗したときのやり直し方は `docs/SCREENSHOTS.md`
 - **審査待ち・審査中・公開済みの版には送れない。** 何も変えずに失敗する
 - 送ったあと、登録された文が手元と同じかまで確かめる。途中で失敗したら、もう一度動かせばよい
 - **「バージョンを作る」は、次の版の入れ物を作る（#167）。** 公開が終わっていない版（編集中・審査待ち・審査中・公開待ちなど）があるとき、番号の形が違うとき、今ある版以下の番号のときは、何も変えずに失敗する
-  - 使う順番: 前の版が公開される → バージョンを作る → `release_notes.txt` などと `MARKETING_VERSION` を直し、PR で `main` に入れる → 「説明文」「画像」を送る → CD で配信する → ASC の画面でビルドを選んで提出する
+  - 使う順番: 前の版が公開される → バージョンを作る → `release_notes.txt` などと `MARKETING_VERSION` を直し、PR で `main` に入れる → 「説明文」「画像」を送る → CD で配信する → 「ビルドの差し替え」→「確認だけ」で見直す →「審査に提出」（初めてのサブスクを出す版は、下の専用の手順）
   - アプリの `MARKETING_VERSION` と番号が違うと警告を出すが、版は作る。入れ物を先に作ってもよいため。配信の前にそろえる
   - 「版ができていることがあります」と出て失敗したら、ASC の画面で番号と公開方法（自動でリリース）を見る。版が無ければもう一度動かす
 - 手元から送るときは `op run --env-file=.env.fastlane -- bundle exec fastlane upload_text_only`
 - **説明文と一緒に、カテゴリ・著作権表記・公開方法（審査後に自動公開）も送られる。** 審査用の添付ファイルを画面で付けていると消えるので、説明文を送ったあとに付ける
-- **審査には提出しない。** ASC の画面で内容を確認してから提出する。審査に通ると、そのまま自動で公開される
+- 説明文・画像・バージョンの作成・ビルドの差し替えでは、審査に提出されない。提出は「審査に提出」を選んだときだけ
 - 価格・配信国・年齢制限・App Privacy は ASC 側で設定する（Deliverfile では触らない）
 - 審査担当者向けの連絡先は `fastlane/metadata/review_information/` に置く（gitignore 済み）。Actions 上には無いが、ファイルが無ければ deliver は連絡先を送らないので、登録済みのものは消えない（fastlane 2.238.0 のソースで確認）。連絡先を変えるときは手元から送る
 - プライバシーポリシーとサポートのページは、紹介サイト（https://y-as-u-16.github.io ）で公開する。本文はこのリポジトリに置かない。データの扱いを変えたら、サイト側のページも直す
 - ページの URL は4か所にある: `fastlane/metadata/` の `privacy_url.txt`・`support_url.txt`、同じく `description.txt`（ポリシーだけ）、設定画面が開く `SupportSite.swift`、`PRIVACY.md`（ポリシーだけ）。変えるときは全部を直す（URL を確かめる `SupportSiteTests.swift` も）。利用規約（Apple の標準）の URL は `description.txt` と `SupportSite.swift` にある
 - 初回のバージョンでは `release_notes` が赤字で「Skipping」と出る。失敗ではない（初回はリリースノートを送れない）
+
+### ビルドの差し替えと審査への提出（Issue #169）
+
+**「審査に提出」は、毎回オーナーの OK をもらってから動かす。** 審査に通ると、そのまま自動で公開される。本番ではどちらもまだ動かしていない（2027-01-01 時点）。
+
+どちらもバージョン番号とビルド番号を渡す。ストアと合わなければ、何も変えずに失敗する。番号は数として比べるので、ストアの `1.0` とアプリの `1.0.0` は同じとみなす。
+
+- **ビルドの差し替え**: 編集できる版（審査待ち・審査中・公開済みは不可）に、処理が終わっていて期限内の、同じバージョンのビルドだけを付ける。前と後の番号をログに出す
+- **審査に提出**: 版と、付いているビルドが両方合ったときだけ提出する。ビルドの付け替えはしない。次のときも止まる
+  - ビルドの暗号化の質問に答えていない
+  - 終わっていない提出（審査待ち・審査中・取り消しの途中など）がある。作りかけか、差し戻されたものが 1 つだけなら、それを使う
+  - 残っている提出に、この版のほかのもの（サブスクなど）が入っている
+- **途中で失敗したら**: 「確認だけ」で版の状態を見る。`WAITING_FOR_REVIEW` か `IN_REVIEW` なら提出できている。そうでなければ、同じ番号でもう一度動かす。作りかけの提出が残っていても、新しく作らずに続きから提出する。**版が `READY_FOR_REVIEW`（提出に入っている）の間は、説明文・画像・ビルドの差し替えも止まる。** 同じエラーが続いて中身を直すときと、提出をやめるときは、先に ASC の画面の「App Review」で作りかけの提出を消す（API では消せないことがある）。差し戻された提出なら、消さずに画面で直す
+- **前の実行の「Re-run jobs」は使わない。** 取り下げたあとに押すと、OK をもらっていない提出が起きうる。やり直すときも「Run workflow」から動かす
+- **差し戻されたあとも「審査に提出」で再提出できる。** 新しい提出は作らず、残っている提出（`UNRESOLVED_ISSUES`）の項目を「解決済み」にして、同じ提出を送り直す
+  1. 直したビルドを CD で上げ、「ビルドの差し替え」で付ける（画像や文だけの指摘なら、そちらを直して送る）
+  2. Apple へ返信するなら、再提出の前に ASC の画面で送る。再提出すると、前のやりとりには返信が届かなくなる
+  3. オーナーの OK をもらって「審査に提出」を動かす
+  - 画面では同じ提出を「Resubmit to App Review」で送り直す（[Apple のヘルプ](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/manage-a-submission-with-unresolved-issues)）。**API でのやり方は Apple の文書に無く**、ほかのツールの成功の報告（[App-Store-Connect-CLI#4041](https://github.com/rorkai/App-Store-Connect-CLI/pull/4041)）をもとにしている。通らなければ（`項目が REJECTED` で止まったときなど）、画面で再提出する
+  - **差し戻された提出から、版を外さない。** 外すと同じ提出には戻せない
+
+#### 初めてのサブスク（#120）を出すとき
+
+**初めてのサブスクは、新しいアプリの版と同じ提出に入れて、ASC の画面から出す。「審査に提出」は使わない。** このスクリプトは版だけを提出するので、サブスクが抜けたまま審査に出て、購入画面が動かない理由で差し戻されるおそれがある。Apple の文書も、初回は画面から出すよう書いている（[Apple の説明](https://developer.apple.com/documentation/appstoreconnectapi/submitting-subscriptions-and-subscription-groups-for-app-review)）。
+
+1. 「ビルドの差し替え」までは、いつもどおり行う
+2. ASC の画面で、サブスクとそのグループを「審査用に追加」し、新しい版と同じ提出に入れる
+3. 提出の中身に「版・サブスク・グループ」の 3 つがそろっていることを見てから、画面で提出する
+
+「審査に提出」は、サブスクの入れ忘れに気づけない。サブスクが作りかけの提出に入っていれば止まる想定だが、本番では確かめていない。2 つ目以降のサブスクは、版と別に出せる。
 
 ## 公開リポジトリの注意
 
