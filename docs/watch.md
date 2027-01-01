@@ -192,7 +192,7 @@ LiftraWatch/             ← 新設。Watch アプリ本体（SwiftUI の画面 
 
 - iPhone のスキームをビルドすると、埋め込まれた Watch アプリも一緒にビルドされる。**Build & Test は数分（目安 +2〜4 分）伸びる見込み**。CD も同程度。
 - テストは今まで通り iPhone のシミュレーターだけで回す。命令の重複排除やスナップショット生成など**ロジックはすべて iPhone 側（`LiftraTests`）でテストできる**ように置く。Watch 側は画面と送受信だけなので単体テストは持たない。
-- **リスク**: Xcode 15 以降、watchOS のプラットフォームは別ダウンロード扱い。macos-26 ランナーに入っていなければ `xcodebuild -downloadPlatform watchOS` の手順を足す必要があり、その場合さらに数分＋数 GB。最初の PR で実測して判断する。
+- **リスク**: Xcode 15 以降、watchOS のプラットフォームは別ダウンロード扱い。CI のランナーに入っていなければ `xcodebuild -downloadPlatform watchOS` の手順を足す必要があり、その場合さらに数分＋数 GB。最初の PR で実測して判断する。
 
 ---
 

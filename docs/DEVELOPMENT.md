@@ -2,7 +2,7 @@
 
 ## 必要なもの
 
-- Xcode 26 以降（iOS 26 SDK。TestFlight 配信の要件）
+- Xcode 27 以降（iOS 27 SDK。2027 年 4 月から App Store Connect の提出に必須。CI と CD も Xcode 27 を使う）
 - 実機確認には iPhone（Siri を有効にしたもの）
 
 ## ビルドとテスト
@@ -13,9 +13,9 @@
 ruby tools/appstore/test/store_listing_test.rb
 ruby tools/appstore/test/store_submission_test.rb
 
-# ユニットテスト（CI の Build & Test と同じ）
+# ユニットテスト（CI と違い、iOS 27 なら StoreKit のテストも動く。「偽の決済で試す」を参照）
 xcodebuild test -project Liftra.xcodeproj -scheme Liftra \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:LiftraTests
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:LiftraTests
 ```
 
 ## 開発の流れ
@@ -180,7 +180,9 @@ op run --env-file=.env.fastlane -- bundle exec fastlane setup_certificates
 - Xcode で Run（⌘R）すると使われる（`Liftra` スキームの Run に指定してある）。期限切れや返金は、Xcode の Debug → StoreKit → Manage Transactions で起こす
 - `simctl launch` や、ホーム画面のアイコンから開いたときは使われない
 - 自動テストは `LiftraTests/StoreKit/AdFreeStoreKitTests.swift`。同じ設定を `SKTestSession` で読む
-- iOS 26.5 のシミュレータでは、コマンドから動かすと偽の App Store に設定が届かないため、iOS 27 より前ではこのテストを飛ばす。**CI も iOS 26 系なので飛ばされる。`AdFreeStoreClient` を変えたら、手元の iOS 27 のシミュレータで動かす**（2026-12-27 に確認）
+- iOS 26.5 のシミュレータでは、コマンドから動かすと偽の App Store に設定が届かないため、iOS 27 より前ではこのテストを飛ばす（2026-12-27 に確認）
+- **CI でも動かさない。`AdFreeStoreClient` を変えたら、手元の iOS 27 のシミュレータで動かす。** CI の端末は毎回まっさらで、最初の購入で iOS が Apple Account のサインインを求めたまま返事をしない。先に 1 回購入してアプリを起動し直せば避けられるが、それでも 3 台中 1 台で返金のテストが時間切れになった（2027-01-01 に CI の iOS 27.2 で確認。#171）
+- 手元でも、新しく作ったシミュレータでは 1 回目が最初の購入で時間切れになった。もう一度動かすと通った（2027-01-01 に iOS 27.0 で確認）
 - テストのターゲットにだけ入れてあり、アプリには入らない。`Liftra/` の下には置かない（置くとアプリに入る）
 
 価格や名前をここで変えても、本物の App Store には反映されない。App Store Connect 側も合わせて変える。
